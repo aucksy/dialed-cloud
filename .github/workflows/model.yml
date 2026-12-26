@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        job: ['ice 0', 'ice 1', 'ice 2', 'cases orb', 'cases forge', 'cases atelier', 'cases circle', 'cases square', 'puff 01', 'puff 23', 'puff 45', 'puff 67', 'puff 89', 'rope 012', 'rope 345', 'rope 67', 'rope 89']
+        job: ['ice 0', 'ice 1', 'ice 2', 'ice 3', 'ice 4', 'cases orb', 'cases forge', 'cases atelier', 'cases circle', 'cases square', 'puff 01', 'puff 23', 'puff 45', 'puff 67', 'puff 89', 'rope 012', 'rope 345', 'rope 67', 'rope 89']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

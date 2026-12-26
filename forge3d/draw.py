@@ -299,17 +299,17 @@ def figures(src, out, kind, ds):
 # ==================== pieces of ice ====================
 def ice(out, which):
     """Each piece from above, once over a black and once over a white floor: how much of the floor comes through = white - black. So it can lie in any drink."""
-    S = 440; engine(320, S, S); cy = sc.cycles; cy.max_bounces = cy.transmission_bounces = 18; cy.transparent_max_bounces = 24; sc.view_settings.view_transform = 'Standard'; sc.render.film_transparent = False
+    S = 440; engine(420, S, S); cy = sc.cycles; cy.max_bounces = cy.transmission_bounces = 18; cy.transparent_max_bounces = 24; sc.view_settings.view_transform = 'Standard'; sc.render.film_transparent = False
     cam.data.type, cam.data.ortho_scale = 'ORTHO', 2.5; cam.matrix_world = Matrix.Translation((0, 0, 8))
-    sky([(0, .02), (.35, .06), (.62, .30), (1, .9)], .8)
+    sky([(0, .10), (.35, .22), (.62, .55), (1, 1.1)], .85)
     light('key', (-2.6, 2.8, 4.6), (0, 0, 0), (2.6, 1.0), 420); light('side', (3.8, -1.0, 3.0), (0, 0, 0), (.7, 3.0), 150); light('rim', (-3.6, -2.6, 2.2), (0, 0, 0), (2.6, .5), 90, (.85, .95, 1))
     fl = bpy.data.materials.new('floor'); fl.use_nodes = True; N, Lk = fl.node_tree.nodes, fl.node_tree.links; N.remove(N['Principled BSDF']); em = N.new('ShaderNodeEmission'); Lk.new(em.outputs[0], N['Material Output'].inputs[0])
     obj('floor', [(-40, -40, -1.3), (40, -40, -1.3), (40, 40, -1.3), (-40, 40, -1.3)], [(0, 1, 2, 3)], fl)
     clear = mat('clear', Base_Color=(.965, .985, 1, 1), Roughness=.02, IOR=1.31, Transmission_Weight=1.0)
     air = mat('air', Base_Color=(1, 1, 1, 1), Roughness=.0, IOR=.763, Transmission_Weight=1.0)
     veil = bpy.data.materials.new('veil'); veil.use_nodes = True; N, Lk = veil.node_tree.nodes, veil.node_tree.links; N.remove(N['Principled BSDF'])
-    tr, df, mx, no, rm = (N.new('ShaderNode' + k) for k in ('BsdfTransparent', 'BsdfDiffuse', 'MixShader', 'TexNoise', 'MapRange')); df.inputs[0].default_value = (1, 1, 1, 1)
-    no.inputs['Scale'].default_value = 5; rm.inputs['From Min'].default_value, rm.inputs['From Max'].default_value, rm.inputs['To Max'].default_value = .42, .78, .55
+    tr, df, mx, no, rm = (N.new('ShaderNode' + k) for k in ('BsdfTransparent', 'Emission', 'MixShader', 'TexNoise', 'MapRange')); df.inputs[0].default_value = (.93, .97, 1, 1); df.inputs[1].default_value = .85
+    no.inputs['Scale'].default_value = 5; rm.inputs['From Min'].default_value, rm.inputs['From Max'].default_value, rm.inputs['To Max'].default_value = .38, .74, .62
     Lk.new(no.outputs[0], rm.inputs[0]); Lk.new(rm.outputs[0], mx.inputs[0]); Lk.new(tr.outputs[0], mx.inputs[1]); Lk.new(df.outputs[0], mx.inputs[2]); Lk.new(mx.outputs[0], N['Material Output'].inputs[0])
     for c in which:
         rng = np.random.default_rng(int(c) * 7 + 3); t0 = time.time(); made = []
@@ -326,7 +326,7 @@ def ice(out, which):
         body = obj('ice', np.concatenate(V), np.concatenate(F), clear, 180)
         bpy.context.view_layer.objects.active = body; body.select_set(True); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.remove_doubles(threshold=.0015); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode='OBJECT'); body.data.shade_smooth(); made.append(body)
         V, F = [], []                                                              # cracks: thin white veils from the middle to the outside
-        for _ in range(15):
+        for _ in range(24):
             a, e = rng.uniform(0, 2 * math.pi), rng.uniform(-.5, .5); L = rng.uniform(.28, .56); d = np.array((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e) * .7)); s = np.cross(d, rng.normal(size=3)); s /= np.linalg.norm(s); w = rng.uniform(.05, .13); m = 9; o = len(V)
             for q in range(m):
                 t = q / (m - 1); mid = d * L * (.06 + t) + np.array((.03, -.02, -.05)); wd = w * math.sin(math.pi * min(1, t * .9 + .1)) * (1 + .3 * math.sin(q * 2.3 + a)); V += [mid + s * wd, mid - s * wd]
