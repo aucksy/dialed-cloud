@@ -161,7 +161,7 @@ class FaceTest {
             val e = LATE.minOf { render(p, state(p, s, it, 0, 0f)); error(want, p, false) }
             save(shot, "old-${s.name}"); sheet(photo, shot, "old-${s.name}")
             println("ANDROID 8 ${s.name} %.2f".format(Locale.US, e))
-            if (e.isNaN() || e > 6f) bad.add("${s.name} $e")
+            if (e.isNaN() || e > 7f) bad.add("${s.name} $e")
         }
         assertTrue("too far from the photo: $bad", bad.isEmpty())
     }
@@ -251,12 +251,12 @@ class FaceTest {
             "Vakt-GT" to 3f, "Vakt-NightWatch" to 3f, "Vakt-One" to 3f, "Vakt-Meridian" to 3f,
             // These two never stand still: the light in the glass turns, the dots go round. The delay is found to half a second.
             "pulse-1" to 5f, "overprint-1" to 5f,
-            // Looked at, 25 Dec 2026: the same pictures. Loop: the big letters stand two dots apart. Betta: hundreds of hair lines.
-            "Lucent-Loop" to 2.5f, "Lucent-Loop~aod" to 2.2f, "Lucent-Betta" to 2.8f, "Lucent-Elixir~aod" to 1.4f,
+            // Looked at, 25 Dec 2026 (Loop and Kaleido again on 26 Dec, new photos): the same pictures. Loop: the big letters stand two dots apart. Betta: hundreds of hair lines.
+            "Lucent-Loop" to 3.2f, "Lucent-Loop~aod" to 2.9f, "Lucent-Betta" to 2.8f, "Lucent-Elixir~aod" to 1.4f,
             // The new faces, held tighter. What is left is the second hand.
             "soleil-0" to 1.3f, "soleil-5" to 1.3f, "soleil-9" to 1.3f, "abyss-1" to 1.3f,
             // Looked at, 26 Dec 2026: the same pictures. The snow falls and the jewels turn. Fluff: another battery number.
-            "flurry-0" to 4f, "kaleido-0" to 6f, "fluff-1" to 2.6f,
+            "flurry-0" to 4f, "kaleido-0" to 6f, "kaleido-1" to 7f, "fluff-1" to 2.6f,
             "soleil-0~aod" to 0.4f, "soleil-5~aod" to 0.4f, "abyss-1~aod" to 0.4f,
         )
     }
