@@ -165,6 +165,7 @@ fun HomeScreen(
     val sale = !locks.rights.full && !wrist.status.isUnsupported
     val foot = safe.calculateBottomPadding()
     val lead = if (unfinished) 1 else 0
+    val wide = LocalWide.current
     val scope = rememberCoroutineScope()
     val hand = rememberTouch()
     val still = LocalStill.current
@@ -189,18 +190,19 @@ fun HomeScreen(
         if (LocalWide.current) Row(Modifier.padding(start = left, end = right), verticalAlignment = Alignment.CenterVertically) { rail(Modifier.weight(1f)); top(Modifier.width(280.dp)) }
         else { top(Modifier.padding(start = left, end = right)); rail(Modifier.padding(start = left, end = right)) }
         Box(Modifier.weight(1f)) {
-            LazyColumn(Modifier.fillMaxSize().clicks(), list, contentPadding = PaddingValues(top = 6.dp, bottom = foot + if (sale) 104.dp else 28.dp)) {
+            LazyColumn(Modifier.fillMaxSize().clicks(), list, contentPadding = PaddingValues(top = 6.dp, bottom = foot + if (sale && !wide) 104.dp else 28.dp)) {
                 if (unfinished) item("setup") { Unfinished(wrist, since, onSetup, Modifier.padding(start = start - 8.dp, end = end - 8.dp, top = 8.dp, bottom = 8.dp)) }
                 items(groups, key = { it.id }) { Tray(it, looks, wrist, locks, lean, start, end, spots, if (it.id == LOVED) onHeartFace else onFace, onGroup, hearts, loved) }
                 if (locks.rights.full) item("all") { AllYours(Modifier.padding(start = start - 8.dp, end = end - 8.dp, top = 20.dp)) }
             }
             // What scrolls goes softly under the names of the groups.
             Box(Modifier.fillMaxWidth().height(16.dp).drawBehind { drawRect(Brush.verticalGradient(listOf(Room.Black, Color.Transparent))) })
+            // On a page that lies on its side the bar stands in the corner that is empty, not over the name of the watch.
             val slide = if (still) tween<IntOffset>(0) else tween(520, 300, Motion.Out)
-            androidx.compose.animation.AnimatedVisibility(rememberShown(sale), Modifier.align(Alignment.BottomCenter), slideInVertically(slide) { it }, slideOutVertically(tween(320)) { it }) {
+            androidx.compose.animation.AnimatedVisibility(rememberShown(sale), Modifier.align(if (wide) Alignment.BottomStart else Alignment.BottomCenter), slideInVertically(slide) { it }, slideOutVertically(tween(320)) { it }) {
                 Everything(
                     locks, onEverything,
-                    Modifier.fillMaxWidth().drawBehind { drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.38f to Room.Black.copy(alpha = 0.88f), 0.7f to Room.Black)) }
+                    (if (wide) Modifier.width(360.dp + left + right) else Modifier.fillMaxWidth()).drawBehind { if (!wide) drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.38f to Room.Black.copy(alpha = 0.88f), 0.7f to Room.Black)) }
                         .padding(start = 14.dp + left, end = 14.dp + right, top = 22.dp, bottom = foot + 12.dp),
                 )
             }

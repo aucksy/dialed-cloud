@@ -123,10 +123,10 @@ fun ShopScreen(
                     Text("You pay one time. It stays yours.", style = Voice.Say, color = Room.Soft)
                     Column(Modifier.widthIn(max = 460.dp).padding(top = 6.dp).selectableGroup(), Arrangement.spacedBy(10.dp)) {
                         wish.group?.let { g ->
-                            Offer("${g.name}: ${g.paid.size} faces", g.paid.joinToString(", ") { it.name }.replaceLastComma(), locks.counter[g.id], picked == g.id) { if (picked != g.id) hand.step(); picked = g.id }
+                            Offer(g.name, "${g.paid.size} faces: " + g.paid.joinToString(", ") { it.name }.replaceLastComma(), locks.counter[g.id], picked == g.id) { if (picked != g.id) hand.step(); picked = g.id }
                         }
                         if (!locks.rights.everything)
-                            Offer("Everything: ${FaceCatalog.faces.size} faces", allYouGet(locks.counter.worth), locks.counter[ALL], picked == ALL) { if (picked != ALL) hand.step(); picked = ALL }
+                            Offer("Everything", allYouGet(locks.counter.worth), locks.counter[ALL], picked == ALL) { if (picked != ALL) hand.step(); picked = ALL }
                     }
                     News(wrist, locks.counter, payment, picked, onGift != null)
                     WhatYouGet(picked, Modifier.padding(top = 10.dp))
@@ -264,7 +264,7 @@ private fun Pay(counter: Counter, payment: Payment, picked: String, old: Boolean
 }
 
 /** What comes with everything, and how good a bargain it is. */
-private fun allYouGet(worth: Int?) = "All ${FaceCatalog.groups.size} groups, and each new group." + (worth?.let { " For about the price of $it." } ?: "")
+private fun allYouGet(worth: Int?) = "${FaceCatalog.faces.size} faces: all ${FaceCatalog.groups.size} groups, and each new group." + (worth?.let { " For about the price of $it." } ?: "")
 
 /** "Abyss, GT, Tourbillon" to "Abyss, GT and Tourbillon" */
 private fun String.replaceLastComma() = lastIndexOf(", ").let { if (it < 0) this else replaceRange(it, it + 2, " and ") }

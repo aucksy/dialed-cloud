@@ -442,7 +442,7 @@ class ScreensTest {
         assertEquals("lucent_gt", wished?.id)
         rule.runOnIdle { page = 1 }
         rule.onNodeWithText("Buy for $2.49").performClick()
-        rule.onNodeWithText("Everything: 80 faces").performClick()
+        rule.onNodeWithText("Everything").performClick()
         rule.onNodeWithText("Buy for $9.99").performClick()
         assertEquals(listOf("group_classics", ALL), bought)
     }
