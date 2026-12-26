@@ -100,6 +100,14 @@ if adb shell cmd vibrator_manager list 2> /dev/null | tr -d '\r' | grep -qE '^[0
   n=$(grep -c "$P" shots/vibrations.txt); echo "vibrations that the phone remembers from us: $n" | tee -a shots/numbers.txt
   [ "$n" -gt 0 ] || { echo '::error::the phone never vibrated for us'; fail=1; }
 else echo 'this phone has no motor' | tee -a shots/numbers.txt; fi
+# At a new minute the numbers of Paper fold flat. On Android 8 that once asked for a giant picture, and the app stopped (27 Dec 2026).
+if [ -n "${SHORT:-}" ]; then
+  for i in $(seq 24); do see 'Paper, .*' 1 > /dev/null && break; drag 50 78 50 32 600; sleep 1; done
+  drag 50 70 50 52 700; sleep 1  # out from under the bar at the foot of the page
+  must tap 'Paper, .*'; must see 'Paper'; must see 'Face [0-9]+ of 80, .*'; there=$W
+  for i in 1 2 3; do s=$(adb shell date +%S | tr -dc 0-9); sleep $((65 - 10#$s)); done
+  must see "$there"; shot p16_paper; must tap 'Back'; must see 'Connect your watch'
+fi
 must top; must first
 # A locked face opens the shop. There is no Google Play on this emulator, so the shop must say so, and the way back must work.
 must tap 'Abyss, .*'; must see 'Face 2 of 80, .*'; there=$W; shot p16_locked
@@ -137,6 +145,6 @@ adb logcat -d > shots/phone.log
 adb shell am start -W -n com.android.settings/.Settings > /dev/null; sleep 6; fresh x com.android.settings
 for i in 1 2 3; do drag 50 80 50 40 700; drag 50 45 50 80 700; done; smooth "(Android Settings)" com.android.settings; shot p30_settings
 grep -E ' I Dialed *: ' shots/phone.log | sed 's/.*Dialed *: //' | tee -a shots/numbers.txt
-if grep -A25 -E 'FATAL EXCEPTION|ANR in com.dialed' shots/phone.log | cut -c1-260 | head -60 | grep .; then echo '::error::the phone app fell over'; fail=1; fi
+if grep -A25 -E "FATAL EXCEPTION|ANR in com.dialed|>>> $P <<<" shots/phone.log | cut -c1-260 | head -60 | grep .; then echo '::error::the phone app fell over'; fail=1; fi
 { echo '```'; cat shots/numbers.txt; echo '```'; } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
 exit $fail

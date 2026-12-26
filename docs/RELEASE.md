@@ -1,4 +1,4 @@
-# Dialed 1.7.2
+# Dialed 1.7.3
 
 - **Hearts.** Tap the heart on a face that you love. All faces with a heart stand together in a new first row: "Favourites". The hearts stay on the phone.
 - **You feel it.** Small clicks run under your finger while a page scrolls, each watch that passes ticks and comes to rest with a click, a heart beats, and a face that lands on your wrist lands in your hand too. "Small vibrations" on the page "More" turns them off.
@@ -7,6 +7,7 @@
 - **Clear prices.** On a locked face the button says how many faces the price buys: "7 faces for $2.49. This one and 6 more".
 - **Everything means everything.** One price opens all 80 faces and each new group that we add.
 - **Long numbers fit.** In 24 faces "100%" and "12.4K" were cut at the edge. Now they have room.
+- **Android 8.** The app no longer stops there when the paper numbers of the face "Paper" fold at a new minute.
 
 # Dialed 1.7.1
 

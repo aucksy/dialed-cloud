@@ -17,8 +17,8 @@ android {
         applicationId = "com.dialedfaces.app"
         minSdk = 33          // WFP itself needs API 36; gated at runtime via isSupported().
         targetSdk = 36
-        versionCode = 1721 // the phone app has 1720
-        versionName = "1.7.2"
+        versionCode = 1731 // the phone app has 1730
+        versionName = "1.7.3"
         vectorDrawables { useSupportLibrary = true }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
