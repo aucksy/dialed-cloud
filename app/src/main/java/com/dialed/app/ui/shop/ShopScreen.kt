@@ -72,7 +72,7 @@ import com.dialed.app.catalog.Face
 import com.dialed.app.catalog.FaceCatalog
 import com.dialed.app.model.WatchConnection
 import com.dialed.app.shop.Counter
-import com.dialed.app.shop.FIRST_80
+import com.dialed.app.shop.ALL
 import com.dialed.app.shop.Payment
 import com.dialed.app.ui.live.Lean
 import com.dialed.app.ui.live.LocalShelf
@@ -102,7 +102,7 @@ fun ShopScreen(
     val face: Face = wish.face ?: wish.group?.paid?.first() ?: FaceCatalog.groups[0].paid.first()
     val look = looks[face.id].orEmpty()
     val light by lightOf(face, look)
-    var picked by rememberSaveable(wish.group?.id) { mutableStateOf(wish.group?.id ?: FIRST_80) }
+    var picked by rememberSaveable(wish.group?.id) { mutableStateOf(wish.group?.id ?: ALL) }
     val done = payment as? Payment.Done
     val hand = rememberTouch()
     LaunchedEffect(payment is Payment.Failed) { if (payment is Payment.Failed) hand.no() }
@@ -116,17 +116,16 @@ fun ShopScreen(
                     Arrangement.spacedBy(10.dp, if (LocalWide.current) Alignment.CenterVertically else Alignment.Top), Alignment.CenterHorizontally,
                 ) {
                     Text(
-                        if (wish.face != null) "Wear ${wish.face.name}" else wish.group?.name ?: "All ${FaceCatalog.firstFaces.size} faces",
+                        if (wish.face != null) "Wear ${wish.face.name}" else wish.group?.name ?: "Everything",
                         Modifier.semantics { heading() }, style = Voice.Head, color = Room.Ink, textAlign = TextAlign.Center,
                     )
                     Text("You pay one time. It stays yours.", style = Voice.Say, color = Room.Soft)
                     Column(Modifier.widthIn(max = 460.dp).padding(top = 6.dp).selectableGroup(), Arrangement.spacedBy(10.dp)) {
                         wish.group?.let { g ->
-                            Offer(g.name, g.paid.joinToString(", ") { it.name }.replaceLastComma(), locks.counter[g.id], picked == g.id) { if (picked != g.id) hand.step(); picked = g.id }
+                            Offer("${g.name}: ${g.paid.size} faces", g.paid.joinToString(", ") { it.name }.replaceLastComma(), locks.counter[g.id], picked == g.id) { if (picked != g.id) hand.step(); picked = g.id }
                         }
-                        // Only when it holds what the person came for, and is not theirs yet.
-                        if (wish.group.let { it == null || it in FaceCatalog.first } && !locks.rights.first80)
-                            Offer("All ${FaceCatalog.firstFaces.size} faces", "The ${FaceCatalog.first.size} groups of today. Groups that come later are not part of it.", locks.counter[FIRST_80], picked == FIRST_80) { if (picked != FIRST_80) hand.step(); picked = FIRST_80 }
+                        if (!locks.rights.everything)
+                            Offer("Everything: ${FaceCatalog.faces.size} faces", allYouGet(locks.counter.worth), locks.counter[ALL], picked == ALL) { if (picked != ALL) hand.step(); picked = ALL }
                     }
                     News(wrist, locks.counter, payment, picked, onGift != null)
                     WhatYouGet(picked, Modifier.padding(top = 10.dp))
@@ -159,7 +158,7 @@ private fun Thanks(product: String, onClose: () -> Unit, modifier: Modifier) {
         modifier.verticalScroll(rememberScrollState()).padding(vertical = 20.dp).semantics { liveRegion = LiveRegionMode.Polite },
         Arrangement.spacedBy(10.dp, if (LocalWide.current) Alignment.CenterVertically else Alignment.Top), Alignment.CenterHorizontally,
     ) {
-        Text(if (group != null) "${group.name}: yours" else "All ${FaceCatalog.firstFaces.size} faces are yours", Modifier.semantics { heading() }, style = Voice.Head, color = Room.Ink, textAlign = TextAlign.Center)
+        Text(if (group != null) "${group.name}: yours" else "Everything is yours", Modifier.semantics { heading() }, style = Voice.Head, color = Room.Ink, textAlign = TextAlign.Center)
         Text("Thank you. Choose a face and put it on your watch.", Modifier.widthIn(max = 340.dp), style = Voice.Say, color = Room.Soft)
         WhatYouGet(product, Modifier.padding(top = 14.dp), opens = true)
     }
@@ -173,7 +172,7 @@ private fun Thanks(product: String, onClose: () -> Unit, modifier: Modifier) {
 @Composable
 private fun WhatYouGet(product: String, modifier: Modifier = Modifier, opens: Boolean = false) {
     val group = FaceCatalog.groups.firstOrNull { it.id == product }
-    val (faces, side, gap) = if (group != null) Triple(group.paid, 72.dp, 12.dp) else Triple(FaceCatalog.firstFaces, 36.dp, 7.dp)
+    val (faces, side, gap) = if (group != null) Triple(group.paid, 72.dp, 12.dp) else Triple(FaceCatalog.faces, 36.dp, 7.dp)
     val hand = rememberTouch()
     val open = remember { Animatable(0f) } // how many are open
     if (opens && !LocalStill.current) LaunchedEffect(product) {
@@ -262,6 +261,9 @@ private fun Pay(counter: Counter, payment: Payment, picked: String, old: Boolean
         if (gift != null && price != null) BigButton("Test version: all for free", gift, tone = Tone.QUIET)
     }
 }
+
+/** What comes with everything, and how good a bargain it is. */
+private fun allYouGet(worth: Int?) = "All ${FaceCatalog.groups.size} groups, and each new group that we add." + (worth?.let { " For about the price of $it groups." } ?: "")
 
 /** "Abyss, GT, Tourbillon" to "Abyss, GT and Tourbillon" */
 private fun String.replaceLastComma() = lastIndexOf(", ").let { if (it < 0) this else replaceRange(it, it + 2, " and ") }

@@ -20,7 +20,7 @@ data class TestMode(val on: Boolean = false, val free: Boolean = false, val exam
         private const val SALT = "dialed-test-1"
         private const val PRINT = "a14506f7d3399269a1d99c0e0483928892e47b3515ae200f25854f16de1c1ea0"
 
-        val EXAMPLES = Counter(Counter.State.OPEN, GOODS.associateWith { if (it == FIRST_80) "$9.99" else "$2.49" })
+        val EXAMPLES = Counter(Counter.State.OPEN, GOODS.associateWith { if (it == ALL) "$9.99" else "$2.49" }, sums = GOODS.associateWith { if (it == ALL) 9_990_000L else 2_490_000L })
 
         /** Slow on purpose. Not for the main thread. Capitals, spaces and lines in the code do not matter. */
         fun opens(typed: String): Boolean = HERE && print(typed) == PRINT

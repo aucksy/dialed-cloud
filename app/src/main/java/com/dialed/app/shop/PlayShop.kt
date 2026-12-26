@@ -161,7 +161,7 @@ class PlayShop(
         said?.let { Log.w(TAG, it) }
         if (prices.isEmpty()) { _counter.value = _counter.value.shut(Counter.State.EMPTY, said); return }
         goods = found.associateBy { it.productId }
-        _counter.value = Counter(Counter.State.OPEN, prices, said)
+        _counter.value = Counter(Counter.State.OPEN, prices, said, found.mapNotNull { d -> offerOf(d)?.let { d.productId to it.priceAmountMicros } }.toMap())
     }
 
     /** Old prices are better than none: the payment sheet shows the true one before anybody pays. */

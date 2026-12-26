@@ -81,6 +81,8 @@ import com.dialed.app.ui.parts.marks
 import com.dialed.app.ui.parts.rememberTouch
 import com.dialed.app.ui.parts.wave
 import com.dialed.app.ui.parts.BigButton
+import com.dialed.app.ui.parts.HeartButton
+import com.dialed.app.ui.parts.Hearts
 import com.dialed.app.ui.parts.Icons
 import com.dialed.app.ui.parts.LiveWatch
 import com.dialed.app.ui.parts.Prints
@@ -117,6 +119,7 @@ fun StageScreen(
     onBack: () -> Unit,
     onMore: () -> Unit,
     onSetup: () -> Unit,
+    hearts: Hearts = Hearts(),
 ) {
     val here = faces[pager.currentPage]
     // The light of the room lies between the two faces that share the stage.
@@ -145,7 +148,10 @@ fun StageScreen(
         val roomy = maxHeight > 400.dp
         if (maxWidth > maxHeight) {
             Row(Modifier.fillMaxSize()) {
-                Pages(faces, pager, looks, lean, onStudio, wind, wave, { light }, Modifier.weight(1f).fillMaxHeight().softSides())
+                Box(Modifier.weight(1f).fillMaxHeight()) {
+                    Pages(faces, pager, looks, lean, onStudio, wind, wave, { light }, Modifier.fillMaxSize().softSides())
+                    HeartButton(here, hearts, Modifier.align(Alignment.TopEnd).padding(top = 8.dp))
+                }
                 Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Top(wrist, onBack, onMore, onSetup)
                     Spacer(Modifier.weight(1f))
@@ -158,7 +164,10 @@ fun StageScreen(
         } else {
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Top(wrist, onBack, onMore, onSetup)
-                Pages(faces, pager, looks, lean, onStudio, wind, wave, { light }, Modifier.weight(1f).fillMaxWidth())
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    Pages(faces, pager, looks, lean, onStudio, wind, wave, { light }, Modifier.fillMaxSize())
+                    HeartButton(here, hearts, Modifier.align(Alignment.TopEnd).padding(end = 12.dp))
+                }
                 Marks(faces, pager, wrist.ever, if (tight) 24.dp else 42.dp)
                 Box(Modifier.comes(0)) { Words(here, pager, line = !tight) }
                 Spacer(Modifier.height(if (tight) 4.dp else 14.dp))
@@ -345,7 +354,10 @@ fun WearButton(face: Face, look: Map<String, String>, wrist: Wrist, locks: Locks
         // The app may hold a newer drawing of the same look than the watch does, so it can always go again.
         same && !locks.on(face) -> BigButton("On your wrist. Send again", onWear, modifier, Tone.QUIET, Icons.Check)
         same -> BigButton("On your wrist", {}, modifier, Tone.QUIET, Icons.Check, enabled = false)
-        locks.on(face) -> BigButton(locks.price(face)?.let { "Unlock for $it" } ?: "Unlock this face", onWear, modifier, icon = Icons.Lock)
+        // The price is that of the group. The button says so, or people think that one face costs this much.
+        locks.on(face) -> FaceCatalog.groupOf(face).paid.size.let { n ->
+            BigButton(locks.price(face)?.let { "$n faces for $it" } ?: "Unlock $n faces", onWear, modifier, icon = Icons.Lock, under = "This one and ${n - 1} more")
+        }
         worn?.faceId == face.id -> BigButton("Put this look on my watch", onWear, modifier)
         else -> BigButton("Put it on my watch", onWear, modifier)
     }

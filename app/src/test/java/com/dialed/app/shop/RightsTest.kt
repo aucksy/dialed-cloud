@@ -32,15 +32,28 @@ class RightsTest {
 
     @Test fun `the code of the testers opens everything`() = assertTrue(Rights(setOf(EVERYTHING)).let { r -> r.everything && FaceCatalog.faces.all { r.has(it) } && groups.all { r.has(it) } })
 
-    /** What people paid for: the ten groups of 1.7.1, for ever, and no group that comes later. */
-    @Test fun `all 80 faces opens the first ten groups and no later one`() {
-        val r = Rights(setOf(FIRST_80))
-        assertEquals(10, FaceCatalog.first.size); assertEquals(80, FaceCatalog.firstFaces.size)
-        assertTrue(r.first80 && FaceCatalog.firstFaces.all { r.has(it) }); assertFalse(r.everything)
+    /** The promise of the shop: each face of today, and each group that comes later. */
+    @Test fun `everything opens all faces and each later group`() {
         val later = groups[0].copy(id = "group_later")
-        assertFalse(r.has(later)); assertTrue(Rights(setOf(EVERYTHING)).has(later)); assertTrue(Rights(setOf(FIRST_80, "group_later")).has(later))
-        assertTrue(Rights(FaceCatalog.first.map { it.id }.toSet()).first80); assertTrue(Rights(setOf(EVERYTHING)).first80)
-        assertFalse(Rights(FaceCatalog.first.drop(1).map { it.id }.toSet()).first80)
+        for (id in listOf(ALL, EVERYTHING)) {
+            val r = Rights(setOf(id))
+            assertTrue(id, r.everything && r.full && FaceCatalog.faces.all { r.has(it) } && groups.all { r.has(it) } && r.has(later))
+        }
+        val each = Rights(groups.map { it.id }.toSet()) // bought one by one: nothing is left today, but a later group is not theirs
+        assertTrue(each.full); assertFalse(each.everything); assertFalse(each.has(later))
+        assertFalse(Rights(groups.drop(1).map { it.id }.toSet()).full)
+        assertEquals(10, groups.size); assertEquals(80, FaceCatalog.faces.size)
+    }
+
+    private fun worth(group: Double, all: Double) =
+        Counter(sums = GOODS.associateWith { ((if (it == ALL) all else group) * 1_000_000).toLong() }).worth
+
+    /** "For about the price of 4 groups": the words follow the prices of Google in each country, and never promise too much. */
+    @Test fun `what everything is worth is counted from the real prices`() {
+        assertEquals(4, worth(79.0, 299.0)); assertEquals(4, worth(2.49, 9.99)); assertEquals(5, worth(2.49, 10.49)); assertEquals(4, worth(100.0, 400.0))
+        assertEquals(null, worth(2.49, 24.90)); assertEquals(null, worth(2.49, 20.0)) // no bargain: no such words
+        assertEquals(null, Counter().worth); assertEquals(null, Counter(sums = mapOf(ALL to 9_990_000L)).worth)
+        assertEquals(4, TestMode.EXAMPLES.worth)
     }
 
     @Test fun `an id we do not know opens nothing`() = assertEquals(groups.size, FaceCatalog.faces.count { Rights(setOf("group_old", "")).has(it) })
@@ -66,7 +79,7 @@ class RightsTest {
     @Test fun `a counter without one price is not full, so the shop asks Google again`() {
         val all = GOODS.associateWith { "₹79" }
         assertTrue(Counter(Counter.State.OPEN, all).full)
-        assertFalse(Counter(Counter.State.OPEN, all - FIRST_80).full); assertFalse(Counter(Counter.State.CLOSED).full); assertFalse(Counter().full)
+        assertFalse(Counter(Counter.State.OPEN, all - ALL).full); assertFalse(Counter(Counter.State.CLOSED).full); assertFalse(Counter().full)
     }
 
     /** These ids stand in Play Console and on people's receipts. They can never change. */

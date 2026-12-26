@@ -109,11 +109,6 @@ object FaceCatalog {
 
     val faces: List<Face> = groups.flatMap { it.faces }
 
-    /** The ten groups that "All 80 faces" opens. People have paid for this list: never take one away. A group that comes later is not in it. */
-    private val FIRST = setOf("group_classics", "group_wrist", "group_orb", "group_dark", "group_glance", "group_flowers", "group_worlds", "group_machines", "group_sport", "group_art")
-    val first: List<Group> = groups.filter { it.id in FIRST }
-    val firstFaces: List<Face> = first.flatMap { it.faces }
-
     fun groupOf(face: Face): Group = groups.first { g -> g.faces.any { it.id == face.id } }
 
     private fun group(id: String, name: String, line: String, vararg faces: Face) =

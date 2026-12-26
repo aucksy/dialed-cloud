@@ -101,7 +101,7 @@ must tap 'Unlock .*'; must see 'Wear Abyss'; must see 'The prices did not come.*
 if grep -q 'HERE = true' app/src/main/java/com/dialed/app/shop/TestMode.kt; then
   # A test version opens all faces for free, also when Google Play says no. (In 1.3.0 the owner stood before "Try again" here.)
   must see 'Unlock all for free'; must tap 'Ask for the price again'; must see 'The prices did not come.*' 25
-  must tap 'Unlock all for free'; must see 'All 80 faces are yours' 10; shot p17_unlocked
+  must tap 'Unlock all for free'; must see 'Everything is yours' 10; shot p17_unlocked
   must tap 'Choose a face'; must see "$there"; must see 'Put it on my watch'; shot p17_open
 else must tap 'Close'; must see "$there"; fi
 must go_to 1; there=$W
@@ -121,9 +121,11 @@ adb shell input keyevent BACK; must see 'Letters and licences.*'; shot p22_after
 adb shell input keyevent BACK; must see "$there"
 adb shell settings put system user_rotation 1; sleep 4; shot p23_sideways
 adb shell settings put system user_rotation 0; sleep 3; must see "$there"; shot p24_upright
+# A heart: it stays when the app starts again, and its face then lies in the row of favourites.
+must tap 'Heart for Soleil'; sleep 1; shot p24_heart
 adb shell dumpsys meminfo $P | grep -E 'TOTAL PSS|Native Heap|Graphics:|Java Heap:' | tr -s ' ' | tee -a shots/numbers.txt
 adb shell am force-stop $P; sleep 1
-adb shell am start -W -n $P/com.dialed.app.MainActivity | grep -E 'TotalTime' | tee -a shots/numbers.txt; must see 'The Classics'; shot p25_again
+adb shell am start -W -n $P/com.dialed.app.MainActivity | grep -E 'TotalTime' | tee -a shots/numbers.txt; must see 'The Classics'; must see 'Favourites'; must top; sleep 2; shot p25_again
 adb logcat -d > shots/phone.log
 # Android's own Settings, as a measure: this is how slow a plain list is on this computer.
 adb shell am start -W -n com.android.settings/.Settings > /dev/null; sleep 6; fresh x com.android.settings

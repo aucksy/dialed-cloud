@@ -52,6 +52,8 @@ import com.dialed.app.ui.parts.Flight
 import com.dialed.app.ui.parts.LocalFlight
 import com.dialed.app.ui.home.HomeScreen
 import com.dialed.app.ui.home.WallScreen
+import com.dialed.app.ui.home.traysOf
+import com.dialed.app.ui.parts.Hearts
 import com.dialed.app.ui.parts.Motion
 import com.dialed.app.ui.parts.onlyRealTaps
 import com.dialed.app.ui.setup.SetupScreen
@@ -105,6 +107,9 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
         else -> false
     }
 
+    val given by model.hearts.collectAsStateWithLifecycle()
+    val hearts = remember(given) { Hearts(given, model::heart) }
+
     var place by rememberSaveable { mutableStateOf(begin) }
     val pager = rememberPagerState(faces.indexOfFirst { it.id == lastId }.coerceAtLeast(0)) { faces.size }
     val face = faces[pager.currentPage]
@@ -125,12 +130,14 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
     // Which watch each tray of the first page shows, and whether the stage was opened from the wall.
     val spots = remember { HashMap<String, Int>() }
     var fromWall by rememberSaveable { mutableStateOf(false) }
+    var fromHearts by rememberSaveable { mutableStateOf(false) }
     // The first page turns to the face they come back from, so that the watch can fly home.
     val turnHome = { f: Face ->
-        val g = FaceCatalog.groupOf(f)
+        val trays = traysOf(hearts)
+        val g = trays[0].takeIf { fromHearts && f in it.faces } ?: FaceCatalog.groupOf(f)
         spots[g.id] = g.faces.indexOf(f)
         val seen = list.layoutInfo.run { visibleItemsInfo.any { it.key == g.id && it.offset >= viewportStartOffset && it.offset + it.size <= viewportEndOffset } }
-        if (!seen) list.requestScrollToItem(FaceCatalog.groups.indexOf(g) + if (unfinished) 1 else 0)
+        if (!seen) list.requestScrollToItem(trays.indexOf(g) + if (unfinished) 1 else 0)
     }
     val back = {
         if (place == Place.SETUP) { guide = false; model.welcomed() }
@@ -142,7 +149,7 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
         }
     }
     BackHandler(place != Place.HOME && place != Place.WELCOME) { back() }
-    val open = { f: Face, wall: Boolean -> pager.requestScrollToPage(faces.indexOf(f)); fromWall = wall; place = Place.STAGE }
+    val open = { f: Face, wall: Boolean -> pager.requestScrollToPage(faces.indexOf(f)); fromWall = wall; fromHearts = false; place = Place.STAGE }
 
     val wear = { f: Face ->
         when {
@@ -158,7 +165,7 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
         val f = wish?.face
         val done = payment as? Payment.Done ?: return@LaunchedEffect
         if (f != null && rights?.has(f) == true && status.connection == WatchConnection.CONNECTED) {
-            won = FaceCatalog.groups.firstOrNull { it.id == done.product }?.let { "${it.name}: yours now" } ?: "All ${FaceCatalog.firstFaces.size} faces are yours now"
+            won = FaceCatalog.groups.firstOrNull { it.id == done.product }?.let { "${it.name}: yours now" } ?: "Everything is yours now"
             model.closeShop(); wear(f)
         }
     }
@@ -183,6 +190,7 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
                         onBack = back,
                         onMore = { visit(Place.MORE) },
                         onSetup = { visit(Place.SETUP) },
+                        hearts = hearts,
                     )
                     Place.HOME -> HomeScreen(
                         looks, wrist, locks, lean, list = list,
@@ -191,7 +199,7 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
                         onEverything = { model.openShop(Wish(null)) },
                         onMore = { visit(Place.MORE) },
                         onSetup = { visit(Place.SETUP) }, unfinished = unfinished, since = since,
-                        spots = spots, onWall = { place = Place.WALL },
+                        spots = spots, onWall = { place = Place.WALL }, hearts = hearts, onHeartFace = { open(it, false); fromHearts = true },
                     )
                     // It opens on the face they looked at last, and rests on the one they come back from.
                     Place.WALL -> WallScreen(

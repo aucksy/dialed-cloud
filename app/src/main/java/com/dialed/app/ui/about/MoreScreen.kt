@@ -97,10 +97,11 @@ fun MoreScreen(
             }, onSetup)
             if (wornName != null && wornName != HOME) Line(if (removing) "Taking $wornName off" else "Take $wornName off my watch", problem ?: "$HOME comes back in its place.", if (removing) null else onRemove, bad = problem != null)
             if (opened) Line("All faces are open with a code", "This is for people who test Dialed. Tap to end it.", { typing = false; onEnd() })
-            else if (rights.first80) Line("All ${FaceCatalog.firstFaces.size} faces are yours", "Thank you.", null)
-            else Line("Unlock all ${FaceCatalog.firstFaces.size} faces", "The ${FaceCatalog.first.size} groups of today. You pay one time.", onShop)
+            else if (rights.everything) Line("Everything is yours", "All ${FaceCatalog.faces.size} faces, and each new group. Thank you.", null)
+            else if (rights.full) Line("All ${FaceCatalog.faces.size} faces are yours", "Thank you.", null)
+            else Line("Unlock everything", "All ${FaceCatalog.faces.size} faces, and each new group. You pay one time.", onShop)
             Line("Get back what I bought", restored ?: "For a new phone, with the same Google account.", onRestore)
-            if (!rights.everything) {
+            if (!rights.full) {
                 Line("I have a code", "For people who test Dialed. It opens all faces.", { typing = !typing })
                 if (typing) Code("Code", onEnter)
             }

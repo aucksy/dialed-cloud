@@ -14,7 +14,7 @@ import com.dialed.app.model.WatchConnection
 import com.dialed.app.model.WatchStatus
 import com.dialed.app.shop.Counter
 import com.dialed.app.shop.EVERYTHING
-import com.dialed.app.shop.FIRST_80
+import com.dialed.app.shop.ALL
 import com.dialed.app.shop.Payment
 import com.dialed.app.shop.PlayShop
 import com.dialed.app.shop.Rights
@@ -135,7 +135,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Test versions only: all faces open, as after a purchase, whatever Google says about its prices. */
     fun gift() {
         if (!TestMode.HERE) return
-        viewModelScope.launch { settings.setTest(TestMode(on = true, free = true, examples = true)); practice.value = Payment.Done(FIRST_80) }
+        viewModelScope.launch { settings.setTest(TestMode(on = true, free = true, examples = true)); practice.value = Payment.Done(ALL) }
     }
 
     /** "Get back what I bought": the words to show, or null while Google is asked. */
@@ -150,7 +150,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             _restored.value = when {
                 !answered -> "Google Play did not answer. Check your connection and try again."
                 owned.isEmpty() -> "This Google account has not bought anything in Dialed yet."
-                else -> (listOfNotNull("All ${FaceCatalog.firstFaces.size} faces".takeIf { FIRST_80 in owned }) + FaceCatalog.groups.filter { it.id in owned }.map { it.name }).joinToString(" and ").let { "$it: yours again." }
+                else -> (listOfNotNull("Everything".takeIf { ALL in owned }) + FaceCatalog.groups.filter { it.id in owned }.map { it.name }).joinToString(" and ").let { "$it: yours again." }
             }
         }
     }
@@ -196,6 +196,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** The faces that were on the wrist at some time. */
     val ever: StateFlow<Set<String>> = settings.worn.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
+    /** The faces with a heart, the newest first. */
+    val hearts: StateFlow<List<String>> = settings.hearts.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    fun heart(face: Face) { viewModelScope.launch { settings.heart(face.id) } }
 
     override fun onCleared() = shop.close()
 

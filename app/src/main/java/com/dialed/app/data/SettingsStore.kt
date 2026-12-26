@@ -29,6 +29,7 @@ class SettingsStore(private val context: Context) {
     private val codeKey = booleanPreferencesKey("tester_code")
     private val ownedKey = stringSetPreferencesKey("owned")
     private val wornKey = stringSetPreferencesKey("worn")
+    private val heartsKey = stringPreferencesKey("hearts")
 
     private val data: Flow<Preferences> = context.settingsDataStore.data.catch { if (it is IOException) emit(emptyPreferences()) else throw it }
 
@@ -73,6 +74,15 @@ class SettingsStore(private val context: Context) {
     val worn: Flow<Set<String>> = data.map { it[wornKey] ?: emptySet() }
 
     suspend fun addWorn(id: String) = edit { d -> d[wornKey] = (d[wornKey] ?: emptySet()) + id }
+
+    /** The ids of the faces with a heart, the newest first. They never leave the phone. */
+    val hearts: Flow<List<String>> = data.map { it[heartsKey].orEmpty().split(' ').filter(String::isNotEmpty) }
+
+    /** Gives a heart, or takes it back. */
+    suspend fun heart(id: String) = edit { d ->
+        val now = d[heartsKey].orEmpty().split(' ').filter(String::isNotEmpty)
+        d[heartsKey] = (if (id in now) now - id else listOf(id) + now).joinToString(" ")
+    }
 
     private companion object { const val LOOK = "look:" }
 }

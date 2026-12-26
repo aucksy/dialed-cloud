@@ -23,8 +23,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -40,9 +44,9 @@ import com.dialed.app.catalog.Face
 import com.dialed.app.catalog.FaceCatalog
 import com.dialed.app.model.WatchConnection
 import com.dialed.app.model.WatchStatus
+import com.dialed.app.shop.ALL
 import com.dialed.app.shop.Counter
 import com.dialed.app.shop.EVERYTHING
-import com.dialed.app.shop.FIRST_80
 import com.dialed.app.shop.Payment
 import com.dialed.app.shop.Rights
 import com.dialed.app.shop.TestMode
@@ -78,6 +82,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import com.dialed.app.ui.live.LiveFace
 import com.dialed.app.shop.GOODS
+import com.dialed.app.ui.parts.Hearts
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -101,7 +106,9 @@ class ScreensTest {
 
     private val groups = FaceCatalog.groups
     private val prices = TestMode.EXAMPLES
-    private val rupees = Counter(Counter.State.OPEN, GOODS.associateWith { if (it == FIRST_80) "₹1,349.00" else "₹1,149.00" })
+    private val rupees = Counter(Counter.State.OPEN, GOODS.associateWith { if (it == ALL) "₹1,349.00" else "₹1,149.00" })
+    private val india = Counter(Counter.State.OPEN, GOODS.associateWith { if (it == ALL) "₹299.00" else "₹79.00" }, sums = GOODS.associateWith { if (it == ALL) 299_000_000L else 79_000_000L })
+    private val given = Hearts(listOf("lucent_gt", "lucent_abyss", "lucent_zip", "lucent_swirl", "lucent_garden"))
     private val shut = Locks(Rights(), prices)
     private val all = Locks(Rights(setOf(EVERYTHING)), prices)
     private fun the(key: String) = faces.first { it.id == "lucent_$key" }
@@ -152,15 +159,20 @@ class ScreensTest {
 
     @Test fun stage() = shots(faces.map { "stage-${it.id.substringAfter('_')}" }) { Stage(it) }
     @Test fun studio() = shots(listOf("soleil", "overprint", "gt", "pulse", "garden", "theatre", "cablecar", "zip", "swirl").map { "studio-$it" }) { Studio(listOf("soleil", "overprint", "gt", "pulse", "garden", "theatre", "cablecar", "zip", "swirl")[it], if (it == 1) shut else all) }
-    @Test fun locked() = shots(listOf("stage-locked", "stage-free", "stage-locked-noprice")) { Stage(if (it == 1) faces.indexOf(the("horizon")) else 2, locks = if (it == 2) Locks() else shut) }
+    @Test fun locked() = shots(listOf("stage-locked", "stage-free", "stage-locked-noprice", "stage-heart-india")) {
+        if (it == 3) StageScreen(faces, rememberPagerState(2) { faces.size }, looks, pixel, Locks(Rights(), india), null, { _, _ -> }, {}, {}, {}, {}, {}, hearts = given)
+        else Stage(if (it == 1) faces.indexOf(the("horizon")) else 2, locks = if (it == 2) Locks() else shut)
+    }
 
-    @Composable private fun Home(locks: Locks, wrist: Wrist = pixel, down: Int = 0) =
-        HomeScreen(looks, wrist, locks, null, {}, {}, {}, {}, {}, rememberLazyListState(down))
+    @Composable private fun Home(locks: Locks, wrist: Wrist = pixel, down: Int = 0, hearts: Hearts = Hearts()) =
+        HomeScreen(looks, wrist, locks, null, {}, {}, {}, {}, {}, rememberLazyListState(down), hearts = hearts)
 
-    @Test fun home() = shots(listOf("home-1", "home-2", "home-3", "home-closed", "home-yours", "home-yours-end", "home-4", "home-5", "home-turned")) {
+    @Test fun home() = shots(listOf("home-1", "home-2", "home-3", "home-closed", "home-yours", "home-yours-end", "home-4", "home-5", "home-turned", "home-hearts", "home-hearts-india", "home-hearts-yours", "home-old-watch")) {
         when (it) {
             0 -> Home(shut); 1 -> Home(shut, down = 2); 2 -> Home(shut, down = 4); 3 -> Home(Locks(), Wrist())
-            4 -> Home(Locks(Rights(setOf("group_flowers")), prices)); 5 -> Home(all, down = 8); 6 -> Home(shut, down = 6); 7 -> Home(shut, down = 8)
+            4 -> Home(Locks(Rights(setOf("group_flowers")), prices)); 5 -> Home(all, down = 10); 6 -> Home(shut, down = 6); 7 -> Home(shut, down = 9)
+            9 -> Home(shut, hearts = given); 10 -> Home(Locks(Rights(), india), down = 1, hearts = given); 11 -> Home(all, hearts = Hearts(listOf("lucent_abyss")))
+            12 -> Home(shut, Wrist(WatchStatus(WatchConnection.UNSUPPORTED, "Pixel Watch")))
             else -> HomeScreen(looks, pixel, shut, null, {}, {}, {}, {}, {}, spots = hashMapOf("group_classics" to 3, "group_dark" to 7))
         }
     }
@@ -297,8 +309,8 @@ class ScreensTest {
 
     @Composable private fun Shop(wish: Wish, payment: Payment = Payment.None, locks: Locks = shut, wrist: Wrist = pixel) = ShopScreen(wish, looks, wrist, locks, payment, null, {}, {}, {})
 
-    /** Google has the prices of the groups, and not yet that of "All 80 faces". */
-    private val late = Counter(Counter.State.OPEN, shut.counter.prices - FIRST_80, "not for sale: first_80 3")
+    /** Google has the prices of the groups, and not yet that of everything. */
+    private val late = Counter(Counter.State.OPEN, shut.counter.prices - ALL, "not for sale: first_80 3")
 
     /** The shop as the owner's test version shows it. */
     @Composable private fun Tester(counter: Counter, payment: Payment = Payment.None, onBuy: (String) -> Unit = {}, onAgain: () -> Unit = {}, onGift: () -> Unit = {}) =
@@ -306,16 +318,17 @@ class ScreensTest {
 
     @Test fun shop() {
         val gt = Wish(groups[0], the("gt"))
-        shots(listOf("face", "group", "everything", "opening", "closed", "failed", "waits", "going", "done-group", "done-all", "old", "gift", "missing", "gift-closed", "gift-missing", "gift-price", "gift-failed").map { "shop-$it" }) {
+        shots(listOf("face", "group", "everything", "opening", "closed", "failed", "waits", "going", "done-group", "done-all", "old", "gift", "missing", "gift-closed", "gift-missing", "gift-price", "gift-failed", "india", "india-everything").map { "shop-$it" }) {
             when (it) {
                 0 -> Shop(gt); 1 -> Shop(Wish(groups[1])); 2 -> Shop(Wish(null)); 3 -> Shop(gt, locks = Locks())
                 4 -> Shop(gt, locks = Locks(Rights(), Counter(Counter.State.CLOSED))); 5 -> Shop(gt, Payment.Failed("Google Play did not answer. Check your connection and try again."))
-                6 -> Shop(gt, Payment.Waits); 7 -> Shop(gt, Payment.Going); 8 -> Shop(Wish(groups.first { it.id == "group_art" }), Payment.Done("group_art")); 9 -> Shop(Wish(null), Payment.Done(FIRST_80))
+                6 -> Shop(gt, Payment.Waits); 7 -> Shop(gt, Payment.Going); 8 -> Shop(Wish(groups.first { it.id == "group_art" }), Payment.Done("group_art")); 9 -> Shop(Wish(null), Payment.Done(ALL))
                 10 -> Shop(gt, wrist = Wrist(WatchStatus(WatchConnection.UNSUPPORTED, "Pixel Watch")))
                 11 -> Tester(Counter(Counter.State.EMPTY, said = "not for sale: first_80 3"))
                 12 -> Shop(Wish(null), locks = Locks(Rights(), late))
                 13 -> Tester(Counter(Counter.State.CLOSED, said = "shop: 3 Billing service unavailable on device."))
                 14 -> Tester(late); 15 -> Tester(shut.counter)
+                17 -> Shop(gt, locks = Locks(Rights(), india)); 18 -> Shop(Wish(null), locks = Locks(Rights(), india))
                 else -> Tester(shut.counter, Payment.Failed("Google Play could not finish this. Nothing was paid. Try again.", "payment: 6 An internal error occurred."))
             }
         }
@@ -327,7 +340,7 @@ class ScreensTest {
     )
     /** Just bought, and then the watch does not answer: the page says first that the faces are theirs. */
     @Test fun handOverAfterBuying() = shots(listOf("hand-won", "hand-won-problem")) {
-        HandOver(the("gt"), emptyMap(), if (it == 0) PushStatus.Done(false) else PushStatus.Error("Your watch did not answer. Keep it near and try again."), "Pixel Watch 4", false, null, {}, {}, {}, won = "All 80 faces are yours now")
+        HandOver(the("gt"), emptyMap(), if (it == 0) PushStatus.Done(false) else PushStatus.Error("Your watch did not answer. Keep it near and try again."), "Pixel Watch 4", false, null, {}, {}, {}, won = "Everything is yours now")
     }
 
     @Test fun handOver() = shots(news.map { "hand-${it.first}" } + listOf("hand-packs", "hand-first", "hand-group")) {
@@ -418,13 +431,32 @@ class ScreensTest {
             if (page == 0) StageScreen(faces, rememberPagerState(2) { faces.size }, looks, pixel, shut, null, { _, _ -> }, { wished = it }, {}, {}, {}, {})
             else ShopScreen(Wish(groups[0], the("gt")), looks, pixel, shut, Payment.None, null, { bought += it }, {}, {})
         }
-        rule.onNodeWithText("Unlock for $2.49").performClick()
+        rule.onNodeWithText("7 faces for $2.49").performClick()
         assertEquals("lucent_gt", wished?.id)
         rule.runOnIdle { page = 1 }
         rule.onNodeWithText("Buy for $2.49").performClick()
-        rule.onNodeWithText("All 80 faces").performClick()
+        rule.onNodeWithText("Everything: 80 faces").performClick()
         rule.onNodeWithText("Buy for $9.99").performClick()
-        assertEquals(listOf("group_classics", FIRST_80), bought)
+        assertEquals(listOf("group_classics", ALL), bought)
+    }
+
+    /** On the first page: a tap on the heart makes the row of favourites, a second tap takes it away, and the bar at the foot opens the offer for everything. */
+    @Test fun touchOnTheHeart() {
+        faces.take(2).forEach(shelf::put)
+        var ids by mutableStateOf(emptyList<String>())
+        var offers = 0
+        alone { HomeScreen(looks, pixel, shut, null, {}, {}, { offers++ }, {}, {}, hearts = Hearts(ids) { f -> ids = if (f.id in ids) ids - f.id else listOf(f.id) + ids }) }
+        rule.onAllNodesWithText("Favourites").assertCountEquals(0)
+        rule.onNodeWithContentDescription("Heart for Soleil").performClick()
+        rule.waitForIdle()
+        assertEquals(listOf("lucent_soleil"), ids)
+        rule.onAllNodesWithText("Favourites").onFirst().assertExists()
+        rule.onAllNodesWithContentDescription("Heart for Soleil").onFirst().performClick()
+        rule.waitForIdle()
+        assertEquals(emptyList<String>(), ids)
+        rule.onAllNodesWithText("Favourites").assertCountEquals(0)
+        rule.onNodeWithContentDescription("Unlock everything, 80 faces and each new group, $9.99").performClick()
+        assertEquals(1, offers)
     }
 
     /** In a test version all faces open for free, whatever Google Play says. (1.3.0 did it in one case and said "Try again" in the others.) */

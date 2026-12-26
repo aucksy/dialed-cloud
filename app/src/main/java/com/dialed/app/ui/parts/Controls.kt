@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,7 +35,7 @@ enum class Tone { FULL, QUIET, BARE }
 
 /** The one big button. FULL is the way forward, QUIET is a second way, BARE is the way out. */
 @Composable
-fun BigButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, tone: Tone = Tone.FULL, icon: ImageVector? = null, enabled: Boolean = true) {
+fun BigButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, tone: Tone = Tone.FULL, icon: ImageVector? = null, enabled: Boolean = true, /** Small words under the others. */ under: String? = null) {
     val touch = remember { MutableInteractionSource() }
     val hand = rememberTouch()
     val ink = if (tone == Tone.FULL) Room.OnGold else Room.Ink
@@ -47,12 +48,16 @@ fun BigButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
                 Tone.BARE -> Modifier
             })
             .clickable(touch, ripple(color = ink), enabled = enabled, role = Role.Button) { if (tone != Tone.BARE) hand.press(); onClick() }
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(horizontal = 20.dp, vertical = if (under == null) 12.dp else 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) Icon(icon, null, Modifier.size(22.dp), tint = ink)
-        Text(text, style = Voice.Button, color = ink, textAlign = TextAlign.Center)
+        if (under == null) Text(text, style = Voice.Button, color = ink, textAlign = TextAlign.Center)
+        else Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(text, style = Voice.Button, color = ink, textAlign = TextAlign.Center)
+            Text(under, style = Voice.Small, color = ink.copy(alpha = 0.86f), textAlign = TextAlign.Center)
+        }
     }
 }
 

@@ -1,3 +1,12 @@
+# Dialed 1.7.2
+
+- **Hearts.** Tap the heart on a face that you love. All faces with a heart stand together in a new first row: "Favourites". The hearts stay on the phone.
+- **Everything, always in sight.** A bar at the foot of the first page says what everything costs. One tap opens the offer.
+- **Bright prices.** The price of a group is now a gold button.
+- **Clear prices.** On a locked face the button says how many faces the price buys: "7 faces for $2.49. This one and 6 more".
+- **Everything means everything.** One price opens all 80 faces and each new group that we add.
+- **Long numbers fit.** In 24 faces "100%" and "12.4K" were cut at the edge. Now they have room.
+
 # Dialed 1.7.1
 
 - **"All 80 faces".** One price opens the ten groups of today. Groups that come later are not part of it, and the shop says so.
