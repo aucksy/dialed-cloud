@@ -1,0 +1,30 @@
+# name | FaceDir | overrides | options
+warm-a0 | Zz-Probe | | aod=0
+warm-a1 | Zz-Probe | | aod=0
+warm-a2 | Zz-Probe | | aod=0
+warm-a3 | Zz-Probe | | aod=0
+warm-a4 | Zz-Probe | | aod=0
+warm-a5 | Zz-Probe | | aod=0
+warm-a6 | Zz-Probe | | aod=0
+warm-a7 | Zz-Probe | | aod=0
+warm-a8 | Zz-Probe | | aod=0
+warm-a9 | Zz-Probe | | aod=0
+warm-b0 | Zz-Probe | | aod=0
+warm-b1 | Zz-Probe | | aod=0
+warm-b2 | Zz-Probe | | aod=0
+warm-b3 | Zz-Probe | | aod=0
+warm-b4 | Zz-Probe | | aod=0
+warm-b5 | Zz-Probe | | aod=0
+warm-b6 | Zz-Probe | | aod=0
+warm-b7 | Zz-Probe | | aod=0
+warm-b8 | Zz-Probe | | aod=0
+warm-b9 | Zz-Probe | | aod=0
+whale-0 | Lucent-Whale | | tilt=0:7:7 batt=100 wait=26
+harbor-0 | Lucent-Harbor | | tilt=0:7:7 batt=100 wait=26
+bubble-0 | Lucent-Bubble | | tilt=0:7:7 batt=100 wait=26
+lantern-0 | Lucent-Lantern | | tilt=0:7:7 batt=100 wait=26
+buddy-1 | Lucent-Buddy | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=26 aod=0
+deco-1 | Lucent-Deco | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=26 aod=0
+flip-1 | Lucent-Flip | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=26 aod=0
+straw-2 | Lucent-Straw | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=26 aod=0
+woofer-2 | Lucent-Woofer | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=26 aod=0
