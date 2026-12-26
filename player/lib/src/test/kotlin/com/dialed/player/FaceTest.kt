@@ -4,8 +4,11 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Picture
+import android.graphics.Rect
+import android.graphics.RectF
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -164,6 +167,49 @@ class FaceTest {
             if (e.isNaN() || e > 7f) bad.add("${s.name} $e")
         }
         assertTrue("too far from the photo: $bad", bad.isEmpty())
+    }
+
+    /**
+     * A canvas that counts like Android 8: there a layer is as large as what can show in it before it is squeezed, and one that is
+     * larger than a picture of the phone's graphics chip can be, or that has no size at all, stops the app.
+     */
+    private class OldCanvas(b: Bitmap) : Canvas(b) {
+        var widest = 0
+        var lost = 0
+        private val room = Rect()
+        private val m = Matrix()
+        @Suppress("DEPRECATION") private fun count(l: Float, t: Float, r: Float, b: Float) {
+            getMatrix(m)
+            if (!m.invert(m)) lost++
+            if (!getClipBounds(room)) return
+            widest = maxOf(widest, minOf(room.right.toFloat(), r).toInt() - maxOf(room.left.toFloat(), l).toInt(), minOf(room.bottom.toFloat(), b).toInt() - maxOf(room.top.toFloat(), t).toInt())
+        }
+        override fun saveLayer(bounds: RectF?, paint: Paint?): Int {
+            if (bounds == null) count(-1e9f, -1e9f, 1e9f, 1e9f) else count(bounds.left, bounds.top, bounds.right, bounds.bottom)
+            return super.saveLayer(bounds, paint)
+        }
+        override fun saveLayer(left: Float, top: Float, right: Float, bottom: Float, paint: Paint?): Int { count(left, top, right, bottom); return super.saveLayer(left, top, right, bottom, paint) }
+    }
+
+    /** Dialed stopped on Android 8 when the numbers of Paper folded at a new minute. No face may ask for a layer like that. */
+    @Test @Config(sdk = [26]) fun noGiantLayersOnAndroid8() {
+        val bad = ArrayList<String>()
+        val c = OldCanvas(Bitmap.createBitmap(120, 120, Bitmap.Config.ARGB_8888))
+        var most = 0
+        for (name in faces().filter { it.startsWith("Lucent") }) {
+            val p = player(name)
+            c.widest = 0; c.lost = 0
+            // A new minute, a new hour, a new day, and any other time: each step of a tenth of a second, and finer close to the change.
+            for (at in listOf("2026-06-17T10:08:59.5Z", "2026-06-17T10:59:59.5Z", "2026-06-17T23:59:59.5Z", "2026-06-17T10:08:20Z")) {
+                val from = Instant.parse(at).toEpochMilli()
+                for (i in 0..110) p.draw(c, 120f, FaceState(from + i * 23L, TimeZone.getTimeZone("UTC"), locale = Locale.US))
+            }
+            for (i in 0..20) p.draw(c, 120f, FaceState(Instant.parse("2026-06-17T10:08:36Z").toEpochMilli(), TimeZone.getTimeZone("UTC"), ambient = i / 20f, locale = Locale.US))
+            most = maxOf(most, c.widest)
+            if (c.widest > 4096 || c.lost > 0) { bad.add("$name ${c.widest} (${c.lost} without a size)"); println("GIANT ${bad.last()}") }
+        }
+        println("ANDROID 8: the largest layer is $most")
+        assertTrue("these stop the app on Android 8: $bad", bad.isEmpty())
     }
 
     /** Which tilt gives the light of the tilted photos. Printed, so tiltAngleX() and tiltAngleY() rest on evidence. */

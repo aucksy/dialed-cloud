@@ -12,9 +12,11 @@ import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.graphics.RadialGradient
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.SweepGradient
+import android.os.Build
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.max
@@ -26,6 +28,25 @@ internal class Pen(val env: Env, val pics: Pics) {
     var scale = 1f
     val layer = Paint()
     val maskPaint = Paint().apply { mix(Blend.CUT) }
+
+    private val room = Rect()
+
+    /**
+     * A new layer for a thing of [w] x [h]. Android 8 makes it as large as what the canvas can show *before* it is squeezed: a paper
+     * that folds flat then asks for a picture many thousand pixels wide, and the phone stops the app. So there it ends near the thing.
+     */
+    fun sheet(c: Canvas, w: Float, h: Float, paint: Paint): Int {
+        if (!OLD || !c.getClipBounds(room)) return c.saveLayer(null, paint)
+        if (room.width() > WIDE) room.set(max(room.left, -w.toInt()), room.top, min(room.right, min(2 * w.toInt(), WIDE - w.toInt())), room.bottom)
+        if (room.height() > WIDE) room.set(room.left, max(room.top, -h.toInt()), room.right, min(room.bottom, min(2 * h.toInt(), WIDE - h.toInt())))
+        return c.saveLayer(room.left.toFloat(), room.top.toFloat(), room.right.toFloat(), room.bottom.toFloat(), paint)
+    }
+
+    private companion object {
+        /** Until Android 8.1 a layer has the size of what is in it; later it has the size that it takes on the screen. */
+        val OLD = Build.VERSION.SDK_INT < 28
+        const val WIDE = 3000
+    }
 }
 
 /** One picture, decoded once, near the size it is drawn at. */
@@ -104,17 +125,22 @@ internal class Frame(
     val straight = angle.constant && angle.get(NO_ENV) == 0f && scaleX.constant && scaleX.get(NO_ENV) == 1f && scaleY.constant && scaleY.get(NO_ENV) == 1f
     val key = zone?.joinToString("|")
 
-    fun place(c: Canvas, e: Env) {
+    /** Goes to the place of the thing. False: it is squeezed so flat that nothing of it shows. */
+    fun place(c: Canvas, e: Env): Boolean {
         c.translate(x.get(e), y.get(e))
-        if (straight) return
+        if (straight) return true
         val px = pivotX.get(e) * w.get(e)
         val py = pivotY.get(e) * h.get(e)
         val a = angle.get(e)
         if (a != 0f) c.rotate(a, px, py)
         val sx = scaleX.get(e)
         val sy = scaleY.get(e)
+        if (abs(sx) < FLAT || abs(sy) < FLAT) return false
         if (sx != 1f || sy != 1f) c.scale(sx, sy, px, py)
+        return true
     }
+
+    private companion object { const val FLAT = 0.001f }
 }
 
 internal abstract class Framed(val f: Frame) : Node() {
@@ -133,8 +159,7 @@ internal abstract class Framed(val f: Frame) : Node() {
         val before = e.clock
         if (f.zone != null) e.clock = e.clockFor(f.key!!, f.zone[0], f.zone[1])
         val n = c.save()
-        f.place(c, e)
-        paint(c, p, a, t)
+        if (f.place(c, e)) paint(c, p, a, t)
         c.restoreToCount(n)
         e.clock = before
     }
@@ -144,7 +169,7 @@ internal abstract class Framed(val f: Frame) : Node() {
     protected inline fun layered(c: Canvas, p: Pen, a: Float, blend: Blend?, body: () -> Unit) {
         p.layer.alpha = (a * 255 + 0.5f).toInt()
         p.layer.mix(blend)
-        val n = c.saveLayer(null, p.layer)
+        val n = p.sheet(c, f.w.get(p.env), f.h.get(p.env), p.layer)
         body()
         c.restoreToCount(n)
     }
@@ -174,7 +199,7 @@ internal class Group(f: Frame, all: List<Node>) : Framed(f) {
         } else if (masks.isNotEmpty()) {
             layered(c, p, a, null) {
                 for (k in kids) k.draw(c, p, 1f, t)
-                val n = c.saveLayer(null, p.maskPaint)
+                val n = p.sheet(c, f.w.get(p.env), f.h.get(p.env), p.maskPaint)
                 for (k in masks) k.draw(c, p, 1f, -1)
                 c.restoreToCount(n)
             }
