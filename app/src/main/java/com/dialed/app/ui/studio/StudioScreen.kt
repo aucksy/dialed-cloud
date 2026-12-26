@@ -49,6 +49,7 @@ import com.dialed.app.ui.parts.LiveWatch
 import com.dialed.app.ui.parts.Prints
 import com.dialed.app.ui.parts.RoundButton
 import com.dialed.app.ui.parts.TextLink
+import com.dialed.app.ui.parts.clicks
 import com.dialed.app.ui.parts.flies
 import com.dialed.app.ui.parts.lightOf
 import com.dialed.app.ui.parts.room
@@ -143,7 +144,7 @@ private fun TimeWords(words: String, away: Boolean, onHome: () -> Unit) {
 
 @Composable
 private fun Looks(living: Living?, look: Map<String, String>, onLook: (Map<String, String>) -> Unit, modifier: Modifier) {
-    Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
+    Column(modifier.fillMaxWidth().clicks().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
         if (living == null) return@Column
         val all = living.full(look)
         for (s in living.sent) {

@@ -94,6 +94,12 @@ must tap '(Colour: )?Havana'; sleep 1.5; shot p13_look
 must tap 'Back'; must see 'Face 1 of 80, .*'; shot p14_stage
 must tap 'Back'; must see 'Connect your watch'; sleep 2; shot p15_home; fresh
 for i in 1 2 3; do drag 50 80 50 35 700; sleep 1; done; smooth 'the home page'; shot p15_home_low
+# What the motor of the phone got from us. A phone without a motor has nothing to say here.
+adb shell dumpsys vibrator_manager > shots/vibrations.txt 2>&1
+if adb shell cmd vibrator_manager list 2> /dev/null | tr -d '\r' | grep -qE '^[0-9]+$'; then
+  n=$(grep -c "$P" shots/vibrations.txt); echo "vibrations that the phone remembers from us: $n" | tee -a shots/numbers.txt
+  [ "$n" -gt 0 ] || { echo '::error::the phone never vibrated for us'; fail=1; }
+else echo 'this phone has no motor' | tee -a shots/numbers.txt; fi
 must top; must first
 # A locked face opens the shop. There is no Google Play on this emulator, so the shop must say so, and the way back must work.
 must tap 'Abyss, .*'; must see 'Face 2 of 80, .*'; there=$W; shot p16_locked

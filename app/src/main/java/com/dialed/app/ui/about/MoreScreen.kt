@@ -48,6 +48,8 @@ import com.dialed.app.ui.parts.BigButton
 import com.dialed.app.ui.parts.Icons
 import com.dialed.app.ui.parts.RoundButton
 import com.dialed.app.ui.parts.Tone
+import com.dialed.app.ui.parts.clicks
+import com.dialed.app.ui.parts.rememberTouch
 import com.dialed.app.ui.parts.room
 import com.dialed.app.ui.stage.Wrist
 import com.dialed.app.ui.theme.Room
@@ -68,6 +70,7 @@ fun MoreScreen(
     onSetup: () -> Unit, onRemove: () -> Unit, onShop: () -> Unit, onRestore: () -> Unit, onBack: () -> Unit,
     test: TestMode = TestMode(), onCode: suspend (String) -> Boolean = { false }, onTest: (TestMode) -> Unit = {}, onAgain: () -> Unit = {},
     opened: Boolean = false, onEnter: suspend (String) -> Boolean = { false }, onEnd: () -> Unit = {},
+    feels: Boolean = true, onFeels: (Boolean) -> Unit = {},
 ) {
     var taps by rememberSaveable { mutableIntStateOf(0) }
     var typing by rememberSaveable { mutableStateOf(false) }
@@ -76,7 +79,7 @@ fun MoreScreen(
     val scroll = rememberScrollState()
     LaunchedEffect(reading) { scroll.scrollTo(0) }
     Column(
-        Modifier.fillMaxSize().room(0f, 0.35f) { Room.Ink }.safeDrawingPadding().verticalScroll(scroll).padding(bottom = 24.dp),
+        Modifier.fillMaxSize().room(0f, 0.35f) { Room.Ink }.safeDrawingPadding().clicks().verticalScroll(scroll).padding(bottom = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(Modifier.widthIn(max = 560.dp).fillMaxWidth()) {
@@ -105,6 +108,7 @@ fun MoreScreen(
                 Line("I have a code", "For people who test Dialed. It opens all faces.", { typing = !typing })
                 if (typing) Code("Code", onEnter)
             }
+            Flip("Small vibrations", if (feels) "On. You feel each watch that passes, like the crown of a real one." else "Off. The app does not vibrate.", feels, onFeels)
             Line("Nothing leaves your phone", "No account, no ads, no counting. Google Play takes the payment, so Dialed never sees your card. Tap to read more.", { reading = PRIVACY })
             Line("Letters and licences", "The typefaces that Dialed uses, and thanks to the people who drew them.", { reading = LICENCES })
             Line("Dialed", "Version ${BuildConfig.VERSION_NAME}", { taps++ })
@@ -120,8 +124,9 @@ fun MoreScreen(
 
 @Composable
 private fun Line(title: String, text: String, onClick: (() -> Unit)?, bad: Boolean = false) {
+    val hand = rememberTouch()
     Column(
-        Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+        Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(role = Role.Button) { hand.tick(); onClick() } else Modifier)
             .heightIn(min = 64.dp).padding(horizontal = 24.dp, vertical = 14.dp),
     ) {
         Text(title, style = Voice.Body, color = Room.Ink)
@@ -132,8 +137,9 @@ private fun Line(title: String, text: String, onClick: (() -> Unit)?, bad: Boole
 
 @Composable
 private fun Flip(title: String, text: String, on: Boolean, onChange: (Boolean) -> Unit) {
+    val hand = rememberTouch()
     Row(
-        Modifier.fillMaxWidth().toggleable(on, role = Role.Switch, onValueChange = onChange).heightIn(min = 64.dp).padding(horizontal = 24.dp, vertical = 14.dp),
+        Modifier.fillMaxWidth().toggleable(on, role = Role.Switch) { onChange(it); hand.step() }.heightIn(min = 64.dp).padding(horizontal = 24.dp, vertical = 14.dp),
         Arrangement.spacedBy(16.dp), Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {

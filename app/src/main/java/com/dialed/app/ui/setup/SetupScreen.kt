@@ -22,6 +22,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalView
 import com.dialed.app.ui.parts.Motion
 import com.dialed.app.ui.parts.Roll
+import com.dialed.app.ui.parts.clicks
 import com.dialed.app.ui.parts.gives
 import com.dialed.app.ui.parts.rememberTouch
 import com.dialed.app.ui.parts.sixty
@@ -297,7 +298,7 @@ private fun Below(
 ) {
     Column(modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = if (step == 0) 36.dp else 24.dp, bottom = 20.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            Modifier.weight(1f).clicks().verticalScroll(rememberScrollState()).padding(top = if (step == 0) 36.dp else 24.dp, bottom = 20.dp).semantics { liveRegion = LiveRegionMode.Polite },
             Arrangement.spacedBy(10.dp, if (LocalWide.current) Alignment.CenterVertically else Alignment.Top), Alignment.CenterHorizontally,
         ) {
             if (step > 0) Way(step)

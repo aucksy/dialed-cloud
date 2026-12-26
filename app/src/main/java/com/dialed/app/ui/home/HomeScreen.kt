@@ -10,6 +10,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -110,6 +111,7 @@ import com.dialed.app.ui.parts.LiveWatch
 import com.dialed.app.ui.parts.Motion
 import com.dialed.app.ui.parts.Roll
 import com.dialed.app.ui.parts.RoundButton
+import com.dialed.app.ui.parts.clicks
 import com.dialed.app.ui.parts.flies
 import com.dialed.app.ui.parts.gives
 import com.dialed.app.ui.parts.lightOf
@@ -174,6 +176,8 @@ fun HomeScreen(
             ((info.visibleItemsInfo.lastOrNull { it.offset <= line }?.index ?: 0) - lead).coerceIn(groups.indices)
         }
     }
+    // The next group comes under the eye: one clear click among the small ones.
+    LaunchedEffect(list, groups, lead) { snapshotFlow { at }.drop(1).collect { if (list.isScrollInProgress) hand.step() } }
     val top: @Composable (Modifier) -> Unit = { m -> Box(m) { Top(wrist, null, onMore, onSetup) } }
     val rail: @Composable (Modifier) -> Unit = { m ->
         Rail(groups.map { it.name }, at, onWall, m) { i ->
@@ -185,7 +189,7 @@ fun HomeScreen(
         if (LocalWide.current) Row(Modifier.padding(start = left, end = right), verticalAlignment = Alignment.CenterVertically) { rail(Modifier.weight(1f)); top(Modifier.width(280.dp)) }
         else { top(Modifier.padding(start = left, end = right)); rail(Modifier.padding(start = left, end = right)) }
         Box(Modifier.weight(1f)) {
-            LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(top = 6.dp, bottom = foot + if (sale) 104.dp else 28.dp)) {
+            LazyColumn(Modifier.fillMaxSize().clicks(), list, contentPadding = PaddingValues(top = 6.dp, bottom = foot + if (sale) 104.dp else 28.dp)) {
                 if (unfinished) item("setup") { Unfinished(wrist, since, onSetup, Modifier.padding(start = start - 8.dp, end = end - 8.dp, top = 8.dp, bottom = 8.dp)) }
                 items(groups, key = { it.id }) { Tray(it, looks, wrist, locks, lean, start, end, spots, if (it.id == LOVED) onHeartFace else onFace, onGroup, hearts, loved) }
                 if (locks.rights.full) item("all") { AllYours(Modifier.padding(start = start - 8.dp, end = end - 8.dp, top = 20.dp)) }
@@ -196,7 +200,7 @@ fun HomeScreen(
             androidx.compose.animation.AnimatedVisibility(rememberShown(sale), Modifier.align(Alignment.BottomCenter), slideInVertically(slide) { it }, slideOutVertically(tween(320)) { it }) {
                 Everything(
                     locks, onEverything,
-                    Modifier.fillMaxWidth().drawBehind { drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.45f to Room.Black.copy(alpha = 0.82f), 1f to Room.Black)) }
+                    Modifier.fillMaxWidth().drawBehind { drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.38f to Room.Black.copy(alpha = 0.88f), 0.7f to Room.Black)) }
                         .padding(start = 14.dp + left, end = 14.dp + right, top = 22.dp, bottom = foot + 12.dp),
                 )
             }
@@ -224,7 +228,7 @@ private fun Rail(names: List<String>, at: Int, onWall: () -> Unit, modifier: Mod
         val from = animateFloatAsState(here.left, if (onward) slow else fast, label = "from")
         val to = animateFloatAsState(here.right, if (onward) fast else slow, label = "to")
         Row(
-            Modifier.weight(1f).horizontalScroll(scroll).padding(end = 16.dp).drawBehind {
+            Modifier.weight(1f).clicks(Orientation.Horizontal, 44.dp).horizontalScroll(scroll).padding(end = 16.dp).drawBehind {
                 val high = 36.dp.toPx()
                 val long = to.value - from.value
                 if (long > high / 2) drawRoundRect(Room.Gold, Offset(from.value, (size.height - high) / 2), Size(long, high), CornerRadius(high / 2))
@@ -252,7 +256,7 @@ private fun Tray(
     val pager = rememberPagerState((spots[group.id] ?: 0).coerceIn(faces.indices)) { faces.size }
     val hand = rememberTouch()
     LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.drop(1).collect { hand.tick() } }
-    LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.collect { spots[group.id] = it } }
+    LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.collect { if (spots[group.id].let { old -> old != null && old != it }) hand.step(); spots[group.id] = it } }
 
     // A heart that goes takes its face out of the favourites: for a moment the page can lie behind the last one.
     val page = pager.currentPage.coerceIn(faces.indices)
@@ -305,6 +309,7 @@ private fun Watches(
 ) {
     val scope = rememberCoroutineScope()
     val still = LocalStill.current
+    val hand = rememberTouch()
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val big = if (LocalWide.current) 200.dp else min(maxWidth * 0.57f, 244.dp)
         val step = big * 0.78f
@@ -319,6 +324,7 @@ private fun Watches(
             Box(
                 Modifier.size(step, big).zIndex(if (middle) 1f else 0f)
                     .clickable(touch, null, role = Role.Button) {
+                        hand.press()
                         // A watch at the side first comes to the middle, and opens from there.
                         if (page == pager.currentPage) onFace(face)
                         else scope.launch {
@@ -379,8 +385,9 @@ private fun Price(yours: Boolean, price: String?, group: Group, onClick: () -> U
         Text("Yours", style = Voice.Label, color = Room.Ink)
     } else {
         val touch = remember { MutableInteractionSource() }
+        val hand = rememberTouch()
         Box(
-            Modifier.gives(touch, 0.92f).clip(CircleShape).clickable(touch, ripple(color = Room.Ink), role = Role.Button, onClick = onClick).defaultMinSize(minHeight = 48.dp)
+            Modifier.gives(touch, 0.92f).clip(CircleShape).clickable(touch, ripple(color = Room.Ink), role = Role.Button) { hand.press(); onClick() }.defaultMinSize(minHeight = 48.dp)
                 .semantics { contentDescription = "Unlock ${group.name}, ${group.paid.size} faces" + (price?.let { ", $it" } ?: "") },
             contentAlignment = Alignment.Center,
         ) {
@@ -425,11 +432,12 @@ private fun rememberShown(on: Boolean): Boolean {
 @Composable
 private fun Everything(locks: Locks, onAll: () -> Unit, modifier: Modifier) = Box(modifier, contentAlignment = Alignment.Center) {
     val touch = remember { MutableInteractionSource() }
+    val hand = rememberTouch()
     val shape = RoundedCornerShape(30.dp)
     val price = locks.counter[ALL]
     Row(
         Modifier.gives(touch, 0.98f).widthIn(max = 480.dp).fillMaxWidth().clip(shape).background(Room.Sheet).background(Room.Gold.copy(alpha = 0.10f)).border(1.dp, Room.Gold.copy(alpha = 0.55f), shape)
-            .clickable(touch, ripple(color = Room.Gold), role = Role.Button, onClick = onAll).heightIn(min = 60.dp).padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
+            .clickable(touch, ripple(color = Room.Gold), role = Role.Button) { hand.press(); onAll() }.heightIn(min = 60.dp).padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
             .clearAndSetSemantics { contentDescription = "Unlock everything, ${FaceCatalog.faces.size} faces and each new group" + (price?.let { ", $it" } ?: ""); role = Role.Button; onClick { onAll(); true } },
         Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
     ) {

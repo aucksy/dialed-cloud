@@ -29,13 +29,17 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.dialed.app.Knock
@@ -82,7 +86,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import com.dialed.app.ui.live.LiveFace
 import com.dialed.app.shop.GOODS
+import com.dialed.app.ui.parts.Feel
 import com.dialed.app.ui.parts.Hearts
+import com.dialed.app.ui.parts.LocalTouch
+import com.dialed.app.ui.parts.Touch
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -451,12 +458,45 @@ class ScreensTest {
         rule.waitForIdle()
         assertEquals(listOf("lucent_soleil"), ids)
         rule.onAllNodesWithText("Favourites").onFirst().assertExists()
-        rule.onAllNodesWithContentDescription("Heart for Soleil").onFirst().performClick()
+        // The new row stands above the page, and the page does not jump: the heart under the finger is still the one of the group.
+        rule.onAllNodesWithContentDescription("Heart for Soleil").onLast().performClick()
         rule.waitForIdle()
         assertEquals(emptyList<String>(), ids)
         rule.onAllNodesWithText("Favourites").assertCountEquals(0)
         rule.onNodeWithContentDescription("Unlock everything, 80 faces and each new group, $9.99").performClick()
         assertEquals(1, offers)
+    }
+
+    /** What the hand feels on the first page: small ones while it scrolls, a click for a group, one bump at the end, and a heart that beats. */
+    @Test fun feelOfTheFirstPage() {
+        faces.take(2).forEach(shelf::put)
+        val felt = ArrayList<Feel>()
+        var clock = 0L // each moment is far from the one before, so that nothing is left out
+        val touch = Touch({ felt += it }) { clock += 1_000; clock }
+        fun lately() = felt.toList().also { felt.clear() }
+        var ids by mutableStateOf(emptyList<String>())
+        var more by mutableStateOf(false)
+        alone { CompositionLocalProvider(LocalTouch provides touch) {
+            if (more) MoreScreen(pixel, null, false, null, Rights(), null, {}, {}, {}, {}, {}, feels = touch.on, onFeels = { touch.on = it })
+            else HomeScreen(looks, pixel, shut, null, {}, {}, {}, {}, {}, hearts = Hearts(ids) { f -> ids = if (f.id in ids) ids - f.id else listOf(f.id) + ids })
+        } }
+        rule.waitForIdle()
+        assertEquals("a page that only stands there is silent", emptyList<Feel>(), lately())
+        rule.onNodeWithContentDescription("Heart for Soleil").performClick(); rule.waitForIdle()
+        assertTrue("$felt", Feel.BEAT in lately())
+        rule.onAllNodesWithContentDescription("Heart for Soleil").onLast().performClick(); rule.waitForIdle()
+        assertTrue("$felt", Feel.SOFT in lately())
+        val root = rule.onRoot()
+        root.performTouchInput { swipeUp(bottom * 0.7f, bottom * 0.35f, 400) }; rule.waitForIdle()
+        lately().let { assertTrue("$it", it.count { f -> f == Feel.GRAIN } >= 3 && Feel.STEP in it) }
+        repeat(14) { root.performTouchInput { swipeUp(bottom * 0.8f, bottom * 0.2f, 120) } }; rule.waitForIdle()
+        lately().let { assertEquals("one bump at the end, not one for each push: $it", 1, it.count { f -> f == Feel.END }) }
+        root.performTouchInput { swipe(Offset(right * 0.7f, bottom * 0.66f), Offset(right * 0.3f, bottom * 0.66f), 300) }; rule.waitForIdle()
+        lately().let { assertTrue("a watch that passes ticks and comes to rest: $it", Feel.TICK in it && it.last() == Feel.STEP) }
+        more = true; rule.waitForIdle(); felt.clear()
+        rule.onNodeWithText("Small vibrations").performScrollTo().performClick(); rule.waitForIdle(); felt.clear()
+        root.performTouchInput { swipeUp(bottom * 0.8f, bottom * 0.3f, 300) }; rule.waitForIdle()
+        assertEquals("off is off", emptyList<Feel>(), lately())
     }
 
     /** In a test version all faces open for free, whatever Google Play says. (1.3.0 did it in one case and said "Try again" in the others.) */

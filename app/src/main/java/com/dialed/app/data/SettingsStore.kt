@@ -30,6 +30,7 @@ class SettingsStore(private val context: Context) {
     private val ownedKey = stringSetPreferencesKey("owned")
     private val wornKey = stringSetPreferencesKey("worn")
     private val heartsKey = stringPreferencesKey("hearts")
+    private val feelsKey = booleanPreferencesKey("feels")
 
     private val data: Flow<Preferences> = context.settingsDataStore.data.catch { if (it is IOException) emit(emptyPreferences()) else throw it }
 
@@ -83,6 +84,11 @@ class SettingsStore(private val context: Context) {
         val now = d[heartsKey].orEmpty().split(' ').filter(String::isNotEmpty)
         d[heartsKey] = (if (id in now) now - id else listOf(id) + now).joinToString(" ")
     }
+
+    /** False: the app never vibrates. */
+    val feels: Flow<Boolean> = data.map { it[feelsKey] ?: true }
+
+    suspend fun setFeels(on: Boolean) = edit { it[feelsKey] = on }
 
     private companion object { const val LOOK = "look:" }
 }

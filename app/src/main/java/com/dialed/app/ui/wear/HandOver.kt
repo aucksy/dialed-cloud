@@ -14,6 +14,7 @@ import androidx.compose.foundation.Canvas
 import com.dialed.app.catalog.FaceCatalog
 import com.dialed.app.ui.parts.Motion
 import com.dialed.app.ui.parts.Roll
+import com.dialed.app.ui.parts.clicks
 import com.dialed.app.ui.parts.comes
 import com.dialed.app.ui.parts.marks
 import com.dialed.app.ui.parts.rememberTouch
@@ -240,7 +241,7 @@ private fun signed(title: String) = buildAnnotatedString {
 private fun Told(news: News, won: String?, end: @Composable () -> Unit, modifier: Modifier) {
     Column(modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 20.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            Modifier.weight(1f).clicks().verticalScroll(rememberScrollState()).padding(vertical = 20.dp).semantics { liveRegion = LiveRegionMode.Polite },
             Arrangement.spacedBy(10.dp, if (LocalWide.current) Alignment.CenterVertically else Alignment.Top), Alignment.CenterHorizontally,
         ) {
             if (won != null) Text(won, style = Voice.Button, color = Room.Ink, textAlign = TextAlign.Center)

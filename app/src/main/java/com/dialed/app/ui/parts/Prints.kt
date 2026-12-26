@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -71,7 +72,7 @@ fun Prints(living: Living, setting: FaceSetting, choices: Map<String, String>, o
         val half = with(LocalDensity.current) { (maxWidth / 2).toPx() }
         LaunchedEffect(living, scroll.maxValue) { if (scroll.maxValue in 1..<Int.MAX_VALUE) scroll.scrollTo((step * (at + 0.5f) - half).toInt().coerceIn(0, scroll.maxValue)) }
         Row(
-            Modifier.horizontalScroll(scroll).widthIn(min = maxWidth).padding(horizontal = edge).selectableGroup(),
+            Modifier.clicks(Orientation.Horizontal, cell + gap, Feel.TICK).horizontalScroll(scroll).widthIn(min = maxWidth).padding(horizontal = edge).selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(gap, if (names) Alignment.Start else Alignment.CenterHorizontally),
         ) {
             setting.options.forEachIndexed { i, o ->

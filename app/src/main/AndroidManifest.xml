@@ -3,6 +3,8 @@
 
     <!-- Billing (Phase 2) + reaching the watch over the Data Layer (Phase 4). -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Small clicks under the finger (ui/parts/Touch.kt). They go out as "touch", so the phone's own switch decides. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <!--
       Package visibility (Android 11+). Onboarding's "no watch paired" state offers to open the

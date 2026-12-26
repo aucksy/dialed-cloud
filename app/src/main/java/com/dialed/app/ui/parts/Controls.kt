@@ -47,7 +47,7 @@ fun BigButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
                 Tone.QUIET -> Modifier.background(Room.Fill).border(1.dp, Room.Line, CircleShape)
                 Tone.BARE -> Modifier
             })
-            .clickable(touch, ripple(color = ink), enabled = enabled, role = Role.Button) { if (tone != Tone.BARE) hand.press(); onClick() }
+            .clickable(touch, ripple(color = ink), enabled = enabled, role = Role.Button) { if (tone != Tone.BARE) hand.press() else hand.tick(); onClick() }
             .padding(horizontal = 20.dp, vertical = if (under == null) 12.dp else 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
@@ -65,11 +65,12 @@ fun BigButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
 @Composable
 fun RoundButton(icon: ImageVector, name: String, onClick: () -> Unit, modifier: Modifier = Modifier, filled: Boolean = false, on: Boolean = false, large: Boolean = false) {
     val touch = remember { MutableInteractionSource() }
+    val hand = rememberTouch()
     Box(
         modifier.gives(touch, 0.90f).size(if (large) 56.dp else 48.dp).clip(CircleShape)
             .background(when { on -> Room.Gold; filled -> Room.Fill; else -> Color.Transparent })
             .then(if (filled && !on) Modifier.border(1.dp, Room.Line, CircleShape) else Modifier)
-            .clickable(touch, ripple(color = Room.Ink), role = Role.Button, onClickLabel = name, onClick = onClick),
+            .clickable(touch, ripple(color = Room.Ink), role = Role.Button, onClickLabel = name) { hand.tick(); onClick() },
         contentAlignment = Alignment.Center,
     ) { Icon(icon, name, Modifier.size(24.dp), tint = if (on) Room.OnGold else Room.Ink) }
 }
@@ -78,8 +79,9 @@ fun RoundButton(icon: ImageVector, name: String, onClick: () -> Unit, modifier: 
 @Composable
 fun TextLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, color: Color = Room.Ink) {
     val touch = remember { MutableInteractionSource() }
+    val hand = rememberTouch()
     Row(
-        modifier.gives(touch).clip(CircleShape).clickable(touch, ripple(color = Room.Ink), role = Role.Button, onClick = onClick).defaultMinSize(minHeight = 48.dp).padding(horizontal = 14.dp),
+        modifier.gives(touch).clip(CircleShape).clickable(touch, ripple(color = Room.Ink), role = Role.Button) { hand.tick(); onClick() }.defaultMinSize(minHeight = 48.dp).padding(horizontal = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) Icon(icon, null, Modifier.size(20.dp), tint = color)

@@ -22,6 +22,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.Lifecycle
@@ -55,7 +57,11 @@ import com.dialed.app.ui.home.WallScreen
 import com.dialed.app.ui.home.traysOf
 import com.dialed.app.ui.parts.Hearts
 import com.dialed.app.ui.parts.Motion
+import com.dialed.app.ui.parts.LocalTouch
+import com.dialed.app.ui.parts.PhoneMotor
+import com.dialed.app.ui.parts.Touch
 import com.dialed.app.ui.parts.onlyRealTaps
+import com.dialed.app.ui.parts.rememberTouch
 import com.dialed.app.ui.setup.SetupScreen
 import com.dialed.app.ui.setup.WelcomeScreen
 import com.dialed.app.ui.shop.ShopScreen
@@ -77,7 +83,11 @@ fun DialedApp(model: MainViewModel) {
     val context = LocalContext.current
     val calm = remember { Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
     val window = LocalWindowInfo.current.containerSize
-    CompositionLocalProvider(LocalShelf provides model.shelf, LocalStill provides calm, LocalWide provides (window.width > window.height)) {
+    val view = LocalView.current
+    val hand = remember(view) { Touch(PhoneMotor(view)) }
+    val feels by model.feels.collectAsStateWithLifecycle()
+    SideEffect { hand.on = feels }
+    CompositionLocalProvider(LocalTouch provides hand, LocalShelf provides model.shelf, LocalStill provides calm, LocalWide provides (window.width > window.height)) {
         Rooms(model, if (start.welcomed) Place.HOME else Place.WELCOME, start.faceId)
     }
 }
@@ -86,6 +96,7 @@ fun DialedApp(model: MainViewModel) {
 private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
     val faces = model.faces
     val lean = rememberLean()
+    val hand = rememberTouch()
     val looks by model.looks.collectAsStateWithLifecycle()
     val worn by model.wornLook.collectAsStateWithLifecycle()
     val status by model.watchStatus.collectAsStateWithLifecycle()
@@ -237,6 +248,7 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
                         test = model.test.collectAsStateWithLifecycle().value, onCode = model::openTest, onTest = model::setTest,
                         onAgain = { place = Place.WELCOME },
                         opened = model.code.collectAsStateWithLifecycle().value, onEnter = model::enterCode, onEnd = model::endCode,
+                        feels = model.feels.collectAsStateWithLifecycle().value, onFeels = { hand.on = it; model.setFeels(it) },
                     )
                 }
             }

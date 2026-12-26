@@ -1,6 +1,7 @@
 # Dialed 1.7.2
 
 - **Hearts.** Tap the heart on a face that you love. All faces with a heart stand together in a new first row: "Favourites". The hearts stay on the phone.
+- **You feel it.** Small clicks run under your finger while a page scrolls, each watch that passes ticks and comes to rest with a click, a heart beats, and a face that lands on your wrist lands in your hand too. "Small vibrations" on the page "More" turns them off.
 - **Everything, always in sight.** A bar at the foot of the first page says what everything costs. One tap opens the offer.
 - **Bright prices.** The price of a group is now a gold button.
 - **Clear prices.** On a locked face the button says how many faces the price buys: "7 faces for $2.49. This one and 6 more".

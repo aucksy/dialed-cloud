@@ -40,6 +40,9 @@ import kotlin.math.sin
 
 const val DAY = 24 * 60
 
+/** One small notch of the ring, in minutes. */
+private const val PART = 20
+
 /**
  * The day as a ring round the watch: noon at the top, midnight at the foot, the sun on its way from left to right.
  * Drag it and the face lives through the day. [minute] is the minute of the day, 0 to 1439.
@@ -61,13 +64,17 @@ fun DayRim(minute: () -> Int, onMinute: (Int) -> Unit, words: String, modifier: 
                     val down = awaitFirstDown()
                     if (hypot(down.position.x - c.x, down.position.y - c.y) < inner) return@awaitEachGesture // the watch itself
                     down.consume()
-                    var hour = at(down.position) / 60
+                    var was = at(down.position)
                     move(at(down.position))
                     hand.press()
                     drag(down.id) {
                         it.consume()
                         val m = at(it.position)
-                        if (m / 60 != hour) { hour = m / 60; hand.tick() }
+                        // Small notches, a tick at each hour, and a click where the ring has its long marks.
+                        if (m / PART != was / PART) {
+                            if (m / 360 != was / 360) hand.step() else if (m / 60 != was / 60) hand.tick() else hand.grain()
+                            was = m
+                        }
                         move(m)
                     }
                 }

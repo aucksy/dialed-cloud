@@ -120,6 +120,7 @@ fun WallScreen(
     val wall = remember(faces) { Wall(honeycomb(faces.size), faces.indexOf(start).coerceAtLeast(0), still) }
     LaunchedEffect(wall) { snapshotFlow { wall.middle }.drop(1).collect { hand.tick() } }
     LaunchedEffect(wall) { snapshotFlow { wall.rest }.collect { onRest(faces[it]) } }
+    LaunchedEffect(wall) { snapshotFlow { wall.moving }.drop(1).collect { if (!it) hand.step() } } // it came to rest
 
     val face = faces[wall.rest]
     val light by lightOf(face, looks[face.id].orEmpty())
@@ -131,7 +132,7 @@ fun WallScreen(
     val toss: () -> Unit = {
         wall.go(scope) {
             surprise(random)
-            hand.press()
+            hand.land()
             if (!still) launch { land.snapTo(1.10f); land.animateTo(1f, Motion.bounce()) }
         }
     }
@@ -153,7 +154,7 @@ fun WallScreen(
                 ) { change, by -> change.consume(); speed.addPointerInputChange(change); wall.push(Offset(-by.x / cell, -by.y / cell)) }
             },
         ) {
-            Beads(faces, wall, lens, bead, cell, eye, wrist, locks, { bloom.value }, onFace) { i -> wall.go(scope) { glide(i) } }
+            Beads(faces, wall, lens, bead, cell, eye, wrist, locks, { bloom.value }, { hand.press(); onFace(it) }) { i -> hand.tick(); wall.go(scope) { glide(i) } }
             // The one in the middle is a whole watch and alive. While the wall moves it is a still picture like the others.
             val whole = bead * (1f + POP)
             key(face.id) {

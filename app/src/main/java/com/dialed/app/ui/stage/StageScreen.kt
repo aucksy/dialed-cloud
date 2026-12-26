@@ -131,6 +131,7 @@ fun StageScreen(
     // What the hand feels and the eye sees: a click for each face that passes, a wave of light for each new look.
     val hand = rememberTouch()
     LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.drop(1).collect { hand.tick() } }
+    LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.drop(1).collect { hand.step() } }
     val scope = rememberCoroutineScope()
     val still = LocalStill.current
     val wave = remember { Wave() }
@@ -235,7 +236,7 @@ private fun Pages(faces: List<Face>, pager: PagerState, looks: Map<String, Map<S
                             onPress = { from = it; tryAwaitRelease(); held = false },
                             onLongPress = { held = true; hand.hold() },
                             // A very quick swipe on a busy phone can come as "down here, up there" with nothing between. That is no tap.
-                            onTap = { if ((it - from).getDistance() < 2 * viewConfiguration.touchSlop) onStudio(face) },
+                            onTap = { if ((it - from).getDistance() < 2 * viewConfiguration.touchSlop) { hand.press(); onStudio(face) } },
                         )
                     }
                     .semantics {

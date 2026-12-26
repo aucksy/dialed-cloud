@@ -8,6 +8,7 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.graphics.graphicsLayer
 import com.dialed.app.ui.live.LocalStill
+import com.dialed.app.ui.parts.clicks
 import com.dialed.app.ui.parts.gives
 import com.dialed.app.ui.parts.rememberTouch
 import kotlinx.coroutines.flow.drop
@@ -112,7 +113,7 @@ fun ShopScreen(
         Column(m.fillMaxWidth().padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (done != null) Thanks(done.product, onClose, Modifier.weight(1f)) else {
                 Column(
-                    Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 14.dp, bottom = 12.dp),
+                    Modifier.weight(1f).clicks().verticalScroll(rememberScrollState()).padding(top = 14.dp, bottom = 12.dp),
                     Arrangement.spacedBy(10.dp, if (LocalWide.current) Alignment.CenterVertically else Alignment.Top), Alignment.CenterHorizontally,
                 ) {
                     Text(
@@ -155,7 +156,7 @@ fun ShopScreen(
 private fun Thanks(product: String, onClose: () -> Unit, modifier: Modifier) {
     val group = FaceCatalog.groups.firstOrNull { it.id == product }
     Column(
-        modifier.verticalScroll(rememberScrollState()).padding(vertical = 20.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        modifier.clicks().verticalScroll(rememberScrollState()).padding(vertical = 20.dp).semantics { liveRegion = LiveRegionMode.Polite },
         Arrangement.spacedBy(10.dp, if (LocalWide.current) Alignment.CenterVertically else Alignment.Top), Alignment.CenterHorizontally,
     ) {
         Text(if (group != null) "${group.name}: yours" else "Everything is yours", Modifier.semantics { heading() }, style = Voice.Head, color = Room.Ink, textAlign = TextAlign.Center)
@@ -263,7 +264,7 @@ private fun Pay(counter: Counter, payment: Payment, picked: String, old: Boolean
 }
 
 /** What comes with everything, and how good a bargain it is. */
-private fun allYouGet(worth: Int?) = "All ${FaceCatalog.groups.size} groups, and each new group that we add." + (worth?.let { " For about the price of $it groups." } ?: "")
+private fun allYouGet(worth: Int?) = "All ${FaceCatalog.groups.size} groups, and each new group." + (worth?.let { " For about the price of $it." } ?: "")
 
 /** "Abyss, GT, Tourbillon" to "Abyss, GT and Tourbillon" */
 private fun String.replaceLastComma() = lastIndexOf(", ").let { if (it < 0) this else replaceRange(it, it + 2, " and ") }

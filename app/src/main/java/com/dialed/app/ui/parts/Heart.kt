@@ -61,7 +61,7 @@ fun HeartButton(face: Face, hearts: Hearts, modifier: Modifier = Modifier) {
             }
         }.size(48.dp).clip(CircleShape).background(Room.Fill).border(1.dp, Room.Line, CircleShape)
             .toggleable(on, touch, ripple(color = Room.Ink), role = Role.Checkbox) {
-                if (it) hand.land() else hand.step()
+                if (it) hand.beat() else hand.soft()
                 hearts.tap(face)
                 if (it && !still) {
                     scope.launch { jump.snapTo(0.5f); jump.animateTo(1f, Motion.bounce()) }

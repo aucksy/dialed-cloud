@@ -202,6 +202,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun heart(face: Face) { viewModelScope.launch { settings.heart(face.id) } }
 
+    /** The switch for the small vibrations. */
+    val feels: StateFlow<Boolean> = settings.feels.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    fun setFeels(on: Boolean) { viewModelScope.launch { settings.setFeels(on) } }
+
     override fun onCleared() = shop.close()
 
     /**
