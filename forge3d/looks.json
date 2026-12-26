@@ -1,0 +1,2 @@
+{"puff": [{"n": "Lilac", "c": "#b79cff", "rough": 0.14}, {"n": "Hot pink", "c": "#ff3d86", "rough": 0.13}, {"n": "Silver", "c": "#dfe3ea", "metal": 1.0, "rough": 0.12}, {"n": "Tangerine", "c": "#ff6a1a", "rough": 0.13}],
+ "rope": [{"n": "Orange", "c": ["#ff5a0a", "#17181b"]}, {"n": "Glacier", "c": ["#25a7e8", "#f2f5f8"]}, {"n": "Signal", "c": ["#c9f21a", "#17181b"]}, {"n": "Red", "c": ["#e8202a", "#f4efe6"]}]}
