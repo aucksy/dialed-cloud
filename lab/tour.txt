@@ -1,0 +1,115 @@
+# name | FaceDir | overrides | options
+warm-a0 | Zz-Probe | | aod=0
+warm-a1 | Zz-Probe | | aod=0
+warm-a2 | Zz-Probe | | aod=0
+warm-a3 | Zz-Probe | | aod=0
+warm-a4 | Zz-Probe | | aod=0
+warm-a5 | Zz-Probe | | aod=0
+warm-a6 | Zz-Probe | | aod=0
+warm-a7 | Zz-Probe | | aod=0
+warm-a8 | Zz-Probe | | aod=0
+warm-a9 | Zz-Probe | | aod=0
+warm-b0 | Zz-Probe | | aod=0
+warm-b1 | Zz-Probe | | aod=0
+warm-b2 | Zz-Probe | | aod=0
+warm-b3 | Zz-Probe | | aod=0
+warm-b4 | Zz-Probe | | aod=0
+warm-b5 | Zz-Probe | | aod=0
+warm-b6 | Zz-Probe | | aod=0
+warm-b7 | Zz-Probe | | aod=0
+warm-b8 | Zz-Probe | | aod=0
+warm-b9 | Zz-Probe | | aod=0
+donut-0 | Lucent-Donut | | tilt=0:7:7 batt=100 wait=11
+citrus-0 | Lucent-Citrus | | tilt=0:7:7 batt=100 wait=11
+peacock-0 | Lucent-Peacock | | tilt=0:7:7 batt=100 wait=11
+tunnel-0 | Lucent-Tunnel | | tilt=0:7:7 batt=100 wait=11
+cathedral-0 | Lucent-Cathedral | | tilt=0:7:7 batt=100 wait=11
+crane-0 | Lucent-Crane | | tilt=0:7:7 batt=100 wait=11
+puff-0 | Lucent-Puff | | tilt=0:7:7 batt=100 wait=11
+rope-0 | Lucent-Rope | | tilt=0:7:7 batt=100 wait=11
+ferris-0 | Lucent-Ferris | | tilt=0:7:7 batt=100 wait=11
+ramen-0 | Lucent-Ramen | | tilt=0:7:7 batt=100 wait=11
+turbine-0 | Lucent-Turbine | | tilt=0:7:7 batt=100 wait=11
+caliper-0 | Lucent-Caliper | | tilt=0:7:7 batt=100 wait=11
+keys-0 | Lucent-Keys | | tilt=0:7:7 batt=100 wait=11
+buddy-0 | Lucent-Buddy | | tilt=0:7:7 batt=100 wait=11
+choco-0 | Lucent-Choco | | tilt=0:7:7 batt=100 wait=11
+op-0 | Lucent-Op | | tilt=0:7:7 batt=100 wait=11
+bullseye-0 | Lucent-Bullseye | | tilt=0:7:7 batt=100 wait=11
+lens-0 | Lucent-Lens | | tilt=0:7:7 batt=100 wait=11
+clockwork-0 | Lucent-Clockwork | | tilt=0:7:7 batt=100 wait=11
+astrolabe-0 | Lucent-Astrolabe | | tilt=0:7:7 batt=100 wait=11
+radial-0 | Lucent-Radial | | tilt=0:7:7 batt=100 wait=11
+contour-0 | Lucent-Contour | | tilt=0:7:7 batt=100 wait=11
+giant-0 | Lucent-Giant | | tilt=0:7:7 batt=100 wait=11
+marble-0 | Lucent-Marble | | tilt=0:7:7 batt=100 wait=11
+medusa-0 | Lucent-Medusa | | tilt=0:7:7 batt=100 wait=11
+flurry-0 | Lucent-Flurry | | tilt=0:7:7 batt=100 wait=11
+whale-0 | Lucent-Whale | | tilt=0:7:7 batt=100 wait=11
+kaleido-0 | Lucent-Kaleido | | tilt=0:7:7 batt=100 wait=11
+donut-1 | Lucent-Donut | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=11 aod=0
+citrus-1 | Lucent-Citrus | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=11 aod=0
+peacock-1 | Lucent-Peacock | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=11 aod=0
+tunnel-1 | Lucent-Tunnel | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=11 aod=0
+cathedral-1 | Lucent-Cathedral | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=11 aod=0
+crane-1 | Lucent-Crane | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=11 aod=0
+puff-1 | Lucent-Puff | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=11 aod=0
+rope-1 | Lucent-Rope | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=11 aod=0
+ferris-1 | Lucent-Ferris | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=11 aod=0
+ramen-1 | Lucent-Ramen | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=11 aod=0
+turbine-1 | Lucent-Turbine | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=11 aod=0
+caliper-1 | Lucent-Caliper | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=11 aod=0
+keys-1 | Lucent-Keys | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=11 aod=0
+buddy-1 | Lucent-Buddy | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=11 aod=0
+choco-1 | Lucent-Choco | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=11 aod=0
+op-1 | Lucent-Op | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=11 aod=0
+bullseye-1 | Lucent-Bullseye | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=11 aod=0
+lens-1 | Lucent-Lens | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=11 aod=0
+clockwork-1 | Lucent-Clockwork | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=11 aod=0
+astrolabe-1 | Lucent-Astrolabe | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=11 aod=0
+radial-1 | Lucent-Radial | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=11 aod=0
+contour-1 | Lucent-Contour | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=11 aod=0
+donut-2 | Lucent-Donut | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=11 aod=0
+citrus-2 | Lucent-Citrus | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=11 aod=0
+peacock-2 | Lucent-Peacock | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=11 aod=0
+tunnel-2 | Lucent-Tunnel | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=11 aod=0
+cathedral-2 | Lucent-Cathedral | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=11 aod=0
+crane-2 | Lucent-Crane | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=11 aod=0
+puff-2 | Lucent-Puff | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=11 aod=0
+rope-2 | Lucent-Rope | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=11 aod=0
+ferris-2 | Lucent-Ferris | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=11 aod=0
+ramen-2 | Lucent-Ramen | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=11 aod=0
+turbine-2 | Lucent-Turbine | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=11 aod=0
+caliper-2 | Lucent-Caliper | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=11 aod=0
+keys-2 | Lucent-Keys | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=11 aod=0
+buddy-2 | Lucent-Buddy | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=11 aod=0
+choco-2 | Lucent-Choco | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=11 aod=0
+op-2 | Lucent-Op | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=11 aod=0
+bullseye-2 | Lucent-Bullseye | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=11 aod=0
+lens-2 | Lucent-Lens | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=11 aod=0
+clockwork-2 | Lucent-Clockwork | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=11 aod=0
+astrolabe-2 | Lucent-Astrolabe | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=11 aod=0
+radial-2 | Lucent-Radial | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=11 aod=0
+contour-2 | Lucent-Contour | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=11 aod=0
+donut-3 | Lucent-Donut | look=3 | tilt=0:9:3 time=12:51:30 batt=64 wait=11 aod=0
+citrus-3 | Lucent-Citrus | look=3 | tilt=0:9:3 time=12:51:30 batt=64 wait=11 aod=0
+peacock-3 | Lucent-Peacock | look=3 | tilt=0:9:3 time=12:51:30 batt=64 wait=11 aod=0
+tunnel-3 | Lucent-Tunnel | look=3 | tilt=0:9:3 time=12:51:30 batt=64 wait=11 aod=0
+cathedral-3 | Lucent-Cathedral | look=3 | tilt=0:9:3 time=12:51:30 batt=64 wait=11 aod=0
+crane-3 | Lucent-Crane | look=3 | tilt=0:9:3 time=12:51:30 batt=64 wait=11 aod=0
+puff-3 | Lucent-Puff | look=3 | tilt=0:9:3 time=12:51:30 batt=64 wait=11 aod=0
+rope-3 | Lucent-Rope | look=3 | tilt=0:9:3 time=12:51:30 batt=64 wait=11 aod=0
+ferris-3 | Lucent-Ferris | look=3 | tilt=0:9:3 time=12:51:30 batt=64 wait=11 aod=0
+ramen-3 | Lucent-Ramen | look=3 | tilt=0:9:3 time=12:51:30 batt=64 wait=11 aod=0
+turbine-3 | Lucent-Turbine | look=3 | tilt=0:9:3 time=12:51:30 batt=64 wait=11 aod=0
+caliper-3 | Lucent-Caliper | look=3 | tilt=0:9:3 time=12:51:30 batt=64 wait=11 aod=0
+keys-3 | Lucent-Keys | look=3 | tilt=0:9:3 time=12:51:30 batt=64 wait=11 aod=0
+buddy-3 | Lucent-Buddy | look=3 | tilt=0:9:3 time=12:51:30 batt=64 wait=11 aod=0
+choco-3 | Lucent-Choco | look=3 | tilt=0:9:3 time=12:51:30 batt=64 wait=11 aod=0
+op-3 | Lucent-Op | look=3 | tilt=0:9:3 time=12:51:30 batt=64 wait=11 aod=0
+bullseye-3 | Lucent-Bullseye | look=3 | tilt=0:9:3 time=12:51:30 batt=64 wait=11 aod=0
+lens-3 | Lucent-Lens | look=3 | tilt=0:9:3 time=12:51:30 batt=64 wait=11 aod=0
+clockwork-3 | Lucent-Clockwork | look=3 | tilt=0:9:3 time=12:51:30 batt=64 wait=11 aod=0
+astrolabe-3 | Lucent-Astrolabe | look=3 | tilt=0:9:3 time=12:51:30 batt=64 wait=11 aod=0
+radial-3 | Lucent-Radial | look=3 | tilt=0:9:3 time=12:51:30 batt=64 wait=11 aod=0
+contour-3 | Lucent-Contour | look=3 | tilt=0:9:3 time=12:51:30 batt=64 wait=11 aod=0
