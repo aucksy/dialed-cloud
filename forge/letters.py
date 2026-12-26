@@ -14,6 +14,7 @@ WEIGHT = {
     'archivo_black': 'BLACK', 'bigshouldersdisplay_800': 'BLACK', 'bigshouldersdisplay_600': 'LIGHT', 'bigshouldersdisplay_400': 'THIN',
     'sairasemicondensed_700': 'BOLD', 'sairasemicondensed_600': 'MEDIUM', 'barlow_condensed_bold': 'EXTRA_BOLD', 'barlow_condensed_semibold': 'LIGHT',
     'marcellus_400': 'LIGHT', 'marcellus_regular': 'LIGHT', 'ibm_plex_mono_semibold': 'MEDIUM', 'ibm_plex_mono_medium': 'EXTRA_LIGHT', 'ibm_plex_mono_regular': 'THIN',
+    'archivo_700_time': 'NORMAL', 'barlowsemicondensed_500': 'THIN', 'barlowsemicondensed_600': 'LIGHT',
     'cormorant_garamond_medium_italic': 'MEDIUM', 'cormorant_garamond_semibold_italic': 'THIN',
 }
 
