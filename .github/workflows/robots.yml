@@ -1,0 +1,61 @@
+# Only the robots (a Wear OS 6 watch, a Wear OS 7 watch, a phone), with the APKs of a build that is already there. For work on the robots, or to find out why one fell over.
+# Put the run id of that build in tools/proof/run.txt and push to a robots/* branch.
+name: robots
+on:
+  push:
+    branches: ['robots/**']
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  robot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 38
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { who: watch, name: watch, artifact: watch-test, img: 'system-images;android-36;android-wear-signed;x86_64', device: wearos_large_round }
+          - { who: watch, name: watch7, artifact: watch-test, img: 'system-images;android-37.2;android-wear-signed;x86_64', device: wearos_large_round }
+          - { who: phone, name: phone, artifact: dialed-app, img: 'system-images;android-35;google_apis;x86_64', device: pixel_7, lcd: 480x1068 }
+    env:
+      ANDROID_USER_HOME: /home/runner/.android
+      ANDROID_AVD_HOME: /home/runner/.android/avd
+      GPU: lavapipe
+      IMG: ${{ matrix.img }}
+      LCD: ${{ matrix.lcd }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: APKs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$(cat tools/proof/run.txt)" -n ${{ matrix.artifact }} -D apks && find apks -name '*.apk'
+      - name: Tools
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          for d in cmdline-tools/latest/bin emulator platform-tools; do echo "$ANDROID_HOME/$d" >> $GITHUB_PATH; done
+      - name: SDK
+        run: yes | sdkmanager --install emulator "$IMG" >/dev/null || true
+      - name: Boot
+        timeout-minutes: 9
+        run: bash faces/lab/boot.sh "$IMG" ${{ matrix.device }}
+      - name: Go
+        timeout-minutes: 27
+        run: |
+          if [ ${{ matrix.who }} = watch ]; then
+            bash tools/proof/proof.sh $(find apks -name wear-release.apk) $(find apks -name wear-debug.apk) $(find apks -name wear-debug-androidTest.apk)
+          else
+            bash tools/proof/phone.sh $(find apks -name '*-phone.apk')
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.name }}-shots
+          path: shots/*
+          retention-days: 14

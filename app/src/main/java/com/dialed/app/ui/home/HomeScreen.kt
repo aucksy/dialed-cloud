@@ -1,0 +1,386 @@
+package com.dialed.app.ui.home
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PageSize
+import androidx.compose.foundation.pager.PagerDefaults
+import androidx.compose.foundation.pager.PagerSnapDistance
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
+import androidx.compose.ui.unit.times
+import androidx.compose.ui.zIndex
+import com.dialed.app.catalog.Face
+import com.dialed.app.catalog.FaceCatalog
+import com.dialed.app.catalog.Group
+import com.dialed.app.model.WatchConnection
+import com.dialed.app.shop.FIRST_80
+import com.dialed.app.ui.live.Lean
+import com.dialed.app.ui.live.LocalStill
+import com.dialed.app.ui.parts.BigButton
+import com.dialed.app.ui.parts.Icons
+import com.dialed.app.ui.parts.LiveWatch
+import com.dialed.app.ui.parts.Motion
+import com.dialed.app.ui.parts.Roll
+import com.dialed.app.ui.parts.RoundButton
+import com.dialed.app.ui.parts.flies
+import com.dialed.app.ui.parts.gives
+import com.dialed.app.ui.parts.lightOf
+import com.dialed.app.ui.parts.marks
+import com.dialed.app.ui.parts.rememberTouch
+import com.dialed.app.ui.setup.Creep
+import com.dialed.app.ui.setup.rememberWait
+import com.dialed.app.ui.stage.FaceName
+import com.dialed.app.ui.stage.LocalWide
+import com.dialed.app.ui.stage.Locks
+import com.dialed.app.ui.stage.Top
+import com.dialed.app.ui.stage.Wrist
+import com.dialed.app.ui.theme.Room
+import com.dialed.app.ui.theme.Voice
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+
+/**
+ * The first page: the groups, one below the other. Each is a tray that turns: the watch in the middle is large and alive,
+ * its neighbours wait at the sides, and the light of the group is the light of the watch in the middle.
+ * [spots] remembers which watch each tray showed, so that a person who comes back finds everything as it was.
+ */
+@Composable
+fun HomeScreen(
+    looks: Map<String, Map<String, String>>, wrist: Wrist, locks: Locks, lean: Lean?,
+    onFace: (Face) -> Unit, onGroup: (Group) -> Unit, onEverything: () -> Unit, onMore: () -> Unit, onSetup: () -> Unit,
+    list: LazyListState = rememberLazyListState(), unfinished: Boolean = false, since: Long? = null,
+    spots: MutableMap<String, Int> = remember { HashMap() }, onWall: () -> Unit = {},
+) {
+    val safe = WindowInsets.safeDrawing.asPaddingValues()
+    val way = LocalLayoutDirection.current
+    val left = safe.calculateStartPadding(way)
+    val right = safe.calculateEndPadding(way)
+    val start = 24.dp + left
+    val end = 24.dp + right
+    val groups = FaceCatalog.groups
+    val lead = if (unfinished) 1 else 0
+    val scope = rememberCoroutineScope()
+    val hand = rememberTouch()
+    val still = LocalStill.current
+    // The group that the eye reads now: the last one that begins above a line a third down the page.
+    val at by remember(list, lead) {
+        derivedStateOf {
+            val info = list.layoutInfo
+            val line = info.viewportStartOffset + (info.viewportEndOffset - info.viewportStartOffset) * 0.36f
+            ((info.visibleItemsInfo.lastOrNull { it.offset <= line }?.index ?: 0) - lead).coerceIn(groups.indices)
+        }
+    }
+    val top: @Composable (Modifier) -> Unit = { m -> Box(m) { Top(wrist, null, onMore, onSetup) } }
+    val rail: @Composable (Modifier) -> Unit = { m ->
+        Rail(groups.map { it.name }, at, onWall, m) { i ->
+            hand.step()
+            scope.launch { if (still) list.scrollToItem(i + lead) else list.animateScrollToItem(i + lead) }
+        }
+    }
+    Column(Modifier.fillMaxSize().background(Room.Black).padding(top = safe.calculateTopPadding())) {
+        if (LocalWide.current) Row(Modifier.padding(start = left, end = right), verticalAlignment = Alignment.CenterVertically) { rail(Modifier.weight(1f)); top(Modifier.width(280.dp)) }
+        else { top(Modifier.padding(start = left, end = right)); rail(Modifier.padding(start = left, end = right)) }
+        Box(Modifier.weight(1f)) {
+            LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(top = 6.dp, bottom = safe.calculateBottomPadding() + 28.dp)) {
+                if (unfinished) item("setup") { Unfinished(wrist, since, onSetup, Modifier.padding(start = start - 8.dp, end = end - 8.dp, top = 8.dp, bottom = 8.dp)) }
+                items(groups, key = { it.id }) { Tray(it, looks, wrist, locks, lean, start, end, spots, onFace, onGroup) }
+                item("all") { AllFirst(locks, onEverything, Modifier.padding(start = start - 8.dp, end = end - 8.dp, top = 20.dp)) }
+            }
+            // What scrolls goes softly under the names of the groups.
+            Box(Modifier.fillMaxWidth().height(16.dp).drawBehind { drawRect(Brush.verticalGradient(listOf(Room.Black, Color.Transparent))) })
+        }
+    }
+}
+
+/** The names of the groups. The gold follows the page; a tap goes there. The first button opens the wall of all watches. */
+@Composable
+private fun Rail(names: List<String>, at: Int, onWall: () -> Unit, modifier: Modifier, onPick: (Int) -> Unit) {
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        RoundButton(Icons.Wall, "All faces at once", onWall, Modifier.padding(start = 14.dp, end = 6.dp), filled = true)
+        val scroll = rememberScrollState()
+        val places = remember(names) { mutableStateListOf<Rect>().apply { repeat(names.size) { add(Rect.Zero) } } }
+        val here = places[at]
+        LaunchedEffect(at, here, scroll.viewportSize) {
+            if (here != Rect.Zero) scroll.animateScrollTo((here.center.x - scroll.viewportSize / 2f).toInt().coerceIn(0, scroll.maxValue), Motion.settle())
+        }
+        // The side that leads runs ahead of the other, so the gold stretches a little on its way.
+        val old = remember { intArrayOf(at, at) }
+        if (old[1] != at) { old[0] = old[1]; old[1] = at }
+        val onward = at >= old[0]
+        val fast = spring<Float>(0.86f, 620f)
+        val slow = spring<Float>(0.86f, 260f)
+        val from = animateFloatAsState(here.left, if (onward) slow else fast, label = "from")
+        val to = animateFloatAsState(here.right, if (onward) fast else slow, label = "to")
+        Row(
+            Modifier.weight(1f).horizontalScroll(scroll).padding(end = 16.dp).drawBehind {
+                val high = 36.dp.toPx()
+                val long = to.value - from.value
+                if (long > high / 2) drawRoundRect(Room.Gold, Offset(from.value, (size.height - high) / 2), Size(long, high), CornerRadius(high / 2))
+            },
+        ) {
+            names.forEachIndexed { i, n ->
+                val ink by animateColorAsState(if (i == at) Room.OnGold else Room.Soft, tween(200), label = "ink")
+                Box(
+                    Modifier.onPlaced { places[i] = it.boundsInParent() }.heightIn(min = 48.dp)
+                        .clickable(remember { MutableInteractionSource() }, null, role = Role.Tab) { onPick(i) }
+                        .semantics { selected = i == at }.padding(horizontal = 15.dp),
+                    contentAlignment = Alignment.Center,
+                ) { Text(n, style = Voice.Label, color = ink, maxLines = 1) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Tray(
+    group: Group, looks: Map<String, Map<String, String>>, wrist: Wrist, locks: Locks, lean: Lean?, start: Dp, end: Dp,
+    spots: MutableMap<String, Int>, onFace: (Face) -> Unit, onGroup: (Group) -> Unit,
+) {
+    val faces = group.faces
+    val pager = rememberPagerState(spots[group.id] ?: 0) { faces.size }
+    val hand = rememberTouch()
+    LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.drop(1).collect { hand.tick() } }
+    LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.collect { spots[group.id] = it } }
+
+    val here = faces[pager.currentPage]
+    val ahead by remember { derivedStateOf { pager.currentPageOffsetFraction >= 0f } }
+    val near = faces[(pager.currentPage + if (ahead) 1 else -1).coerceIn(faces.indices)]
+    val light by lightOf(here, looks[here.id].orEmpty())
+    val next by lightOf(near, looks[near.id].orEmpty())
+    Column(
+        Modifier.fillMaxWidth().drawBehind {
+            // A wide oval that is dark again at the edges of this part, so that the light of one group ends before the next.
+            val l = lerp(light, next, abs(pager.currentPageOffsetFraction))
+            val c = Offset(size.width * 0.5f, size.height * 0.52f)
+            val far = size.height * 0.48f
+            scale(1.5f, 1f, c) {
+                drawCircle(Brush.radialGradient(0f to l.copy(alpha = 0.46f), 0.45f to l.copy(alpha = 0.22f), 0.75f to l.copy(alpha = 0.06f), 1f to Color.Transparent, center = c, radius = far), far, c)
+            }
+        }.padding(top = 16.dp, bottom = 18.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Row(Modifier.fillMaxWidth().padding(start = start, end = end), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(group.name, Modifier.semantics { heading() }, style = Voice.Group, color = Room.Ink)
+                Text(group.line, style = Voice.Small, color = Room.Soft)
+            }
+            Price(locks.rights.has(group), locks.counter[group.id], group.name) { onGroup(group) }
+        }
+        Spacer(Modifier.height(10.dp))
+        Watches(faces, pager, looks, wrist, locks, lean, onFace)
+        Name(here, pager, wrist, locks)
+        // Where you are in the group; gold are the ones that were on your wrist.
+        val worn = faces.count { it.id in wrist.ever }
+        Row(Modifier.padding(top = 10.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+            Canvas(Modifier.size((faces.size * 11).dp, 16.dp)) { marks(faces.size, pager.currentPage + pager.currentPageOffsetFraction) { faces[it].id in wrist.ever } }
+            if (worn > 0) Roll("$worn of ${faces.size} worn", Voice.Small, Room.Soft)
+        }
+    }
+}
+
+@Composable
+private fun Watches(
+    faces: List<Face>, pager: PagerState, looks: Map<String, Map<String, String>>, wrist: Wrist, locks: Locks, lean: Lean?, onFace: (Face) -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    val still = LocalStill.current
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val big = if (LocalWide.current) 200.dp else min(maxWidth * 0.57f, 244.dp)
+        val step = big * 0.78f
+        HorizontalPager(
+            pager, Modifier.fillMaxWidth().height(big + 10.dp), PaddingValues(horizontal = (maxWidth - step) / 2), PageSize.Fixed(step),
+            flingBehavior = PagerDefaults.flingBehavior(pager, PagerSnapDistance.atMost(5)), key = { faces[it].id }, verticalAlignment = Alignment.CenterVertically,
+        ) { page ->
+            val face = faces[page]
+            val middle = page == pager.currentPage
+            val news = when { face.id == wrist.worn?.faceId -> ", on your wrist"; face.free -> ", free"; locks.on(face) -> ", locked"; else -> "" }
+            val touch = remember { MutableInteractionSource() }
+            Box(
+                Modifier.size(step, big).zIndex(if (middle) 1f else 0f)
+                    .clickable(touch, null, role = Role.Button) {
+                        // A watch at the side first comes to the middle, and opens from there.
+                        if (page == pager.currentPage) onFace(face)
+                        else scope.launch {
+                            if (still) pager.scrollToPage(page) else pager.animateScrollToPage(page, animationSpec = tween(240, easing = Motion.Out))
+                            onFace(face)
+                        }
+                    }
+                    .semantics(mergeDescendants = true) { contentDescription = "${face.name}, ${face.kind}$news" },
+                contentAlignment = Alignment.Center,
+            ) {
+                LiveWatch(
+                    face, looks[face.id].orEmpty(),
+                    Modifier.requiredSize(big).graphicsLayer {
+                        val o = abs(pager.getOffsetDistanceInPages(page))
+                        val k = 1f - 0.36f * o.coerceAtMost(1f) - 0.12f * (o - 1f).coerceIn(0f, 1f)
+                        scaleX = k; scaleY = k
+                    }.gives(touch).flies(face, middle),
+                    if (middle) lean else null, running = middle, everyFrames = 2,
+                )
+            }
+        }
+    }
+}
+
+/** The name of the watch in the middle and the one thing to know about it. It goes and comes with the turning of the tray. */
+@Composable
+private fun Name(face: Face, pager: PagerState, wrist: Wrist, locks: Locks) {
+    Column(
+        Modifier.fillMaxWidth().padding(top = 4.dp).graphicsLayer {
+            val f = pager.currentPageOffsetFraction
+            alpha = (1f - abs(f) * 2.2f).coerceIn(0f, 1f); translationX = -f * size.width * 0.28f
+        }.clearAndSetSemantics { },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        // One height for all the names: the letters differ, the line below them does not.
+        Box(Modifier.height(34.dp * minOf(LocalDensity.current.fontScale, 1.15f)), contentAlignment = Alignment.Center) {
+            FaceName(face, Modifier.wrapContentHeight(unbounded = true), scale = 0.56f)
+        }
+        FaceNews(face, face.id == wrist.worn?.faceId, locks.on(face))
+    }
+}
+
+/** On your wrist, free, or what kind of watch it is; with a lock when it is not theirs yet. */
+@Composable
+internal fun FaceNews(face: Face, worn: Boolean, locked: Boolean) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        if (worn || locked) Icon(if (worn) Icons.Check else Icons.Lock, null, Modifier.size(15.dp), tint = if (worn) Room.Gold else Room.Soft)
+        val words = when { worn -> "On your wrist"; face.free -> "${face.kind}, free"; else -> face.kind }
+        Text(words, style = Voice.Small, color = if (worn) Room.Gold else if (face.free) Room.Ink else Room.Soft, maxLines = 1)
+    }
+}
+
+/** What the group costs, or that it is theirs. */
+@Composable
+private fun Price(yours: Boolean, price: String?, name: String, onClick: () -> Unit) {
+    if (yours) Row(Modifier.defaultMinSize(minHeight = 48.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
+        Icon(Icons.Check, null, Modifier.size(18.dp), tint = Room.Gold)
+        Text("Yours", style = Voice.Label, color = Room.Ink)
+    } else {
+        val touch = remember { MutableInteractionSource() }
+        Box(
+            Modifier.gives(touch, 0.92f).clip(CircleShape).clickable(touch, ripple(color = Room.Ink), role = Role.Button, onClick = onClick).defaultMinSize(minHeight = 48.dp)
+                .semantics { contentDescription = "Unlock $name" + (price?.let { ", $it" } ?: "") },
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.clip(CircleShape).background(Room.Fill).border(1.dp, Room.Line, CircleShape).padding(horizontal = 16.dp, vertical = 9.dp).clearAndSetSemantics { }) {
+                Text(price ?: "Unlock", style = Voice.Label, color = Room.Gold, maxLines = 1)
+            }
+        }
+    }
+}
+
+/** The setup is not at its end: this says what is left, and one tap goes on. [since]: from then on the watch loads Dialed. */
+@Composable
+private fun Unfinished(wrist: Wrist, since: Long?, onSetup: () -> Unit, modifier: Modifier) = Column(
+    modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Room.Fill).border(1.dp, Room.Line, RoundedCornerShape(28.dp)).padding(20.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
+) {
+    val name = wrist.status.deviceName ?: "your watch"
+    val wait by rememberWait(since)
+    val loads = since != null && wrist.status.connection == WatchConnection.APP_MISSING
+    Text(if (loads) "Your watch gets Dialed" else "Finish the setup", Modifier.semantics { heading() }, style = Voice.Group, color = Room.Ink)
+    Text(
+        when (wrist.status.connection) {
+            WatchConnection.APP_MISSING -> if (loads) "Tap Install on $name. You can look at faces until it is there." else "Put the Dialed app on $name. Then faces can go to your wrist."
+            WatchConnection.NEEDS_SETUP -> "Dialed on $name asks for a yes. You do this one time."
+            else -> "Connect your watch, so that faces can go to your wrist."
+        },
+        Modifier.padding(top = 6.dp), style = Voice.Say, color = Room.Soft,
+    )
+    if (loads) Creep({ wait }, Modifier.padding(top = 18.dp, start = 4.dp, end = 4.dp))
+    BigButton(if (loads) "See how far it is" else "Set up my watch", onSetup, Modifier.padding(top = 18.dp))
+}
+
+@Composable
+private fun AllFirst(locks: Locks, onAll: () -> Unit, modifier: Modifier) {
+    val yours = locks.rights.first80
+    val many = FaceCatalog.firstFaces.size
+    Column(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Room.Fill).border(1.dp, Room.Line, RoundedCornerShape(28.dp)).padding(20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(if (yours) "All $many faces are yours" else "All $many faces, for good", Modifier.semantics { heading() }, style = Voice.Group, color = Room.Ink)
+        Text(
+            if (yours) "Thank you. Wear a new one each day." else "The ${FaceCatalog.first.size} groups of today. You pay one time. Groups that come later are not part of it.",
+            Modifier.padding(top = 6.dp), style = Voice.Say, color = Room.Soft,
+        )
+        if (!yours) BigButton(locks.counter[FIRST_80]?.let { "Unlock all $many for $it" } ?: "Unlock all $many faces", onAll, Modifier.padding(top = 18.dp))
+    }
+}

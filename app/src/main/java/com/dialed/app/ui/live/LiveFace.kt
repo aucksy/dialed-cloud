@@ -1,0 +1,94 @@
+package com.dialed.app.ui.live
+
+import android.text.format.DateFormat
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import com.dialed.app.catalog.Face
+import com.dialed.player.FaceState
+import kotlinx.coroutines.delay
+
+/** True holds everything still: for a phone set to no animations, and for tests. */
+val LocalStill = staticCompositionLocalOf { false }
+
+/** What time it is. A test can stop the clock. */
+val LocalNow = staticCompositionLocalOf<() -> Long> { { System.currentTimeMillis() } }
+
+/**
+ * A real watch face, drawn live from its own file: the hands go, the light follows the phone.
+ * [asleep] goes from 0 (awake) to 1 (always-on). [shift] is added to the clock.
+ */
+@Composable
+fun LiveFace(
+    face: Face,
+    choices: Map<String, String>,
+    modifier: Modifier = Modifier,
+    lean: Lean? = null,
+    asleep: () -> Float = { 0f },
+    shift: () -> Long = { 0L },
+    running: Boolean = true,
+    everyFrames: Int = 1,
+) {
+    val shelf = LocalShelf.current
+    DisposableEffect(shelf, face) { shelf.hold(face); onDispose { shelf.leave(face) } }
+    val living = shelf[face]
+    val still = LocalStill.current
+    val now = LocalNow.current
+    val sleep by rememberUpdatedState(asleep)
+    val context = LocalContext.current
+    val day24 = remember(context) { DateFormat.is24HourFormat(context) }
+
+    var beat by remember { mutableIntStateOf(0) }
+    if (living != null && running && !still) LaunchedEffect(living, everyFrames) {
+        // Sixty pictures a second at the most, also on a phone that can show 120: more is only heat.
+        val gap = 11_000_000L + (everyFrames - 1) * 16_666_667L
+        var last = 0L
+        while (true) {
+            val t = now()
+            when {
+                sleep() > 0.99f -> { delay(160); if (now() / 60_000 != t / 60_000) beat++ }
+                living.player.movesSmoothly -> withFrameNanos { if (it - last >= gap) { last = it; beat++ } }
+                else -> { delay((1003 - t % 1000).coerceAtMost(250)); if (now() / 1000 != t / 1000) beat++ }
+            }
+        }
+    }
+
+    val shown = remember { Animatable(if (living != null) 1f else 0f) }
+    LaunchedEffect(living != null) { if (living != null) shown.animateTo(1f, tween(400)) }
+
+    Box(modifier) {
+        if (shown.value < 1f) Image(painterResource(face.previewRes), null, Modifier.fillMaxSize().clip(CircleShape))
+        if (living != null) Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = shown.value }) {
+            beat // drawn again at each beat
+            val state = FaceState(
+                epochMillis = now() + shift(), tiltX = (lean?.x ?: 0f) * -WRIST, tiltY = (lean?.y ?: 0f) * WRIST,
+                choices = choices, ambient = asleep().coerceIn(0f, 1f), is24h = day24,
+            )
+            drawIntoCanvas { living.player.draw(it.nativeCanvas, size.minDimension, state) }
+        }
+    }
+}
+
+/** The watch counts about one and a half degrees for each degree of a small turn, and X the other way round (faces/player, tiltAngleX). */
+private const val WRIST = 1.5f

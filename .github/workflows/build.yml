@@ -1,0 +1,268 @@
+name: build
+
+on:
+  push:
+    branches: [main, wardrobe, studio]
+    tags: ['dialed-v*']
+  workflow_dispatch:
+
+# A newer push to a branch replaces the run in progress. A release tag has its own ref, so it always finishes.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  # Pinned: the push validator that also mints the tokens.
+  VALIDATOR: 1.0.0-alpha09
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      proof: ${{ steps.what.outputs.proof }}
+      phone: ${{ steps.what.outputs.phone }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 30
+
+      - name: Does this change need the robots on the watch and on the phone?
+        id: what
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          proof=false; phone=false
+          # Against the last green build of this branch: what a red push changed must not get lost. No green one known: all robots.
+          BEFORE=$(gh run list -w build -b "$GITHUB_REF_NAME" -s success -L 1 --json headSha -q '.[0].headSha' || true)
+          echo "last green: $BEFORE"
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then proof=true; phone=true
+          elif [ "$GITHUB_REF_NAME" = wardrobe ] || [ "$GITHUB_REF_NAME" = main ]; then
+            changed=$(git diff --name-only "${BEFORE:-none}" HEAD 2>/dev/null) || changed=tools/
+            if grep -qE '^(wear/|wear-common/|faces|tools/|app/src/(main|test)/java/com/dialed/app/wardrobe/|\.github/)' <<< "$changed"; then proof=true; fi
+            if grep -qE '^(app/|faces|tools/|\.github/)' <<< "$changed"; then phone=true; fi
+          fi
+          printf 'proof=%s\nphone=%s\n' $proof $phone | tee -a "$GITHUB_OUTPUT"
+
+      # Only in the private repo; tools/cloud.py sends no copy without this look.
+      - name: Google's rules and the law
+        if: hashFiles('tools/rules.py') != ''
+        run: python3 tools/rules.py
+
+      # The public copy has no keys in it: they are secrets there.
+      - name: Signing keys
+        env:
+          APP_KEY: ${{ secrets.DIALED_APP_KEY }}
+          FACES_KEY: ${{ secrets.DIALED_FACES_KEY }}
+        run: |
+          [ -f dialed-app-debug.keystore ] || base64 -d <<< "$APP_KEY" > dialed-app-debug.keystore
+          [ -f dialed-faces.keystore ] || base64 -d <<< "$FACES_KEY" > dialed-faces.keystore
+          keytool -list -keystore dialed-faces.keystore -storepass android >/dev/null && keytool -list -keystore dialed-app-debug.keystore -storepass android >/dev/null
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.4.1'
+          cache-read-only: false
+
+      # The Android that the picture tests run on (100 MB).
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+
+      # Same inputs, same APKs and tokens: skip the work.
+      - name: Cached faces
+        id: faces
+        uses: actions/cache@v4
+        with:
+          path: |
+            app/src/main/assets/faces
+            wear/src/main/assets
+          key: wardrobe2-${{ hashFiles('faces/Lucent-*/app/src/main/**', 'tools/line.json', 'tools/wardrobe.py', 'tools/wardrobe/**', 'faces/forge/letters.py', 'dialed-faces.keystore') }}-${{ env.VALIDATOR }}
+      - name: Google's push validator
+        if: steps.faces.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/validator-cli.jar" \
+            "https://dl.google.com/android/maven2/com/google/android/wearable/watchface/validator/validator-push-cli/${VALIDATOR}/validator-push-cli-${VALIDATOR}.jar"
+
+      - name: Wardrobe (every look of every face, validated)
+        if: steps.faces.outputs.cache-hit != 'true'
+        run: python3 tools/wardrobe.py "$RUNNER_TEMP/validator-cli.jar"
+
+      # Both apps sign with the committed stable key, so upgrades install in place and the Data Layer pairs them.
+      - name: Unit tests, phone app, watch app
+        run: gradle :app:testDebugUnitTest :wear:testDebugUnitTest :app:assembleRelease :wear:assembleRelease :app:bundleRelease :wear:bundleRelease :app:lintDebug --continue --stacktrace
+
+      - name: Can phone and watch find each other?
+        run: python3 tools/signs.py
+
+      - name: Watch test APK
+        if: steps.what.outputs.proof == 'true'
+        run: |
+          set -e
+          mkdir -p wear/src/androidTest/assets
+          cp app/build/proof/* wear/src/androidTest/assets/
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/[0-9]* | sort -V | tail -1)
+          for a in app/build/proof/*.apk; do "$BT/apksigner" verify --min-sdk-version 36 "$a"; done
+          gradle :wear:assembleDebug :wear:assembleDebugAndroidTest --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: |
+            app/build/screens
+            wear/build/screens
+          retention-days: 14
+
+      - name: Test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            app/build/reports/tests
+            wear/build/reports/tests
+          retention-days: 7
+
+      - name: Stage APKs
+        run: |
+          mkdir -p out
+          NAME="${GITHUB_REF_NAME:-main}"
+          cp app/build/outputs/apk/release/app-release.apk "out/${NAME}-phone.apk"
+          cp wear/build/outputs/apk/release/wear-release.apk "out/${NAME}-wear.apk"
+          {
+            echo ""
+            echo "| what | size |"
+            echo "|---|---:|"
+            echo "| faces in the phone app | $(du -sh app/src/main/assets/faces | cut -f1) |"
+            echo "| ${NAME}-phone.apk | $(du -h "out/${NAME}-phone.apk" | cut -f1) |"
+            echo "| ${NAME}-wear.apk | $(du -h "out/${NAME}-wear.apk" | cut -f1) |"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dialed-app
+          path: out/*.apk
+          retention-days: 14
+
+      # For the Play Store: one file for phones, one for watches.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: play-store
+          path: |
+            app/build/outputs/bundle/release/app-release.aab
+            wear/build/outputs/bundle/release/wear-release.aab
+          retention-days: 30
+
+      - uses: actions/upload-artifact@v4
+        if: steps.what.outputs.proof == 'true'
+        with:
+          name: watch-test
+          path: |
+            wear/build/outputs/apk/release/wear-release.apk
+            wear/build/outputs/apk/debug/wear-debug.apk
+            wear/build/outputs/apk/androidTest/debug/wear-debug-androidTest.apk
+          retention-days: 3
+
+      - name: Release (dialed-v* tags only)
+        if: startsWith(github.ref, 'refs/tags/dialed-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/*.apk
+          body_path: docs/RELEASE.md
+
+  # Pushes real looks through Google's Watch Face Push on a Wear OS 6 emulator.
+  watch:
+    needs: build
+    if: needs.build.outputs.proof == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    env:
+      ANDROID_USER_HOME: /home/runner/.android
+      ANDROID_AVD_HOME: /home/runner/.android/avd
+      GPU: lavapipe # the other software screen chip makes the emulator fall over
+      IMG: 'system-images;android-36;android-wear-signed;x86_64'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/download-artifact@v4
+        with:
+          name: watch-test
+          path: apks
+      - name: Tools
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          for d in cmdline-tools/latest/bin emulator platform-tools; do echo "$ANDROID_HOME/$d" >> $GITHUB_PATH; done
+      - name: SDK
+        run: yes | sdkmanager --install emulator "$IMG" >/dev/null || true
+      - name: Boot
+        timeout-minutes: 8
+        run: bash faces/lab/boot.sh "$IMG" wearos_large_round
+      - name: Push looks to the watch
+        timeout-minutes: 14
+        run: bash tools/proof/proof.sh $(find apks -name wear-release.apk) $(find apks -name wear-debug.apk) $(find apks -name wear-debug-androidTest.apk)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: watch-shots
+          path: shots/*
+          retention-days: 14
+
+  # A robot uses the phone app on an emulator, takes pictures and counts how long the frames take.
+  phone:
+    needs: build
+    if: needs.build.outputs.phone == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { phone: new, img: 'system-images;android-35;google_apis;x86_64' }
+          - { phone: old, img: 'system-images;android-26;google_apis;x86_64' } # the oldest phone we allow: a short walk
+    timeout-minutes: 48
+    env:
+      ANDROID_USER_HOME: /home/runner/.android
+      ANDROID_AVD_HOME: /home/runner/.android/avd
+      GPU: lavapipe # the other software screen chip makes the emulator fall over
+      IMG: ${{ matrix.img }}
+      SHORT: ${{ matrix.phone == 'old' && '1' || '' }}
+      LCD: 480x1068 # a small screen: the software screen chip has less to paint
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/download-artifact@v4
+        with:
+          name: dialed-app
+          path: apks
+      - name: Tools
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          for d in cmdline-tools/latest/bin emulator platform-tools; do echo "$ANDROID_HOME/$d" >> $GITHUB_PATH; done
+      - name: SDK
+        run: yes | sdkmanager --install emulator "$IMG" >/dev/null || true
+      - name: Boot
+        timeout-minutes: 9
+        run: bash faces/lab/boot.sh "$IMG" pixel_7
+      - name: Use the app
+        timeout-minutes: 37
+        run: bash tools/proof/phone.sh $(find apks -name '*-phone.apk')
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phone-shots${{ matrix.phone == 'old' && '-old' || '' }}
+          path: shots/*
+          retention-days: 14

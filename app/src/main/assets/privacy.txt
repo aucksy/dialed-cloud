@@ -1,0 +1,35 @@
+This page is about Dialed, a phone app and a watch app by the developer MettleUp on Google Play.
+Last change: 24 December 2026.
+
+THE SHORT VERSION
+We do not collect anything about you. Dialed has no account, no ads and no counting of what you do. We have no server that your data could go to.
+
+WHAT DIALED KEEPS ON YOUR PHONE AND WATCH
+The colours you chose, the face you looked at last, that you have seen the welcome page, and what you bought. The watch also keeps which face it wears. This stays on your devices. If the backup of your phone is on, Google can keep a copy of it in your own Google account.
+
+HEART RATE, STEPS, BATTERY AND WEATHER
+Some faces show your heart rate, your steps, your battery or the weather. Your watch puts these numbers on the face. Our apps do not read them, keep them or send them. Your watch can ask you for permission first. If you say no, the face still tells the time.
+
+HOW YOU TILT YOUR PHONE
+The app uses the motion sensor so that light moves on the dial. It does not keep this or send it.
+
+PHONE TO WATCH
+When you send a face, it goes from your phone to your own watch through Google Play services. The two apps also tell each other the name of the watch, which face it wears, and if it is ready.
+
+PAYMENT
+Google Play takes the payment. We never see your card or your bank. Google Play tells the app what you bought, so that the app can open it. Google handles this data under its own privacy policy: policies.google.com/privacy
+
+WHAT GOOGLE SHOWS US
+Google Play gives developers a list of orders and reports about crashes and installs. We use them only to help with an order and to repair faults.
+
+CHILDREN
+Dialed is not made for children, and it collects nothing from anyone.
+
+HOW TO REMOVE EVERYTHING
+Remove Dialed from your phone and from your watch. Then what it kept there is gone.
+
+IF THIS CHANGES
+We change this page first and put a new date on it.
+
+QUESTIONS
+Write to the email address on the Dialed page in Google Play.

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base theme: UI is driven entirely by Compose; this only sets the window shell. -->
+    <style name="Theme.Dialed" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/dialed_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="27">shortEdges</item>
+    </style>
+
+    <!-- Launch theme (androidx core-splashscreen). -->
+    <style name="Theme.Dialed.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/dialed_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Dialed</item>
+    </style>
+</resources>

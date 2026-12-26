@@ -1,0 +1,495 @@
+package com.dialed.app.ui
+
+import android.app.Application
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.os.SystemClock
+import android.view.MotionEvent
+import android.view.View
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import com.dialed.app.Knock
+import com.dialed.app.Wish
+import com.dialed.app.catalog.Face
+import com.dialed.app.catalog.FaceCatalog
+import com.dialed.app.model.WatchConnection
+import com.dialed.app.model.WatchStatus
+import com.dialed.app.shop.Counter
+import com.dialed.app.shop.EVERYTHING
+import com.dialed.app.shop.FIRST_80
+import com.dialed.app.shop.Payment
+import com.dialed.app.shop.Rights
+import com.dialed.app.shop.TestMode
+import com.dialed.app.transport.PushStatus
+import com.dialed.app.transport.WatchSetup
+import com.dialed.app.transport.WatchSetupState
+import com.dialed.app.ui.about.MoreScreen
+import com.dialed.app.ui.live.FaceBox
+import com.dialed.app.ui.live.LocalNow
+import com.dialed.app.ui.live.LocalShelf
+import com.dialed.app.ui.live.LocalStill
+import com.dialed.app.ui.live.Shelf
+import com.dialed.app.ui.home.HomeScreen
+import com.dialed.app.ui.home.WallScreen
+import com.dialed.app.ui.home.honeycomb
+import com.dialed.app.ui.parts.onlyRealTaps
+import com.dialed.app.ui.setup.SetupScreen
+import com.dialed.app.ui.setup.WelcomeScreen
+import com.dialed.app.ui.shop.ShopScreen
+import com.dialed.app.ui.stage.LocalWide
+import com.dialed.app.ui.stage.Locks
+import com.dialed.app.ui.stage.StageScreen
+import com.dialed.app.ui.stage.WearButton
+import com.dialed.app.ui.stage.Wrist
+import com.dialed.app.ui.studio.StudioScreen
+import com.dialed.app.ui.theme.RoomTheme
+import com.dialed.app.ui.wear.HandOver
+import com.dialed.app.wardrobe.WornLook
+import com.dialed.player.FolderFaceSource
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import com.dialed.app.ui.live.LiveFace
+import com.dialed.app.shop.GOODS
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.util.Calendar
+
+/** Draws every screen of the app with the real faces, and keeps the pictures in build/screens for people to look at. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = Application::class, qualifiers = PHONE)
+class ScreensTest {
+    @get:Rule val rule = createComposeRule()
+
+    private val faces = FaceCatalog.faces
+    private val out = File(System.getProperty("screens.out")!!).apply { mkdirs() }
+    private val pixel = Wrist(WatchStatus(WatchConnection.CONNECTED, "Pixel Watch 4"), WornLook("lucent_abyss", mapOf("tone" to "0", "lume" to "0")), setOf("lucent_abyss", "lucent_soleil", "lucent_selene", "lucent_zip", "lucent_swirl"))
+    private val looks = mapOf("lucent_gt" to mapOf("tone" to "2"), "lucent_pulse" to mapOf("effort" to "FALSE", "look" to "1"))
+
+    private val groups = FaceCatalog.groups
+    private val prices = TestMode.EXAMPLES
+    private val rupees = Counter(Counter.State.OPEN, GOODS.associateWith { if (it == FIRST_80) "₹1,349.00" else "₹1,149.00" })
+    private val shut = Locks(Rights(), prices)
+    private val all = Locks(Rights(setOf(EVERYTHING)), prices)
+    private fun the(key: String) = faces.first { it.id == "lucent_$key" }
+
+    private object Folders : FaceBox {
+        private val root = File(System.getProperty("faces.root")!!)
+        private val line = File(System.getProperty("line.json")!!).readText()
+        private fun key(face: Face) = face.id.substringAfter('_')
+        private val folders = root.list()!!.associateBy { it.lowercase() }
+        override fun source(face: Face) = FolderFaceSource(File(root, "${folders.getValue("lucent-${key(face)}")}/app/src/main/res"))
+        override fun travels(face: Face): Set<String> =
+            Regex("\"(\\w+)\"").findAll(Regex("\"${key(face)}\":\\s*\\[([^]]*)]").find(line)!!.groupValues[1]).map { it.groupValues[1] }.toSet()
+    }
+
+    private val shelf = Shelf(Folders, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined, Dispatchers.Unconfined)
+    private val noon = Calendar.getInstance().apply { set(2026, Calendar.JUNE, 17, 10, 8, 36); set(Calendar.MILLISECOND, 0) }.timeInMillis
+
+    /** Shows [count] pages one after the other and takes a picture of each. */
+    private fun shots(names: List<String>, font: Float = 1f, page: @Composable (Int) -> Unit) {
+        var at by mutableIntStateOf(0)
+        lateinit var view: View
+        rule.setContent {
+            view = LocalView.current
+            val c = LocalConfiguration.current
+            CompositionLocalProvider(
+                LocalShelf provides shelf, LocalStill provides true, LocalNow provides { noon },
+                LocalWide provides (c.screenWidthDp > c.screenHeightDp), LocalDensity provides Density(LocalDensity.current.density, font),
+            ) { RoomTheme { key(at) { page(at) } } }
+        }
+        names.forEachIndexed { i, n ->
+            rule.runOnIdle { at = i }
+            rule.mainClock.advanceTimeBy(2_000)
+            rule.waitForIdle()
+            keep(view, n)
+        }
+    }
+
+    private fun keep(view: View, name: String) {
+        // Not captureToImage: that waits for a real screen to draw, and there is none.
+        val b = rule.runOnIdle { Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also { view.draw(Canvas(it)) } }
+        File(out, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Composable private fun Stage(i: Int, wrist: Wrist = pixel, locks: Locks = all) =
+        StageScreen(faces, rememberPagerState(i) { faces.size }, looks, wrist, locks, null, { _, _ -> }, {}, {}, {}, {}, {})
+
+    @Composable private fun Studio(key: String, locks: Locks = all) = StudioScreen(the(key), looks[the(key).id].orEmpty(), pixel, locks, null, {}, {}, {})
+
+    @Test fun stage() = shots(faces.map { "stage-${it.id.substringAfter('_')}" }) { Stage(it) }
+    @Test fun studio() = shots(listOf("soleil", "overprint", "gt", "pulse", "garden", "theatre", "cablecar", "zip", "swirl").map { "studio-$it" }) { Studio(listOf("soleil", "overprint", "gt", "pulse", "garden", "theatre", "cablecar", "zip", "swirl")[it], if (it == 1) shut else all) }
+    @Test fun locked() = shots(listOf("stage-locked", "stage-free", "stage-locked-noprice")) { Stage(if (it == 1) faces.indexOf(the("horizon")) else 2, locks = if (it == 2) Locks() else shut) }
+
+    @Composable private fun Home(locks: Locks, wrist: Wrist = pixel, down: Int = 0) =
+        HomeScreen(looks, wrist, locks, null, {}, {}, {}, {}, {}, rememberLazyListState(down))
+
+    @Test fun home() = shots(listOf("home-1", "home-2", "home-3", "home-closed", "home-yours", "home-yours-end", "home-4", "home-5", "home-turned")) {
+        when (it) {
+            0 -> Home(shut); 1 -> Home(shut, down = 2); 2 -> Home(shut, down = 4); 3 -> Home(Locks(), Wrist())
+            4 -> Home(Locks(Rights(setOf("group_flowers")), prices)); 5 -> Home(all, down = 8); 6 -> Home(shut, down = 6); 7 -> Home(shut, down = 8)
+            else -> HomeScreen(looks, pixel, shut, null, {}, {}, {}, {}, {}, spots = hashMapOf("group_classics" to 3, "group_dark" to 7))
+        }
+    }
+
+    /** Parts for the film on the store page: the first page as one long picture, one face in its four colours, and that face on its way to the watch. */
+    @Test @Config(qualifiers = "w412dp-h2600dp-port-xhdpi") fun filmHome() = shots(listOf("film-home")) { Home(all) }
+    @Test fun filmLooks() = shots(List(4) { "film-look-$it" } + listOf("film-send", "film-done")) {
+        val look = mapOf("look" to "${it.coerceAtMost(3)}")
+        if (it < 4) StudioScreen(the("swirl"), look, pixel, all, null, {}, {}, {})
+        else HandOver(the("swirl"), look, news.first { n -> n.first == if (it == 4) "sending" else "done" }.second, "Pixel Watch 4", false, null, {}, {}, {})
+    }
+
+    /** The way in for a new person ends with a free face; until it has ended, the first page says what is left. */
+    @Test fun firstSetup() = shots(listOf("setup-first", "setup-first-horizon", "home-unfinished", "home-unfinished-watch", "more-code", "shop-empty", "home-waiting")) {
+        val free = faces.filter { it.free }
+        when (it) {
+            0 -> SetupScreen(faces[0], WatchSetup(WatchSetupState.READY, "Pixel Watch 4"), false, null, {}, {}, {}, guide = true, choice = free)
+            1 -> SetupScreen(faces[0], WatchSetup(WatchSetupState.READY, "Pixel Watch 4"), false, null, {}, {}, {}, guide = true, choice = free.drop(1))
+            2 -> HomeScreen(looks, Wrist(WatchStatus(WatchConnection.APP_MISSING, "Pixel Watch 4")), shut, null, {}, {}, {}, {}, {}, unfinished = true)
+            3 -> HomeScreen(looks, Wrist(), shut, null, {}, {}, {}, {}, {}, unfinished = true)
+            4 -> MoreScreen(pixel, "Soleil", false, null, Rights(setOf(EVERYTHING)), null, {}, {}, {}, {}, {}, opened = true)
+            5 -> Shop(Wish(groups[0], the("gt")), locks = Locks(Rights(), Counter(Counter.State.EMPTY)))
+            else -> HomeScreen(looks, Wrist(WatchStatus(WatchConnection.APP_MISSING, "Pixel Watch 4")), shut, null, {}, {}, {}, {}, {}, unfinished = true, since = SystemClock.elapsedRealtime() - 42_000)
+        }
+    }
+
+    /** The last step sends the face that was picked, and not another one. */
+    @Test fun touchOnTheFirstFace() {
+        faces.filter { it.free }.forEach(shelf::put)
+        val sent = mutableListOf<String>()
+        alone { SetupScreen(faces[0], WatchSetup(WatchSetupState.READY, "Pixel Watch 4"), false, null, {}, {}, {}, onNext = { sent += it.name }, guide = true, choice = faces.filter { it.free }) }
+        rule.onNodeWithText("Put Soleil on my watch").assertExists()
+        rule.onNodeWithText("Bloc").performClick()
+        rule.onNodeWithText("Put Bloc on my watch").performClick()
+        assertEquals(listOf("Bloc"), sent)
+    }
+
+    /** The line for testers is easy to see. A wrong code says so and opens nothing; seven taps on the version open nothing. */
+    @Test fun touchOnTheTestCode() {
+        val typed = mutableListOf<String>()
+        alone { MoreScreen(pixel, null, false, null, Rights(), null, {}, {}, {}, {}, {}, onEnter = { typed += it; false }) }
+        repeat(7) { rule.onNodeWithText("Dialed").performScrollTo().performClick() }
+        rule.onNodeWithText("Test code").assertDoesNotExist()
+        rule.onNodeWithText("Code").assertDoesNotExist()
+        rule.onNodeWithText("I have a code").performScrollTo().performClick()
+        rule.onNodeWithText("Code").performScrollTo().performTextInput("abc")
+        rule.onNodeWithText("Open").performScrollTo().performClick()
+        rule.onNodeWithText("This is not the code.").assertExists()
+        assertEquals(listOf("abc"), typed)
+    }
+
+    @Composable private fun Wall(key: String, wrist: Wrist = pixel, onRest: (Face) -> Unit = {}, onFace: (Face) -> Unit = {}, random: kotlin.random.Random = kotlin.random.Random(7)) =
+        WallScreen(faces, looks, wrist, shut, null, the(key), onRest, onFace, {}, random)
+
+    @Test fun wall() = shots(listOf("wall-soleil", "wall-new", "wall-edge")) { when (it) { 0 -> Wall("soleil"); 1 -> Wall("zip", Wrist()); else -> Wall(faces.last().id.substringAfter('_')) } }
+
+    /** On the wall: a watch at the side comes to the middle, one in the middle opens, a push ends on a watch, and a throw lands on another one. */
+    @Test fun touchOnTheWall() {
+        faces.take(1).forEach(shelf::put)
+        val rests = mutableListOf<String>(); val opened = mutableListOf<String>()
+        alone { Wall("soleil", onRest = { rests += it.name }, onFace = { opened += it.name }) }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("${faces[1].name}, ", substring = true).performClick()
+        rule.waitForIdle()
+        assertEquals(listOf("Soleil", faces[1].name), rests)
+        rule.onNodeWithText("Look at ${faces[1].name}").performClick()
+        assertEquals(listOf(faces[1].name), opened)
+        rule.onNodeWithContentDescription("Surprise me").performClick()
+        rule.waitForIdle()
+        assertEquals(3, rests.size)
+        assertTrue(rests[2] != rests[1])
+    }
+
+    /** On a slow phone a quick push can come as "down here, up there" with nothing between. It must not open the watch in the middle. A real push still turns the wall. */
+    @Test fun aQuickPushIsNoTap() {
+        faces.take(1).forEach(shelf::put)
+        lateinit var view: View
+        val rests = mutableListOf<String>(); val opened = mutableListOf<String>()
+        alone { view = LocalView.current; Box(Modifier.onlyRealTaps()) { Wall("soleil", onRest = { rests += it.name }, onFace = { opened += it.name }) } }
+        rule.waitForIdle()
+        val soleil = rule.onNodeWithContentDescription("Soleil, ", substring = true)
+        val t = SystemClock.uptimeMillis()
+        fun touch(what: Int, x: Float, at: Long) = rule.runOnIdle {
+            MotionEvent.obtain(t, t + at, what, view.width * x, view.height * 0.42f, 0).let { view.dispatchTouchEvent(it); it.recycle() }
+        }
+        touch(MotionEvent.ACTION_DOWN, 0.62f, 0); touch(MotionEvent.ACTION_UP, 0.40f, 120)
+        rule.waitForIdle()
+        assertEquals("a quick push", emptyList<String>(), opened)
+        soleil.performTouchInput { click() }
+        rule.waitForIdle()
+        assertEquals("a tap", listOf("Soleil"), opened)
+        soleil.performTouchInput { swipeLeft(durationMillis = 200) }
+        rule.waitForIdle()
+        assertTrue("a push turns the wall: $rests", rests.last() != "Soleil")
+        assertEquals(1, opened.size)
+    }
+
+    /** Every watch has its own place, and all of them lie close together. */
+    @Test fun theWallHasNoHoles() {
+        val spots = honeycomb(faces.size)
+        assertEquals(faces.size, spots.toSet().size)
+        for (a in spots) assertTrue(spots.filter { it != a }.minOf { (it - a).getDistance() } in 0.99f..1.01f)
+    }
+
+    /** The install page: first what to do, then the wait with its places, then "it is there" for a moment, then the next step. */
+    @Test fun touchOnTheInstall() {
+        shelf.put(faces[0])
+        var state by mutableStateOf(WatchSetupState.WATCH_APP_MISSING)
+        var knock by mutableStateOf(Knock.NONE)
+        var asked = 0
+        lateinit var view: View
+        alone { view = LocalView.current; SetupScreen(faces[0], WatchSetup(state, "Pixel Watch 4"), false, null, {}, {}, {}, knock, onInstall = { asked++ }) }
+        rule.onNodeWithText("Get it on my watch").performClick()
+        assertEquals(1, asked)
+        rule.runOnIdle { knock = Knock.OPENED }
+        rule.onNodeWithText("Tap Install on the watch", substring = true).assertExists()
+        rule.onNodeWithContentDescription("Step 2 of 4").assertExists()
+        rule.mainClock.autoAdvance = false
+        rule.runOnUiThread { state = WatchSetupState.CHECKING; Snapshot.sendApplyNotifications() }
+        rule.mainClock.advanceTimeByFrame()
+        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(600)
+        rule.onNodeWithText("Dialed is on your watch").assertExists()
+        rule.mainClock.advanceTimeBy(700)
+        keep(view, "setup-there")
+        rule.runOnUiThread { state = WatchSetupState.OPEN_ON_WATCH; knock = Knock.NONE; Snapshot.sendApplyNotifications() }
+        rule.mainClock.advanceTimeByFrame()
+        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(3_000)
+        rule.mainClock.autoAdvance = true
+        rule.onNodeWithText("Now look at your wrist").assertExists()
+        rule.onNodeWithContentDescription("Step 3 of 4").assertExists()
+    }
+
+    @Composable private fun Shop(wish: Wish, payment: Payment = Payment.None, locks: Locks = shut, wrist: Wrist = pixel) = ShopScreen(wish, looks, wrist, locks, payment, null, {}, {}, {})
+
+    /** Google has the prices of the groups, and not yet that of "All 80 faces". */
+    private val late = Counter(Counter.State.OPEN, shut.counter.prices - FIRST_80, "not for sale: first_80 3")
+
+    /** The shop as the owner's test version shows it. */
+    @Composable private fun Tester(counter: Counter, payment: Payment = Payment.None, onBuy: (String) -> Unit = {}, onAgain: () -> Unit = {}, onGift: () -> Unit = {}) =
+        ShopScreen(Wish(null), looks, pixel, Locks(Rights(), counter), payment, null, onBuy, onAgain, {}, onGift)
+
+    @Test fun shop() {
+        val gt = Wish(groups[0], the("gt"))
+        shots(listOf("face", "group", "everything", "opening", "closed", "failed", "waits", "going", "done-group", "done-all", "old", "gift", "missing", "gift-closed", "gift-missing", "gift-price", "gift-failed").map { "shop-$it" }) {
+            when (it) {
+                0 -> Shop(gt); 1 -> Shop(Wish(groups[1])); 2 -> Shop(Wish(null)); 3 -> Shop(gt, locks = Locks())
+                4 -> Shop(gt, locks = Locks(Rights(), Counter(Counter.State.CLOSED))); 5 -> Shop(gt, Payment.Failed("Google Play did not answer. Check your connection and try again."))
+                6 -> Shop(gt, Payment.Waits); 7 -> Shop(gt, Payment.Going); 8 -> Shop(Wish(groups.first { it.id == "group_art" }), Payment.Done("group_art")); 9 -> Shop(Wish(null), Payment.Done(FIRST_80))
+                10 -> Shop(gt, wrist = Wrist(WatchStatus(WatchConnection.UNSUPPORTED, "Pixel Watch")))
+                11 -> Tester(Counter(Counter.State.EMPTY, said = "not for sale: first_80 3"))
+                12 -> Shop(Wish(null), locks = Locks(Rights(), late))
+                13 -> Tester(Counter(Counter.State.CLOSED, said = "shop: 3 Billing service unavailable on device."))
+                14 -> Tester(late); 15 -> Tester(shut.counter)
+                else -> Tester(shut.counter, Payment.Failed("Google Play could not finish this. Nothing was paid. Try again.", "payment: 6 An internal error occurred."))
+            }
+        }
+    }
+
+    private val news = listOf(
+        "sending" to PushStatus.Sending, "done" to PushStatus.Done(false), "choose" to PushStatus.Done(true), "watchsetup" to PushStatus.NeedsWatchSetup,
+        "nowatch" to PushStatus.NoWatch, "old" to PushStatus.Unsupported, "error" to PushStatus.Error("Your watch is busy. Try again in a moment."),
+    )
+    /** Just bought, and then the watch does not answer: the page says first that the faces are theirs. */
+    @Test fun handOverAfterBuying() = shots(listOf("hand-won", "hand-won-problem")) {
+        HandOver(the("gt"), emptyMap(), if (it == 0) PushStatus.Done(false) else PushStatus.Error("Your watch did not answer. Keep it near and try again."), "Pixel Watch 4", false, null, {}, {}, {}, won = "All 80 faces are yours now")
+    }
+
+    @Test fun handOver() = shots(news.map { "hand-${it.first}" } + listOf("hand-packs", "hand-first", "hand-group")) {
+        val told = news.getOrNull(it)?.second ?: if (it == news.size) PushStatus.Preparing else PushStatus.Done(false)
+        val ever = if (it < news.size) pixel.ever else if (it == news.size + 2) groups[0].faces.map { f -> f.id }.toSet() - "lucent_gt" else emptySet()
+        HandOver(the("gt"), looks["lucent_gt"]!!, told, "Pixel Watch 4", false, null, {}, {}, {}, ever = ever)
+    }
+
+    @Test fun setup() = shots(WatchSetupState.entries.map { "setup-${it.name.lowercase()}" } + listOf("welcome", "more", "setup-get-it", "setup-by-hand", "setup-open", "setup-next", "setup-opening", "setup-long")) {
+        when (it) {
+            in WatchSetupState.entries.indices -> SetupScreen(faces[0], WatchSetup(WatchSetupState.entries[it], "Pixel Watch 4"), false, null, {}, {}, {})
+            WatchSetupState.entries.size -> WelcomeScreen(faces[0], null) {}
+            WatchSetupState.entries.size + 1 -> MoreScreen(pixel, "Abyss", false, null, Rights(), null, {}, {}, {}, {}, {})
+            WatchSetupState.entries.size + 2 -> SetupScreen(faces[0], WatchSetup(WatchSetupState.WATCH_APP_MISSING, "Pixel Watch 4"), false, null, {}, {}, {}, Knock.OPENED, since = SystemClock.elapsedRealtime() - 42_000)
+            WatchSetupState.entries.size + 3 -> SetupScreen(faces[0], WatchSetup(WatchSetupState.WATCH_APP_MISSING, "Pixel Watch 4"), false, null, {}, {}, {}, Knock.NO_ANSWER)
+            WatchSetupState.entries.size + 4 -> SetupScreen(faces[0], WatchSetup(WatchSetupState.OPEN_ON_WATCH, "Pixel Watch 4"), false, null, {}, {}, {}, Knock.OPENED)
+            WatchSetupState.entries.size + 5 -> SetupScreen(faces[0], WatchSetup(WatchSetupState.READY, "Pixel Watch 4"), false, null, {}, {}, {}, next = the("gt"))
+            WatchSetupState.entries.size + 6 -> SetupScreen(faces[0], WatchSetup(WatchSetupState.WATCH_APP_MISSING, "Pixel Watch 4"), false, null, {}, {}, {}, Knock.KNOCKING)
+            else -> SetupScreen(faces[0], WatchSetup(WatchSetupState.WATCH_APP_MISSING, "Pixel Watch 4"), false, null, {}, {}, {}, Knock.OPENED, since = SystemClock.elapsedRealtime() - 154_000)
+        }
+    }
+
+    @Test @Config(qualifiers = SMALL) fun small() = shots(listOf("small-stage", "small-studio", "small-hand", "small-setup", "small-home", "small-shop", "small-wait", "small-wall")) {
+        when (it) { 6 -> SetupScreen(faces[0], WatchSetup(WatchSetupState.WATCH_APP_MISSING, "Galaxy Watch8 Classic"), false, null, {}, {}, {}, Knock.OPENED, since = SystemClock.elapsedRealtime() - 12_000); 7 -> Wall("abyss")
+            0 -> Stage(faces.indexOf(the("butterfly")), Wrist(), Locks(Rights(), rupees)); 1 -> Studio("soleil"); 4 -> Home(Locks(Rights(), rupees)); 5 -> Shop(Wish(groups[0], the("gt")), locks = Locks(Rights(), rupees)); 2 -> HandOver(faces[1], emptyMap(), PushStatus.Done(true), "Pixel Watch 4", true, null, {}, {}, {})
+            else -> SetupScreen(faces[0], WatchSetup(WatchSetupState.OPEN_ON_WATCH, "Galaxy Watch8 Classic"), false, null, {}, {}, {}) }
+    }
+
+    @Test fun largeText() = shots(listOf("text-stage", "text-studio", "text-hand", "text-home", "text-shop", "text-wait", "text-wall"), font = 1.5f) {
+        when (it) { 0 -> Stage(1, locks = shut); 1 -> Studio("gt"); 3 -> Home(shut); 2 -> HandOver(faces[1], emptyMap(), PushStatus.Done(true), "Pixel Watch 4", false, null, {}, {}, {})
+            5 -> SetupScreen(faces[0], WatchSetup(WatchSetupState.WATCH_APP_MISSING, "Pixel Watch 4"), false, null, {}, {}, {}, Knock.OPENED, since = SystemClock.elapsedRealtime() - 12_000); 6 -> Wall("soleil")
+            else -> Shop(Wish(groups[0], the("gt"))) }
+    }
+
+    /** What a finger does. On the stage: a tap opens the looks, a swipe shows the next face, and a finger that came down here and went up there is no tap. */
+    @Test fun touchOnTheStage() {
+        faces.take(3).forEach(shelf::put)
+        lateinit var view: View
+        lateinit var pager: PagerState
+        var opened = 0
+        alone {
+            view = LocalView.current
+            pager = rememberPagerState { faces.size }
+            StageScreen(faces, pager, looks, pixel, shut, null, { _, _ -> }, {}, { opened++ }, {}, {}, {})
+        }
+        val t = SystemClock.uptimeMillis()
+        fun touch(what: Int, x: Float, at: Long) = rule.runOnIdle {
+            MotionEvent.obtain(t, t + at, what, view.width * x, view.height * 0.38f, 0).let { view.dispatchTouchEvent(it); it.recycle() }
+        }
+        touch(MotionEvent.ACTION_DOWN, 0.83f, 0)
+        touch(MotionEvent.ACTION_UP, 0.19f, 180)
+        rule.waitForIdle()
+        assertEquals("a finger that went elsewhere", 0, opened)
+
+        val watch = rule.onNodeWithContentDescription("Soleil, ", substring = true)
+        watch.performTouchInput { click() }
+        rule.waitForIdle()
+        assertEquals("a tap", 1, opened)
+
+        watch.performTouchInput { swipeLeft(durationMillis = 180) }
+        rule.waitForIdle()
+        assertEquals("a swipe", 1, pager.currentPage)
+        assertEquals(1, opened)
+    }
+
+    /** In the studio: a touch on the ring moves the day, a touch on the watch does not, and one tap brings back the time of now. */
+    @Test fun touchOnTheDay() {
+        shelf.put(faces[0])
+        alone { Studio("soleil") }
+        val day = rule.onNodeWithContentDescription("Time of day")
+        val now = "Drag the sun to see the day"
+        day.performTouchInput { click(center) }
+        rule.onNodeWithText(now).assertExists()
+        day.performTouchInput { down(Offset(13.dp.toPx(), centerY)); up() } // the left side is six in the morning
+        rule.waitForIdle()
+        rule.onNodeWithText("6:00", substring = true).performClick()
+        rule.mainClock.advanceTimeBy(1_500)
+        rule.onNodeWithText(now).assertExists()
+    }
+
+    /** The whole way to a payment: a locked face opens the shop, and the button buys what was chosen. */
+    @Test fun touchInTheShop() {
+        shelf.put(the("gt")); shelf.put(the("abyss")); shelf.put(the("tourbillon"))
+        var wished: Face? = null
+        val bought = mutableListOf<String>()
+        var page by mutableIntStateOf(0)
+        alone {
+            if (page == 0) StageScreen(faces, rememberPagerState(2) { faces.size }, looks, pixel, shut, null, { _, _ -> }, { wished = it }, {}, {}, {}, {})
+            else ShopScreen(Wish(groups[0], the("gt")), looks, pixel, shut, Payment.None, null, { bought += it }, {}, {})
+        }
+        rule.onNodeWithText("Unlock for $2.49").performClick()
+        assertEquals("lucent_gt", wished?.id)
+        rule.runOnIdle { page = 1 }
+        rule.onNodeWithText("Buy for $2.49").performClick()
+        rule.onNodeWithText("All 80 faces").performClick()
+        rule.onNodeWithText("Buy for $9.99").performClick()
+        assertEquals(listOf("group_classics", FIRST_80), bought)
+    }
+
+    /** In a test version all faces open for free, whatever Google Play says. (1.3.0 did it in one case and said "Try again" in the others.) */
+    @Test fun touchOnTheGift() {
+        shelf.put(the("abyss"))
+        var gifts = 0; var asks = 0
+        val said = listOf(Counter(Counter.State.EMPTY), Counter(Counter.State.CLOSED), Counter(Counter.State.OPENING), late, shut.counter)
+        var page by mutableIntStateOf(0)
+        alone { if (page < said.size) Tester(said[page], onAgain = { asks++ }) { gifts++ } else Tester(shut.counter, Payment.Failed("No")) { gifts++ } }
+        for (i in 0..said.size) {
+            rule.runOnIdle { page = i }
+            rule.onNodeWithText(if (i < 4) "Unlock all for free" else "Test version: all for free").performClick()
+            assertEquals("case $i", i + 1, gifts)
+            if (i in listOf(0, 1, 3)) rule.onNodeWithText("Ask for the price again").performClick()
+        }
+        assertEquals(3, asks)
+    }
+
+    /** A buyer never sees the free button, and is told why there is no price. */
+    @Test fun touchWithoutAPrice() {
+        shelf.put(the("abyss"))
+        var asks = 0
+        alone { ShopScreen(Wish(null), looks, pixel, Locks(Rights(), late), Payment.None, null, {}, { asks++ }, {}) }
+        rule.onNodeWithText("for free", substring = true).assertDoesNotExist()
+        rule.onNodeWithText("For the maker", substring = true).assertDoesNotExist()
+        rule.onNodeWithText("Google Play does not sell this one yet", substring = true).assertExists()
+        rule.onNodeWithText("Try again").performClick()
+        assertEquals(1, asks)
+    }
+
+    /** With many faces, only those on the screen and a few more stay open; the others give their memory back, and come again when asked. */
+    @Test fun touchManyFaces() {
+        var at by mutableIntStateOf(0)
+        alone { LiveFace(faces[at], emptyMap()) }
+        for (i in faces.indices) {
+            rule.runOnIdle { at = i }
+            rule.waitForIdle()
+            assertTrue("${faces[i].id} is open", faces[i].id in shelf.open)
+            assertTrue("${shelf.open.size} are open", shelf.open.size <= 10)
+        }
+        assertTrue(faces[0].id !in shelf.open)
+        rule.runOnIdle { at = 0 }
+        rule.waitForIdle()
+        assertTrue(faces[0].id in shelf.open)
+    }
+
+    /** The look on the wrist can go again: that is how a better drawing of the same face gets there. */
+    @Test fun touchOnTheSameLook() {
+        shelf.put(the("abyss"))
+        var sent = 0
+        alone { WearButton(the("abyss"), mapOf("tone" to "0", "lume" to "0"), pixel, all, { sent++ }) }
+        rule.onNodeWithText("On your wrist. Send again").performClick()
+        assertEquals(1, sent)
+    }
+
+    private fun alone(page: @Composable () -> Unit) = rule.setContent {
+        CompositionLocalProvider(LocalShelf provides shelf, LocalStill provides true, LocalNow provides { noon }, LocalWide provides false) { RoomTheme { page() } }
+    }
+
+    @Test @Config(qualifiers = LAND) fun landscape() = shots(listOf("land-stage", "land-studio", "land-hand", "land-home", "land-shop", "land-wall", "land-wait")) {
+        when (it) { 5 -> Wall("soleil"); 6 -> SetupScreen(faces[0], WatchSetup(WatchSetupState.WATCH_APP_MISSING, "Pixel Watch 4"), false, null, {}, {}, {}, Knock.OPENED, since = SystemClock.elapsedRealtime() - 12_000)
+            0 -> Stage(4); 1 -> Studio("overprint"); 3 -> Home(shut); 4 -> Shop(Wish(groups[0], the("gt"))); else -> HandOver(faces[4], emptyMap(), PushStatus.Done(false), "Pixel Watch 4", false, null, {}, {}, {}) }
+    }
+}
+
+private const val PHONE = "w412dp-h892dp-xhdpi"
+private const val SMALL = "w360dp-h640dp-xhdpi"
+private const val LAND = "w892dp-h412dp-land-xhdpi"

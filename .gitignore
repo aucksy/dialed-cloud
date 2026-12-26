@@ -1,0 +1,36 @@
+# Android / Gradle
+*.iml
+.gradle/
+/local.properties
+.DS_Store
+build/
+**/build/
+captures/
+.externalNativeBuild
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# CI builds these fresh (tools/wardrobe.py): a token belongs to the exact bytes of its APK. Never commit them.
+app/src/main/assets/faces/
+wear/src/androidTest/assets/
+
+# Made by tools/wardrobe.py: the face that the watch app brings along, and its token.
+wear/src/main/assets/default_watchface.apk
+wear/src/main/assets/default_watchface.token
+
+# IDE
+.idea/*
+!.idea/icon.png
+
+# Committed throwaway faces debug keystore (dialed-faces.keystore) is intentionally tracked.
+# Real Play/upload keystores are provided via CI secrets and must NEVER be committed:
+*-upload.keystore
+*-release.keystore
+*-play.jks
+keystore.properties
+
+# face-review harness per-run output (screenshots, diffs, fidelity.json) — regenerated each gate run
+tools/face-review/.check/

@@ -1,0 +1,74 @@
+# Dialed 1.7.1
+
+- **"All 80 faces".** One price opens the ten groups of today. Groups that come later are not part of it, and the shop says so.
+
+# Dialed 1.7.0
+
+- **Turn Your Wrist.** Eight new faces that move when your hand moves: a paper valley that you look into, whales under the ice, rainbow foil, a harbour that flips from day to night, a snow globe, a furry friend that looks at you, rings of jewels, and a duck in a bath where the water stays level. Canyon is free.
+- **Orb.** Eight new faces where the whole watch is one round thing: a soap bubble, the black sun, an eye, a great planet, lightning in glass, a jellyfish of light, a marble and a mirror ball. Bubble is free.
+- **80 watch faces**, in ten groups of eight.
+- **The phone turns like the watch.** When you tip the phone to the right, a face now moves the same way as on your wrist.
+- **Older phones.** Dialed now opens on phones with Android 8 and newer.
+- **Always the right letters.** After a change of face, the watch could show the time in the letters of the face before. Each kind of letter now has a mark of its own, so this should not happen any more.
+- **You see that something happens.** While the watch loads Dialed, the phone shows a line with three places, a moving light and the time. A place turns gold when it is done. The phone stays awake, and when you look at other faces in the meantime, the count goes on.
+- **A new way to pick.** On the first page each group is a tray that turns: one large living watch in the middle, and the light follows it. The names of the groups stand on top and follow the page.
+- **All faces at once.** A wall of all 80 watches. Push it anywhere, and it always stops on a watch. "Surprise me" throws it.
+- **It clicks.** Small clicks for each step, a wave of light for each new colour, and a crown that turns.
+- **A real end.** When a face lands on your wrist, sixty gold marks close the ring and fly out, and the face goes into your collection: "You have worn 5 of 80".
+- **The locks open one after the other** when you buy a group.
+- "Wear OS 6 or newer" in all words.
+
+# Dialed 1.5.0
+
+- **Ready for everyone.** The test buttons are gone. The shop is the real one.
+- **"I have a code".** A new line on the page More, for people who test Dialed. The code opens all faces.
+- **One spelling.** The new faces say "Colours", like the rest of the app.
+
+# Dialed 1.4.0
+
+- **64 watch faces.** 16 more, in two new groups of eight. The first face of each group is free.
+- **After Dark.** Black faces that glow: a zip that opens, a house with lit windows, a cat that blinks, a man with a lantern, a snake, sequins, two fish, raven feathers.
+- **At a Glance.** Up to six numbers of your day in bright colours: battery, steps, heart rate, weather, rain and moon. You can choose other numbers on the watch.
+
+# Dialed 1.3.2
+
+- **Black and gold is back.** The old icon, gold buttons and gold marks on the phone, and gold light on the watch.
+- **"Dialed in."** is back too. When a face goes on, twelve gold marks light up, a gold ring closes, and then the face slides in and fills the watch.
+- **Soleil in black and gold.** A new colour of Soleil, and the first face of a new watch.
+
+# Dialed 1.3.1
+
+- **"Unlock everything" works.** In 1.3.0 the button could say "Try again" for ever: when Google Play had no price for one thing yet, or gave an error.
+- **Test version:** "Unlock all for free" is now always there. A small line says what Google Play answered.
+- **After an unlock, the app first says "Everything is yours".** It sends the face by itself only when the watch is ready. Before, "No watch in reach. Try again." came at once, and that looked like a failed unlock.
+- **Clear words** when Google Play does not sell something yet. The app now asks Google again by itself, three times, with a new line each time. A payment that meets a cut line gets a new one too.
+
+# Dialed 1.3.0
+
+- **48 watch faces.** Before, there were 11. Each new one has five colour looks.
+- **Six groups of eight.** The Classics, Flowers and Jewels, Little Worlds, Old Machines, Sport and Outdoors, Moving Art. The first face of each group is free.
+- **Something happens each minute.** A wave writes the time in the sand, a flower opens, a domino falls, an hourglass turns over.
+- **Light on the phone.** Only the faces you look at stay in memory.
+
+# Dialed 1.2.1
+
+- **Smoother faces.** The moving parts now move 15 times a second, not 10. That is the most Wear OS lets a watch face do. Open the face you wear and tap "On your wrist. Send again" to get it.
+- **A calmer tourbillon.** One slow swing a second, so the eye can follow it.
+- **Bloc is lighter on the watch.** The bars do work only when the minute changes.
+- **Test version:** when Google Play has no prices yet, "Unlock everything" opens all faces for free.
+
+# Dialed 1.2.0
+
+- **The phone finds your watch.** Before, it did not see that Dialed was on the watch.
+- **A real start.** Four steps lead a new person from the welcome to the first face on the wrist.
+- **Clear words** when a face is not on sale yet.
+- **Privacy page.** More, then "Nothing leaves your phone".
+- **Cleaner first page.** The words no longer run behind the clock of the phone.
+
+New since 1.0.0:
+
+- **Three groups.** The Classics, Made of Light, Moving Art. The first face of each is free.
+- **A small shop.** One price for a group, one price for everything, also what comes later. You pay one time, through Google Play.
+- **Easier on the watch.** One tap on the phone opens Dialed in the watch's Play Store, and one tap opens it on the watch.
+
+This version has a new app id (`com.dialedfaces.app`), so it does not go over 1.0.0. Remove the old Dialed from the phone and from the watch first.
