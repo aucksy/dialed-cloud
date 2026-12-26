@@ -1,0 +1,32 @@
+# name | FaceDir | overrides | options
+warm-a0 | Zz-Probe | | aod=0
+warm-a1 | Zz-Probe | | aod=0
+warm-a2 | Zz-Probe | | aod=0
+warm-a3 | Zz-Probe | | aod=0
+warm-a4 | Zz-Probe | | aod=0
+warm-a5 | Zz-Probe | | aod=0
+warm-a6 | Zz-Probe | | aod=0
+warm-a7 | Zz-Probe | | aod=0
+warm-a8 | Zz-Probe | | aod=0
+warm-a9 | Zz-Probe | | aod=0
+warm-b0 | Zz-Probe | | aod=0
+warm-b1 | Zz-Probe | | aod=0
+warm-b2 | Zz-Probe | | aod=0
+warm-b3 | Zz-Probe | | aod=0
+warm-b4 | Zz-Probe | | aod=0
+warm-b5 | Zz-Probe | | aod=0
+warm-b6 | Zz-Probe | | aod=0
+warm-b7 | Zz-Probe | | aod=0
+warm-b8 | Zz-Probe | | aod=0
+warm-b9 | Zz-Probe | | aod=0
+Lucent-Aloft | Lucent-Aloft | | wait=26
+Lucent-Elixir | Lucent-Elixir | | wait=26
+Lucent-Facet | Lucent-Facet | | wait=26
+Lucent-Loop | Lucent-Loop | | wait=26
+Lucent-Midnight | Lucent-Midnight | | wait=26
+Lucent-Pebbles | Lucent-Pebbles | | wait=26
+Lucent-Weave | Lucent-Weave | | wait=26
+canyon-0 | Lucent-Canyon | | tilt=0:7:7 wait=26
+canyon-1 | Lucent-Canyon | look=1 | tilt=4:6:6 time=22:47:20 wait=26 aod=0
+kaleido-0 | Lucent-Kaleido | | tilt=0:7:7 wait=26
+kaleido-1 | Lucent-Kaleido | look=1 | tilt=4:6:6 time=22:47:20 wait=26 aod=0
