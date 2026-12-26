@@ -1,6 +1,5 @@
 package com.dialed.app.ui.home
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -194,7 +193,7 @@ fun HomeScreen(
             // What scrolls goes softly under the names of the groups.
             Box(Modifier.fillMaxWidth().height(16.dp).drawBehind { drawRect(Brush.verticalGradient(listOf(Room.Black, Color.Transparent))) })
             val slide = if (still) tween<IntOffset>(0) else tween(520, 300, Motion.Out)
-            AnimatedVisibility(rememberShown(sale), Modifier.align(Alignment.BottomCenter), slideInVertically(slide) { it }, slideOutVertically(tween(320)) { it }) {
+            androidx.compose.animation.AnimatedVisibility(rememberShown(sale), Modifier.align(Alignment.BottomCenter), slideInVertically(slide) { it }, slideOutVertically(tween(320)) { it }) {
                 Everything(
                     locks, onEverything,
                     Modifier.fillMaxWidth().drawBehind { drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.45f to Room.Black.copy(alpha = 0.82f), 1f to Room.Black)) }
