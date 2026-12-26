@@ -19,12 +19,14 @@ warm-b6 | Zz-Probe | | aod=0
 warm-b7 | Zz-Probe | | aod=0
 warm-b8 | Zz-Probe | | aod=0
 warm-b9 | Zz-Probe | | aod=0
-whale-0 | Lucent-Whale | | tilt=0:7:7 batt=100 wait=26
-harbor-0 | Lucent-Harbor | | tilt=0:7:7 batt=100 wait=26
-bubble-0 | Lucent-Bubble | | tilt=0:7:7 batt=100 wait=26
-lantern-0 | Lucent-Lantern | | tilt=0:7:7 batt=100 wait=26
-buddy-1 | Lucent-Buddy | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=26 aod=0
-deco-1 | Lucent-Deco | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=26 aod=0
-flip-1 | Lucent-Flip | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=26 aod=0
-straw-2 | Lucent-Straw | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=26 aod=0
-woofer-2 | Lucent-Woofer | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=26 aod=0
+Lucent-Aloft | Lucent-Aloft | | wait=26
+Lucent-Elixir | Lucent-Elixir | | wait=26
+Lucent-Facet | Lucent-Facet | | wait=26
+Lucent-Loop | Lucent-Loop | | wait=26
+Lucent-Midnight | Lucent-Midnight | | wait=26
+Lucent-Pebbles | Lucent-Pebbles | | wait=26
+Lucent-Weave | Lucent-Weave | | wait=26
+canyon-0 | Lucent-Canyon | | tilt=0:7:7 wait=26
+canyon-1 | Lucent-Canyon | look=1 | tilt=4:6:6 time=22:47:20 wait=26 aod=0
+kaleido-0 | Lucent-Kaleido | | tilt=0:7:7 wait=26
+kaleido-1 | Lucent-Kaleido | look=1 | tilt=4:6:6 time=22:47:20 wait=26 aod=0

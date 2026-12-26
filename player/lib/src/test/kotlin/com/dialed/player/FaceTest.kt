@@ -26,6 +26,8 @@ class FaceTest {
     private val root = File(System.getProperty("faces.root")!!)
     private val out = File(System.getProperty("shots.out")!!).apply { mkdirs() }
     private val photos = File("src/test/photos")
+    /** So many seconds after the set time a photo can be taken: the lab waits up to 26 seconds for the numbers of a face. */
+    private val LATE = (0..66).map { it / 2f }
     private val size = 454
 
     private class Shot(val name: String, val face: String, val choices: Map<String, String>, val time: String, val tilt: List<Float>, val lean: List<Float>? = null, val date: String = "2026-06-17")
@@ -133,7 +135,7 @@ class FaceTest {
                 if (mode == "") {
                     // The emulator's step counter and the delay of the photo are unknown, so find them.
                     steps = listOf(0, 20, 40, 60).minBy { err(late, it) }
-                    late = (0..40).map { it / 2f }.minBy { err(it, steps) }
+                    late = LATE.minBy { err(it, steps) }
                 }
                 val e = err(late, steps)
                 save(shot, "${s.name}$mode")
@@ -156,7 +158,7 @@ class FaceTest {
             val p = player(s.face)
             val photo = BitmapFactory.decodeFile(File(photos, "${s.name}.png").path)
             val want = IntArray(size * size).also { photo.getPixels(it, 0, size, 0, 0, size, size) }
-            val e = (0..40).minOf { render(p, state(p, s, it / 2f, 0, 0f)); error(want, p, false) }
+            val e = LATE.minOf { render(p, state(p, s, it, 0, 0f)); error(want, p, false) }
             save(shot, "old-${s.name}"); sheet(photo, shot, "old-${s.name}")
             println("ANDROID 8 ${s.name} %.2f".format(Locale.US, e))
             if (e.isNaN() || e > 6f) bad.add("${s.name} $e")
