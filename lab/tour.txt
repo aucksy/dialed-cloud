@@ -1,0 +1,63 @@
+# name | FaceDir | overrides | options
+warm-0 | Zz-Probe | | aod=0
+warm-1 | Zz-Probe | | aod=0
+warm-2 | Zz-Probe | | aod=0
+warm-3 | Zz-Probe | | aod=0
+warm-4 | Zz-Probe | | aod=0
+warm-5 | Zz-Probe | | aod=0
+warm-6 | Zz-Probe | | aod=0
+warm-7 | Zz-Probe | | aod=0
+warm-8 | Zz-Probe | | aod=0
+warm-9 | Zz-Probe | | aod=0
+warm-10 | Zz-Probe | | aod=0
+warm-11 | Zz-Probe | | aod=0
+warm-12 | Zz-Probe | | aod=0
+warm-13 | Zz-Probe | | aod=0
+warm-14 | Zz-Probe | | aod=0
+warm-15 | Zz-Probe | | aod=0
+aloft-own | Lucent-Aloft | | time=10:08:36 batt=78 wait=10
+aloft-text | Lucent-Aloft | slots=ABC | time=10:08:36 wait=10
+aloft-range | Lucent-Aloft | look=1 slots=EFH* | time=22:24:10 wait=10
+circuit-own | Lucent-Circuit | | time=10:08:36 batt=78 wait=10
+circuit-text | Lucent-Circuit | slots=ABC | time=10:08:36 wait=10
+circuit-range | Lucent-Circuit | slots=EFH* | time=22:24:10 wait=10
+columns-own | Lucent-Columns | | time=10:08:36 batt=78 wait=10
+columns-text | Lucent-Columns | slots=ABC | time=10:08:36 wait=10
+columns-range | Lucent-Columns | look=1 slots=EFH* | time=22:24:10 wait=10
+elixir-own | Lucent-Elixir | | time=10:08:36 batt=78 wait=10
+elixir-text | Lucent-Elixir | slots=ABC | time=10:08:36 wait=10
+elixir-range | Lucent-Elixir | look=1 slots=EFH* | time=22:24:10 wait=10
+facet-own | Lucent-Facet | | time=10:08:36 batt=78 wait=10
+facet-text | Lucent-Facet | slots=ABC | time=10:08:36 wait=10
+facet-range | Lucent-Facet | look=1 slots=EFH* | time=22:24:10 wait=10
+loop-own | Lucent-Loop | | time=10:08:36 batt=78 wait=10
+loop-text | Lucent-Loop | slots=ABC | time=10:08:36 wait=10
+loop-range | Lucent-Loop | look=1 slots=EFH* | time=22:24:10 wait=10
+meter-own | Lucent-Meter | | time=10:08:36 batt=78 wait=10
+meter-text | Lucent-Meter | slots=ABC | time=10:08:36 wait=10
+meter-range | Lucent-Meter | look=1 slots=EFH* | time=22:24:10 wait=10
+orbit-own | Lucent-Orbit | | time=10:08:36 batt=78 wait=10
+orbit-text | Lucent-Orbit | slots=ABC | time=10:08:36 wait=10
+orbit-range | Lucent-Orbit | look=1 slots=EFH* | time=22:24:10 wait=10
+pace-own | Lucent-Pace | | time=10:08:36 batt=78 wait=10
+pace-text | Lucent-Pace | slots=ABC | time=10:08:36 wait=10
+pace-range | Lucent-Pace | look=1 slots=EFH* | time=22:24:10 wait=10
+pebbles-own | Lucent-Pebbles | | time=10:08:36 batt=78 wait=10
+pebbles-text | Lucent-Pebbles | slots=ABC | time=10:08:36 wait=10
+pebbles-range | Lucent-Pebbles | look=1 slots=EFH* | time=22:24:10 wait=10
+summit-own | Lucent-Summit | | time=10:08:36 batt=78 wait=10
+summit-text | Lucent-Summit | slots=ABC | time=10:08:36 wait=10
+summit-range | Lucent-Summit | look=1 slots=EFH* | time=22:24:10 wait=10
+swirl-own | Lucent-Swirl | | time=10:08:36 batt=78 wait=10
+swirl-text | Lucent-Swirl | slots=ABC | time=10:08:36 wait=10
+swirl-range | Lucent-Swirl | look=1 slots=EFH* | time=22:24:10 wait=10
+turbine-own | Lucent-Turbine | | time=10:08:36 batt=78 wait=10
+turbine-text | Lucent-Turbine | slots=ABC | time=10:08:36 wait=10
+turbine-range | Lucent-Turbine | look=1 slots=EFH* | time=22:24:10 wait=10
+weave-own | Lucent-Weave | | time=10:08:36 batt=78 wait=10
+weave-text | Lucent-Weave | slots=ABC | time=10:08:36 wait=10
+weave-range | Lucent-Weave | look=1 slots=EFH* | time=22:24:10 wait=10
+woofer-own | Lucent-Woofer | | time=10:08:36 batt=78 wait=10
+woofer-text | Lucent-Woofer | slots=ABC | time=10:08:36 wait=10
+woofer-range | Lucent-Woofer | look=1 slots=EFH* | time=22:24:10 wait=10
+pulse-own | Lucent-Pulse | | time=10:08:36 batt=78 wait=10
