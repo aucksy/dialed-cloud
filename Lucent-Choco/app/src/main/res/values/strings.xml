@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lucent · Choco</string>
+    <string name="cfg_look">Colours</string>
+    <string name="look_0">Milk</string>
+    <string name="look_1">Dark</string>
+    <string name="look_2">White</string>
+    <string name="look_3">Ruby</string>
+    <string name="slot_1">Battery</string>
+    <string name="slot_2">Steps</string>
+</resources>
