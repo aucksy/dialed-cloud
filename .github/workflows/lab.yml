@@ -42,11 +42,11 @@ jobs:
     needs: source
     if: ${{ !contains(github.ref, 'speed') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 26
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     env:
       ANDROID_USER_HOME: /home/runner/.android
       ANDROID_AVD_HOME: /home/runner/.android/avd
@@ -67,8 +67,8 @@ jobs:
         with: { name: source }
       - run: mv app-debug.apk source.apk
       - name: Shoot
-        timeout-minutes: 14
-        run: python3 lab/shoot.py lab/tour.txt ${{ matrix.shard }} 10
+        timeout-minutes: 18
+        run: python3 lab/shoot.py lab/tour.txt ${{ matrix.shard }} 16
       - uses: actions/upload-artifact@v4
         if: always()
         with:

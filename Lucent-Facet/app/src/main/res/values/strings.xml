@@ -9,7 +9,7 @@
     <string name="slot_1">Battery</string>
     <string name="slot_2">Steps</string>
     <string name="slot_3">Heart rate</string>
-    <string name="slot_4">Temperature</string>
-    <string name="slot_5">Chance of rain</string>
-    <string name="slot_6">Moon</string>
+    <string name="slot_4">Date</string>
+    <string name="slot_5">Messages</string>
+    <string name="slot_6">Day</string>
 </resources>
