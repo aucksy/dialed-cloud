@@ -1,0 +1,357 @@
+# name | FaceDir | overrides | options
+# Every face with its own first sources, and with the words of other apps (lab/source): 27 Dec, 10:59 PM, 12,345 ...
+warm-a0 | Zz-Probe | | aod=0
+warm-a1 | Zz-Probe | | aod=0
+warm-a2 | Zz-Probe | | aod=0
+warm-a3 | Zz-Probe | | aod=0
+warm-a4 | Zz-Probe | | aod=0
+warm-a5 | Zz-Probe | | aod=0
+warm-a6 | Zz-Probe | | aod=0
+warm-a7 | Zz-Probe | | aod=0
+warm-a8 | Zz-Probe | | aod=0
+warm-a9 | Zz-Probe | | aod=0
+warm-b0 | Zz-Probe | | aod=0
+warm-b1 | Zz-Probe | | aod=0
+warm-b2 | Zz-Probe | | aod=0
+warm-b3 | Zz-Probe | | aod=0
+warm-b4 | Zz-Probe | | aod=0
+warm-b5 | Zz-Probe | | aod=0
+Abyss-own | Lucent-Abyss |  | aod=0 wait=8
+Abyss-ab | Lucent-Abyss | slots=ABCDEF | wait=8
+Abyss-bc | Lucent-Abyss | slots=BCADFG | aod=0 wait=8
+Aloft-own | Lucent-Aloft |  | aod=0 wait=8
+Aloft-ab | Lucent-Aloft | slots=ABCDEF | wait=8
+Aloft-bc | Lucent-Aloft | slots=BCADFG | aod=0 wait=8
+Astrolabe-own | Lucent-Astrolabe |  | aod=0 wait=8
+Astrolabe-ab | Lucent-Astrolabe | slots=ABCDEF | wait=8
+Astrolabe-bc | Lucent-Astrolabe | slots=BCADFG | aod=0 wait=8
+Beach-own | Lucent-Beach |  | aod=0 wait=8
+Beach-ab | Lucent-Beach | slots=ABCDEF | wait=8
+Beach-bc | Lucent-Beach | slots=BCADFG | aod=0 wait=8
+Betta-own | Lucent-Betta |  | aod=0 wait=8
+Betta-ab | Lucent-Betta | slots=ABCDEF | wait=8
+Betta-bc | Lucent-Betta | slots=BCADFG | aod=0 wait=8
+Bloc-own | Lucent-Bloc |  | aod=0 wait=8
+Bloc-ab | Lucent-Bloc | slots=ABCDEF | wait=8
+Bloc-bc | Lucent-Bloc | slots=BCADFG | aod=0 wait=8
+Blossom-own | Lucent-Blossom |  | aod=0 wait=8
+Blossom-ab | Lucent-Blossom | slots=ABCDEF | wait=8
+Blossom-bc | Lucent-Blossom | slots=BCADFG | aod=0 wait=8
+Bubble-own | Lucent-Bubble |  | aod=0 wait=8
+Bubble-ab | Lucent-Bubble | slots=ABCDEF | wait=8
+Bubble-bc | Lucent-Bubble | slots=BCADFG | aod=0 wait=8
+Buddy-own | Lucent-Buddy |  | aod=0 wait=8
+Buddy-ab | Lucent-Buddy | slots=ABCDEF | wait=8
+Buddy-bc | Lucent-Buddy | slots=BCADFG | aod=0 wait=8
+Bullseye-own | Lucent-Bullseye |  | aod=0 wait=8
+Bullseye-ab | Lucent-Bullseye | slots=ABCDEF | wait=8
+Bullseye-bc | Lucent-Bullseye | slots=BCADFG | aod=0 wait=8
+Butterfly-own | Lucent-Butterfly |  | aod=0 wait=8
+Butterfly-ab | Lucent-Butterfly | slots=ABCDEF | wait=8
+Butterfly-bc | Lucent-Butterfly | slots=BCADFG | aod=0 wait=8
+CableCar-own | Lucent-CableCar |  | aod=0 wait=8
+CableCar-ab | Lucent-CableCar | slots=ABCDEF | wait=8
+CableCar-bc | Lucent-CableCar | slots=BCADFG | aod=0 wait=8
+Caliper-own | Lucent-Caliper |  | aod=0 wait=8
+Caliper-ab | Lucent-Caliper | slots=ABCDEF | wait=8
+Caliper-bc | Lucent-Caliper | slots=BCADFG | aod=0 wait=8
+Canyon-own | Lucent-Canyon |  | aod=0 wait=8
+Canyon-ab | Lucent-Canyon | slots=ABCDEF | wait=8
+Canyon-bc | Lucent-Canyon | slots=BCADFG | aod=0 wait=8
+Cathedral-own | Lucent-Cathedral |  | aod=0 wait=8
+Cathedral-ab | Lucent-Cathedral | slots=ABCDEF | wait=8
+Cathedral-bc | Lucent-Cathedral | slots=BCADFG | aod=0 wait=8
+Choco-own | Lucent-Choco |  | aod=0 wait=8
+Choco-ab | Lucent-Choco | slots=ABCDEF | wait=8
+Choco-bc | Lucent-Choco | slots=BCADFG | aod=0 wait=8
+Circuit-own | Lucent-Circuit |  | aod=0 wait=8
+Circuit-ab | Lucent-Circuit | slots=ABCDEF | wait=8
+Circuit-bc | Lucent-Circuit | slots=BCADFG | aod=0 wait=8
+Citrus-own | Lucent-Citrus |  | aod=0 wait=8
+Citrus-ab | Lucent-Citrus | slots=ABCDEF | wait=8
+Citrus-bc | Lucent-Citrus | slots=BCADFG | aod=0 wait=8
+City-own | Lucent-City |  | aod=0 wait=8
+City-ab | Lucent-City | slots=ABCDEF | wait=8
+City-bc | Lucent-City | slots=BCADFG | aod=0 wait=8
+Clockwork-own | Lucent-Clockwork |  | aod=0 wait=8
+Clockwork-ab | Lucent-Clockwork | slots=ABCDEF | wait=8
+Clockwork-bc | Lucent-Clockwork | slots=BCADFG | aod=0 wait=8
+Cockpit-own | Lucent-Cockpit |  | aod=0 wait=8
+Cockpit-ab | Lucent-Cockpit | slots=ABCDEF | wait=8
+Cockpit-bc | Lucent-Cockpit | slots=BCADFG | aod=0 wait=8
+Cocoa-own | Lucent-Cocoa |  | aod=0 wait=8
+Cocoa-ab | Lucent-Cocoa | slots=ABCDEF | wait=8
+Cocoa-bc | Lucent-Cocoa | slots=BCADFG | aod=0 wait=8
+Columns-own | Lucent-Columns |  | aod=0 wait=8
+Columns-ab | Lucent-Columns | slots=ABCDEF | wait=8
+Columns-bc | Lucent-Columns | slots=BCADFG | aod=0 wait=8
+Contour-own | Lucent-Contour |  | aod=0 wait=8
+Contour-ab | Lucent-Contour | slots=ABCDEF | wait=8
+Contour-bc | Lucent-Contour | slots=BCADFG | aod=0 wait=8
+Crane-own | Lucent-Crane |  | aod=0 wait=8
+Crane-ab | Lucent-Crane | slots=ABCDEF | wait=8
+Crane-bc | Lucent-Crane | slots=BCADFG | aod=0 wait=8
+Deco-own | Lucent-Deco |  | aod=0 wait=8
+Deco-ab | Lucent-Deco | slots=ABCDEF | wait=8
+Deco-bc | Lucent-Deco | slots=BCADFG | aod=0 wait=8
+Disco-own | Lucent-Disco |  | aod=0 wait=8
+Disco-ab | Lucent-Disco | slots=ABCDEF | wait=8
+Disco-bc | Lucent-Disco | slots=BCADFG | aod=0 wait=8
+Dome-own | Lucent-Dome |  | aod=0 wait=8
+Dome-ab | Lucent-Dome | slots=ABCDEF | wait=8
+Dome-bc | Lucent-Dome | slots=BCADFG | aod=0 wait=8
+Dominoes-own | Lucent-Dominoes |  | aod=0 wait=8
+Dominoes-ab | Lucent-Dominoes | slots=ABCDEF | wait=8
+Dominoes-bc | Lucent-Dominoes | slots=BCADFG | aod=0 wait=8
+Donut-own | Lucent-Donut |  | aod=0 wait=8
+Donut-ab | Lucent-Donut | slots=ABCDEF | wait=8
+Donut-bc | Lucent-Donut | slots=BCADFG | aod=0 wait=8
+Duck-own | Lucent-Duck |  | aod=0 wait=8
+Duck-ab | Lucent-Duck | slots=ABCDEF | wait=8
+Duck-bc | Lucent-Duck | slots=BCADFG | aod=0 wait=8
+Eclipse-own | Lucent-Eclipse |  | aod=0 wait=8
+Eclipse-ab | Lucent-Eclipse | slots=ABCDEF | wait=8
+Eclipse-bc | Lucent-Eclipse | slots=BCADFG | aod=0 wait=8
+Elixir-own | Lucent-Elixir |  | aod=0 wait=8
+Elixir-ab | Lucent-Elixir | slots=ABCDEF | wait=8
+Elixir-bc | Lucent-Elixir | slots=BCADFG | aod=0 wait=8
+Facet-own | Lucent-Facet |  | aod=0 wait=8
+Facet-ab | Lucent-Facet | slots=ABCDEF | wait=8
+Facet-bc | Lucent-Facet | slots=BCADFG | aod=0 wait=8
+Ferris-own | Lucent-Ferris |  | aod=0 wait=8
+Ferris-ab | Lucent-Ferris | slots=ABCDEF | wait=8
+Ferris-bc | Lucent-Ferris | slots=BCADFG | aod=0 wait=8
+Filament-own | Lucent-Filament |  | aod=0 wait=8
+Filament-ab | Lucent-Filament | slots=ABCDEF | wait=8
+Filament-bc | Lucent-Filament | slots=BCADFG | aod=0 wait=8
+Flip-own | Lucent-Flip |  | aod=0 wait=8
+Flip-ab | Lucent-Flip | slots=ABCDEF | wait=8
+Flip-bc | Lucent-Flip | slots=BCADFG | aod=0 wait=8
+Fluff-own | Lucent-Fluff |  | aod=0 wait=8
+Fluff-ab | Lucent-Fluff | slots=ABCDEF | wait=8
+Fluff-bc | Lucent-Fluff | slots=BCADFG | aod=0 wait=8
+Flurry-own | Lucent-Flurry |  | aod=0 wait=8
+Flurry-ab | Lucent-Flurry | slots=ABCDEF | wait=8
+Flurry-bc | Lucent-Flurry | slots=BCADFG | aod=0 wait=8
+GT-own | Lucent-GT |  | aod=0 wait=8
+GT-ab | Lucent-GT | slots=ABCDEF | wait=8
+GT-bc | Lucent-GT | slots=BCADFG | aod=0 wait=8
+Garden-own | Lucent-Garden |  | aod=0 wait=8
+Garden-ab | Lucent-Garden | slots=ABCDEF | wait=8
+Garden-bc | Lucent-Garden | slots=BCADFG | aod=0 wait=8
+Giant-own | Lucent-Giant |  | aod=0 wait=8
+Giant-ab | Lucent-Giant | slots=ABCDEF | wait=8
+Giant-bc | Lucent-Giant | slots=BCADFG | aod=0 wait=8
+Gyro-own | Lucent-Gyro |  | aod=0 wait=8
+Gyro-ab | Lucent-Gyro | slots=ABCDEF | wait=8
+Gyro-bc | Lucent-Gyro | slots=BCADFG | aod=0 wait=8
+Harbor-own | Lucent-Harbor |  | aod=0 wait=8
+Harbor-ab | Lucent-Harbor | slots=ABCDEF | wait=8
+Harbor-bc | Lucent-Harbor | slots=BCADFG | aod=0 wait=8
+Holo-own | Lucent-Holo |  | aod=0 wait=8
+Holo-ab | Lucent-Holo | slots=ABCDEF | wait=8
+Holo-bc | Lucent-Holo | slots=BCADFG | aod=0 wait=8
+Horizon-own | Lucent-Horizon |  | aod=0 wait=8
+Horizon-ab | Lucent-Horizon | slots=ABCDEF | wait=8
+Horizon-bc | Lucent-Horizon | slots=BCADFG | aod=0 wait=8
+Hourglass-own | Lucent-Hourglass |  | aod=0 wait=8
+Hourglass-ab | Lucent-Hourglass | slots=ABCDEF | wait=8
+Hourglass-bc | Lucent-Hourglass | slots=BCADFG | aod=0 wait=8
+Ice-own | Lucent-Ice |  | aod=0 wait=8
+Ice-ab | Lucent-Ice | slots=ABCDEF | wait=8
+Ice-bc | Lucent-Ice | slots=BCADFG | aod=0 wait=8
+Insomnia-own | Lucent-Insomnia |  | aod=0 wait=8
+Insomnia-ab | Lucent-Insomnia | slots=ABCDEF | wait=8
+Insomnia-bc | Lucent-Insomnia | slots=BCADFG | aod=0 wait=8
+Iris-own | Lucent-Iris |  | aod=0 wait=8
+Iris-ab | Lucent-Iris | slots=ABCDEF | wait=8
+Iris-bc | Lucent-Iris | slots=BCADFG | aod=0 wait=8
+Kaleido-own | Lucent-Kaleido |  | aod=0 wait=8
+Kaleido-ab | Lucent-Kaleido | slots=ABCDEF | wait=8
+Kaleido-bc | Lucent-Kaleido | slots=BCADFG | aod=0 wait=8
+Keys-own | Lucent-Keys |  | aod=0 wait=8
+Keys-ab | Lucent-Keys | slots=ABCDEF | wait=8
+Keys-bc | Lucent-Keys | slots=BCADFG | aod=0 wait=8
+Kintsugi-own | Lucent-Kintsugi |  | aod=0 wait=8
+Kintsugi-ab | Lucent-Kintsugi | slots=ABCDEF | wait=8
+Kintsugi-bc | Lucent-Kintsugi | slots=BCADFG | aod=0 wait=8
+Lantern-own | Lucent-Lantern |  | aod=0 wait=8
+Lantern-ab | Lucent-Lantern | slots=ABCDEF | wait=8
+Lantern-bc | Lucent-Lantern | slots=BCADFG | aod=0 wait=8
+Lens-own | Lucent-Lens |  | aod=0 wait=8
+Lens-ab | Lucent-Lens | slots=ABCDEF | wait=8
+Lens-bc | Lucent-Lens | slots=BCADFG | aod=0 wait=8
+Loop-own | Lucent-Loop |  | aod=0 wait=8
+Loop-ab | Lucent-Loop | slots=ABCDEF | wait=8
+Loop-bc | Lucent-Loop | slots=BCADFG | aod=0 wait=8
+Magnolia-own | Lucent-Magnolia |  | aod=0 wait=8
+Magnolia-ab | Lucent-Magnolia | slots=ABCDEF | wait=8
+Magnolia-bc | Lucent-Magnolia | slots=BCADFG | aod=0 wait=8
+Map-own | Lucent-Map |  | aod=0 wait=8
+Map-ab | Lucent-Map | slots=ABCDEF | wait=8
+Map-bc | Lucent-Map | slots=BCADFG | aod=0 wait=8
+Marble-own | Lucent-Marble |  | aod=0 wait=8
+Marble-ab | Lucent-Marble | slots=ABCDEF | wait=8
+Marble-bc | Lucent-Marble | slots=BCADFG | aod=0 wait=8
+Medusa-own | Lucent-Medusa |  | aod=0 wait=8
+Medusa-ab | Lucent-Medusa | slots=ABCDEF | wait=8
+Medusa-bc | Lucent-Medusa | slots=BCADFG | aod=0 wait=8
+Meter-own | Lucent-Meter |  | aod=0 wait=8
+Meter-ab | Lucent-Meter | slots=ABCDEF | wait=8
+Meter-bc | Lucent-Meter | slots=BCADFG | aod=0 wait=8
+Midnight-own | Lucent-Midnight |  | aod=0 wait=8
+Midnight-ab | Lucent-Midnight | slots=ABCDEF | wait=8
+Midnight-bc | Lucent-Midnight | slots=BCADFG | aod=0 wait=8
+Mixer-own | Lucent-Mixer |  | aod=0 wait=8
+Mixer-ab | Lucent-Mixer | slots=ABCDEF | wait=8
+Mixer-bc | Lucent-Mixer | slots=BCADFG | aod=0 wait=8
+Necklace-own | Lucent-Necklace |  | aod=0 wait=8
+Necklace-ab | Lucent-Necklace | slots=ABCDEF | wait=8
+Necklace-bc | Lucent-Necklace | slots=BCADFG | aod=0 wait=8
+Op-own | Lucent-Op |  | aod=0 wait=8
+Op-ab | Lucent-Op | slots=ABCDEF | wait=8
+Op-bc | Lucent-Op | slots=BCADFG | aod=0 wait=8
+Opal-own | Lucent-Opal |  | aod=0 wait=8
+Opal-ab | Lucent-Opal | slots=ABCDEF | wait=8
+Opal-bc | Lucent-Opal | slots=BCADFG | aod=0 wait=8
+Orbit-own | Lucent-Orbit |  | aod=0 wait=8
+Orbit-ab | Lucent-Orbit | slots=ABCDEF | wait=8
+Orbit-bc | Lucent-Orbit | slots=BCADFG | aod=0 wait=8
+Overprint-own | Lucent-Overprint |  | aod=0 wait=8
+Overprint-ab | Lucent-Overprint | slots=ABCDEF | wait=8
+Overprint-bc | Lucent-Overprint | slots=BCADFG | aod=0 wait=8
+Pace-own | Lucent-Pace |  | aod=0 wait=8
+Pace-ab | Lucent-Pace | slots=ABCDEF | wait=8
+Pace-bc | Lucent-Pace | slots=BCADFG | aod=0 wait=8
+Paper-own | Lucent-Paper |  | aod=0 wait=8
+Paper-ab | Lucent-Paper | slots=ABCDEF | wait=8
+Paper-bc | Lucent-Paper | slots=BCADFG | aod=0 wait=8
+Peacock-own | Lucent-Peacock |  | aod=0 wait=8
+Peacock-ab | Lucent-Peacock | slots=ABCDEF | wait=8
+Peacock-bc | Lucent-Peacock | slots=BCADFG | aod=0 wait=8
+Pearls-own | Lucent-Pearls |  | aod=0 wait=8
+Pearls-ab | Lucent-Pearls | slots=ABCDEF | wait=8
+Pearls-bc | Lucent-Pearls | slots=BCADFG | aod=0 wait=8
+Pebbles-own | Lucent-Pebbles |  | aod=0 wait=8
+Pebbles-ab | Lucent-Pebbles | slots=ABCDEF | wait=8
+Pebbles-bc | Lucent-Pebbles | slots=BCADFG | aod=0 wait=8
+Pendulums-own | Lucent-Pendulums |  | aod=0 wait=8
+Pendulums-ab | Lucent-Pendulums | slots=ABCDEF | wait=8
+Pendulums-bc | Lucent-Pendulums | slots=BCADFG | aod=0 wait=8
+Planets-own | Lucent-Planets |  | aod=0 wait=8
+Planets-ab | Lucent-Planets | slots=ABCDEF | wait=8
+Planets-bc | Lucent-Planets | slots=BCADFG | aod=0 wait=8
+Plasma-own | Lucent-Plasma |  | aod=0 wait=8
+Plasma-ab | Lucent-Plasma | slots=ABCDEF | wait=8
+Plasma-bc | Lucent-Plasma | slots=BCADFG | aod=0 wait=8
+Poise-own | Lucent-Poise |  | aod=0 wait=8
+Poise-ab | Lucent-Poise | slots=ABCDEF | wait=8
+Poise-bc | Lucent-Poise | slots=BCADFG | aod=0 wait=8
+Porthole-own | Lucent-Porthole |  | aod=0 wait=8
+Porthole-ab | Lucent-Porthole | slots=ABCDEF | wait=8
+Porthole-bc | Lucent-Porthole | slots=BCADFG | aod=0 wait=8
+Puff-own | Lucent-Puff |  | aod=0 wait=8
+Puff-ab | Lucent-Puff | slots=ABCDEF | wait=8
+Puff-bc | Lucent-Puff | slots=BCADFG | aod=0 wait=8
+Pulse-own | Lucent-Pulse |  | aod=0 wait=8
+Pulse-ab | Lucent-Pulse | slots=ABCDEF | wait=8
+Pulse-bc | Lucent-Pulse | slots=BCADFG | aod=0 wait=8
+Radial-own | Lucent-Radial |  | aod=0 wait=8
+Radial-ab | Lucent-Radial | slots=ABCDEF | wait=8
+Radial-bc | Lucent-Radial | slots=BCADFG | aod=0 wait=8
+Radio-own | Lucent-Radio |  | aod=0 wait=8
+Radio-ab | Lucent-Radio | slots=ABCDEF | wait=8
+Radio-bc | Lucent-Radio | slots=BCADFG | aod=0 wait=8
+Ramen-own | Lucent-Ramen |  | aod=0 wait=8
+Ramen-ab | Lucent-Ramen | slots=ABCDEF | wait=8
+Ramen-bc | Lucent-Ramen | slots=BCADFG | aod=0 wait=8
+Raven-own | Lucent-Raven |  | aod=0 wait=8
+Raven-ab | Lucent-Raven | slots=ABCDEF | wait=8
+Raven-bc | Lucent-Raven | slots=BCADFG | aod=0 wait=8
+Record-own | Lucent-Record |  | aod=0 wait=8
+Record-ab | Lucent-Record | slots=ABCDEF | wait=8
+Record-bc | Lucent-Record | slots=BCADFG | aod=0 wait=8
+Ribbon-own | Lucent-Ribbon |  | aod=0 wait=8
+Ribbon-ab | Lucent-Ribbon | slots=ABCDEF | wait=8
+Ribbon-bc | Lucent-Ribbon | slots=BCADFG | aod=0 wait=8
+Rope-own | Lucent-Rope |  | aod=0 wait=8
+Rope-ab | Lucent-Rope | slots=ABCDEF | wait=8
+Rope-bc | Lucent-Rope | slots=BCADFG | aod=0 wait=8
+Scales-own | Lucent-Scales |  | aod=0 wait=8
+Scales-ab | Lucent-Scales | slots=ABCDEF | wait=8
+Scales-bc | Lucent-Scales | slots=BCADFG | aod=0 wait=8
+Sector-own | Lucent-Sector |  | aod=0 wait=8
+Sector-ab | Lucent-Sector | slots=ABCDEF | wait=8
+Sector-bc | Lucent-Sector | slots=BCADFG | aod=0 wait=8
+Selene-own | Lucent-Selene |  | aod=0 wait=8
+Selene-ab | Lucent-Selene | slots=ABCDEF | wait=8
+Selene-bc | Lucent-Selene | slots=BCADFG | aod=0 wait=8
+Sequin-own | Lucent-Sequin |  | aod=0 wait=8
+Sequin-ab | Lucent-Sequin | slots=ABCDEF | wait=8
+Sequin-bc | Lucent-Sequin | slots=BCADFG | aod=0 wait=8
+Serpent-own | Lucent-Serpent |  | aod=0 wait=8
+Serpent-ab | Lucent-Serpent | slots=ABCDEF | wait=8
+Serpent-bc | Lucent-Serpent | slots=BCADFG | aod=0 wait=8
+Sextant-own | Lucent-Sextant |  | aod=0 wait=8
+Sextant-ab | Lucent-Sextant | slots=ABCDEF | wait=8
+Sextant-bc | Lucent-Sextant | slots=BCADFG | aod=0 wait=8
+Shutter-own | Lucent-Shutter |  | aod=0 wait=8
+Shutter-ab | Lucent-Shutter | slots=ABCDEF | wait=8
+Shutter-bc | Lucent-Shutter | slots=BCADFG | aod=0 wait=8
+Soleil-own | Lucent-Soleil |  | aod=0 wait=8
+Soleil-ab | Lucent-Soleil | slots=ABCDEF | wait=8
+Soleil-bc | Lucent-Soleil | slots=BCADFG | aod=0 wait=8
+Straw-own | Lucent-Straw |  | aod=0 wait=8
+Straw-ab | Lucent-Straw | slots=ABCDEF | wait=8
+Straw-bc | Lucent-Straw | slots=BCADFG | aod=0 wait=8
+Summit-own | Lucent-Summit |  | aod=0 wait=8
+Summit-ab | Lucent-Summit | slots=ABCDEF | wait=8
+Summit-bc | Lucent-Summit | slots=BCADFG | aod=0 wait=8
+Swirl-own | Lucent-Swirl |  | aod=0 wait=8
+Swirl-ab | Lucent-Swirl | slots=ABCDEF | wait=8
+Swirl-bc | Lucent-Swirl | slots=BCADFG | aod=0 wait=8
+Tape-own | Lucent-Tape |  | aod=0 wait=8
+Tape-ab | Lucent-Tape | slots=ABCDEF | wait=8
+Tape-bc | Lucent-Tape | slots=BCADFG | aod=0 wait=8
+Theatre-own | Lucent-Theatre |  | aod=0 wait=8
+Theatre-ab | Lucent-Theatre | slots=ABCDEF | wait=8
+Theatre-bc | Lucent-Theatre | slots=BCADFG | aod=0 wait=8
+Tourbillon-own | Lucent-Tourbillon |  | aod=0 wait=8
+Tourbillon-ab | Lucent-Tourbillon | slots=ABCDEF | wait=8
+Tourbillon-bc | Lucent-Tourbillon | slots=BCADFG | aod=0 wait=8
+Tunnel-own | Lucent-Tunnel |  | aod=0 wait=8
+Tunnel-ab | Lucent-Tunnel | slots=ABCDEF | wait=8
+Tunnel-bc | Lucent-Tunnel | slots=BCADFG | aod=0 wait=8
+Turbine-own | Lucent-Turbine |  | aod=0 wait=8
+Turbine-ab | Lucent-Turbine | slots=ABCDEF | wait=8
+Turbine-bc | Lucent-Turbine | slots=BCADFG | aod=0 wait=8
+Vault-own | Lucent-Vault |  | aod=0 wait=8
+Vault-ab | Lucent-Vault | slots=ABCDEF | wait=8
+Vault-bc | Lucent-Vault | slots=BCADFG | aod=0 wait=8
+Velvet-own | Lucent-Velvet |  | aod=0 wait=8
+Velvet-ab | Lucent-Velvet | slots=ABCDEF | wait=8
+Velvet-bc | Lucent-Velvet | slots=BCADFG | aod=0 wait=8
+Water-own | Lucent-Water |  | aod=0 wait=8
+Water-ab | Lucent-Water | slots=ABCDEF | wait=8
+Water-bc | Lucent-Water | slots=BCADFG | aod=0 wait=8
+Weave-own | Lucent-Weave |  | aod=0 wait=8
+Weave-ab | Lucent-Weave | slots=ABCDEF | wait=8
+Weave-bc | Lucent-Weave | slots=BCADFG | aod=0 wait=8
+Whale-own | Lucent-Whale |  | aod=0 wait=8
+Whale-ab | Lucent-Whale | slots=ABCDEF | wait=8
+Whale-bc | Lucent-Whale | slots=BCADFG | aod=0 wait=8
+Wheels-own | Lucent-Wheels |  | aod=0 wait=8
+Wheels-ab | Lucent-Wheels | slots=ABCDEF | wait=8
+Wheels-bc | Lucent-Wheels | slots=BCADFG | aod=0 wait=8
+Woofer-own | Lucent-Woofer |  | aod=0 wait=8
+Woofer-ab | Lucent-Woofer | slots=ABCDEF | wait=8
+Woofer-bc | Lucent-Woofer | slots=BCADFG | aod=0 wait=8
+Words-own | Lucent-Words |  | aod=0 wait=8
+Words-ab | Lucent-Words | slots=ABCDEF | wait=8
+Words-bc | Lucent-Words | slots=BCADFG | aod=0 wait=8
+Zip-own | Lucent-Zip |  | aod=0 wait=8
+Zip-ab | Lucent-Zip | slots=ABCDEF | wait=8
+Zip-bc | Lucent-Zip | slots=BCADFG | aod=0 wait=8
+zz-heart-no | Lucent-Meter | | aod=0 wait=9 log=1 take=HEART
+zz-heart-words-no | Lucent-Cathedral | slot1=HEART_RATE:SHORT_TEXT | aod=0 wait=9 log=1 take=HEART
+zz-data-no | Lucent-Eclipse | slots=AB | aod=0 wait=9 log=1 take=DATA
