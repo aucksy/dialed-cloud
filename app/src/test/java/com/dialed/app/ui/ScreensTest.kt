@@ -178,12 +178,26 @@ class ScreensTest {
     @Composable private fun Home(locks: Locks, wrist: Wrist = pixel, down: Int = 0, hearts: Hearts = Hearts()) =
         HomeScreen(looks, wrist, locks, null, {}, {}, {}, {}, {}, rememberLazyListState(down), hearts = hearts)
 
-    @Test fun home() = shots(listOf("home-1", "home-2", "home-3", "home-closed", "home-yours", "home-yours-end", "home-4", "home-5", "home-turned", "home-hearts", "home-hearts-india", "home-hearts-yours", "home-old-watch")) {
+    private val behind = Wrist(WatchStatus(WatchConnection.CONNECTED, "Pixel Watch 4", old = true))
+
+    /** A watch with an older Dialed: one card, one tap, and it opens nothing by itself. */
+    @Test fun touchOnTheUpdate() {
+        var taps = 0
+        alone { HomeScreen(looks, behind, shut, null, {}, {}, {}, {}, {}, onUpdate = { taps++ }) }
+        rule.waitForIdle()
+        assertEquals(0, taps)
+        rule.onNodeWithText("Open it on my watch").performClick()
+        assertEquals(1, taps)
+    }
+
+    @Test fun home() = shots(listOf("home-1", "home-2", "home-3", "home-closed", "home-yours", "home-yours-end", "home-4", "home-5", "home-turned", "home-hearts", "home-hearts-india", "home-hearts-yours", "home-old-watch", "home-update", "home-update-opened", "home-update-no", "more-update")) {
         when (it) {
             0 -> Home(shut); 1 -> Home(shut, down = 2); 2 -> Home(shut, down = 4); 3 -> Home(Locks(), Wrist())
             4 -> Home(Locks(Rights(setOf("group_flowers")), prices)); 5 -> Home(all, down = 10); 6 -> Home(shut, down = 6); 7 -> Home(shut, down = 9)
             9 -> Home(shut, hearts = given); 10 -> Home(Locks(Rights(), india), down = 1, hearts = given); 11 -> Home(all, hearts = Hearts(listOf("lucent_abyss")))
             12 -> Home(shut, Wrist(WatchStatus(WatchConnection.UNSUPPORTED, "Pixel Watch")))
+            13, 14, 15 -> HomeScreen(looks, behind, shut, null, {}, {}, {}, {}, {}, knock = listOf(Knock.NONE, Knock.OPENED, Knock.NO_ANSWER)[it - 13])
+            16 -> MoreScreen(behind, "Soleil", false, null, Rights(), null, {}, {}, {}, {}, {})
             else -> HomeScreen(looks, pixel, shut, null, {}, {}, {}, {}, {}, spots = hashMapOf("group_classics" to 3, "group_dark" to 7))
         }
     }
@@ -506,10 +520,11 @@ class ScreensTest {
         HandOver(the("gt"), emptyMap(), if (it == 0) PushStatus.Done(false) else PushStatus.Error("Your watch did not answer. Keep it near and try again."), "Pixel Watch 4", false, null, {}, {}, {}, won = "Everything is yours now")
     }
 
-    @Test fun handOver() = shots(news.map { "hand-${it.first}" } + listOf("hand-packs", "hand-first", "hand-group")) {
+    @Test fun handOver() = shots(news.map { "hand-${it.first}" } + listOf("hand-packs", "hand-first", "hand-group", "hand-heart")) {
         val told = news.getOrNull(it)?.second ?: if (it == news.size) PushStatus.Preparing else PushStatus.Done(false)
         val ever = if (it < news.size) pixel.ever else if (it == news.size + 2) groups[0].faces.map { f -> f.id }.toSet() - "lucent_gt" else emptySet()
-        HandOver(the("gt"), looks["lucent_gt"]!!, told, "Pixel Watch 4", false, null, {}, {}, {}, ever = ever)
+        val pulse = it == news.size + 3
+        HandOver(the(if (pulse) "pebbles" else "gt"), if (pulse) emptyMap() else looks["lucent_gt"]!!, told, "Pixel Watch 4", false, null, {}, {}, {}, ever = ever)
     }
 
     @Test fun setup() = shots(WatchSetupState.entries.map { "setup-${it.name.lowercase()}" } + listOf("welcome", "more", "setup-get-it", "setup-by-hand", "setup-open", "setup-next", "setup-opening", "setup-long")) {

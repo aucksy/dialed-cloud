@@ -1,3 +1,12 @@
+# Dialed 1.8.1
+
+- **The heart rate lives.** On 15 faces the heart rate stood still at a stand-in number until you set it by hand. Now these faces read your heart themselves, from the first second. The watch asks one time if it may: tap Allow. A tap on the number opens the heart rate of your watch.
+- **The messages open.** On 7 faces the number of messages did nothing when you tapped it. Now a tap opens Messages. The number is what you have not read yet, so 0 is a true answer.
+- **You can still choose.** Put any other small number in these places, as before.
+- **The secret of each face.** Under the name of each face stand one or two short lines: what moves, what it counts, what your hand can do.
+- **"Update Dialed on your watch."** When the watch still has an older Dialed, the phone says so. One tap opens the right page on the watch. This is also how the clear air round the picture comes to your wrist: it was new in 1.8.0, and an older watch app does not have it.
+- **Pulse** shows its steps on the left arc again.
+
 # Dialed 1.8.0
 
 - **The small numbers are there from the start.** Battery, steps, heart, date, messages: a new face shows them at once. Before, a real watch left some of these places empty until you opened its editor.

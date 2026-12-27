@@ -113,7 +113,7 @@ fun HandOver(
     val going = status is PushStatus.Idle || status is PushStatus.Preparing || status is PushStatus.Sending
     val done = (status as? PushStatus.Done)?.needsActivation == false
     val news = when (val status = status) {
-        is PushStatus.Done -> if (!status.needsActivation) News(IN, "${face.name} is on your wrist. Raise your arm and look.", main = "Done" to onClose)
+        is PushStatus.Done -> if (!status.needsActivation) News(IN, if (FaceCatalog.readsPulse(face)) "${face.name} is on your wrist. If your watch asks about your heart rate, tap Allow." else "${face.name} is on your wrist. Raise your arm and look.", main = "Done" to onClose)
         else News("One more step", if (neverAlone) "The face is on your watch. You choose there which face shows." else "The face is on your watch. Now choose it there.",
             listOf("Press and hold the face on your watch.", "Swipe to ${face.name}.", "Tap it."), main = "Done" to onClose)
         is PushStatus.NeedsWatchSetup -> News(

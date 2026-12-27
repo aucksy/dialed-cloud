@@ -99,6 +99,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.times
 import androidx.compose.ui.zIndex
+import com.dialed.app.Knock
 import com.dialed.app.catalog.Face
 import com.dialed.app.catalog.FaceCatalog
 import com.dialed.app.catalog.Group
@@ -154,6 +155,7 @@ fun HomeScreen(
     list: LazyListState = rememberLazyListState(), unfinished: Boolean = false, since: Long? = null,
     spots: MutableMap<String, Int> = remember { HashMap() }, onWall: () -> Unit = {},
     hearts: Hearts = Hearts(), /** A face was opened from the tray of favourites. */ onHeartFace: (Face) -> Unit = onFace,
+    knock: Knock = Knock.NONE, onUpdate: () -> Unit = {},
 ) {
     val safe = WindowInsets.safeDrawing.asPaddingValues()
     val way = LocalLayoutDirection.current
@@ -167,7 +169,7 @@ fun HomeScreen(
     // All faces in one purchase stand at the foot of the page, wherever one is. Not for a watch that cannot wear them.
     val sale = !locks.rights.full && !wrist.status.isUnsupported
     val foot = safe.calculateBottomPadding()
-    val lead = if (unfinished) 1 else 0
+    val lead = if (unfinished || wrist.status.old) 1 else 0
     val wide = LocalWide.current
     val scope = rememberCoroutineScope()
     val hand = rememberTouch()
@@ -195,6 +197,7 @@ fun HomeScreen(
         Box(Modifier.weight(1f)) {
             LazyColumn(Modifier.fillMaxSize().clicks(), list, contentPadding = PaddingValues(top = 6.dp, bottom = foot + if (sale && !wide) 104.dp else 28.dp)) {
                 if (unfinished) item("setup") { Unfinished(wrist, since, onSetup, Modifier.padding(start = start - 8.dp, end = end - 8.dp, top = 8.dp, bottom = 8.dp)) }
+                else if (wrist.status.old) item("update") { Older(wrist, knock, onUpdate, Modifier.padding(start = start - 8.dp, end = end - 8.dp, top = 8.dp, bottom = 8.dp)) }
                 items(groups, key = { it.id }) { Tray(it, looks, wrist, locks, lean, start, end, spots, if (it.id == LOVED) onHeartFace else onFace, onGroup, hearts, loved) }
                 if (locks.rights.full) item("all") { AllYours(Modifier.padding(start = start - 8.dp, end = end - 8.dp, top = 20.dp)) }
             }
@@ -434,6 +437,24 @@ private fun Unfinished(wrist: Wrist, since: Long?, onSetup: () -> Unit, modifier
     )
     if (loads) Creep({ wait }, Modifier.padding(top = 18.dp, start = 4.dp, end = 4.dp))
     BigButton(if (loads) "See how far it is" else "Set up my watch", onSetup, Modifier.padding(top = 18.dp))
+}
+
+/** The phone has the new Dialed, the watch has not: Google Play brings it there by itself, but often days later. */
+@Composable
+private fun Older(wrist: Wrist, knock: Knock, onUpdate: () -> Unit, modifier: Modifier) = Column(
+    modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Room.Fill).border(1.dp, Room.Line, RoundedCornerShape(28.dp)).padding(20.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
+) {
+    Text("Update Dialed on your watch", Modifier.semantics { heading() }, style = Voice.Group, color = Room.Ink)
+    Text(olderSays(wrist.status.deviceName ?: "your watch", knock), Modifier.padding(top = 6.dp), style = Voice.Say, color = Room.Soft)
+    BigButton(when (knock) { Knock.KNOCKING -> "Opening it"; Knock.NONE -> "Open it on my watch"; else -> "Open it again" }, onUpdate, Modifier.padding(top = 18.dp))
+}
+
+/** What to do on the watch, before and after the tap. Also for the page "More". */
+internal fun olderSays(name: String, knock: Knock) = when (knock) {
+    Knock.OPENED -> "Look at your watch now. Tap Update there."
+    Knock.NO_ANSWER -> "Your watch did not open it. Open the Play Store there, look for Dialed and tap Update."
+    else -> "Your phone has the new Dialed, but $name still has an older one. One tap opens the update there."
 }
 
 /** False in the first moment, so that the bar comes in after the page. */

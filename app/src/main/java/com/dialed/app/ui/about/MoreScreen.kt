@@ -40,7 +40,9 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.dialed.app.BuildConfig
+import com.dialed.app.Knock
 import com.dialed.app.catalog.FaceCatalog
+import com.dialed.app.ui.home.olderSays
 import com.dialed.app.model.WatchConnection
 import com.dialed.app.shop.Rights
 import com.dialed.app.shop.TestMode
@@ -72,6 +74,7 @@ fun MoreScreen(
     opened: Boolean = false, onEnter: suspend (String) -> Boolean = { false }, onEnd: () -> Unit = {},
     feels: Boolean = true, onFeels: (Boolean) -> Unit = {},
     share: Boolean = false, onShare: (Boolean) -> Unit = {},
+    knock: Knock = Knock.NONE, onUpdate: () -> Unit = {},
 ) {
     var taps by rememberSaveable { mutableIntStateOf(0) }
     var typing by rememberSaveable { mutableStateOf(false) }
@@ -99,6 +102,7 @@ fun MoreScreen(
                 WatchConnection.NEEDS_SETUP -> "One step is left. Tap to finish."
                 WatchConnection.UNSUPPORTED -> "It is older than Wear OS 6, so it cannot take faces."
             }, onSetup)
+            if (s.old) Line("Update Dialed on your watch", olderSays(s.deviceName ?: "your watch", knock), onUpdate)
             if (wornName != null && wornName != HOME) Line(if (removing) "Taking $wornName off" else "Take $wornName off my watch", problem ?: "$HOME comes back in its place.", if (removing) null else onRemove, bad = problem != null)
             if (opened) Line("All faces are open with a code", "This is for people who test Dialed. Tap to end it.", { typing = false; onEnd() })
             else if (rights.everything) Line("Everything is yours", "All ${FaceCatalog.faces.size} faces, and each new group. Thank you.", null)
