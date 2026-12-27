@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lucent · Woofer</string>
+    <string name="cfg_look">Colours</string>
+    <string name="look_0">Red</string>
+    <string name="look_1">Black</string>
+    <string name="look_2">Yellow</string>
+    <string name="look_3">Violet</string>
+    <string name="slot_1">Heart rate</string>
+    <string name="slot_2">Steps</string>
+</resources>
