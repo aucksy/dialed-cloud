@@ -301,7 +301,7 @@ class FaceTest {
             // The lab watch had no heart or step data, so two gauge needles are missing in these photos.
             "Vakt-GT" to 3f, "Vakt-NightWatch" to 3f, "Vakt-One" to 3f, "Vakt-Meridian" to 3f,
             // These two never stand still: the light in the glass turns, the dots go round. The delay is found to half a second.
-            "pulse-1" to 5f, "overprint-1" to 5f,
+            "pulse-1" to 5f, "overprint-0" to 3f, "overprint-1" to 5f,
             // Looked at, 25 Dec 2026 (Loop and Kaleido again on 26 Dec, new photos): the same pictures. Loop: the big letters stand two dots apart. Betta: hundreds of hair lines.
             "Lucent-Loop" to 3.2f, "Lucent-Loop~aod" to 2.9f, "Lucent-Betta" to 2.8f, "Lucent-Elixir~aod" to 1.4f, "Lucent-Midnight~aod" to 1.2f, // only the edges of its large figures
            
