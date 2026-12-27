@@ -1,0 +1,4 @@
+suit hound 960 64
+suit houndb 960 64
+suit chalk 960 64
+suit chalkb 960 64
