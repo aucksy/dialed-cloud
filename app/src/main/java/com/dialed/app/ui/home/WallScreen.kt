@@ -103,7 +103,7 @@ import kotlin.random.Random
 private const val POP = 0.30f
 
 /** Farther from the last watch than this the wall is at its end: it goes heavily, and there is one bump. */
-private const val EDGE = 0.8f
+private const val END = 0.8f
 
 /** Where the middle of the wall lies on the page, from the top. */
 private const val EYE = 0.40f
@@ -295,7 +295,7 @@ internal class Wall(val spots: List<Offset>, start: Int, private val still: Bool
         pan = to
         val far = (spots[middle] - to).getDistance() // inside of the wall never more than 0.58
         if (far < 0.62f) edge = false
-        else if (ends && far > EDGE && !edge) { edge = true; hand?.end() }
+        else if (ends && far > END && !edge) { edge = true; hand?.end() }
         if (middle != passed) { passed = middle; grain = to; hand?.tick() }
         else if ((to - grain).getDistance() >= notch) { grain = to; if (far < 0.62f) hand?.grain() }
     }
@@ -305,7 +305,7 @@ internal class Wall(val spots: List<Offset>, start: Int, private val still: Bool
     fun hold() { job?.cancel(); moving = true }
 
     /** The finger moves it. Beyond the last watch it goes heavily. */
-    fun push(by: Offset) = move(pan + by * if ((spots[middle] - pan).getDistance() > EDGE) 0.3f else 1f)
+    fun push(by: Offset) = move(pan + by * if ((spots[middle] - pan).getDistance() > END) 0.3f else 1f)
 
     fun go(scope: CoroutineScope, how: suspend Mover.() -> Unit) {
         job?.cancel()
