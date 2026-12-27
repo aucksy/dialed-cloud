@@ -79,7 +79,7 @@ def make(name):
             co, mp, no, bu = (N.new('ShaderNode' + k) for k in ('TexCoord', 'Mapping', 'TexNoise', 'Bump')); mp.inputs['Scale'].default_value = (90, 1.2, 1); no.inputs['Scale'].default_value = 3; bu.inputs['Distance'].default_value, bu.inputs['Strength'].default_value = .004, .5
             L.new(co.outputs['Object'], mp.inputs[0]); L.new(mp.outputs[0], no.inputs['Vector']); L.new(no.outputs[0], bu.inputs['Height']); L.new(bu.outputs[0], p.inputs['Normal'])
         return m
-    LACQUER = dict(black='#050507', navy='#0a1330', wine='#3a0712', green='#06241b', ivory='#e8dfcd', onyx='#020203')
+    LACQUER = dict(black='#050507', navy='#0a1330', wine='#3a0712', green='#06241b', ivory='#e8dfcd', onyx='#020203', ruby='#a80a2c')
     return bsdf(name, Base_Color=hexc(LACQUER.get(name, name if name[0] == '#' else '#ff00ff')), Roughness=.22, Specular_IOR_Level=.5, Coat_Weight=1., Coat_Roughness=.025, Coat_IOR=1.6)[0]
 
 

@@ -177,9 +177,118 @@ def emerald(sc):
     hand(sc, HD, dauphine(112, 15, 24), 'gold', 9); hand(sc, MD, dauphine(184, 12.5, 28), 'gold', 14); seconds(sc, SD, 204, 48, 'gold', 19, 1.5, 7); cap(sc, 6.8, 'gold', 20.5)
 
 
-DIALS = dict(night=night, salmon=salmon, emerald=emerald)
+def tachy(p, r, size, c, font=SM, vs=(400, 300, 240, 200, 180, 160, 140, 130, 120, 110, 100, 90, 80, 75, 70, 65, 60), mark=None):
+    for v in vs: a = 3600 / v * 6; p.text(str(v), *at(a, r), size, c, font, a); mark and p.tick(a, *mark, 1.6, c)
+
+
+def regatta(sc):
+    """Regatta: deep sea blue. Five race dots at the top: each one is 20 % of the battery."""
+    ink, B, O = '#f2f5f7', '#0a4c92', '#ff6a13'; big, left = (0, -86, 69), (-110, 4, 43); dots = [at(a, 122) for a in (-52, -26, 0, 26, 52)]
+    p = Print(240); p.ticks(60, 206, 213, 1.4, ink, skip=5); p.ticks(12, 204, 213, 2.6, ink); p.icon('power', 0, 92, 12, '#9fc4ea'); p.text('84', 0, 74, 19, ink)
+    stuff(sc, 'dial', B, p, fume(60, 238, .26), metal=1., rough=.31, aniso=.85, brush='sun', coat=.9); plate(sc, 'dial', 228, [(*big[:2], 71), (*left[:2], 45)] + [(x, y, 12) for x, y in dots], windows=[(118, 0, 62, 27, 3)])
+    q = Print(240); q.arc(233, 14, 0, 90, O); q.ticks(60, 229, 238, 1.1, ink, skip=5); [q.text(f'{k * 5:02d}' if k else '60', *at(k * 30, 233), 9.6, ink, SM, k * 30 + (180 if 3 < k < 9 else 0)) for k in range(12)]; stuff(sc, 'rehaut', '#0a2d5c', q, rough=.4, coat=.6); flange(sc, 'rehaut', 0, 227)
+    fl = dict(rough=.34, metal=.8, aniso=.8, brush='round'); D = '#12264a'
+    b = Print(69); scale(b, 66, D, 10, 5, marks=['0', '', '2', '', '4', '', '6', '', '8', '', '10'], size=15, rr=49, w=1.4, L=9); data(b, 'steps', '6.4K', D, 24, z=15, soft='#e2570a'); stuff(sc, 'fb', '#dfe3e6', b, **fl); well(sc, *big, 'fb', 'steel', 6.)
+    h = Print(43); scale(h, 40, ink, 4, 5, marks=['40', '', '120', '', '200'], size=10.5, rr=28.5); data(h, 'heart', '72', ink, 16.5, y=-.62, z=10.5, soft=O); stuff(sc, 'fh', '#0a3a72', h, **{**fl, 'metal': 1.}); well(sc, *left, 'fh', 'steel', 5.)
+    for k, (x, y) in enumerate(dots):                                              # a small dome of colour in a ring
+        i = len(sc.items); turned(sc, 'steel', [(9.4, -5), (9.8, -.5), (11, 1.4), (12.4, 1.6), (13.4, .6), (13.6, -2)], 360); r = np.linspace(.01, 9.6, 14); turned(sc, O if k < 4 else '#0b2140', [(a, -3.2 + 3.2 * math.sqrt(max(0, 1 - (a / 10.4) ** 2))) for a in r], 180); put(sc, i, x, y)
+    frame(sc, 118, 0, 62, 27, 'steel', '#dfe3e6'); d = Print(33); d.text('SAT 27', 0, 0, 16.5, D, SC, track=.3); stuff(sc, 'fd', '#e6e9ea', d, rough=.5); i = len(sc.items); X, Y = grid((-31, -14, 31, 14), .5); relief(sc, 'fd', rbox(X, Y, 62, 27), X, Y, lambda q: 0 * q, -2.2, deep=1); put(sc, i, 118, 0)
+    for a in range(12):
+        for dx in ((-6, 6) if a == 0 else (0,)): stick(sc, a * 30, dict([(0, 170), (6, 188), (3, 184), (9, 184)]).get(a, 170), 200, 8.4, 'steel', .3, 'lume_white', 1.8, 'steel_satin', dx=dx)
+    needle(sc, *big[:2], RANGE(.64), 52, 14, 4.0, O, 1.2, 'steel', 4.6); needle(sc, *left[:2], RANGE(.2), 31, 9, 2.6, ink, 1.2, 'steel')
+    glow_hand(sc, HD, sword(106, 22, 24, .40, .66), 'steel', 10, 'lume_white', 2.8, 24, 96, top='steel_satin'); glow_hand(sc, MD, sword(188, 16, 28, .46, .78), 'steel', 15, 'lume_white', 2.5, 30, 176, top='steel_satin'); seconds(sc, SD, 202, 50, O, 20, 1.8, 7.5); cap(sc, 7.4, 'steel', 21.5)
+
+
+def aviator(sc):
+    """Aviator: big figures of cream glow paint on matt black. One big eye, one small eye."""
+    ink, B, G = '#efe0b8', '#17181a', 'lume_cream'; R_, L_ = (82, 0, 63), (-92, 0, 45)
+    p = Print(240); p.ticks(60, 204, 214, 1.6, ink, skip=5); p.ticks(12, 200, 214, 3.4, ink)
+    stuff(sc, 'dial', B, p, fume(110, 240, .6), rough=.66, grain=(420, .32)); plate(sc, 'dial', 228, [(*R_[:2], 65), (*L_[:2], 47)], windows=[(0, -146, 72, 27, 3)])
+    q = Print(240); [q.text(f'{k * 5:02d}' if k else '60', *at(k * 30, 233), 10.5, ink, SM, k * 30 + (180 if 3 < k < 9 else 0)) for k in range(12)]; q.ticks(60, 230, 236, 1., '#9a9076', skip=5); stuff(sc, 'rehaut', '#101113', q, rough=.5); flange(sc, 'rehaut', 0, 227)
+    for k in (1, 2, 4, 5, 7, 8, 10, 11):
+        x, y = at(k * 30, 170); X, Y = grid((x - 34, y - 28, x + 34, y + 28), .25); relief(sc, G, text(X, Y, str(k), SC, 47, x, y, 0, .3), X, Y, soft(1.6, 1.3), .1, deep=1)
+    X, Y = grid((-30, 150, 30, 202), .25); relief(sc, G, np.minimum(np.minimum(poly(X, Y, [(-13, 194), (13, 194), (0, 168)]), disc(X, Y, 3.6, -20, 190)), disc(X, Y, 3.6, 20, 190)), X, Y, soft(1.6, 1.3), .1, deep=1)
+    fl = dict(rough=.5, metal=.25, aniso=.7, brush='round', fume=fume(20, 70, .65))
+    b = Print(63); scale(b, 60, ink, 10, 5, marks=['0', '', '2', '', '4', '', '6', '', '8', '', '10'], size=14, rr=44.5, w=1.4, L=9); data(b, 'steps', '6.4K', ink, 22, z=14)
+    h = Print(45); scale(h, 42, ink, 4, 5, marks=['40', '', '120', '', '200'], size=11, rr=30); data(h, 'heart', '72', ink, 17, y=-.62, z=11, soft='#e4572e')
+    stuff(sc, 'fb', '#1b1c1f', b, **fl); well(sc, *R_, 'fb', 'steel', 6.); stuff(sc, 'fh', '#1b1c1f', h, **fl); well(sc, *L_, 'fh', 'steel', 5.)
+    frame(sc, 0, -146, 72, 27, 'steel', '#0b0b0d'); d = Print(38); d.text('SAT 27', 0, 0, 18.5, ink, SC, track=.6); stuff(sc, 'fd', '#0c0c0e', d, rough=.5); i = len(sc.items); X, Y = grid((-36, -14, 36, 14), .5); relief(sc, 'fd', rbox(X, Y, 72, 27), X, Y, lambda q: 0 * q, -2.2, deep=1); put(sc, i, 0, -146)
+    needle(sc, *R_[:2], RANGE(.64), 47, 13, 3.6, ink, 1.2, 'steel', 4.4); needle(sc, *L_[:2], RANGE(.2), 32, 9, 2.8, ink, 1.2, 'steel')
+    glow_hand(sc, HD, sword(108, 23, 24, .34, .62), 'steel', 10, G, 2.6, 22, 98, top='steel_satin'); glow_hand(sc, MD, sword(190, 17, 30, .40, .72), 'steel', 15, G, 2.4, 30, 180, top='steel_satin'); seconds(sc, SD, 200, 50, '#e4572e', 20, 1.8, 7.5); cap(sc, 7.4, 'steel', 21.5)
+
+
+def enamel(sc):
+    """Enamel: white as milk, with the red and blue speed spiral of the 1930s."""
+    K, RED, BLU, B = '#1a1a1e', '#c3202b', '#1c4fa8', '#f6f1e5'; W2 = [(-84, 0, 51), (84, 0, 51)]
+    p = Print(240); p.arc(217, 1.1, 0, 360, K); p.arc(210, .8, 0, 360, K); p.ticks(300, 210, 217, .6, K, skip=5); p.ticks(60, 210, 217, 1.3, K); p.ticks(12, 208, 219, 3., K)
+    p.arc(203, 1.3, 0, 360, RED, 186); p.arc(186, 1.3, 360, 720, BLU, 169)
+    for v in (300, 200, 150, 120, 100, 90, 80, 70, 65): a = 3600 / v * 6; r = 203 - 17 * a / 360; p.tick(a, r - 5, r, 1.4, RED); p.text(str(v), *at(a, r - 9.5), 9.8, RED, SM, a)
+    for v in (60, 55, 50, 45, 40, 38, 36, 34, 32, 31): a = 3600 / v * 6; r = 186 - 17 * (a - 360) / 360; p.tick(a, r - 5, r, 1.4, BLU); p.text(str(v), *at(a, r - 9.5), 9.8, BLU, SM, a) if v != 31 else None
+    for k in (12, 1, 2, 4, 5, 6, 7, 8, 10, 11): p.text(str(k), *at(k * 30, 137 if k != 12 else 135), 31, K, 'bodonimoda_600')
+    p.text('SAT 27', 0, -88, 17, K, SM, track=1.2)
+    stuff(sc, 'dial', B, p, rough=.35, coat=1.); plate(sc, 'dial', 228, [(x, y, r + 1.4) for x, y, r in W2]); stuff(sc, 'rehaut', '#d6d8da', metal=1., rough=.22); flange(sc, 'rehaut', 0, 227); fl = dict(rough=.35, coat=1.)
+    h = Print(51); scale(h, 47, K, 8, 5, marks=['40', '', '80', '', '120', '', '160', '', '200'], size=11, rr=34.5); h.arc(48.5, .8, 0, 360, K); data(h, 'heart', '72', K, 19, z=12, soft=RED, font=SM)
+    b = Print(51); scale(b, 47, K, 10, 5, marks=['0', '2', '4', '6', '8', '10'], size=11, rr=35); b.arc(48.5, .8, 0, 360, K); data(b, 'steps', '6.4K', K, 18, z=12.5, soft=BLU, font=SM)
+    for nm, q, (x, y, r) in (('fh', h, W2[0]), ('fb', b, W2[1])): stuff(sc, nm, '#f8f4ea', q, **fl); well(sc, x, y, r, nm, 'steel', 3., 1.6, amp=0.)
+    needle(sc, *W2[0][:2], RANGE(.2), 37, 11, 2.6, 'blue', 1.4, 'blue'); needle(sc, *W2[1][:2], RANGE(.64), 37, 11, 2.6, 'blue', 1.4, 'blue')
+    hand(sc, HD, leaf(110, 15, 22), 'blue', 9); hand(sc, MD, leaf(184, 12.5, 26), 'blue', 14); seconds(sc, SD, 208, 52, 'blue', 19, 1.4, 7); cap(sc, 6.2, 'blue', 20.5)
+
+
+def rally(sc):
+    """Rally: the dashboard of an old racing car. Fuel = the battery, engine speed = the heart."""
+    ink, O = '#f4f1e8', '#ff7a1a'; W3 = [(-83, 32, 60), (83, 32, 60), (0, -98, 54)]
+    p = Print(240); p.text('SAT 27', 0, 108, 19, ink, SC, track=1.4); stuff(sc, 'dial', '#121213', p, fume(120, 240, .7), rough=.46, wrinkle=17); plate(sc, 'dial', 203, [(x, y, r + 2) for x, y, r in W3])
+    q = Print(240); tachy(q, 224, 12.5, '#15161a', mark=(208, 212.5)); q.round('TACHYMETER', 33, 219, 8.8, '#15161a', SM, 1.2); stuff(sc, 'bezel', '#c3c7cc', q, metal=1., rough=.34, aniso=.85, brush='round'); turned(sc, 'bezel', [(205.5, 5.2), (236, 3.0)]); turned(sc, 'steel', [(202, -1), (202.2, 2.6), (204, 5.6), (205.6, 5.4)]); turned(sc, 'steel', [(235.6, 3.2), (237, 3.6), (239, 2.0), (239.8, -1)])
+    fl = dict(rough=.5, coat=.4)
+    b = Print(60); scale(b, 56, ink, 4, 4, w=2., L=12, l=7); b.text('E', *at(228, 37), 17, O, SM); b.text('F', *at(132, 37), 17, ink, SM); b.text('1/2', 0, 38, 14, ink, SM); b.arc(57.6, 2.4, 225, 252, O); data(b, 'power', '84', ink, 21, z=13, y=-.58, iy=.24)
+    h = Print(60); scale(h, 56, ink, 8, 4, marks=['40', '', '80', '', '120', '', '160', '', '200'], size=13.5, rr=39, w=1.8, L=9, l=5); h.arc(57.6, 2.4, RANGE(.75), 135, '#e3261b'); data(h, 'heart', '72', ink, 21, z=13, y=-.58, iy=.26)
+    s = Print(54); scale(s, 50, ink, 10, 4, marks=['0', '2', '4', '6', '8', '10'], size=12.5, rr=36, w=1.7, L=8, l=4.6); data(s, 'steps', '6.4K', ink, 19, z=13)
+    for nm, u, (x, y, r) in (('fb', b, W3[0]), ('fh', h, W3[1]), ('fs', s, W3[2])):
+        stuff(sc, nm, '#0d0d0f', u, **fl); well(sc, x, y, r, nm, 'steel', 6., 1.4, amp=0.); i = len(sc.items); turned(sc, 'steel', [(r + 1.0, 0), (r + 1.6, 2.6), (r + 3.4, 4.6), (r + 6.0, 4.8), (r + 7.8, 3.0), (r + 8.2, -1)], 1440); put(sc, i, x, y)
+    for a in range(12):
+        if a not in (2, 3, 9, 10): stick(sc, a * 30, 184 if a % 3 else 172, 199, 6 if a % 3 else 7.5, O, .2, None)
+    for (x, y, r), v in zip(W3, (.84, .2, .64)): needle(sc, x, y, RANGE(v), r - 14, 12, 4.0, O, 1.4, '#0a0a0b', 6.0)
+    glow_hand(sc, HD, bar_hand(104, 12, 24), '#f2efe6', 11, '#17181a', 3.6, 40, 92); glow_hand(sc, MD, bar_hand(178, 9.5, 28), '#f2efe6', 16, '#17181a', 3.0, 50, 164); seconds(sc, SD, 198, 50, O, 21, 1.8, 7.5); cap(sc, 8, '#0a0a0b', 22.5)
+
+
+def stroke(X, Y, pts, w):
+    d = np.full(X.shape, 1e9)
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]): ex, ey = x1 - x0, y1 - y0; t = np.clip(((X - x0) * ex + (Y - y0) * ey) / (ex * ex + ey * ey), 0, 1); d = np.minimum(d, np.hypot(X - x0 - ex * t, Y - y0 - ey * t))
+    return d - w / 2
+
+
+def wheel(sc, x, y, r, n, mat, z, arms=5, rim=5., hub=6., depth=2.6, a0=0., thick=3.):
+    """a wheel with teeth"""
+    X, Y = grid((-r - 3, -r - 3, r + 3, r + 3), .3); R, T = np.hypot(X, Y), np.arctan2(X, Y) + a0; sd = (R - r - depth * (np.clip(np.cos(n * T) * 1.6, -1, 1) * .5 - .5)) * .8
+    if arms: T2 = (T % (2 * np.pi / arms)) - np.pi / arms; sd = np.maximum(sd, -np.maximum(np.maximum(R - (r - depth - rim), hub + 3 - R), 2.2 - (np.pi / arms - np.abs(T2)) * R))
+    i = len(sc.items); relief(sc, mat, sd, X, Y, roof(1.0, .7, .5), z, deep=thick, top=mat + '_satin' if mat in ('gold', 'steel', 'rose') else None); jewel(sc, 0, 0, z + 1.4, hub * .62); put(sc, i, x, y)
+
+
+def jewel(sc, x, y, z, r=4., gold='gold'):
+    i = len(sc.items); turned(sc, gold, [(r, -1), (r + .3, .7), (r + 1.6, .9), (r + 2.0, .2), (r + 2, -2)], 240, z); turned(sc, 'ruby', [(.01, -.6), (r * .22, -.5), (r * .3, .35), (r * .8, .3), (r, -.4)], 240, z)
+    if x or y: put(sc, i, x, y)
+
+
+def openwork(sc):
+    """Openwork: no dial. You look at the machine: wheels, bridges, red stones."""
+    ink = '#eceff2'; W3 = [(-87, 0, 54), (87, 0, 54), (0, -92, 54)]
+    stuff(sc, 'floor', '#26282d', metal=1., rough=.42, aniso=.8, brush='round'); turned(sc, 'floor', list(zip(np.linspace(.01, 200, 700), -17 + .10 * np.sin(np.linspace(0, 200, 700) * 2.4))), 720)
+    for x, y, r, n, m, z, arms in ((0, 122, 44, 60, 'gold', -12, 5), (-62, 98, 26, 36, 'steel', -9, 4), (58, 104, 30, 44, 'gold', -8, 5), (0, 62, 27, 18, 'steel', -7, 0), (-40, 46, 20, 26, 'gold', -12, 4), (42, 40, 24, 32, 'steel', -12, 4), (0, 0, 40, 54, 'gold', -13, 5), (-84, -92, 38, 52, 'gold', -12, 5), (84, -92, 38, 52, 'steel', -12, 5), (-132, -48, 24, 34, 'steel', -9, 4), (134, -50, 24, 34, 'gold', -9, 4), (-140, 62, 28, 40, 'gold', -12, 5), (140, 66, 28, 40, 'steel', -12, 5), (-44, -160, 24, 32, 'steel', -10, 4), (46, -162, 24, 32, 'gold', -10, 4)): wheel(sc, x, y, r, n, m, z, arms)
+    stuff(sc, 'bridge', '#7d828a', metal=1., rough=.33, aniso=.75, brush='line'); X, Y = grid((-206, -206, 206, 206), .42)
+    for pts, w in (([(-168, 98), (-104, 82), (-30, 84), (0, 62)], 15), ([(0, 62), (30, 84), (104, 84), (170, 96)], 15), ([(0, 62), (0, 0)], 13), ([(-190, -30), (-140, -76), (-84, -92)], 14), ([(190, -30), (140, -78), (84, -92)], 14), ([(-84, -92), (-70, -150), (-96, -170)], 12), ([(84, -92), (70, -150), (96, -170)], 12)): relief(sc, 'steel', stroke(X, Y, pts, w), X, Y, roof(1.0, 1.9, .5), -5.5, deep=5, top='bridge')
+    for x, y in ((0, 62), (-104, 82), (104, 84), (-84, -92), (84, -92), (-140, -76), (140, -78)): jewel(sc, x, y, -2.6, 5.4)
+    for x, y in ((-160, 96), (162, 95), (-72, -158), (72, -158)): i = len(sc.items); turned(sc, 'blue', [(.01, 1.2), (4.2, 1.0), (5.4, .2), (5.4, -2)], 180, -3.2); put(sc, i, x, y)
+    c = Print(240); c.ticks(60, 212, 222, 1.4, ink, skip=5); c.ticks(12, 210, 222, 2.6, ink); c.text('SAT 27', 0, 0, 1, ink); stuff(sc, 'chapter', '#17181b', c, rough=.5, metal=.4, grain=(420, .2)); turned(sc, 'chapter', [(200, 1.2), (201, 2.4), (228, 2.4)]); turned(sc, 'steel', [(197.6, -8), (197.8, 1.4), (199, 2.8), (200.4, 2.4)]); stuff(sc, 'rehaut', '#121316', metal=.7, rough=.35); flange(sc, 'rehaut', 2.4)
+    h = Print(54); scale(h, 51, ink, 8, 5, marks=['40', '', '80', '', '120', '', '160', '', '200'], size=11, rr=38.5); data(h, 'heart', '72', ink, 19, soft='#ff3b30'); b = Print(54); scale(b, 51, ink, 10, 5, marks=['0', '2', '4', '6', '8', '10'], size=11, rr=39); data(b, 'steps', '6.4K', ink, 18, z=13); e = Print(54); scale(e, 51, ink, 4, 5, marks=['0', '', '50', '', '100'], size=11, rr=38); data(e, 'power', '84', ink, 19)
+    for nm, u, (x, y, r) in (('fh', h, W3[0]), ('fb', b, W3[1]), ('fe', e, W3[2])): stuff(sc, nm, '#16171b', u, rough=.42, metal=.5, aniso=.7, brush='round', coat=.5); well(sc, x, y, r, nm, 'steel', 4.6, z=2.4); i = len(sc.items); turned(sc, 'steel', [(r + 5, 3.0), (r + 5.4, 1.5), (r + 5.4, -9)], 720); put(sc, i, x, y)
+    for a in range(12): stick(sc, a * 30, 178 if a % 3 == 0 else 184, 207, 8.4 if a % 3 == 0 else 6.6, 'steel', 2.8, 'lume_white', 1.8, 'steel_satin') if a not in (3, 6, 9) else None
+    for (x, y, r), v in zip(W3, (.2, .64, .84)): needle(sc, x, y, RANGE(v), r - 14, 11, 2.8, '#ff3b30', 3.6)
+    glow_hand(sc, HD, sword(106, 19, 24), 'steel', 12, 'lume_white', 2.6, 26, 96, top='steel_satin'); glow_hand(sc, MD, sword(186, 15, 28, .46, .8), 'steel', 17, 'lume_white', 2.4, 30, 174, top='steel_satin'); seconds(sc, SD, 206, 50, '#ff3b30', 22, 1.7, 7.5); cap(sc, 7.4, 'steel', 23.5)
+
+
+DIALS = dict(night=night, salmon=salmon, emerald=emerald, regatta=regatta, aviator=aviator, enamel=enamel, rally=rally, openwork=openwork)
 
 if __name__ == '__main__':
     name, out = sys.argv[1:3]; sc = Scene(); DIALS[name](sc)
     for s in sc.mats.get('stuff', {}).values(): s.pop('fume', None)
-    sc.save(out, back='#050506', stuff=sc.mats.get('stuff', {}), exposure=dict(night=.35).get(name, .05)); print(name, len(sc.items), 'parts,', sum(v.nbytes for v in sc.a.values()) // 2 ** 20, 'MB', flush=True)
+    sc.save(out, back='#050506', stuff=sc.mats.get('stuff', {}), exposure=dict(night=.35, aviator=.35, rally=.3, openwork=.25).get(name, .05)); print(name, len(sc.items), 'parts,', sum(v.nbytes for v in sc.a.values()) // 2 ** 20, 'MB', flush=True)
