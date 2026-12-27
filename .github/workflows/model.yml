@@ -1,5 +1,5 @@
 # Blender draws the watch cases, the 3D figures and the suit cloth dials. Each line of forge3d/job.txt is one machine:
-#   cases orb | ice 0 | puff 01 | rope 012 | suit <dial> <pixels> <samples>
+#   cases orb | ice 0 | puff 01 | rope 012 | suit <dial> <pixels> <samples> [macro,x,y]
 name: model
 on:
   push:
@@ -34,8 +34,8 @@ jobs:
       - name: Draw
         run: |
           set -- ${{ matrix.job }}; mkdir -p out
-          echo "NAME=$(echo '${{ matrix.job }}' | tr ' ,' '--')" >> $GITHUB_ENV
-          if [ "$1" = suit ]; then python forge3d/suit_make.py $2 dial.npz; S=forge3d/suit_draw.py; A="dial.npz out/$2.png $3 $4"
+          echo "NAME=$(echo '${{ matrix.job }}' | tr ' ,' '--' | tr -d '\"')" >> $GITHUB_ENV
+          if [ "$1" = suit ]; then python forge3d/suit_make.py $2 dial.npz; S=forge3d/suit_draw.py; A="dial.npz out/$2${5:+-macro}.png $3 $4 $5"
           elif [ "$1" = cases ] || [ "$1" = ice ]; then S=forge3d/draw.py; A="$1 out $2"
           else python forge3d/shapes.py shapes $1 $2; S=forge3d/draw.py; A="figures shapes out $1 $2"; fi
           ~/blender/blender -b --factory-startup -P $S -- $A 2>&1 | grep -E '##|Error|error|Traceback|File |line' ; test "$(ls out/*.png | wc -l)" -gt 0

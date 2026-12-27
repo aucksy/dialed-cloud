@@ -1,7 +1,6 @@
 suit hound 960 64
 suit houndb 960 64
 suit chalk 960 64
-suit chalkb 960 64
 suit birdseye 960 64
 suit herringbone 960 64
 suit glen 960 64
