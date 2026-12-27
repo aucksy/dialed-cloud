@@ -100,12 +100,14 @@ class WatchScreensTest {
             File(out, "$prefix-$name.png").outputStream().use { round(b).compress(Bitmap.CompressFormat.PNG, 100, it) }
             measure("$prefix-$name", view.height.toFloat())
         }
+        assertEquals("each page with a face was measured", list.count { showOf(it.second).face != null }, measured)
     }
 
     /** With a ring: clear air of at least 5% of the glass between it and the face. Always: the face is away from the edge and from the words, and the page stands in the middle. */
+    private var measured = 0
     private fun measure(name: String, glass: Float) {
         val p = plan ?: return // a page without a face
-        println("PLAN $name glass $glass face ${p.y - p.r} to ${p.y + p.r}, words ${p.words}, ring ${p.ring}")
+        measured++
         if (p.r <= 28f) return // so small it is not drawn: the words need all of the glass
         assertTrue("$name: $p", p.y - p.r >= glass * 0.05f)
         if (p.lit) assertTrue("$name: air to the ring: $p", p.ring - (glass / 2 - p.y) - p.r >= glass * 0.05f)

@@ -209,19 +209,19 @@ fun OneScreen(show: Show, onAct: (Act) -> Unit) {
         val bare = words.face == null || (words.full && ready == null) // only words: they take the middle of the free glass
         val foot = h * 0.225f * LocalDensity.current.fontScale.coerceIn(1f, 1.15f)
         val lit = words.full || words.ring != Ring.NONE // light runs round the edge: the words stay inside it
-        val low = when { words.button != null -> foot + 8.dp; bare -> 0.dp; lit -> h * 0.17f; else -> h * 0.15f }
+        val low = when { words.button != null -> foot + 8.dp; bare -> 0.dp; lit -> h * 0.17f; else -> h * 0.20f }
         // Few words may lie lower than many: in a round glass a short last line fits nearer to the edge. So the block stands in the middle, and not at the top.
         var last by remember { mutableFloatStateOf(0f) } // how wide the last line is
-        val inside = if (bare || !lit || words.button != null) null else chord(h, low) // the free glass at the last line
+        val inside = if (bare) null else chord(h, low, if (lit) 13.dp else if (words.button != null) 7.dp else 5.dp) // the free glass at the last line
         // The title stands higher, where the glass is wider: "One moment" stays on one line, also in large letters.
-        val above = if (inside == null) null else chord(h, low + with(LocalDensity.current) { Voice.Text.lineHeight.toDp() })
+        val above = if (inside == null) null else chord(h, minOf(low + with(LocalDensity.current) { Voice.Text.lineHeight.toDp() }, h / 2), if (lit) 13.dp else 7.dp)
         val high = if (bare) h * (if (words.button != null) 0.12f else 0.06f) else 8.dp
 
         var tall by remember { mutableFloatStateOf(0f) }
         val space = remember { Animatable(0f) }
         LaunchedEffect(tall) { if (still || space.value == 0f) space.snapTo(tall) else space.animateTo(tall, spring(1f, 300f)) }
         val brim by animateFloatAsState(if (show.full || show.ring != Ring.NONE) (RING + EDGE).value else 0f, tween(if (still) 0 else 400), label = "brim")
-        val sunk = if (bare || words.button != null || last == 0f) low else with(LocalDensity.current) { lowest(h.toPx(), last, (if (lit) RING + EDGE + 3.dp else 4.dp).toPx(), h.toPx() * 0.095f, low.toPx()).toDp() }
+        val sunk = if (bare || words.button != null || last == 0f) low else with(LocalDensity.current) { lowest(h.toPx(), last, (if (lit) RING + EDGE + 3.dp else 5.dp).toPx(), h.toPx() * 0.095f, low.toPx()).toDp() }
         val ring by animateFloatAsState(if (show.ring == Ring.NONE || show.full) 0f else 1f, tween(if (still) 0 else 400), label = "ring")
 
         Canvas(Modifier.fillMaxSize().semantics { if (show.face != null) contentDescription = "Your watch face" }) {
@@ -355,8 +355,8 @@ private fun DrawScope.close(k: Float, alpha: Float) {
     drawArc(Color(0xFFFFF3D2).copy(alpha = alpha * head.coerceIn(0f, 1f)), -90f + 360f * k - 26f, 26f, false, at, box, style = Stroke(w, cap = StrokeCap.Round))
 }
 
-/** How wide the glass inside of the ring is, [up] from its bottom. */
-private fun chord(glass: Dp, up: Dp): Dp = (2 * sqrt(up.value * (glass.value - up.value)) - 26f).dp
+/** How wide the glass is, [up] from its bottom, without [free] at each side. */
+private fun chord(glass: Dp, up: Dp, free: Dp): Dp = (2 * sqrt(up.value * (glass.value - up.value))).dp - free * 2
 
 /** How far from the bottom of a round glass a last line of this [width] can stand, and be [rim] away from the edge: between [least] and [most]. */
 internal fun lowest(glass: Float, width: Float, rim: Float, least: Float, most: Float): Float {
