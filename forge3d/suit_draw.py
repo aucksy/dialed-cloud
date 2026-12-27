@@ -23,7 +23,7 @@ def yarn(name, **kw):
     return m
 
 
-METAL = dict(gold=(1.0, .64, .24), rose=(.96, .53, .36), steel=(.86, .87, .89), pale=(.98, .86, .64), blue=(.012, .075, .36), bronze=(.72, .47, .27))
+METAL = dict(gold=(1.0, .72, .35), rose=(.97, .58, .42), steel=(.86, .87, .89), pale=(.98, .86, .64), blue=(.012, .075, .36), bronze=(.72, .47, .27))
 
 
 def make(name):
@@ -41,13 +41,13 @@ def make(name):
         for el, (q, h) in zip([e[0], e[1], e.new(.45), e.new(.55), e.new(.62)], ((.30, '#c9d8d6'), (.75, '#f3e6e4'), (.44, '#f4f1ea'), (.53, '#d8c9d6'), (.62, '#dfeee6'))): el.position, el.color = q, hexc(h)
         return m
     b, _, kind = name.partition('_')
-    if b == 'enamel': return bsdf(name, Base_Color=hexc(dict(navy='#0b1f66', black='#15161a', green='#0b4a36', wine='#5e0f22')[kind]), Metallic=1., Roughness=.24, Coat_Weight=1., Coat_Roughness=.02, Coat_IOR=1.6)[0]
+    if b == 'enamel': return bsdf(name, Base_Color=hexc(dict(navy='#0a1b52', black='#15161a', green='#0b4a36', wine='#5e0f22')[kind]), Metallic=1., Roughness=.24, Coat_Weight=1., Coat_Roughness=.02, Coat_IOR=1.6)[0]
     if b == 'satin': return bsdf(name, Base_Color=hexc(dict(black='#0a0b0e', wine='#3c0a16', navy='#0a1024')[kind]), Roughness=.27, Specular_IOR_Level=1., IOR=1.7, Sheen_Weight=.12, Sheen_Roughness=.3, Sheen_Tint=hexc('#8f96a8'))[0]
     if b == 'leather':
-        m, N, L, p = bsdf(name, Base_Color=hexc(dict(cognac='#6b2f12', dark='#2a150b', black='#121112')[kind]), Roughness=.38, Specular_IOR_Level=.5, Coat_Weight=.25, Coat_Roughness=.22); co, vo, bu = (N.new('ShaderNode' + k) for k in ('TexCoord', 'TexVoronoi', 'Bump')); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = 34; bu.inputs['Distance'].default_value, bu.inputs['Strength'].default_value = .012, .35
+        m, N, L, p = bsdf(name, Base_Color=hexc(dict(cognac='#6b2f12', dark='#38190b', black='#121112')[kind]), Roughness=.32, Specular_IOR_Level=.6, Coat_Weight=.6, Coat_Roughness=.12); co, vo, bu = (N.new('ShaderNode' + k) for k in ('TexCoord', 'TexVoronoi', 'Bump')); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = 34; bu.inputs['Distance'].default_value, bu.inputs['Strength'].default_value = .012, .35
         L.new(co.outputs['Object'], vo.inputs['Vector']); L.new(vo.outputs[0], bu.inputs['Height']); L.new(bu.outputs[0], p.inputs['Normal']); return m
     if b in METAL:
-        m, N, L, p = bsdf(name, Base_Color=(*METAL[b], 1), Metallic=1., Roughness=.30 if kind == 'satin' else .055)
+        m, N, L, p = bsdf(name, Base_Color=(*METAL[b], 1), Metallic=.55 if kind == 'satin' else 1., Roughness=.32 if kind == 'satin' else .055)
         if kind == 'satin':                                                        # fine lines of the brush
             co, mp, no, bu = (N.new('ShaderNode' + k) for k in ('TexCoord', 'Mapping', 'TexNoise', 'Bump')); mp.inputs['Scale'].default_value = (90, 1.2, 1); no.inputs['Scale'].default_value = 3; bu.inputs['Distance'].default_value, bu.inputs['Strength'].default_value = .004, .5
             L.new(co.outputs['Object'], mp.inputs[0]); L.new(mp.outputs[0], no.inputs['Vector']); L.new(no.outputs[0], bu.inputs['Height']); L.new(bu.outputs[0], p.inputs['Normal'])
