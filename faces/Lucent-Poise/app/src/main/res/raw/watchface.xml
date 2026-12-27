@@ -115,7 +115,7 @@
       </Group>
     </Group>
     <ComplicationSlot slotId="1" x="208" y="316" width="64" height="64" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_1" isCustomizable="TRUE">
-      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/>
+      <DefaultProviderPolicy defaultSystemProvider="DATE" defaultSystemProviderType="SHORT_TEXT"/>
       <BoundingOval x="0" y="0" width="64" height="64"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="EMPTY">

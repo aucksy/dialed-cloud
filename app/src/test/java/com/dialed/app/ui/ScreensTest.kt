@@ -71,6 +71,7 @@ import com.dialed.app.ui.setup.BEST
 import com.dialed.app.ui.setup.Choose
 import com.dialed.app.ui.setup.SetupScreen
 import com.dialed.app.ui.setup.WelcomeScreen
+import com.dialed.app.ui.setup.firstChoice
 import com.dialed.app.ui.share.AskScreen
 import com.dialed.app.ui.shop.ShopScreen
 import com.dialed.app.ui.stage.LocalWide
@@ -210,23 +211,23 @@ class ScreensTest {
 
     /** The last step sends the face that was picked, and not another one. */
     @Test fun touchOnTheFirstFace() {
-        faces.filter { it.free }.forEach(shelf::put)
+        free.forEach(shelf::put)
         val sent = mutableListOf<String>()
-        alone { SetupScreen(faces[0], WatchSetup(WatchSetupState.READY, "Pixel Watch 4"), false, null, {}, {}, {}, onNext = { sent += it.name }, guide = true, choice = faces.filter { it.free }) }
-        rule.onNodeWithText("Put Soleil on my watch").assertExists()
+        alone { SetupScreen(faces[0], WatchSetup(WatchSetupState.READY, "Pixel Watch 4"), false, null, {}, {}, {}, onNext = { sent += it.name }, guide = true, choice = free) }
+        rule.onNodeWithText("Put Canyon on my watch").assertExists()
         rule.onNodeWithText("All\u00A0ten\u00A0are\u00A0free", substring = true).assertExists()
         rule.onNodeWithText("Look at all faces first").assertExists()
         rule.onNodeWithText("1 of 10").assertDoesNotExist() // it is one word for a voice, not a row of letters
         rule.onNodeWithContentDescription("1 of 10").assertExists()
-        rule.onNodeWithContentDescription("Canyon, ", substring = true).performClick() // the one at the side comes to the middle
+        rule.onNodeWithContentDescription("Bubble, ", substring = true).performClick() // the one at the side comes to the middle
         rule.waitForIdle()
-        rule.onNodeWithText("Put Canyon on my watch").assertExists()
+        rule.onNodeWithText("Put Bubble on my watch").assertExists()
         repeat(9) { rule.onRoot().performTouchInput { swipe(Offset(right * 0.7f, bottom * 0.45f), Offset(right * 0.3f, bottom * 0.45f), 200) }; rule.waitForIdle() }
-        rule.onNodeWithText("Put Bloc on my watch").performClick()
-        assertEquals(listOf("Bloc"), sent)
+        rule.onNodeWithText("Put Soleil on my watch").performClick() // on the watch already since the setup, so it comes last
+        assertEquals(listOf("Soleil"), sent)
     }
 
-    private val free = faces.filter { it.free }
+    private val free = firstChoice(faces)
 
     /** The page with the free faces. */
     @Composable private fun Pick(at: Int, declined: Boolean = false) = Choose(free, "Pixel Watch 4", declined, 4, null, {}, {}, {}, start = at)

@@ -6,6 +6,6 @@
     <string name="look_1">Emerald</string>
     <string name="look_2">Dusk</string>
     <string name="look_3">Black ice</string>
-    <string name="slot_1">Temperature</string>
+    <string name="slot_1">Date</string>
     <string name="slot_2">Steps</string>
 </resources>

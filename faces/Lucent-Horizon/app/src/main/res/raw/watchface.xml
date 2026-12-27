@@ -582,7 +582,7 @@
       </BooleanOption>
     </BooleanConfiguration>
     <ComplicationSlot slotId="1" x="180" y="34" width="120" height="56" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_1" isCustomizable="TRUE">
-      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/>
+      <DefaultProviderPolicy defaultSystemProvider="WATCH_BATTERY" defaultSystemProviderType="SHORT_TEXT"/>
       <BoundingBox x="0" y="0" width="120" height="56"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="SHORT_TEXT">

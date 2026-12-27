@@ -65,6 +65,7 @@ import com.dialed.app.ui.parts.rememberTouch
 import com.dialed.app.ui.setup.SetupScreen
 import com.dialed.app.ui.share.AskScreen
 import com.dialed.app.ui.setup.WelcomeScreen
+import com.dialed.app.ui.setup.firstChoice
 import com.dialed.app.ui.shop.ShopScreen
 import com.dialed.app.ui.stage.LocalWide
 import com.dialed.app.ui.stage.Locks
@@ -235,7 +236,7 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
                             onRefresh = model::refreshWatchSetup, onDone = { next = null; back() }, onBack = { next = null; back() },
                             knock = knock, onInstall = { model.installOnWatch() }, onOpenWatch = { model.openOnWatch() },
                             next = faces.firstOrNull { it.id == next }, onNext = { next = null; back(); wear(it) },
-                            guide = guide, choice = faces.filter { it.free }, since = since,
+                            guide = guide, choice = firstChoice(faces), since = since,
                         )
                     }
                     Place.MORE -> MoreScreen(

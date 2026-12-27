@@ -569,7 +569,7 @@
       <Rectangle x="0" y="0" width="480" height="480"><Fill color="#ff000000"/></Rectangle>
     </PartDraw>
     <ComplicationSlot slotId="1" x="0" y="0" width="480" height="480" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_1" isCustomizable="TRUE">
-      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/>
+      <DefaultProviderPolicy defaultSystemProvider="DAY_AND_DATE" defaultSystemProviderType="SHORT_TEXT"/>
       <BoundingArc centerX="240" centerY="240" width="480" height="480" thickness="60" startAngle="-50" endAngle="50"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="EMPTY">
@@ -644,7 +644,7 @@
       </Complication>
     </ComplicationSlot>
     <ComplicationSlot slotId="2" x="0" y="0" width="480" height="480" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_2" isCustomizable="TRUE">
-      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/>
+      <DefaultProviderPolicy defaultSystemProvider="STEP_COUNT" defaultSystemProviderType="SHORT_TEXT"/>
       <BoundingArc centerX="240" centerY="240" width="480" height="480" thickness="60" startAngle="130" endAngle="230"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="EMPTY">

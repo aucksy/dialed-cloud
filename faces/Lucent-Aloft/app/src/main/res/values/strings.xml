@@ -7,8 +7,8 @@
     <string name="look_2">Mint sky</string>
     <string name="look_3">Lavender</string>
     <string name="slot_1">Heart rate</string>
-    <string name="slot_2">Temperature</string>
+    <string name="slot_2">Messages</string>
     <string name="slot_3">Steps</string>
-    <string name="slot_4">Chance of rain</string>
+    <string name="slot_4">Date</string>
     <string name="slot_5">Battery</string>
 </resources>

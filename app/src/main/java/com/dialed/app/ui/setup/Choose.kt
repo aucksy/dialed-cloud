@@ -78,7 +78,10 @@ import kotlin.math.roundToInt
 
 /** Below this a watch says nothing any more. Then the page scrolls as one piece, so that no word can go under the watch. */
 private val LEAST = 132.dp
-private val MOST = 288.dp
+private val MOST = 312.dp
+
+/** The free faces for the end of the setup. The first of [all] is on the watch already then, so it comes last. */
+internal fun firstChoice(all: List<Face>) = all.filter { it.free && it != all[0] } + all[0]
 
 /**
  * The end of the setup: the free faces on a tray that turns, one large living watch in the middle. Everything stands on one page.
@@ -139,7 +142,7 @@ internal fun Choose(choice: List<Face>, watchName: String, declined: Boolean, st
             }
         } else {
             val scroll = rememberScrollState()
-            Fit(h, min(w * 0.68f, MOST), Modifier.fillMaxSize().clicks().softEnds(scroll).verticalScroll(scroll), {
+            Fit(h, min(w * 0.76f, MOST), Modifier.fillMaxSize().clicks().softEnds(scroll).verticalScroll(scroll), {
                 Column { Box(Modifier.fillMaxWidth().height(56.dp), contentAlignment = Alignment.Center) { Way(step) }; head() }
             }, tray, words, foot)
         }

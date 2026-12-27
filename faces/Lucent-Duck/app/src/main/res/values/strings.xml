@@ -6,6 +6,6 @@
     <string name="look_1">Pink</string>
     <string name="look_2">Mint</string>
     <string name="look_3">Cool</string>
-    <string name="slot_1">Temperature</string>
+    <string name="slot_1">Date</string>
     <string name="slot_2">Steps</string>
 </resources>
