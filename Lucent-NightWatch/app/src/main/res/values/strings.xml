@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lucent · Night Watch</string>
+    <string name="cfg_look">Colours</string>
+    <string name="look_0">Green</string>
+    <string name="look_1">Ice</string>
+    <string name="look_2">Sand</string>
+    <string name="look_3">Storm</string>
+    <string name="slot_1">Heart</string>
+    <string name="slot_2">Battery</string>
+    <string name="slot_3">Steps</string>
+</resources>
