@@ -1,13 +1,7 @@
-suit hound 1440 96
 suit houndb 1440 96
-suit chalk 1440 96
-suit birdseye 1440 96
-suit herringbone 1440 96
 suit glen 1440 96
-suit windowpane 1440 96
-suit tweed 1440 96
-suit blacktie 1440 96
-suit houndb 1200 128 macro,-95,-90
-suit chalk 1200 128 macro,-70,30
-suit tweed 1200 128 macro,20,170
-suit blacktie 1200 128 macro,20,120
+suit chalk 1440 96
+suit houndb 1200 128 macro,-40,-70
+suit chalk 1200 128 macro,-30,10
+suit herringbone 1200 128 macro,30,-60
+suit glen 1200 128 macro,10,-50

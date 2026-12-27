@@ -105,7 +105,7 @@ def field(rng, size, scale, octave=2):
     return lambda x, y: nd.map_coordinates(g, [(np.asarray(y) + size / 2) * k + 1, (np.asarray(x) + size / 2) * k + 1], order=1, mode='nearest')
 
 
-def weave(sc, draft, warp, weft, yarns, p=3.2, q=None, R=240, seed=1, fibres=8, twist=2.6, fat=1.06, loose=.18, melange=.16, slub=.10, wander=.10, tilt=0., mats=('wool', 'wool'), dome=5., tone=None, back='#050506', fuzz=0, fuzz_len=(6, 20), comb=None, lift=1.0, fuzz_light=1.25, fuzz_r=.10, bare=None, wins=(), ds=1.0, fleck=None, z=0., hole=None, shift=0., plain_at=None):
+def weave(sc, draft, warp, weft, yarns, p=3.2, q=None, R=240, seed=1, fibres=8, twist=2.6, fat=1.06, loose=.18, melange=.16, slub=.10, wander=.10, tilt=0., mats=('wool', 'wool'), dome=5., tone=None, back='#050506', fuzz=0, fuzz_len=(6, 20), comb=None, lift=1.0, fuzz_light=1.25, fuzz_r=.10, bare=None, wins=(), ds=1.0, fleck=None, z=0., hole=None, shift=0., plain_at=None, sink=0.):
     """draft(i, j) True = the long thread i is on top. warp(i), weft(j) = number of the yarn colour. mats = material of each yarn group (per yarn number, or one)."""
     if wins:
         h0, b0 = hole, bare; inside = lambda x, y: np.any([(np.abs(x - a) < w / 2 + 1) & (np.abs(y - b) < h / 2 + 1) for a, b, w, h in wins], 0); hole = (lambda x, y: h0(x, y) | inside(x, y)) if h0 else inside
@@ -150,7 +150,7 @@ def weave(sc, draft, warp, weft, yarns, p=3.2, q=None, R=240, seed=1, fibres=8, 
         fr = np.broadcast_to(fuzz_r * (1 - .7 * t)[None], x.shape); e = store.setdefault('fuzz', []); w = np.broadcast_to(keep[:, None], x.shape); e.append((np.full(keep.sum(), K), *(v[w] for v in (x, y, zz, fr, col))))
     for mt, e in store.items():
         n, x, y, zz, fr, col = (np.concatenate(v) for v in zip(*e)); sc.add('curves', [mt], n=n.astype(np.int32), P=np.stack([x, y, zz], 1).astype(np.float32), r=fr.astype(np.float32), c=np.concatenate([col, np.ones((len(col), 1))], 1).astype(np.float32))
-    turned(sc, 'back', [(.01, z - A - rw - .8), (R, z - A - rw - .8 - dome)], 180); sc.mats['back'] = back
+    turned(sc, 'back', [(.01, z - A - rw - .8 - sink), (R, z - A - rw - .8 - dome - sink)], 180); sc.mats['back'] = back    # sink: lower, where a well goes through the cloth
     return top + z
 
 
@@ -218,7 +218,7 @@ def hound(sc, c=('#fffaf0', '#f8f0e2'), P=286, metal='gold', lacquer='black'):
 
 def houndb(sc, c=('#f3ecde', '#0e0e11'), metal='gold'):
     """A ring of fine houndstooth round a well of black lacquer; the figures are gold."""
-    top = weave(sc, twill4, groups(8, 8), groups(8, 8), list(c), p=1.5, seed=5, fibres=6, twist=4, fuzz=9000, fuzz_len=(3, 8), fuzz_r=.07, lift=.5, melange=.07, slub=.06, loose=.12, dome=3, hole=lambda x, y: np.hypot(x, y) < 150, tone=fume(190, 242, .55))
+    top = weave(sc, twill4, groups(8, 8), groups(8, 8), list(c), p=1.5, seed=5, fibres=6, twist=4, fuzz=9000, fuzz_len=(3, 8), fuzz_r=.07, lift=.5, melange=.07, slub=.06, loose=.12, dome=3, hole=lambda x, y: np.hypot(x, y) < 150, tone=fume(190, 242, .55), sink=14)
     turned(sc, 'black', [(.01, -9.0), (60, -9.2), (120, -10), (142, -10.6)]); turned(sc, metal, [(136, -11), (140, -7), (146, 3), (150, 5), (152.5, 5), (155, 2.5), (155, -4)])
     for s, y in (('10', 66), ('08', -41)):
         X, Y = grid((-134, y - 74, 134, y + 74), .25); relief(sc, metal, text(X, Y, s, 'bodonimoda_600', 126, 0, y, 2, .5), X, Y, roof(.95, 2.3, 1.5), -6, top=metal + '_satin')
@@ -262,7 +262,7 @@ def chalk(sc, c=('#20273f', '#8f98b4'), metal='gold', pitch=11, n=7, h=172, stac
     else: spots = [('1', -(2 * n + 2) * pitch, 0), ('0', -(n + 1) * pitch, 0), ('0', 2 * pitch, 0), ('8', (n + 3) * pitch, 0)]
     for s, x, y in spots: gold_bars(sc, metal, s, round(x / pitch) * pitch, y, h, pitch, n, top + .8, pitch * .76)
     if not stack:
-        X, Y = grid((-90, -160, 90, -124), .2); relief(sc, metal, text(X, Y, 'SAT 27 DEC', 'outfit_600', 23, 0, -142, 3.0), X, Y, roof(.8, 1.0, .8), top - .6)
+        X, Y = grid((-90, -160, 90, -124), .2); words(sc, 'SAT 27 DEC', 'outfit_600', 23, 0, -142, top - .5, metal, 3.0, .3)
         ball(sc, 'pearl', 6.2, 0, 0, top + 5)
 
 
@@ -337,7 +337,7 @@ def glen(sc, c=('#94979f', '#1b1e26', '#3b6fd6'), metal='steel', hands='steel', 
     """The check of kings: fine grey wool, hands of blue steel, a button of mother-of-pearl that turns with the seconds."""
     seq = np.array(sum([[e[1]] * e[0] for e in [(4, 0), (4, 1)] * 5 + [(2, 0), (2, 1)] * 10], [])); n = len(seq); seq[19:21] = 2; k = lambda i: seq[(i + 20) % n]
     well = lambda x, y: np.hypot(x, y + 94) < 45
-    top = weave(sc, twill, k, k, list(c), p=1.8, fibres=6, twist=4, R=194, seed=6, fuzz=3500, fuzz_len=(3, 8), fuzz_r=.07, melange=.12, dome=4, tone=fume(110, 200, .62), wins=[(0, 98, 88, 29)], hole=well)
+    top = weave(sc, twill, k, k, list(c), p=1.8, fibres=6, twist=4, R=194, seed=6, fuzz=3500, fuzz_len=(3, 8), fuzz_r=.07, melange=.12, dome=4, tone=fume(110, 200, .62), wins=[(0, 98, 88, 29)], hole=well, sink=14)
     turned(sc, rim, [(188, top - 3), (192, top - 1.2), (212, top - .6), (236, top - 1.6)]); bevel_ring(sc, 189, 194.5, metal, top - 1, 4.0, 2.3); turned(sc, metal, [(232.5, top - 6), (232.5, top + 1.5), (234.5, top + 3.6), (237.5, top + 3.6), (239.8, top)])
     for a in range(12):
         for dx in ((-4.6, 4.6) if a == 0 else (0,)): baton(sc, a * 30, 199, 227, 5.6 if a % 3 == 0 and a else 4.6, metal, top + .6, .62, dx)
