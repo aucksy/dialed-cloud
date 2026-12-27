@@ -54,11 +54,11 @@ class FaceTest {
     /** What the lab's emulator had to show: no account, no location. Its steps and its heart come without a sign. */
     private fun labSlots(p: FacePlayer, steps: Int, heart: Int?): Map<String, SlotData> = p.slots.associate { s ->
         s.id to when (s.defaultProvider) {
-            "DATE" -> SlotData(text = "17", icon = SlotIcon.CALENDAR)
+            "DATE" -> SlotData(text = "17", title = "Wed", icon = SlotIcon.CALENDAR)
             "DAY_OF_WEEK" -> SlotData(text = "Wed", icon = SlotIcon.CALENDAR)
-            "DAY_AND_DATE" -> SlotData(text = "Jun 17", icon = SlotIcon.CALENDAR)
+            "DAY_AND_DATE" -> SlotData(text = "Jun 17", title = "Wed", icon = SlotIcon.CALENDAR)
             "WATCH_BATTERY" -> SlotData(text = "78", icon = SlotIcon.BATTERY, value = 78f, max = 100f)
-            "STEP_COUNT" -> SlotData(text = "$steps", value = steps.toFloat(), max = 10000f, target = 10000f)
+            "STEP_COUNT" -> SlotData(text = "$steps", title = "Steps", value = steps.toFloat(), max = 10000f, target = 10000f)
             "SUNRISE_SUNSET" -> SlotData(text = "--", icon = SlotIcon.SUN)
             "NEXT_EVENT" -> SlotData(type = "EMPTY")
             "UNREAD_NOTIFICATION_COUNT" -> SlotData(text = "0", icon = SlotIcon.BELL)
@@ -306,9 +306,11 @@ class FaceTest {
             "Lucent-Loop" to 3.2f, "Lucent-Loop~aod" to 2.9f, "Lucent-Betta" to 2.8f, "Lucent-Elixir~aod" to 1.4f, "Lucent-Midnight~aod" to 1.2f, // only the edges of its large figures
            
             // The new faces, held tighter. What is left is the second hand.
-            "soleil-0" to 1.3f, "soleil-5" to 1.3f, "soleil-9" to 1.3f, "abyss-1" to 1.3f,
+            "soleil-0" to 1.3f, "soleil-5" to 1.3f, "soleil-9" to 1.3f, "abyss-1" to 1.7f,
             // Looked at, 26 Dec 2026: the same pictures. The snow falls and the jewels turn. Fluff: another battery number.
             "flurry-0" to 4f, "kaleido-0" to 6f, "kaleido-1" to 7f, "fluff-1" to 2.6f,
+            // Looked at, 27 Dec 2026: the same pictures. Bloc: the lab watch put its "no Bluetooth" sign on the photo. Facet: only the edges of its letters.
+            "bloc-0" to 2.8f, "bloc-0~aod" to 1.3f, "Lucent-Facet~aod" to 1.2f,
             "soleil-0~aod" to 0.4f, "soleil-5~aod" to 0.4f, "abyss-1~aod" to 0.4f,
         )
     }
