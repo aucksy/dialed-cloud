@@ -1,0 +1,61 @@
+# name | FaceDir | overrides | options
+warm-a0 | Zz-Probe | | aod=0
+warm-a1 | Zz-Probe | | aod=0
+warm-a2 | Zz-Probe | | aod=0
+warm-a3 | Zz-Probe | | aod=0
+warm-a4 | Zz-Probe | | aod=0
+warm-a5 | Zz-Probe | | aod=0
+warm-a6 | Zz-Probe | | aod=0
+warm-a7 | Zz-Probe | | aod=0
+warm-a8 | Zz-Probe | | aod=0
+warm-a9 | Zz-Probe | | aod=0
+Eclipse-own | Lucent-Eclipse |  | aod=0 wait=9 log=1
+Eclipse-ab | Lucent-Eclipse | slots=ABCDEF | aod=0 wait=9 log=1
+Eclipse-bc | Lucent-Eclipse | slots=BCADFG | aod=0 wait=9 log=1
+Eclipse-r | Lucent-Eclipse | slots=EACF* | aod=0 wait=9 log=1
+Duck-own | Lucent-Duck |  | aod=0 wait=9 log=1
+Duck-ab | Lucent-Duck | slots=ABCDEF | aod=0 wait=9 log=1
+Duck-bc | Lucent-Duck | slots=BCADFG | aod=0 wait=9 log=1
+Duck-r | Lucent-Duck | slots=EACF* | aod=0 wait=9 log=1
+Swirl-own | Lucent-Swirl |  | aod=0 wait=9 log=1
+Swirl-ab | Lucent-Swirl | slots=ABCDEF | aod=0 wait=9 log=1
+Swirl-bc | Lucent-Swirl | slots=BCADFG | aod=0 wait=9 log=1
+Swirl-r | Lucent-Swirl | slots=EACF* | aod=0 wait=9 log=1
+Soleil-own | Lucent-Soleil |  | aod=0 wait=9 log=1
+Soleil-ab | Lucent-Soleil | slots=ABCDEF | aod=0 wait=9 log=1
+Soleil-bc | Lucent-Soleil | slots=BCADFG | aod=0 wait=9 log=1
+Soleil-r | Lucent-Soleil | slots=EACF* | aod=0 wait=9 log=1
+Horizon-own | Lucent-Horizon |  | aod=0 wait=9 log=1
+Horizon-ab | Lucent-Horizon | slots=ABCDEF | aod=0 wait=9 log=1
+Horizon-bc | Lucent-Horizon | slots=BCADFG | aod=0 wait=9 log=1
+Horizon-r | Lucent-Horizon | slots=EACF* | aod=0 wait=9 log=1
+GT-own | Lucent-GT |  | aod=0 wait=9 log=1
+GT-ab | Lucent-GT | slots=ABCDEF | aod=0 wait=9 log=1
+GT-bc | Lucent-GT | slots=BCADFG | aod=0 wait=9 log=1
+GT-r | Lucent-GT | slots=EACF* | aod=0 wait=9 log=1
+Pulse-own | Lucent-Pulse |  | aod=0 wait=9 log=1
+Pulse-ab | Lucent-Pulse | slots=ABCDEF | aod=0 wait=9 log=1
+Pulse-bc | Lucent-Pulse | slots=BCADFG | aod=0 wait=9 log=1
+Pulse-r | Lucent-Pulse | slots=EACF* | aod=0 wait=9 log=1
+Meter-own | Lucent-Meter |  | aod=0 wait=9 log=1
+Meter-ab | Lucent-Meter | slots=ABCDEF | aod=0 wait=9 log=1
+Meter-bc | Lucent-Meter | slots=BCADFG | aod=0 wait=9 log=1
+Meter-r | Lucent-Meter | slots=EACF* | aod=0 wait=9 log=1
+sys-STEP_COUNT-S | Lucent-Eclipse | slot1=STEP_COUNT:SHORT_TEXT slot2=STEP_COUNT:SHORT_TEXT | aod=0 wait=9 log=1
+sys-STEP_COUNT-R | Lucent-Eclipse | slot1=STEP_COUNT:RANGED_VALUE slot2=STEP_COUNT:RANGED_VALUE | aod=0 wait=9 log=1
+sys-DAY_AND_DATE-S | Lucent-Eclipse | slot1=DAY_AND_DATE:SHORT_TEXT slot2=DAY_AND_DATE:SHORT_TEXT | aod=0 wait=9 log=1
+sys-DATE-S | Lucent-Eclipse | slot1=DATE:SHORT_TEXT slot2=DATE:SHORT_TEXT | aod=0 wait=9 log=1
+sys-WATCH_BATTERY-R | Lucent-Eclipse | slot1=WATCH_BATTERY:RANGED_VALUE slot2=WATCH_BATTERY:RANGED_VALUE | aod=0 wait=9 log=1
+sys-WATCH_BATTERY-S | Lucent-Eclipse | slot1=WATCH_BATTERY:SHORT_TEXT slot2=WATCH_BATTERY:SHORT_TEXT | aod=0 wait=9 log=1
+sys-HEART_RATE-S | Lucent-Eclipse | slot1=HEART_RATE:SHORT_TEXT slot2=HEART_RATE:SHORT_TEXT | aod=0 wait=9 log=1
+sys-NEXT_EVENT-S | Lucent-Eclipse | slot1=NEXT_EVENT:SHORT_TEXT slot2=NEXT_EVENT:SHORT_TEXT | aod=0 wait=9 log=1
+sys-SUNRISE_SUNSET-S | Lucent-Eclipse | slot1=SUNRISE_SUNSET:SHORT_TEXT slot2=SUNRISE_SUNSET:SHORT_TEXT | aod=0 wait=9 log=1
+sys-UNREAD_NOTIFICATION_COUNT-S | Lucent-Eclipse | slot1=UNREAD_NOTIFICATION_COUNT:SHORT_TEXT slot2=UNREAD_NOTIFICATION_COUNT:SHORT_TEXT | aod=0 wait=9 log=1
+sys-WORLD_CLOCK-S | Lucent-Eclipse | slot1=WORLD_CLOCK:SHORT_TEXT slot2=WORLD_CLOCK:SHORT_TEXT | aod=0 wait=9 log=1
+sys-TIME_AND_DATE-S | Lucent-Eclipse | slot1=TIME_AND_DATE:SHORT_TEXT slot2=TIME_AND_DATE:SHORT_TEXT | aod=0 wait=9 log=1
+zz-no-STEPS | Lucent-Pulse | | aod=0 wait=9 log=1 take=STEPS
+zz-no-HEART | Lucent-Pulse | | aod=0 wait=9 log=1 take=HEART
+zz-no-STEPS-HEART | Lucent-Pulse | | aod=0 wait=9 log=1 take=STEPS,HEART
+zz-no-STEPS-HEART-DATA | Lucent-Pulse | | aod=0 wait=9 log=1 take=STEPS,HEART,DATA
+zz-no-step-source | Lucent-Eclipse | slot1=STEP_COUNT:SHORT_TEXT slot2=WATCH_BATTERY:RANGED_VALUE | aod=0 wait=9 log=1 take=STEPS,HEART,DATA
+zz-no-date-source | Lucent-Eclipse | slot1=DAY_AND_DATE:SHORT_TEXT slot2=HEART_RATE:SHORT_TEXT | aod=0 wait=9 log=1 take=STEPS,HEART,DATA
