@@ -16,6 +16,8 @@ enum class WatchConnection { CONNECTED, DISCONNECTED, CONNECTING, UNSUPPORTED, A
 data class WatchStatus(
     val connection: WatchConnection = WatchConnection.DISCONNECTED,
     val deviceName: String? = null,
+    /** Dialed on the watch is older than this app wants. */
+    val old: Boolean = false,
 ) {
     val isConnected: Boolean get() = connection == WatchConnection.CONNECTED
 

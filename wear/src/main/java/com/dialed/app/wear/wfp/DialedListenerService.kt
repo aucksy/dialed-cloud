@@ -10,6 +10,7 @@ import com.dialed.app.wear.MainActivity
 import com.dialed.app.wear.common.WatchFaceActivationStrategy
 import com.dialed.app.wear.common.WatchFaceInstallResult
 import com.dialed.app.wear.common.WatchFaceUninstallResult
+import com.dialed.app.wear.BuildConfig
 import com.dialed.app.wear.common.WearConstants
 import com.google.android.gms.tasks.Task
 import com.google.android.gms.tasks.Tasks
@@ -125,6 +126,7 @@ class DialedListenerService : WearableListenerService() {
                         s.installedPackages,
                         repo.hasPushPermission() && !TransferSession.asking,
                         declinedRead.await(),
+                        BuildConfig.VERSION_CODE,
                     )
                 })
             WearConstants.PATH_UNINSTALL ->

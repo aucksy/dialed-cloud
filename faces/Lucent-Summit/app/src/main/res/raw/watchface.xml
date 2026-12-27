@@ -70,21 +70,29 @@
         </Arc>
       </PartDraw>
     </Group>
+    <Group name="own1" x="102" y="272" width="92" height="92">
+      <Launch target="HEALTH_HEART_RATE"/>
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+      <Group name="mine" x="0" y="0" width="92" height="92">
+        
+          <PartImage x="38" y="16" width="17" height="16" tintColor="[CONFIGURATION.look.4]">
+            <Image resource="ic_heart"/>
+          </PartImage>
+          <PartText x="4" y="32" width="84" height="49">
+            <Text align="CENTER" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
+              <Font family="archivo_600" size="24" color="[CONFIGURATION.look.2]"><Template>%s<Parameter expression="[HEART_RATE] &gt; 30 ? [HEART_RATE] : &quot;--&quot;"/></Template></Font>
+            </Text>
+          </PartText>
+        
+      </Group>
+    </Group>
     <ComplicationSlot slotId="1" x="102" y="272" width="92" height="92" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_1" isCustomizable="TRUE">
-      <DefaultProviderPolicy defaultSystemProvider="HEART_RATE" defaultSystemProviderType="SHORT_TEXT"/>
+      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/>
       <BoundingBox x="0" y="0" width="92" height="92"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
-      <Complication type="EMPTY">
-        <PartImage x="38" y="16" width="17" height="16" tintColor="[CONFIGURATION.look.4]">
-          <Image resource="ic_heart"/>
-        </PartImage>
-        <PartText x="4" y="32" width="84" height="49">
-          <Text align="CENTER" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
-            <Font family="archivo_600" size="24" color="[CONFIGURATION.look.2]"><Template>%s<Parameter expression="[HEART_RATE] &gt; 30 ? [HEART_RATE] : &quot;--&quot;"/></Template></Font>
-          </Text>
-        </PartText>
-      </Complication>
-      <Complication type="SHORT_TEXT">
+      <Complication type="SHORT_TEXT"><PartDraw x="4" y="4" width="84" height="84">
+        <RoundRectangle x="1" y="1" width="82" height="82" cornerRadiusX="42" cornerRadiusY="42"><Fill color="[CONFIGURATION.look.0]"/></RoundRectangle>
+      </PartDraw>
         <Condition>
           <Expressions>
             <Expression name="icon">[COMPLICATION.MONOCHROMATIC_IMAGE] != null</Expression>
@@ -110,6 +118,7 @@
           </Default>
         </Condition>
       </Complication>
+      <Complication type="EMPTY"><Group name="nothing" x="0" y="0" width="2" height="2" alpha="0"/></Complication>
     </ComplicationSlot>
     <ComplicationSlot slotId="2" x="286" y="272" width="92" height="92" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_2" isCustomizable="TRUE">
       <DefaultProviderPolicy defaultSystemProvider="WATCH_BATTERY" defaultSystemProviderType="SHORT_TEXT"/>

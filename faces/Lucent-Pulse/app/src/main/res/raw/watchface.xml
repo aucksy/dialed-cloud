@@ -222,6 +222,12 @@
             <Stroke color="#ff1b1f28" thickness="7" cap="ROUND"/>
           </Arc>
         </PartDraw>
+        <PartDraw x="0" y="0" width="480" height="480">
+          <Arc centerX="240" centerY="240" width="444" height="444" startAngle="226" endAngle="226.5" direction="CLOCKWISE">
+            <Transform target="endAngle" value="226 + 88 * clamp([STEP_COUNT] / 10000, 0, 1)"/>
+            <Stroke color="[CONFIGURATION.look.1]" thickness="7" cap="ROUND"/>
+          </Arc>
+        </PartDraw>
         <Condition>
           <Expressions>
             <Expression name="long">textLength([COMPLICATION.TEXT]) &gt; 6</Expression>
@@ -316,6 +322,12 @@
         <PartDraw x="0" y="0" width="480" height="480">
           <Arc centerX="240" centerY="240" width="444" height="444" startAngle="46" endAngle="134" direction="CLOCKWISE">
             <Stroke color="#ff1b1f28" thickness="7" cap="ROUND"/>
+          </Arc>
+        </PartDraw>
+        <PartDraw x="0" y="0" width="480" height="480">
+          <Arc centerX="240" centerY="240" width="444" height="444" startAngle="133.5" endAngle="134" direction="CLOCKWISE">
+        <Transform target="startAngle" value="134 - 88 * [BATTERY_PERCENT] / 100"/>
+            <Stroke color="[CONFIGURATION.look.2]" thickness="7" cap="ROUND"/>
           </Arc>
         </PartDraw>
         <Condition>

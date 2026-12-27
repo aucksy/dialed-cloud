@@ -807,8 +807,8 @@
             </Group>
           </Compare>
           <Default>
-            <PartText x="0" y="0" width="110" height="34">
-              <Text align="START" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
+            <PartText x="0" y="0" width="80" height="34">
+              <Text align="CENTER" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
                 <Font family="archivo_700" size="22" color="[CONFIGURATION.look.3]"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Upper></Font>
               </Text>
             </PartText>

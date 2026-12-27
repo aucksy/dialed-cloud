@@ -700,31 +700,39 @@
         </Text>
       </PartText>
     </Group>
-    <ComplicationSlot slotId="1" x="76" y="128" width="140" height="44" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_1" isCustomizable="TRUE">
-      <DefaultProviderPolicy defaultSystemProvider="HEART_RATE" defaultSystemProviderType="SHORT_TEXT"/>
-      <BoundingBox x="0" y="0" width="140" height="44"/>
+    <Group name="own1" x="76" y="128" width="135" height="44">
+      <Launch target="HEALTH_HEART_RATE"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
-      <Complication type="EMPTY">
-        <PartImage x="0" y="14" width="17" height="16" tintColor="[CONFIGURATION.look.4]">
-          <Image resource="ic_heart"/>
-        </PartImage>
-        <PartText x="24" y="0" width="116" height="44">
-          <Text align="START" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
-            <Font family="archivo_700" size="27" color="[CONFIGURATION.look.2]"><Template>%s<Parameter expression="[HEART_RATE] &gt; 30 ? [HEART_RATE] : &quot;--&quot;"/></Template></Font>
-          </Text>
-        </PartText>
-      </Complication>
-      <Complication type="SHORT_TEXT">
+      <Group name="mine" x="0" y="0" width="135" height="44">
+        
+          <PartImage x="0" y="14" width="17" height="16" tintColor="[CONFIGURATION.look.4]">
+            <Image resource="ic_heart"/>
+          </PartImage>
+          <PartText x="24" y="0" width="111" height="44">
+            <Text align="START" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
+              <Font family="archivo_700" size="27" color="[CONFIGURATION.look.2]"><Template>%s<Parameter expression="[HEART_RATE] &gt; 30 ? [HEART_RATE] : &quot;--&quot;"/></Template></Font>
+            </Text>
+          </PartText>
+        
+      </Group>
+    </Group>
+    <ComplicationSlot slotId="1" x="76" y="128" width="135" height="44" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_1" isCustomizable="TRUE">
+      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/>
+      <BoundingBox x="0" y="0" width="135" height="44"/>
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+      <Complication type="SHORT_TEXT"><PartDraw x="0" y="0" width="135" height="44">
+        <Rectangle x="0" y="0" width="135" height="44"><Fill color="[CONFIGURATION.look.0]"/></Rectangle>
+      </PartDraw>
         <Condition>
           <Expressions>
             <Expression name="icon">[COMPLICATION.MONOCHROMATIC_IMAGE] != null</Expression>
           </Expressions>
           <Compare expression="icon">
-            <Group name="withIcon" x="0" y="0" width="140" height="44">
+            <Group name="withIcon" x="0" y="0" width="135" height="44">
               <PartImage x="0" y="14" width="16" height="16" tintColor="[CONFIGURATION.look.4]">
                 <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
               </PartImage>
-              <PartText x="24" y="0" width="116" height="44">
+              <PartText x="24" y="0" width="111" height="44">
                 <Text align="START" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
                   <Font family="archivo_700" size="27" color="[CONFIGURATION.look.2]"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Upper></Font>
                 </Text>
@@ -732,7 +740,7 @@
             </Group>
           </Compare>
           <Default>
-            <PartText x="0" y="0" width="140" height="44">
+            <PartText x="24" y="0" width="111" height="44">
               <Text align="START" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
                 <Font family="archivo_700" size="27" color="[CONFIGURATION.look.2]"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Upper></Font>
               </Text>
@@ -740,16 +748,17 @@
           </Default>
         </Condition>
       </Complication>
+      <Complication type="EMPTY"><Group name="nothing" x="0" y="0" width="2" height="2" alpha="0"/></Complication>
     </ComplicationSlot>
-    <ComplicationSlot slotId="2" x="76" y="218" width="140" height="44" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_2" isCustomizable="TRUE">
+    <ComplicationSlot slotId="2" x="76" y="218" width="135" height="44" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_2" isCustomizable="TRUE">
       <DefaultProviderPolicy defaultSystemProvider="STEP_COUNT" defaultSystemProviderType="SHORT_TEXT"/>
-      <BoundingBox x="0" y="0" width="140" height="44"/>
+      <BoundingBox x="0" y="0" width="135" height="44"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="EMPTY">
         <PartImage x="0" y="12" width="17" height="19" tintColor="[CONFIGURATION.look.4]">
           <Image resource="ic_steps"/>
         </PartImage>
-        <PartText x="27" y="0" width="113" height="44">
+        <PartText x="27" y="0" width="108" height="44">
           <Text align="START" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
             <Font family="archivo_700" size="27" color="[CONFIGURATION.look.2]"><Template>%d<Parameter expression="[STEP_COUNT]"/></Template></Font>
           </Text>
@@ -761,11 +770,11 @@
             <Expression name="icon">[COMPLICATION.MONOCHROMATIC_IMAGE] != null</Expression>
           </Expressions>
           <Compare expression="icon">
-            <Group name="withIcon" x="0" y="0" width="140" height="44">
+            <Group name="withIcon" x="0" y="0" width="135" height="44">
               <PartImage x="0" y="12" width="19" height="19" tintColor="[CONFIGURATION.look.4]">
                 <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
               </PartImage>
-              <PartText x="27" y="0" width="113" height="44">
+              <PartText x="27" y="0" width="108" height="44">
                 <Text align="START" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
                   <Font family="archivo_700" size="27" color="[CONFIGURATION.look.2]"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Upper></Font>
                 </Text>
@@ -773,7 +782,7 @@
             </Group>
           </Compare>
           <Default>
-            <PartText x="0" y="0" width="140" height="44">
+            <PartText x="27" y="0" width="108" height="44">
               <Text align="START" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
                 <Font family="archivo_700" size="27" color="[CONFIGURATION.look.2]"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Upper></Font>
               </Text>
@@ -782,15 +791,15 @@
         </Condition>
       </Complication>
     </ComplicationSlot>
-    <ComplicationSlot slotId="3" x="76" y="308" width="140" height="44" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_3" isCustomizable="TRUE">
+    <ComplicationSlot slotId="3" x="76" y="308" width="135" height="44" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_3" isCustomizable="TRUE">
       <DefaultProviderPolicy defaultSystemProvider="WATCH_BATTERY" defaultSystemProviderType="SHORT_TEXT"/>
-      <BoundingBox x="0" y="0" width="140" height="44"/>
+      <BoundingBox x="0" y="0" width="135" height="44"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="EMPTY">
         <PartImage x="0" y="12" width="13" height="19" tintColor="[CONFIGURATION.look.4]">
           <Image resource="ic_bolt"/>
         </PartImage>
-        <PartText x="27" y="0" width="113" height="44">
+        <PartText x="27" y="0" width="108" height="44">
           <Text align="START" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
             <Font family="archivo_700" size="27" color="[CONFIGURATION.look.2]"><Template>%d%%<Parameter expression="[BATTERY_PERCENT]"/></Template></Font>
           </Text>
@@ -802,11 +811,11 @@
             <Expression name="icon">[COMPLICATION.MONOCHROMATIC_IMAGE] != null</Expression>
           </Expressions>
           <Compare expression="icon">
-            <Group name="withIcon" x="0" y="0" width="140" height="44">
+            <Group name="withIcon" x="0" y="0" width="135" height="44">
               <PartImage x="0" y="12" width="19" height="19" tintColor="[CONFIGURATION.look.4]">
                 <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
               </PartImage>
-              <PartText x="27" y="0" width="113" height="44">
+              <PartText x="27" y="0" width="108" height="44">
                 <Text align="START" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
                   <Font family="archivo_700" size="27" color="[CONFIGURATION.look.2]"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Upper></Font>
                 </Text>
@@ -814,7 +823,7 @@
             </Group>
           </Compare>
           <Default>
-            <PartText x="0" y="0" width="140" height="44">
+            <PartText x="27" y="0" width="108" height="44">
               <Text align="START" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
                 <Font family="archivo_700" size="27" color="[CONFIGURATION.look.2]"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Upper></Font>
               </Text>

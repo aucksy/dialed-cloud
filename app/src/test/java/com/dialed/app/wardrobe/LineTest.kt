@@ -32,6 +32,7 @@ class LineTest {
                 ZipFile(tmp).use { z ->
                     val xml = z.getInputStream(z.getEntry("res/raw/watchface.xml")).use { it.readBytes().decodeToString() }
                     z.entries().asSequence().forEach { e -> z.getInputStream(e).use { it.readBytes() } } // reads check each CRC
+                    assertEquals("${face.name} reads the pulse", "[HEART_RATE]" in xml, FaceCatalog.readsPulse(face))
                     for ((key, value) in v.choices) {
                         val tag = Regex("<\\w+Configuration\\b(?=[^>]*\\bid=\"$key\")[^>]*\\bdefaultValue=\"([^\"]*)\"").find(xml)
                         assertEquals("${v.packageName} $key", value, tag?.groupValues?.get(1))

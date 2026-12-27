@@ -156,6 +156,15 @@ object WearConstants {
      */
     private const val SET_ACTIVE_FLAG_DECLINED = "!setactive:declined"
 
+    /** The version code of the watch app. A watch app before 1.8.1 does not send it. An older phone drops the line. */
+    private const val VERSION_FLAG = "!version:"
+
+    /**
+     * The oldest watch app that the phone is content with. Below it the phone offers to update the watch: Google Play does that by
+     * itself, but often days later than on the phone. Raise it only when something a person sees on the watch has changed.
+     */
+    const val WATCH_WANTED = 1811
+
     /**
      * Query-state reply, newline-separated UTF-8 (same shape as [encodeInitiate]):
      * line 0 = the active Dialed package (empty string = none of our faces is active),
@@ -168,6 +177,7 @@ object WearConstants {
         installedPackages: List<String>,
         pushGranted: Boolean? = null,
         setActiveDeclined: Boolean = false,
+        version: Int? = null,
     ): ByteArray {
         val flags = buildList {
             when (pushGranted) {
@@ -176,6 +186,7 @@ object WearConstants {
                 null -> Unit
             }
             if (setActiveDeclined) add(SET_ACTIVE_FLAG_DECLINED)
+            if (version != null) add(VERSION_FLAG + version)
         }
         return (listOf(activePackage.orEmpty()) + installedPackages + flags)
             .joinToString(SEP).toByteArray(Charsets.UTF_8)
@@ -203,6 +214,7 @@ object WearConstants {
             installedPackages = installed,
             pushGranted = pushGranted,
             setActiveDeclined = lines.contains(SET_ACTIVE_FLAG_DECLINED),
+            version = lines.firstOrNull { it.startsWith(VERSION_FLAG) }?.removePrefix(VERSION_FLAG)?.trim()?.toIntOrNull(),
         )
     }
 
@@ -257,7 +269,11 @@ data class QueryStateResult(
     val supported: Boolean = true,
     val pushGranted: Boolean? = null,
     val setActiveDeclined: Boolean = false,
-)
+    val version: Int? = null,
+) {
+    /** The watch app is older than the one this phone app wants. One that does not say its version is older. */
+    val old: Boolean get() = supported && (version ?: 0) < WearConstants.WATCH_WANTED
+}
 
 /**
  * Outcome of a watch-side uninstall, reported back to the phone.

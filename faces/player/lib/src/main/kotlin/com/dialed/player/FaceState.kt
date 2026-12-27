@@ -86,7 +86,7 @@ internal class Samples {
         "DAY_OF_WEEK" -> SlotData(text = c.dowS, title = "${c.day}", icon = SlotIcon.CALENDAR)
         "WATCH_BATTERY" -> SlotData(text = "${s.battery}", icon = SlotIcon.BATTERY, value = s.battery.toFloat(), max = 100f)
         "STEP_COUNT" -> SlotData(
-            text = if (s.steps < 1000) "${s.steps}" else "%.1fK".format(Locale.US, s.steps / 1000f),
+            text = if (s.steps < 1000) "${s.steps}" else "%.1fK".format(Locale.US, s.steps / 1000f), title = "Steps",
             icon = SlotIcon.STEPS, value = s.steps.toFloat(), max = s.stepGoal.toFloat(), target = s.stepGoal.toFloat(),
         )
         "SUNRISE_SUNSET" -> if (c.hour in 6..18) SlotData(text = if (s.is24h) "18:42" else "6:42PM", title = "Sunset", icon = SlotIcon.SUN)

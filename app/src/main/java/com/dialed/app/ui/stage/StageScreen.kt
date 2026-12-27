@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PageSize
@@ -61,6 +62,8 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
@@ -308,8 +311,19 @@ private fun Words(face: Face, pager: PagerState, line: Boolean) {
     ) {
         // One height for all the names, so that nothing moves when the face changes.
         Box(Modifier.height(62.dp * minOf(grow, 1.15f)), contentAlignment = Alignment.Center) { FaceName(face, Modifier.wrapContentHeight(unbounded = true)) }
-        if (line) Text(face.line, Modifier.heightIn(min = 46.dp * grow), style = Voice.Say, color = Room.Soft)
+        if (line) Secret(face)
     }
+}
+
+/** How the face works: what a person would not see by himself. It has the height of the longest one, so that the watch above does not change its size. */
+@Composable
+private fun Secret(face: Face) = BoxWithConstraints(Modifier.widthIn(max = 420.dp), contentAlignment = Alignment.TopCenter) {
+    // Large letters stay large, but they grow less than the rest: here stand up to 90 letters below a watch.
+    val grow = LocalDensity.current.fontScale
+    val style = Voice.Say.let { val k = minOf(grow, 1.3f) / grow; it.copy(fontSize = it.fontSize * k, lineHeight = it.lineHeight * k) }
+    val measure = rememberTextMeasurer(0)
+    val most = remember(constraints.maxWidth, grow) { FaceCatalog.faces.maxOf { measure.measure(it.line, style, constraints = Constraints(maxWidth = constraints.maxWidth)).lineCount } }
+    Text(face.line, minLines = most, style = style, color = Room.Ink.copy(alpha = 0.82f))
 }
 
 /** The name in the letters of its own dial. It is big already, so it grows only a little with the phone's text size. */

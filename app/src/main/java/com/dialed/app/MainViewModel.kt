@@ -174,6 +174,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Only ever after a tap on the phone: the Play Store page of Dialed, on the watch. */
     fun installOnWatch() = knockWith(true) { installer.openListingOnWatch() }
 
+    /** Only ever after a tap on the phone: the same page, to update the watch app. */
+    fun updateWatch() = knockWith(false) { installer.openListingOnWatch() }
+
     /** Only ever after a tap on the phone: Dialed itself, on the watch. */
     fun openOnWatch() = knockWith(false) { installer.openDialedOnWatch() }
 
@@ -245,6 +248,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      */
     private val watchSupported = MutableStateFlow(true)
 
+    /** The watch app answered, and it is older than this app wants. */
+    private val watchOld = MutableStateFlow(false)
+
     /**
      * ANY paired + reachable watch node (Dialed watch app or not) — NodeClient, not capability.
      * With the capability node this distinguishes "watch there, Dialed watch app missing" (a
@@ -277,14 +283,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Real reachable-watch detection via CapabilityClient (dialed_wfp_install) + the node probe. */
     val watchStatus: StateFlow<WatchStatus> =
-        combine(connectedWatch, watchSupported, pairedProbe, watchSetupDone) { watch, supported, probe, setupDone ->
+        combine(connectedWatch, watchSupported, pairedProbe, watchSetupDone, watchOld) { watch, supported, probe, setupDone, old ->
             when {
                 watch != null && !supported -> WatchStatus(WatchConnection.UNSUPPORTED, watch.displayName)
                 // The watch app is there but its one-time setup was never done, so every push will
                 // be refused. Saying "Connected" was true about the link and useless about the
                 // outcome — the pill now names the actual blocker, everywhere Home shows it.
                 watch != null && setupDone == false -> WatchStatus(WatchConnection.NEEDS_SETUP, watch.displayName)
-                watch != null -> WatchStatus(WatchConnection.CONNECTED, watch.displayName)
+                watch != null -> WatchStatus(WatchConnection.CONNECTED, watch.displayName, old)
                 probe is PairedProbe.Found -> WatchStatus(WatchConnection.APP_MISSING, probe.name)
                 probe is PairedProbe.Unknown -> WatchStatus(WatchConnection.CONNECTING)
                 else -> WatchStatus(WatchConnection.DISCONNECTED)
@@ -385,12 +391,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 if (watch != null) {
                     watchSupported.value = true // optimistic until this watch says otherwise
                     watchSetupDone.value = null // this watch will say via the next query
+                    watchOld.value = false
                     setActiveRefused.value = false // …nor inherited a previous watch's refusal
                     queryMisses = 0             // a new watch gets a fresh chance to answer
                     refreshInstalledState()
                 } else {
                     _installedPackages.value = emptyList()
                     _activePackage.value = null
+                    watchOld.value = false
                     watchSupported.value = true
                     watchSetupDone.value = null
                     setActiveRefused.value = false
@@ -529,6 +537,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
             queryMisses = 0
             watchSupported.value = state.supported
+            watchOld.value = state.old
             // A reply WITHOUT the setup flag (older wear app) counts as done — never nag on unknown.
             watchSetupDone.value = state.pushGranted ?: true
             if (state.supported && watchSetupDone.value == true && met.value == false) settings.setMet()

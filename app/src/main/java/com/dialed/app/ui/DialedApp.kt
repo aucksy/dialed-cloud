@@ -151,7 +151,7 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
         val g = trays[0].takeIf { fromHearts && f in it.faces } ?: FaceCatalog.groupOf(f)
         spots[g.id] = g.faces.indexOf(f)
         val seen = list.layoutInfo.run { visibleItemsInfo.any { it.key == g.id && it.offset >= viewportStartOffset && it.offset + it.size <= viewportEndOffset } }
-        if (!seen) list.requestScrollToItem(trays.indexOf(g) + if (unfinished) 1 else 0)
+        if (!seen) list.requestScrollToItem(trays.indexOf(g) + if (unfinished || status.old) 1 else 0)
     }
     val back = {
         if (place == Place.SETUP) { guide = false; model.welcomed() }
@@ -215,6 +215,7 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
                         onMore = { visit(Place.MORE) },
                         onSetup = { visit(Place.SETUP) }, unfinished = unfinished, since = since,
                         spots = spots, onWall = { place = Place.WALL }, hearts = hearts, onHeartFace = { open(it, false); fromHearts = true },
+                        knock = knock, onUpdate = { model.updateWatch() },
                     )
                     // It opens on the face they looked at last, and rests on the one they come back from.
                     Place.WALL -> WallScreen(
@@ -244,7 +245,7 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
                         removing = model.uninstallingFaceId.collectAsStateWithLifecycle().value != null,
                         problem = model.uninstallError.collectAsStateWithLifecycle().value,
                         rights = locks.rights, restored = model.restored.collectAsStateWithLifecycle().value,
-                        onSetup = { visit(Place.SETUP) },
+                        onSetup = { visit(Place.SETUP) }, knock = knock, onUpdate = { model.updateWatch() },
                         onShop = { model.openShop(Wish(null)) },
                         onRestore = model::restore,
                         onRemove = { faces.firstOrNull { it.id == worn?.faceId }?.let(model::uninstallFace) },

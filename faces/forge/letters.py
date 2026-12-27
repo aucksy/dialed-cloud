@@ -8,14 +8,24 @@ is under 600 or less than 200 above the file's own (else Android paints it fat).
 """
 import re
 
+# There are more fonts than weights, so some share one. Only fonts that look alike do (lab, 27 Dec 2026: 1 of 467 photos had the letters of
+# another face with the same weight, a narrow sports letter on the jewels): when it happens all the same, nobody sees it.
 WEIGHT = {
-    'jost_600': 'SEMI_BOLD', 'outfit_600': 'BOLD', 'archivo_700': 'EXTRA_BOLD', 'archivo_600': 'EXTRA_LIGHT', 'jost_500': 'MEDIUM', 'jost_400': 'NORMAL',
-    'outfit_300': 'LIGHT', 'jost_300': 'THIN', 'archivo_500': 'THIN', 'bodonimoda_600': 'LIGHT', 'bodonimoda_400': 'EXTRA_LIGHT', 'spacegrotesk_500': 'THIN',
-    'archivo_black': 'BLACK', 'bigshouldersdisplay_800': 'BLACK', 'bigshouldersdisplay_600': 'LIGHT', 'bigshouldersdisplay_400': 'THIN',
-    'sairasemicondensed_700': 'BOLD', 'sairasemicondensed_600': 'MEDIUM', 'barlow_condensed_bold': 'EXTRA_BOLD', 'barlow_condensed_semibold': 'LIGHT',
-    'marcellus_400': 'LIGHT', 'marcellus_regular': 'LIGHT', 'ibm_plex_mono_semibold': 'MEDIUM', 'ibm_plex_mono_medium': 'EXTRA_LIGHT', 'ibm_plex_mono_regular': 'THIN',
-    'archivo_700_time': 'NORMAL', 'barlowsemicondensed_500': 'THIN', 'barlowsemicondensed_600': 'LIGHT',
-    'cormorant_garamond_medium_italic': 'MEDIUM', 'cormorant_garamond_semibold_italic': 'THIN',
+    # one alone: the letters of most faces
+    'jost_600': 'SEMI_BOLD', 'outfit_600': 'BOLD', 'archivo_700': 'EXTRA_BOLD', 'archivo_700_time': 'EXTRA_BOLD', 'archivo_black': 'BLACK',
+    # typewriter
+    'ibm_plex_mono_semibold': 'THIN', 'ibm_plex_mono_medium': 'THIN', 'ibm_plex_mono_regular': 'THIN',
+    # plain
+    'archivo_600': 'EXTRA_LIGHT', 'archivo_500': 'EXTRA_LIGHT', 'spacegrotesk_500': 'EXTRA_LIGHT',
+    # elegant
+    'marcellus_400': 'LIGHT', 'marcellus_regular': 'LIGHT', 'bodonimoda_600': 'LIGHT', 'bodonimoda_400': 'LIGHT',
+    'cormorant_garamond_medium_italic': 'LIGHT', 'cormorant_garamond_semibold_italic': 'LIGHT',
+    # round and light
+    'jost_500': 'NORMAL', 'jost_400': 'NORMAL', 'jost_300': 'NORMAL', 'outfit_300': 'NORMAL',
+    # narrow
+    'bigshouldersdisplay_800': 'MEDIUM', 'bigshouldersdisplay_600': 'MEDIUM', 'bigshouldersdisplay_400': 'MEDIUM',
+    'sairasemicondensed_700': 'MEDIUM', 'sairasemicondensed_600': 'MEDIUM', 'barlow_condensed_bold': 'MEDIUM', 'barlow_condensed_semibold': 'MEDIUM',
+    'barlowsemicondensed_500': 'MEDIUM', 'barlowsemicondensed_600': 'MEDIUM',
 }
 
 
