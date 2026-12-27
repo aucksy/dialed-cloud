@@ -233,9 +233,9 @@ class ScreensTest {
         rule.onNodeWithText("Look at all faces first").assertExists()
         rule.onNodeWithText("1 of 12").assertDoesNotExist() // it is one word for a voice, not a row of letters
         rule.onNodeWithContentDescription("1 of 12").assertExists()
-        rule.onNodeWithContentDescription("Bubble, ", substring = true).performClick() // the one at the side comes to the middle
+        rule.onNodeWithContentDescription("Houndstooth, ", substring = true).performClick() // the one at the side comes to the middle
         rule.waitForIdle()
-        rule.onNodeWithText("Put Bubble on my watch").assertExists()
+        rule.onNodeWithText("Put Houndstooth on my watch").assertExists()
         repeat(11) { rule.onRoot().performTouchInput { swipe(Offset(right * 0.7f, bottom * 0.45f), Offset(right * 0.3f, bottom * 0.45f), 200) }; rule.waitForIdle() }
         rule.onNodeWithText("Put Soleil on my watch").performClick() // on the watch already since the setup, so it comes last
         assertEquals(listOf("Soleil"), sent)
