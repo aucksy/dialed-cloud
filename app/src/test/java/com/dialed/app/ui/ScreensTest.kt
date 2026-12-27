@@ -178,12 +178,12 @@ class ScreensTest {
     @Composable private fun Home(locks: Locks, wrist: Wrist = pixel, down: Int = 0, hearts: Hearts = Hearts()) =
         HomeScreen(looks, wrist, locks, null, {}, {}, {}, {}, {}, rememberLazyListState(down), hearts = hearts)
 
-    private val late = Wrist(WatchStatus(WatchConnection.CONNECTED, "Pixel Watch 4", old = true))
+    private val behind = Wrist(WatchStatus(WatchConnection.CONNECTED, "Pixel Watch 4", old = true))
 
     /** A watch with an older Dialed: one card, one tap, and it opens nothing by itself. */
     @Test fun touchOnTheUpdate() {
         var taps = 0
-        alone { HomeScreen(looks, late, shut, null, {}, {}, {}, {}, {}, onUpdate = { taps++ }) }
+        alone { HomeScreen(looks, behind, shut, null, {}, {}, {}, {}, {}, onUpdate = { taps++ }) }
         rule.waitForIdle()
         assertEquals(0, taps)
         rule.onNodeWithText("Open it on my watch").performClick()
@@ -196,8 +196,8 @@ class ScreensTest {
             4 -> Home(Locks(Rights(setOf("group_flowers")), prices)); 5 -> Home(all, down = 10); 6 -> Home(shut, down = 6); 7 -> Home(shut, down = 9)
             9 -> Home(shut, hearts = given); 10 -> Home(Locks(Rights(), india), down = 1, hearts = given); 11 -> Home(all, hearts = Hearts(listOf("lucent_abyss")))
             12 -> Home(shut, Wrist(WatchStatus(WatchConnection.UNSUPPORTED, "Pixel Watch")))
-            13, 14, 15 -> HomeScreen(looks, late, shut, null, {}, {}, {}, {}, {}, knock = listOf(Knock.NONE, Knock.OPENED, Knock.NO_ANSWER)[it - 13])
-            16 -> MoreScreen(late, "Soleil", false, null, Rights(), null, {}, {}, {}, {}, {})
+            13, 14, 15 -> HomeScreen(looks, behind, shut, null, {}, {}, {}, {}, {}, knock = listOf(Knock.NONE, Knock.OPENED, Knock.NO_ANSWER)[it - 13])
+            16 -> MoreScreen(behind, "Soleil", false, null, Rights(), null, {}, {}, {}, {}, {})
             else -> HomeScreen(looks, pixel, shut, null, {}, {}, {}, {}, {}, spots = hashMapOf("group_classics" to 3, "group_dark" to 7))
         }
     }
