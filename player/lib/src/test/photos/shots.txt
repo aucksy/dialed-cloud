@@ -1,5 +1,6 @@
 # photo | face folder | settings | time=.. tilt=x:y:z (m/s2)
 # Photos named after their folder need no line: defaults, 10:08:36, flat.
+# All taken again on 27 Dec 2026 (lab/refs.txt, branch lab/photos), when the slots began with real sources; only soleil-5 is older.
 soleil-0 | Lucent-Soleil | tone=0 |
 soleil-5 | Lucent-Soleil | tone=5 | time=19:22:48 tilt=4:2:8
 soleil-9 | Lucent-Soleil | tone=9 finish=2 | time=13:52:20
