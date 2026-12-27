@@ -291,7 +291,10 @@ private fun Tray(
     ) {
         Row(Modifier.fillMaxWidth().padding(start = start, end = end), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(group.name, Modifier.semantics { heading() }, style = Voice.Group, color = Room.Ink)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(group.name, Modifier.weight(1f, false).semantics { heading() }, style = Voice.Group, color = Room.Ink)
+                    if (group.fresh) Text("New", Modifier.padding(start = 10.dp).background(Room.Gold.copy(alpha = 0.18f), CircleShape).padding(horizontal = 9.dp, vertical = 2.dp), style = Voice.Small, color = Room.Gold)
+                }
                 Text(group.line, style = Voice.Small, color = Room.Soft)
             }
             if (group.id != LOVED) Price(locks.rights.has(group), locks.counter[group.id], group) { onGroup(group) }

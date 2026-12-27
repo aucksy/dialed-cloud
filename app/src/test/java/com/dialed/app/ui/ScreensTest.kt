@@ -228,7 +228,7 @@ class ScreensTest {
         free.forEach(shelf::put)
         val sent = mutableListOf<String>()
         alone { SetupScreen(faces[0], WatchSetup(WatchSetupState.READY, "Pixel Watch 4"), false, null, {}, {}, {}, onNext = { sent += it.name }, guide = true, choice = free) }
-        rule.onNodeWithText("Put Canyon on my watch").assertExists()
+        rule.onNodeWithText("Put Night Watch on my watch").assertExists()
         rule.onNodeWithText("All\u00A0ten\u00A0are\u00A0free", substring = true).assertExists()
         rule.onNodeWithText("Look at all faces first").assertExists()
         rule.onNodeWithText("1 of 10").assertDoesNotExist() // it is one word for a voice, not a row of letters
@@ -292,7 +292,7 @@ class ScreensTest {
         go(3_600, "yes-1-asks")
         rule.runOnUiThread { state = WatchSetupState.READY; Snapshot.sendApplyNotifications() }
         go(1_200, "yes-2-ready"); go(750, "yes-3-changes"); go(500, "yes-4-tray"); go(1_000, "yes-5-turns"); go(1_800, "yes-6-rests")
-        rule.onNodeWithText("Put Canyon on my watch").assertExists()
+        rule.onNodeWithText("Put Night Watch on my watch").assertExists()
     }
 
     private fun feeling(page: @Composable () -> Unit): Pair<ArrayList<Feel>, (Long, String?) -> Unit> {
@@ -634,7 +634,7 @@ class ScreensTest {
         rule.waitForIdle()
         assertEquals(emptyList<String>(), ids)
         rule.onAllNodesWithText("Favourites").assertCountEquals(0)
-        rule.onNodeWithContentDescription("Unlock everything, 80 faces and each new group, $9.99").performClick()
+        rule.onNodeWithContentDescription("Unlock everything, ${faces.size} faces and each new group, $9.99").performClick()
         assertEquals(1, offers)
     }
 

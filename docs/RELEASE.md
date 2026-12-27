@@ -1,3 +1,13 @@
+# Dialed 1.9.0
+
+Two new groups, 16 new faces. Dialed now has 96 faces in 12 groups.
+
+- **Chronographs.** Eight watches of metal and glass: Night Watch, Spiral, Doctor, Regatta, Openwork, Runway, Rally and Sunray. The small dials are not decoration: they show your heart, your steps and your battery with a needle and a number, and a tap opens them. You can put any other small number of your watch in each of them.
+- **The Tailor.** Eight faces of fine suit cloth: Houndstooth, Black Tie, Glen Check, Chalk Stripe, Herringbone, Birdseye, Tweed and Windowpane. Turn your wrist, and the light moves over the threads.
+- Each face has 3 or 4 colours, and its secret line below the name.
+- The first face of each new group is free: Night Watch and Houndstooth.
+- The two groups stand right below the first one, with the word "New".
+
 # Dialed 1.8.1
 
 - **The heart rate lives.** On 15 faces the heart rate stood still at a stand-in number until you set it by hand. Now these faces read your heart themselves, from the first second. The watch asks one time if it may: tap Allow. A tap on the number opens the heart rate of your watch.

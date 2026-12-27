@@ -42,7 +42,7 @@ class RightsTest {
         val each = Rights(groups.map { it.id }.toSet()) // bought one by one: nothing is left today, but a later group is not theirs
         assertTrue(each.full); assertFalse(each.everything); assertFalse(each.has(later))
         assertFalse(Rights(groups.drop(1).map { it.id }.toSet()).full)
-        assertEquals(10, groups.size); assertEquals(80, FaceCatalog.faces.size)
+        assertEquals(12, groups.size); assertEquals(96, FaceCatalog.faces.size)
     }
 
     private fun worth(group: Double, all: Double) =
@@ -83,7 +83,7 @@ class RightsTest {
     }
 
     /** These ids stand in Play Console and on people's receipts. They can never change. */
-    @Test fun `the ids of the goods`() = assertEquals(listOf("group_classics", "group_wrist", "group_orb", "group_dark", "group_glance", "group_flowers", "group_worlds", "group_machines", "group_sport", "group_art", "first_80"), GOODS)
+    @Test fun `the ids of the goods`() = assertEquals(listOf("group_classics", "group_chrono", "group_tailor", "group_wrist", "group_orb", "group_dark", "group_glance", "group_flowers", "group_worlds", "group_machines", "group_sport", "group_art", "first_80"), GOODS)
 
     private fun bought(id: String, state: Int, confirmed: Boolean) =
         Purchase("""{"productIds":["$id"],"purchaseState":$state,"purchaseToken":"t-$id","acknowledged":$confirmed}""", "")
