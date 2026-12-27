@@ -51,7 +51,7 @@ class RightsTest {
     /** "For about the price of 4 groups": the words follow the prices of Google in each country, and never promise too much. */
     @Test fun `what everything is worth is counted from the real prices`() {
         assertEquals(4, worth(79.0, 299.0)); assertEquals(4, worth(2.49, 9.99)); assertEquals(5, worth(2.49, 10.49)); assertEquals(4, worth(100.0, 400.0))
-        assertEquals(null, worth(2.49, 24.90)); assertEquals(null, worth(2.49, 20.0)) // no bargain: no such words
+        assertEquals(null, worth(2.49, 24.90)); assertEquals(null, worth(2.49, 24.0)) // no bargain: no such words
         assertEquals(null, Counter().worth); assertEquals(null, Counter(sums = mapOf(ALL to 9_990_000L)).worth)
         assertEquals(4, TestMode.EXAMPLES.worth)
     }

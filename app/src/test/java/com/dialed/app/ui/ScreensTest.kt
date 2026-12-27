@@ -229,14 +229,14 @@ class ScreensTest {
         val sent = mutableListOf<String>()
         alone { SetupScreen(faces[0], WatchSetup(WatchSetupState.READY, "Pixel Watch 4"), false, null, {}, {}, {}, onNext = { sent += it.name }, guide = true, choice = free) }
         rule.onNodeWithText("Put Night Watch on my watch").assertExists()
-        rule.onNodeWithText("All\u00A0ten\u00A0are\u00A0free", substring = true).assertExists()
+        rule.onNodeWithText("All\u00A0twelve\u00A0are\u00A0free", substring = true).assertExists()
         rule.onNodeWithText("Look at all faces first").assertExists()
-        rule.onNodeWithText("1 of 10").assertDoesNotExist() // it is one word for a voice, not a row of letters
-        rule.onNodeWithContentDescription("1 of 10").assertExists()
+        rule.onNodeWithText("1 of 12").assertDoesNotExist() // it is one word for a voice, not a row of letters
+        rule.onNodeWithContentDescription("1 of 12").assertExists()
         rule.onNodeWithContentDescription("Bubble, ", substring = true).performClick() // the one at the side comes to the middle
         rule.waitForIdle()
         rule.onNodeWithText("Put Bubble on my watch").assertExists()
-        repeat(9) { rule.onRoot().performTouchInput { swipe(Offset(right * 0.7f, bottom * 0.45f), Offset(right * 0.3f, bottom * 0.45f), 200) }; rule.waitForIdle() }
+        repeat(11) { rule.onRoot().performTouchInput { swipe(Offset(right * 0.7f, bottom * 0.45f), Offset(right * 0.3f, bottom * 0.45f), 200) }; rule.waitForIdle() }
         rule.onNodeWithText("Put Soleil on my watch").performClick() // on the watch already since the setup, so it comes last
         assertEquals(listOf("Soleil"), sent)
     }
@@ -246,10 +246,10 @@ class ScreensTest {
     /** The page with the free faces. */
     @Composable private fun Pick(at: Int, declined: Boolean = false) = Choose(free, "Pixel Watch 4", declined, 4, null, {}, {}, {}, start = at)
 
-    @Test fun choose() = shots(listOf("choose-first", "choose-middle", "choose-last", "choose-declined")) { Pick(listOf(0, 5, 9, 2)[it], it == 3) }
-    @Test @Config(qualifiers = SMALL) fun chooseSmall() = shots(listOf("small-choose", "small-choose-last", "small-choose-declined")) { Pick(listOf(1, 9, 2)[it], it == 2) }
-    @Test @Config(qualifiers = LAND) fun chooseWide() = shots(listOf("land-choose", "land-choose-last", "land-choose-declined")) { Pick(listOf(1, 9, 2)[it], it == 2) }
-    @Test fun chooseLarge() = shots(listOf("text-choose", "text-choose-last", "text-choose-declined"), 1.5f) { Pick(listOf(1, 9, 2)[it], it == 2) }
+    @Test fun choose() = shots(listOf("choose-first", "choose-middle", "choose-last", "choose-declined")) { Pick(listOf(0, 5, 11, 2)[it], it == 3) }
+    @Test @Config(qualifiers = SMALL) fun chooseSmall() = shots(listOf("small-choose", "small-choose-last", "small-choose-declined")) { Pick(listOf(1, 11, 2)[it], it == 2) }
+    @Test @Config(qualifiers = LAND) fun chooseWide() = shots(listOf("land-choose", "land-choose-last", "land-choose-declined")) { Pick(listOf(1, 11, 2)[it], it == 2) }
+    @Test fun chooseLarge() = shots(listOf("text-choose", "text-choose-last", "text-choose-declined"), 1.5f) { Pick(listOf(1, 11, 2)[it], it == 2) }
     @Test @Config(qualifiers = SMALL) fun chooseSmallLarge() = shots(listOf("small-text-choose", "small-text-wait", "small-text-ask"), 1.5f) { when (it) { 0 -> Pick(5); 1 -> Waits(); else -> Ask() } }
 
     @Composable private fun Waits(state: WatchSetupState = WatchSetupState.WATCH_APP_MISSING, knock: Knock = Knock.OPENED, name: String = "Pixel Watch 4") =

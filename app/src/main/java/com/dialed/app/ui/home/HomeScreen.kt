@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -291,9 +292,9 @@ private fun Tray(
     ) {
         Row(Modifier.fillMaxWidth().padding(start = start, end = end), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(group.name, Modifier.weight(1f, false).semantics { heading() }, style = Voice.Group, color = Room.Ink)
-                    if (group.fresh) Text("New", Modifier.padding(start = 10.dp).background(Room.Gold.copy(alpha = 0.18f), CircleShape).padding(horizontal = 9.dp, vertical = 2.dp), style = Voice.Small, color = Room.Gold)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) { // on a small phone with a long price the sign goes below the name, and the name stays whole
+                    Text(group.name, Modifier.semantics { heading() }, style = Voice.Group, color = Room.Ink)
+                    if (group.fresh) Text("New", Modifier.align(Alignment.CenterVertically).background(Room.Gold.copy(alpha = 0.18f), CircleShape).padding(horizontal = 9.dp, vertical = 2.dp), style = Voice.Small, color = Room.Gold)
                 }
                 Text(group.line, style = Voice.Small, color = Room.Soft)
             }
