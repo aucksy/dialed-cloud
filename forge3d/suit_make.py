@@ -61,7 +61,7 @@ def grid(box, step):
 
 def relief(sc, mat, sd, X, Y, prof, z=0., deep=6., top=None, bend=None, H=None):
     """a cut or polished thing: prof(d) = its height d inside the edge. top = the material of flat parts."""
-    step = abs(X[0, 1] - X[0, 0]); ins = sd <= 0; gy, gx = np.gradient(sd, step); g = np.maximum(np.hypot(gx, gy), 1e-6); k = np.clip(sd, -step, 1.6 * step) / g; near = ins & (sd > -.45 * step); move = near | ~ins
+    step = abs(X[0, 1] - X[0, 0]); ins = sd <= 0; gy, gx = np.gradient(sd, step); g = np.maximum(np.hypot(gx, gy), .5); k = np.clip(sd, -step, 1.6 * step) / g; near = ins & (sd > -.45 * step); move = near | ~ins
     x, y = np.where(move, X - gx / g * k, X), np.where(move, Y + gy / g * k, Y)    # rows of Y go down; a point that is almost on the edge goes on the edge
     c = getattr(prof, 'crease', None); depth = np.where(near, 0, np.maximum(-sd, 0))
     if c and c > step:                                                             # the line where the slope ends: points near it go on it
@@ -220,10 +220,11 @@ def houndb(sc, c=('#f3ecde', '#0e0e11'), metal='gold'):
     """A ring of fine houndstooth round a well of black lacquer; the figures are gold."""
     top = weave(sc, twill4, groups(8, 8), groups(8, 8), list(c), p=1.5, seed=5, fibres=6, twist=4, fuzz=9000, fuzz_len=(3, 8), fuzz_r=.07, lift=.5, melange=.07, slub=.06, loose=.12, dome=3, hole=lambda x, y: np.hypot(x, y) < 150, tone=fume(190, 242, .55))
     turned(sc, 'black', [(.01, -9.0), (60, -9.2), (120, -10), (142, -10.6)]); turned(sc, metal, [(136, -11), (140, -7), (146, 3), (150, 5), (152.5, 5), (155, 2.5), (155, -4)])
-    for s, y in (('10', 60), ('08', -60)):
-        X, Y = grid((-134, y - 74, 134, y + 74), .25); relief(sc, metal, text(X, Y, s, 'bodonimoda_600', 140, 0, y, 2, .5), X, Y, roof(.95, 2.3, 1.5), -6, top=metal + '_satin')
+    for s, y in (('10', 66), ('08', -41)):
+        X, Y = grid((-134, y - 74, 134, y + 74), .25); relief(sc, metal, text(X, Y, s, 'bodonimoda_600', 126, 0, y, 2, .5), X, Y, roof(.95, 2.3, 1.5), -6, top=metal + '_satin')
+    words(sc, 'SAT 27', 'outfit_600', 19, 0, -119, -8.6, metal, 2.2, .3)
     for a in range(12): baton(sc, a * 30, 206 if a % 3 == 0 else 212, 229, 5.6 if a % 3 == 0 else 4.8, metal, top + 1.5, .62)
-    turned(sc, metal, [(232.5, top - 9), (232.5, top + 1.5), (234.5, top + 3.6), (237.5, top + 3.6), (239.8, top)]); brilliant(sc, 7.5, *at(SD, 150.5), 5)
+    turned(sc, metal, [(232.5, top - 9), (232.5, top + 1.5), (234.5, top + 3.6), (237.5, top + 3.6), (239.8, top)]); brilliant(sc, 9.5, *at(SD, 150.5), 6.5)
 
 
 def bars(digit, n=7):
@@ -256,7 +257,7 @@ def chalk(sc, c=('#20273f', '#8f98b4'), metal='gold', pitch=11, n=7, h=172, stac
     m = 6; p = pitch / m; s = (lambda x, y: (np.abs(x) < 86) & (np.abs(y + 142) < 18)) if not stack else None
     near = lambda x, y: (np.abs(y) < h / 2 + 4) & (np.abs(x) < (2 * n + 3) * pitch) if not stack else (np.abs(y) < h + 12) & (np.abs(x) < (n + 1.5) * pitch)
     gold_at = lambda x, y: near(x, y) & (np.abs(x - np.round(x / pitch) * pitch) < pitch * .46)
-    top = weave(sc, lambda i, j: np.where(i % m == 0, (j + i // m * 5) % 12 != 0, (i + j) % 4 < 2), lambda i: np.where(i % m == 0, 1, 0), lambda j: 0 * j, list(c), p=p, q=1.9, seed=7, fibres=6, twist=6, fuzz=130000, fuzz_len=(3, 9), comb=(-80, .75), melange=.14, slub=.06, loose=.14, dome=3, fuzz_light=1.0, fuzz_r=.10, lift=.4, shift=-.5 * p, plain_at=s, tone=fume(120, 245, .46), bare=gold_at)
+    top = weave(sc, lambda i, j: np.where(i % m == 0, True, (i + j) % 4 < 2), lambda i: np.where(i % m == 0, 1, 0), lambda j: 0 * j, list(c), p=p, q=1.9, seed=7, fibres=6, twist=12, fuzz=130000, fuzz_len=(3, 9), comb=(-88, .22), melange=.14, slub=.06, loose=.14, dome=3, fuzz_light=1.0, fuzz_r=.10, lift=.4, shift=-.5 * p, plain_at=s, tone=fume(120, 245, .46), bare=gold_at)
     if stack: spots = [('1', -(n + .5) * pitch, h / 2 + 8), ('0', pitch, h / 2 + 8), ('0', -(n) * pitch, -h / 2 - 8), ('8', pitch, -h / 2 - 8)]
     else: spots = [('1', -(2 * n + 2) * pitch, 0), ('0', -(n + 1) * pitch, 0), ('0', 2 * pitch, 0), ('8', (n + 3) * pitch, 0)]
     for s, x, y in spots: gold_bars(sc, metal, s, round(x / pitch) * pitch, y, h, pitch, n, top + .8, pitch * .76)
@@ -310,10 +311,10 @@ def track(sc, r0, r1, mat, z, big=0., n=60, w=.9, skip=lambda k: False):
         X, Y = grid((-3, r0 - big - 1, 3, r1 + 1), .25); i = len(sc.items); relief(sc, mat, rbox(X, Y, w * (1.6 if big and k % 5 == 0 else 1), r1 - r0 + (big if k % 5 == 0 else 0), 0, (r0 + r1 - (big if k % 5 == 0 else 0)) / 2), X, Y, roof(.8, .5, .3), z, deep=1.5); spin(sc, i, k * 360 / n)
 
 
-def birdseye(sc, c=('#202b55', '#151d3a', '#c3cde8'), metal='rose', plate='navy', ink='rose', enamel='enamel_navy'):
+def birdseye(sc, c=('#202b55', '#151d3a', '#a9b6d8'), metal='rose', plate='navy', ink='rose', enamel='enamel_navy'):
     """His watch: midnight cloth with small glints of silk, a ring of deep blue enamel, rose gold."""
     eye = lambda i, j: (i % 4 < 2) & ((j + (i // 4 % 2) * 4) % 8 < 3)
-    top = weave(sc, lambda i, j: np.where(i % 4 < 2, eye(i, j), (i + j) % 2 == 0), lambda i: np.where(i % 4 < 2, 2, 0), lambda j: 0 * j + 1, list(c), p=1.85, q=1.75, fibres=6, twist=4, wins=[(0, -98, 88, 29)], R=186, seed=4, fuzz=1500, fuzz_len=(3, 8), fuzz_r=.07, melange=.12, slub=.05, dome=4, mats=('wool', 'wool', 'silk'), tone=fume(80, 188, .50), fat=1.12)
+    top = weave(sc, lambda i, j: np.where(i % 4 < 2, eye(i, j), (i + j) % 2 == 0), lambda i: np.where(i % 4 < 2, 2, 0), lambda j: 0 * j + 1, list(c), p=1.55, q=1.5, fibres=6, twist=4, wins=[(0, -98, 88, 29)], R=186, seed=4, fuzz=1500, fuzz_len=(3, 8), fuzz_r=.07, melange=.12, slub=.05, dome=4, mats=('wool', 'wool', 'silk'), tone=fume(80, 188, .50), fat=1.12)
     polar(sc, enamel, 186, 234, lambda a, u: (.42 * np.abs(np.sin(a * 108 + 1.2 * np.sin(u * math.pi * 2))) - .2) * np.sin(np.pi * u) ** .4 + 2.2 - 2.2 * (u - .5) ** 2, top - 3, 40, 5760)
     bevel_ring(sc, 183, 189, metal, top - 1, 4.2, 2.4); turned(sc, metal, [(232, top - 4), (232, top + 1.5), (234, top + 4), (237, top + 4), (239.5, top + .5)])
     for a in range(12):
@@ -367,7 +368,7 @@ def windowpane(sc, c=('#1a5243', '#10392e'), metal='gold'):
     for s, x, y, z in (('SAT', -q, 168, 28), ('27', q, 168, 28), ('6,482', -q + 3, -160, 25), ('84%', q - 3, -160, 25), ('72', -172, q, 27), ('24°', 174, q, 27), ('30%', -172, -q, 25), ('6:14', 172, -q, 25)): words(sc, s, 'outfit_600', z, x, y, top - .4, metal)
 
 
-def tweed(sc, c=('#c4935f', '#d9b07c', '#6b4526', '#805834'), metal='gold', hide='leather_dark', ink='gold'):
+def tweed(sc, c=('#a67a4e', '#ba9063', '#553720', '#684930'), metal='gold', hide='leather_dark', ink='gold'):
     """The country house: rich wool with drops of colour, woven leather buttons, old gold."""
     top = weave(sc, twill, lambda i: (i * 7 + i // 3) % 2, lambda j: 2 + (j * 5 + j // 4) % 2, list(c), p=3.3, seed=11, slub=.30, melange=.34, fuzz=26000, fuzz_len=(5, 16), dome=5, tone=fume(110, 245, .42), fleck=(.045, ['#c8622a', '#2f7a72', '#d9b45a', '#e8dcc4', '#7d2a34'], 20), fuzz_r=.09)
     turned(sc, metal, [(232.5, top - 6), (232.5, top + 1.5), (234.5, top + 3.6), (237.5, top + 3.6), (239.8, top)])
@@ -386,7 +387,7 @@ def blacktie(sc, c=('#3a3c46', '#1b1c22'), metal='gold', satin='satin_black', in
     """The dinner suit: a shawl collar of silk satin, fine pleats, studs of onyx in gold."""
     top = weave(sc, lambda i, j: (i + 2 * j) % 4 < 2, lambda i: 0 * i, lambda j: 0 * j + 1, list(c), p=2.4, seed=21, fuzz=9000, fuzz_len=(5, 14), melange=.22, dome=3, tone=fume(150, 245, .5), hole=lambda x, y: (np.abs(x) < 90 * (1 - np.clip((240 - y) / 402, 0, 1) ** 1.35) + 7) & (y > -150))
     X, Y = grid((-240, -240, 240, 240), .4); ax = np.abs(X); s = np.clip((240 - Y) / 402, 0, 1.3); xi = 90 * (1 - np.clip(s, 0, 1) ** 1.35) - np.clip(s - 1, 0, 1) * 200; xo = xi + 66 * np.clip(np.sin(np.pi * np.clip(.16 + .84 * s, 0, 1)), 0, 1) ** .62; rim = np.hypot(X, Y) - 238
-    u = (ax - 15) / 11.5; f = u - np.floor(u); pl = np.where(ax > 15, 1.7 * f ** .7, 2.4) ; relief(sc, 'cotton', np.maximum((ax - xi - 14) * .94, rim), X, Y, lambda d: 0 * d, -2.4, deep=4, H=nd.gaussian_filter(pl, .8) + .10 * np.sin(X * 4.2) * np.sin(Y * 4.2))
+    u = (ax - 15) / 11.5; f = u - np.floor(u); pl = np.where(ax > 15, 1.7 * f ** .7, 2.4) ; relief(sc, 'cotton', np.maximum(np.maximum((ax - xi - 14) * .94, rim), -146 - Y), X, Y, lambda d: 0 * d, -2.4, deep=4, H=nd.gaussian_filter(pl, .8) + .10 * np.sin(X * 4.2) * np.sin(Y * 4.2))
     q = np.clip((ax - xi) / np.maximum(xo - xi, 1), 0, 1); d1 = np.clip((ax - xi) / 20, 0, 1); roll = 10 * np.sqrt(np.clip(1 - (1 - d1) ** 2, 0, 1)) + 2.4 * np.sin(q * np.pi) + .8 * np.sin(Y / 47 + q * 2.0) * q; relief(sc, satin, np.maximum(np.maximum(xi - ax, ax - xo) * .94, rim), X, Y, soft(2.0, 1.5), top - 1.5, deep=9, H=nd.gaussian_filter(roll, 1.5))
     for y in (88, 44, -44, -88):
         i = len(sc.items); turned(sc, metal, [(5.0, 1), (5.6, 3.4), (6.6, 4.0), (7.8, 3.2), (8.2, 0), (8.2, -3)], 180, .6); turned(sc, 'onyx', [(.01, 5.6), (1.5, 5.4), (3, 4.9), (4.4, 3.9), (5.4, 2.6)], 180, .6)
