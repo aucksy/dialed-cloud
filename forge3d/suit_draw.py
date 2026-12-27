@@ -46,7 +46,7 @@ def stuff(name, s):
     if brush == 'line':
         cx = new('CombineXYZ'); cx.inputs[1].default_value = 1; L.new(cx.outputs[0], p.inputs['Tangent']); mp2 = new('Mapping'); mp2.inputs['Scale'].default_value = (75, .9, 1); no = new('TexNoise'); no.inputs['Scale'].default_value, no.inputs['Detail'].default_value = 2., 4; L.new(co.outputs['Object'], mp2.inputs[0]); L.new(mp2.outputs[0], no.inputs['Vector']); h = no.outputs[0], .006, .45
     if s.get('grain'): no = new('TexNoise'); no.inputs['Scale'].default_value, no.inputs['Detail'].default_value = s['grain'][0] / 10, 3; L.new(co.outputs['Object'], no.inputs['Vector']); h = no.outputs[0], .01, s['grain'][1]
-    if s.get('wrinkle'): vo = new('TexVoronoi', feature='SMOOTH_F1'); vo.inputs['Scale'].default_value = s['wrinkle']; L.new(co.outputs['Object'], vo.inputs['Vector']); h = vo.outputs[0], .035, .8
+    if s.get('wrinkle'): vo = new('TexVoronoi', feature='SMOOTH_F1'); vo.inputs['Scale'].default_value = s['wrinkle']; L.new(co.outputs['Object'], vo.inputs['Vector']); h = vo.outputs[0], .6 / s['wrinkle'], .7
     if h: bu = new('Bump'); bu.inputs['Distance'].default_value, bu.inputs['Strength'].default_value = h[1], h[2]; L.new(h[0], bu.inputs['Height']); L.new(bu.outputs[0], p.inputs['Normal'])
     return m
 
@@ -122,7 +122,13 @@ lamp('top', 325, 73, (4.4, 2.6), 1.7, (1, .97, .92), see='shine'); lamp('tube', 
 
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam; cam.data.type, cam.data.ortho_scale = 'ORTHO', 4.8; cam.matrix_world = Matrix.Translation((0, 0, 20))
 view = (sys.argv[sys.argv.index('--') + 1:] + ['top'])[4]
-if view != 'top':                                                                  # a close look from the side, with a lens that is sharp only in one place: macro,x,y = the place
+if view == 'dark':                                                                 # the lights go out: only the paint glows, a little light stays on the metal
+    for o in sc.objects:
+        if o.type == 'LIGHT': o.data.energy *= .035
+    N['Background'].inputs[1].default_value = .06
+    for n, m in made.items():
+        if n.startswith('lume_'): p = m.node_tree.nodes['Principled BSDF']; p.inputs['Emission Strength'].default_value = .9; p.inputs['Emission Color'].default_value = hexc(dict(green='#7dff9a', cream='#8dffb0', white='#6fd8ff')[n[5:]])
+elif view != 'top':                                                                  # a close look from the side, with a lens that is sharp only in one place: macro,x,y = the place
     _, fx, fy, *more = view.split(','); at = Vector((float(fx) * U, float(fy) * U, .1)); far = 9.; e, a = math.radians(38), math.radians(float(more[0]) if more else 200); eye = at + Vector((math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e))) * far
     z = (eye - at).normalized(); x = Vector((0, 0, 1)).cross(z).normalized(); cam.matrix_world = Matrix.Translation(eye) @ Matrix((x, z.cross(x), z)).transposed().to_4x4()
     cam.data.type, cam.data.lens, cam.data.sensor_width = 'PERSP', 85, 32; cam.data.dof.use_dof, cam.data.dof.focus_distance, cam.data.dof.aperture_fstop = True, far, .35
