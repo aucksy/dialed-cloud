@@ -99,8 +99,19 @@ import kotlin.math.atan2
 import kotlin.math.sqrt
 
 /** For tests: no movement, a stopped clock, faces from a folder. */
-class Stage(val still: Boolean = false, val now: () -> Long = System::currentTimeMillis, val work: CoroutineDispatcher = Dispatchers.Default, val open: (Context, File) -> FaceSource = ::apkFaceSource)
+class Stage(val still: Boolean = false, val now: () -> Long = System::currentTimeMillis, val work: CoroutineDispatcher = Dispatchers.Default, val open: (Context, File) -> FaceSource = ::apkFaceSource,
+    /** Hears where everything lies, in dots. */ val seen: (Plan) -> Unit = {})
 val LocalStage = staticCompositionLocalOf { Stage() }
+
+/** Where the parts of the page lie: the middle [y] and the radius [r] of the face, the top of the [words], and the [ring]: the radius of its inner side. All in dots. */
+data class Plan(val y: Float, val r: Float, val words: Float, val ring: Float, val lit: Boolean)
+
+/** Clear air between the face and the light at the edge, as a part of the height. */
+const val AIR = 0.055f
+
+/** The ring: how wide it is, and how far it lies from the edge of the glass. */
+private val RING = 5.dp
+private val EDGE = 2.dp
 
 /** A face that is ready to be drawn. */
 @Stable
@@ -199,12 +210,16 @@ fun OneScreen(show: Show, onAct: (Act) -> Unit) {
         val foot = h * 0.225f * LocalDensity.current.fontScale.coerceIn(1f, 1.15f)
         val lit = words.full || words.ring != Ring.NONE // light runs round the edge: the words stay inside it
         val low = when { words.button != null -> foot + 8.dp; bare -> 0.dp; lit -> h * 0.17f; else -> h * 0.15f }
+        // Few words may lie lower than many: in a round glass a short last line fits nearer to the edge. So the block stands in the middle, and not at the top.
+        var last by remember { mutableFloatStateOf(0f) } // how wide the last line is
         val inside = if (bare || !lit || words.button != null) null else (2 * sqrt(low.value * (h.value - low.value)) - 26f).dp // the free glass at the last line
         val high = if (bare) h * (if (words.button != null) 0.12f else 0.06f) else 8.dp
 
         var tall by remember { mutableFloatStateOf(0f) }
         val space = remember { Animatable(0f) }
         LaunchedEffect(tall) { if (still || space.value == 0f) space.snapTo(tall) else space.animateTo(tall, spring(1f, 300f)) }
+        val brim by animateFloatAsState(if (show.full || show.ring != Ring.NONE) (RING + EDGE).value else 0f, tween(if (still) 0 else 400), label = "brim")
+        val sunk = if (bare || words.button != null || last == 0f) low else with(LocalDensity.current) { lowest(h.toPx(), last, (if (lit) RING + EDGE + 3.dp else 4.dp).toPx(), h.toPx() * 0.095f, low.toPx()).toDp() }
         val ring by animateFloatAsState(if (show.ring == Ring.NONE || show.full) 0f else 1f, tween(if (still) 0 else 400), label = "ring")
 
         Canvas(Modifier.fillMaxSize().semantics { if (show.face != null) contentDescription = "Your watch face" }) {
@@ -213,12 +228,13 @@ fun OneScreen(show: Show, onAct: (Act) -> Unit) {
             val d = drawn
             if (d != null && space.value > 0f) {
                 // The face takes the room that the words leave, so the two never touch.
-                val bottom = size.height - low.toPx() - space.value - 7.dp.toPx()
-                val top = size.height * 0.03f
+                val bottom = size.height - sunk.toPx() - space.value - 8.dp.toPx()
+                val top = size.height * AIR + brim.dp.toPx()
                 val r0 = ((bottom - top) / 2).coerceIn(0f, size.height * 0.29f)
                 val y0 = (top + bottom) / 2 - (1 - hung.value) * (bottom + r0)
                 val r = lerp(r0, size.height / 2, full.value)
                 val y = lerp(y0, size.height / 2, full.value)
+                stage.seen(Plan(y0, r0, size.height - sunk.toPx() - tall, size.height / 2 - (RING + EDGE).toPx(), lit))
                 if (r0 > 14.dp.toPx()) hang(d, Offset(size.width / 2, y), r, FaceState(epochMillis = t, is24h = day24))
             }
             if (ring > 0f) edge(show.ring, ring, if (still) 0.6f else (t % 1_600) / 1_600f)
@@ -228,7 +244,7 @@ fun OneScreen(show: Show, onAct: (Act) -> Unit) {
         val shown = { ink.value * (1f - 4 * full.value).coerceIn(0f, 1f) }
         Column(
             Modifier.semantics { liveRegion = LiveRegionMode.Polite }.graphicsLayer { alpha = shown() }
-                .padding(bottom = if (bare && words.button == null) high else low)
+                .padding(bottom = if (bare && words.button == null) high else sunk)
                 .onSizeChanged { tall = it.height.toFloat() }
                 .then(if (inside != null) Modifier.width(inside) else Modifier.fillMaxWidth(if (bare) 0.84f else 0.88f))
                 .then(if (bare) Modifier.height(h - high - if (words.button == null) high else low) else Modifier.heightIn(max = h - low - high))
@@ -236,7 +252,7 @@ fun OneScreen(show: Show, onAct: (Act) -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (bare) 4.dp else 1.dp, Alignment.CenterVertically),
         ) {
             Text(signed(words.title), style = if (!bare) Voice.Title else if (words.button == null) Voice.Head else if (h < 210.dp) Voice.Title else Voice.News, color = Room.Ink)
-            if (words.text.isNotEmpty()) Text(words.text, style = Voice.Text, color = if (words.ring == Ring.BROKEN) Room.Warn else if (words.gold) Room.Gold else Room.Soft)
+            if (words.text.isNotEmpty()) Text(words.text, onTextLayout = { t -> (t.lineCount - 1).let { last = t.getLineRight(it) - t.getLineLeft(it) } }, style = Voice.Text, color = if (words.ring == Ring.BROKEN) Room.Warn else if (words.gold) Room.Gold else Room.Soft)
         }
 
         val act = words.act
@@ -304,13 +320,13 @@ private fun DrawScope.hang(drawn: Drawn, at: Offset, r: Float, state: FaceState)
 
 /** The edge of the watch, where the light runs. */
 private fun DrawScope.rim(w: Float): Pair<Offset, Size> {
-    val box = Size(size.width - w - 4.dp.toPx(), size.height - w - 4.dp.toPx())
+    val box = Size(size.width - w - 2 * EDGE.toPx(), size.height - w - 2 * EDGE.toPx())
     return Offset((size.width - box.width) / 2, (size.height - box.height) / 2) to box
 }
 
 /** On its way: a gold comet. Going in: twelve gold marks that light up one after the other. Broken: a piece that stands still. */
 private fun DrawScope.edge(ring: Ring, alpha: Float, turn: Float) {
-    val w = 5.dp.toPx()
+    val w = RING.toPx()
     val (at, box) = rim(w)
     if (ring == Ring.FILLS) {
         for (i in 0 until 12) {
@@ -330,11 +346,18 @@ private fun DrawScope.edge(ring: Ring, alpha: Float, turn: Float) {
 
 /** It is on: the gold ring closes from the top, with a bright head. */
 private fun DrawScope.close(k: Float, alpha: Float) {
-    val w = 5.dp.toPx()
+    val w = RING.toPx()
     val (at, box) = rim(w)
     drawArc(Room.Gold.copy(alpha = alpha), -90f, 360f * k, false, at, box, style = Stroke(w, cap = StrokeCap.Round))
     val head = (1f - k) * 4 // it cools down when the ring is closed
     drawArc(Color(0xFFFFF3D2).copy(alpha = alpha * head.coerceIn(0f, 1f)), -90f + 360f * k - 26f, 26f, false, at, box, style = Stroke(w, cap = StrokeCap.Round))
+}
+
+/** How far from the bottom of a round glass a last line of this [width] can stand, and be [rim] away from the edge: between [least] and [most]. */
+internal fun lowest(glass: Float, width: Float, rim: Float, least: Float, most: Float): Float {
+    val r = glass / 2 - rim
+    if (width / 2 >= r) return most
+    return (glass / 2 - sqrt(r * r - width * width / 4)).coerceIn(minOf(least, most), most)
 }
 
 private fun lerp(a: Float, b: Float, k: Float) = a + (b - a) * k

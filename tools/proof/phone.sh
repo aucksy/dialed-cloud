@@ -55,7 +55,14 @@ must tap 'Do this later'
 must see 'Finish the setup' 20; must see 'The Classics'; sleep 2; shot p03_home
 drag 80 55 25 55 500; sleep 1.5; shot p03_turned; drag 20 55 75 55 500; sleep 1.5  # the tray turns, and turns back
 must tap 'All faces at once'; must see 'All 80 faces'; sleep 2; shot p03_wall; alive "the wall"; fresh
+buzzes() { adb shell dumpsys vibrator_manager 2> /dev/null | grep -c "$P"; }  # how many vibrations of ours the phone remembers
+motor() { adb shell cmd vibrator_manager list 2> /dev/null | tr -d '\r' | grep -qE '^[0-9]+$'; }
+felt=$(buzzes)
 for i in 1 2 3; do drag 70 40 30 30 900; sleep 1; done; smooth 'the wall'; shot p03_wall_pushed
+if motor; then  # the wall alone: three pushes must be felt
+  now=$(buzzes); echo "vibrations on the wall: $((now - felt)) (from $felt to $now)" | tee -a shots/numbers.txt
+  [ "$now" -gt "$felt" ] || { echo '::error::the wall never vibrated'; fail=1; }
+fi
 must tap 'Surprise me'; sleep 1; shot p03_wall_flies; must see 'Look at .*' 10; sleep 1; shot p03_wall_landed
 must tap 'Look at .*'; must see 'Face [0-9]+ of 80, .*'; must tap 'Back'; must see 'All 80 faces'; must tap 'Back'; must see 'Connect your watch'  # the page stands at the group of the face where the wall came to rest
 must top; must first
@@ -96,10 +103,18 @@ must tap 'Back'; must see 'Connect your watch'; sleep 2; shot p15_home; fresh
 for i in 1 2 3; do drag 50 80 50 35 700; sleep 1; done; smooth 'the home page'; shot p15_home_low
 # What the motor of the phone got from us. A phone without a motor has nothing to say here.
 adb shell dumpsys vibrator_manager > shots/vibrations.txt 2>&1
-if adb shell cmd vibrator_manager list 2> /dev/null | tr -d '\r' | grep -qE '^[0-9]+$'; then
+if motor; then
   n=$(grep -c "$P" shots/vibrations.txt); echo "vibrations that the phone remembers from us: $n" | tee -a shots/numbers.txt
   [ "$n" -gt 0 ] || { echo '::error::the phone never vibrated for us'; fail=1; }
 else echo 'this phone has no motor' | tee -a shots/numbers.txt; fi
+# At a new minute the numbers of Paper fold flat. On Android 8 that once asked for a giant picture, and the app stopped (27 Dec 2026).
+if [ -n "${SHORT:-}" ]; then
+  for i in $(seq 24); do see 'Paper, .*' 1 > /dev/null && break; drag 50 78 50 32 600; sleep 1; done
+  drag 50 70 50 52 700; sleep 1  # out from under the bar at the foot of the page
+  must tap 'Paper, .*'; must see 'Paper'; must see 'Face [0-9]+ of 80, .*'; there=$W
+  for i in 1 2 3; do s=$(adb shell date +%S | tr -dc 0-9); sleep $((65 - 10#$s)); done
+  must see "$there"; shot p16_paper; must tap 'Back'; must see 'Connect your watch'
+fi
 must top; must first
 # A locked face opens the shop. There is no Google Play on this emulator, so the shop must say so, and the way back must work.
 must tap 'Abyss, .*'; must see 'Face 2 of 80, .*'; there=$W; shot p16_locked
@@ -119,11 +134,13 @@ must tap 'More'; must see 'Letters and licences.*'; shot p20_more
 must tap 'I have a code.*'; must tap 'Code'; adb shell input text wrong; adb shell input keyevent ENTER; must see 'This is not the code.*' 20; shot p20_code
 if adb shell dumpsys input_method | grep -q 'mInputShown=true'; then adb shell input keyevent BACK; sleep 1; fi  # the keyboard goes first
 must see 'I have a code.*'; must tap 'I have a code.*'
-must tap 'Nothing leaves your phone.*'; must see 'Privacy'; shot p20_privacy
+must tap 'Your privacy.*'; must see 'Privacy'; shot p20_privacy
 adb shell input keyevent BACK; must see 'Letters and licences.*'
 must tap 'Letters and licences.*'; must see 'Licences'; shot p21_licences
 fresh; for i in 1 2 3; do drag 50 80 50 40 700; drag 50 45 50 80 700; done; smooth "(our page of text)"
 adb shell input keyevent BACK; must see 'Letters and licences.*'; shot p22_after_back
+# The counting is off until somebody says yes. Then the heart below must reach our counter (as practice: this is an emulator).
+must see '.*Off\. If you turn it on.*'; must tap 'Count my faces.*'; must see '.*On\. Dialed tells us.*'; shot p22_counts
 adb shell input keyevent BACK; must see "$there"
 adb shell settings put system user_rotation 1; sleep 4; shot p23_sideways
 adb shell settings put system user_rotation 0; sleep 3; must see "$there"; shot p24_upright
@@ -132,11 +149,16 @@ must tap 'Heart for Soleil'; sleep 1; shot p24_heart
 adb shell dumpsys meminfo $P | grep -E 'TOTAL PSS|Native Heap|Graphics:|Java Heap:' | tr -s ' ' | tee -a shots/numbers.txt
 adb shell am force-stop $P; sleep 1
 adb shell am start -W -n $P/com.dialed.app.MainActivity | grep -E 'TotalTime' | tee -a shots/numbers.txt; must see 'The Classics'; must see 'Favourites'; must top; sleep 2; shot p25_again
+told=; for i in $(seq 20); do adb logcat -d -s Dialed | grep -E 'shared: .* 1 hearts' && { told=1; break; }; sleep 2; done
+if [ -z "$told" ]; then
+  adb logcat -d -s Dialed | grep 'shared' | tail -3
+  if [ -n "${SHORT:-}" ]; then echo '::warning::the counter did not get the heart'; else echo '::error::the counter did not get the heart'; fail=1; fi
+fi
 adb logcat -d > shots/phone.log
 # Android's own Settings, as a measure: this is how slow a plain list is on this computer.
 adb shell am start -W -n com.android.settings/.Settings > /dev/null; sleep 6; fresh x com.android.settings
 for i in 1 2 3; do drag 50 80 50 40 700; drag 50 45 50 80 700; done; smooth "(Android Settings)" com.android.settings; shot p30_settings
 grep -E ' I Dialed *: ' shots/phone.log | sed 's/.*Dialed *: //' | tee -a shots/numbers.txt
-if grep -A25 -E 'FATAL EXCEPTION|ANR in com.dialed' shots/phone.log | cut -c1-260 | head -60 | grep .; then echo '::error::the phone app fell over'; fail=1; fi
+if grep -A25 -E "FATAL EXCEPTION|ANR in com.dialed|>>> $P <<<" shots/phone.log | cut -c1-260 | head -60 | grep .; then echo '::error::the phone app fell over'; fail=1; fi
 { echo '```'; cat shots/numbers.txt; echo '```'; } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
 exit $fail

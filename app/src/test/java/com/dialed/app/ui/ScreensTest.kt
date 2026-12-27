@@ -67,8 +67,11 @@ import com.dialed.app.ui.home.HomeScreen
 import com.dialed.app.ui.home.WallScreen
 import com.dialed.app.ui.home.honeycomb
 import com.dialed.app.ui.parts.onlyRealTaps
+import com.dialed.app.ui.setup.BEST
+import com.dialed.app.ui.setup.Choose
 import com.dialed.app.ui.setup.SetupScreen
 import com.dialed.app.ui.setup.WelcomeScreen
+import com.dialed.app.ui.share.AskScreen
 import com.dialed.app.ui.shop.ShopScreen
 import com.dialed.app.ui.stage.LocalWide
 import com.dialed.app.ui.stage.Locks
@@ -194,7 +197,6 @@ class ScreensTest {
 
     /** The way in for a new person ends with a free face; until it has ended, the first page says what is left. */
     @Test fun firstSetup() = shots(listOf("setup-first", "setup-first-horizon", "home-unfinished", "home-unfinished-watch", "more-code", "shop-empty", "home-waiting")) {
-        val free = faces.filter { it.free }
         when (it) {
             0 -> SetupScreen(faces[0], WatchSetup(WatchSetupState.READY, "Pixel Watch 4"), false, null, {}, {}, {}, guide = true, choice = free)
             1 -> SetupScreen(faces[0], WatchSetup(WatchSetupState.READY, "Pixel Watch 4"), false, null, {}, {}, {}, guide = true, choice = free.drop(1))
@@ -212,9 +214,161 @@ class ScreensTest {
         val sent = mutableListOf<String>()
         alone { SetupScreen(faces[0], WatchSetup(WatchSetupState.READY, "Pixel Watch 4"), false, null, {}, {}, {}, onNext = { sent += it.name }, guide = true, choice = faces.filter { it.free }) }
         rule.onNodeWithText("Put Soleil on my watch").assertExists()
-        rule.onNodeWithText("Bloc").performClick()
+        rule.onNodeWithText("All ten are free", substring = true).assertExists()
+        rule.onNodeWithText("Look at all faces first").assertExists()
+        rule.onNodeWithText("1 of 10").assertDoesNotExist() // it is one word for a voice, not a row of letters
+        rule.onNodeWithContentDescription("1 of 10").assertExists()
+        rule.onNodeWithContentDescription("Canyon, ", substring = true).performClick() // the one at the side comes to the middle
+        rule.waitForIdle()
+        rule.onNodeWithText("Put Canyon on my watch").assertExists()
+        repeat(9) { rule.onRoot().performTouchInput { swipe(Offset(right * 0.7f, bottom * 0.45f), Offset(right * 0.3f, bottom * 0.45f), 200) }; rule.waitForIdle() }
         rule.onNodeWithText("Put Bloc on my watch").performClick()
         assertEquals(listOf("Bloc"), sent)
+    }
+
+    private val free = faces.filter { it.free }
+
+    /** The page with the free faces. */
+    @Composable private fun Pick(at: Int, declined: Boolean = false) = Choose(free, "Pixel Watch 4", declined, 4, null, {}, {}, {}, start = at)
+
+    @Test fun choose() = shots(listOf("choose-first", "choose-middle", "choose-last", "choose-declined")) { Pick(listOf(0, 5, 9, 2)[it], it == 3) }
+    @Test @Config(qualifiers = SMALL) fun chooseSmall() = shots(listOf("small-choose", "small-choose-last", "small-choose-declined")) { Pick(listOf(1, 9, 2)[it], it == 2) }
+    @Test @Config(qualifiers = LAND) fun chooseWide() = shots(listOf("land-choose", "land-choose-last", "land-choose-declined")) { Pick(listOf(1, 9, 2)[it], it == 2) }
+    @Test fun chooseLarge() = shots(listOf("text-choose", "text-choose-last", "text-choose-declined"), 1.5f) { Pick(listOf(1, 9, 2)[it], it == 2) }
+    @Test @Config(qualifiers = SMALL) fun chooseSmallLarge() = shots(listOf("small-text-choose", "small-text-wait", "small-text-ask"), 1.5f) { when (it) { 0 -> Pick(5); 1 -> Waits(); else -> Ask() } }
+
+    @Composable private fun Waits(state: WatchSetupState = WatchSetupState.WATCH_APP_MISSING, knock: Knock = Knock.OPENED, name: String = "Pixel Watch 4") =
+        SetupScreen(faces[0], WatchSetup(state, name), false, null, {}, {}, {}, knock, since = SystemClock.elapsedRealtime() - 12_000)
+
+    @Composable private fun Ask(onYes: () -> Unit = {}, onNo: () -> Unit = {}) = AskScreen(the("swirl"), emptyMap(), null, onYes, onNo)
+
+    /** The app as it moves: the clock of the test runs, and pictures are taken on the way. */
+    private fun film(page: @Composable () -> Unit): (Long, String?) -> Unit {
+        lateinit var view: View
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            view = LocalView.current
+            val c = LocalConfiguration.current
+            CompositionLocalProvider(
+                LocalShelf provides shelf, LocalStill provides false, LocalNow provides { noon + rule.mainClock.currentTime }, LocalWide provides (c.screenWidthDp > c.screenHeightDp),
+            ) { RoomTheme { page() } }
+        }
+        rule.mainClock.advanceTimeByFrame()
+        return { ms, name -> rule.mainClock.advanceTimeBy(ms); rule.waitForIdle(); if (name != null) keep(view, name) }
+    }
+
+    /** The show while they wait: the first face, the next one on its way, later ones, and the end of it. */
+    @Test fun theShow() {
+        var state by mutableStateOf(WatchSetupState.WATCH_APP_MISSING)
+        val go = film { Waits(state) }
+        go(1_500, "wait-1-first")
+        go(560, null)
+        for (i in 1..6) go(110, "wait-2-comes-$i")
+        go(1_600, "wait-3-second")
+        go(5_000, "wait-4-third"); go(5_000, "wait-5-fourth")
+        rule.runOnUiThread { state = WatchSetupState.CHECKING; Snapshot.sendApplyNotifications() }
+        go(1_300, "wait-6-cheer")
+    }
+
+    /** From the yes on the watch to the page with the faces: the ring closes, the page comes, the tray turns a little and comes back. */
+    @Test fun theYes() {
+        var state by mutableStateOf(WatchSetupState.OPEN_ON_WATCH)
+        val go = film { SetupScreen(faces[0], WatchSetup(state, "Pixel Watch 4"), false, null, {}, {}, {}, Knock.OPENED, guide = true, choice = free, since = SystemClock.elapsedRealtime() - 9_000) }
+        go(3_600, "yes-1-asks")
+        rule.runOnUiThread { state = WatchSetupState.READY; Snapshot.sendApplyNotifications() }
+        go(1_200, "yes-2-ready"); go(750, "yes-3-changes"); go(500, "yes-4-tray"); go(1_000, "yes-5-turns"); go(1_800, "yes-6-rests")
+        rule.onNodeWithText("Put Soleil on my watch").assertExists()
+    }
+
+    private fun feeling(page: @Composable () -> Unit): Pair<ArrayList<Feel>, (Long, String?) -> Unit> {
+        val felt = ArrayList<Feel>()
+        val hand = Touch({ felt += it }) { rule.mainClock.currentTime }
+        return felt to film { CompositionLocalProvider(LocalTouch provides hand) { page() } }
+    }
+
+    /** The wall: grains in any direction, a tick for each watch, a click when it stands, one bump at the edge, and nothing while it stands. */
+    @Test fun feelOfTheWall() {
+        val (felt, go) = feeling { Wall("soleil") }
+        go(1_500, null)
+        assertEquals("a wall that stands is silent", emptyList<Feel>(), felt)
+        val root = rule.onRoot()
+        fun push(x: Float, y: Float) {
+            root.performTouchInput { down(center) }
+            repeat(24) { root.performTouchInput { moveBy(Offset(x * right / 24, y * bottom / 24)) }; go(32, null) }
+        }
+        push(-0.42f, 0f)
+        assertTrue("under the finger: $felt", felt.count { it == Feel.GRAIN } >= 2 && Feel.TICK in felt)
+        assertTrue("no click while the finger holds it: $felt", Feel.STEP !in felt)
+        root.performTouchInput { up() }; go(3_000, null)
+        assertEquals("a click when it stands: $felt", 1, felt.count { it == Feel.STEP })
+        assertEquals(Feel.STEP, felt.last())
+        felt.clear(); push(0f, 0.2f); root.performTouchInput { up() }; go(3_000, null)
+        assertTrue("up and down as well: $felt", Feel.GRAIN in felt && felt.last() == Feel.STEP)
+        // To the edge: many pushes, then one that goes on and on over it.
+        repeat(9) { push(-0.45f, 0f); root.performTouchInput { up() }; go(1_500, null) }
+        felt.clear(); push(-0.45f, 0f); push2(root, go)
+        assertEquals("one bump at the edge: $felt", 1, felt.count { it == Feel.END })
+        root.performTouchInput { up() }; go(3_000, null)
+        assertEquals("and it comes back to a watch: $felt", Feel.STEP, felt.last())
+    }
+
+    /** The same finger pushes on. */
+    private fun push2(root: androidx.compose.ui.test.SemanticsNodeInteraction, go: (Long, String?) -> Unit) =
+        repeat(12) { root.performTouchInput { moveBy(Offset(-right * 0.02f, 0f)) }; go(32, null) }
+
+    /** The tray of the first face: it turns a little by itself without a sound, and then ticks and clicks under the finger. */
+    @Test fun feelOfTheTray() {
+        val (felt, go) = feeling { Pick(0) }
+        go(4_000, null)
+        assertEquals("by itself it is silent", emptyList<Feel>(), felt)
+        val root = rule.onRoot()
+        root.performTouchInput { down(Offset(right * 0.7f, bottom * 0.45f)) }
+        repeat(12) { root.performTouchInput { moveBy(Offset(-right * 0.05f, 0f)) }; go(32, null) }
+        root.performTouchInput { up() }; go(2_500, null)
+        assertTrue("a watch that passes ticks and comes to rest: $felt", Feel.TICK in felt && felt.last() == Feel.STEP)
+    }
+
+    /** The question about the counting. */
+    @Test fun ask() = shots(listOf("ask")) { Ask() }
+    @Test @Config(qualifiers = SMALL) fun askSmall() = shots(listOf("small-ask", "small-setup-ready")) { if (it == 0) Ask() else Waits(WatchSetupState.READY, Knock.NONE) }
+    @Test @Config(qualifiers = LAND) fun askWide() = shots(listOf("land-ask", "land-open")) { if (it == 0) Ask() else Waits(WatchSetupState.OPEN_ON_WATCH) }
+    @Test fun askLarge() = shots(listOf("text-ask", "text-open"), 1.5f) { if (it == 0) Ask() else Waits(WatchSetupState.OPEN_ON_WATCH) }
+
+    @Test @Config(qualifiers = "w412dp-h1500dp-port-xhdpi") fun moreWhole() = shots(listOf("more-share-off", "more-share-on")) {
+        MoreScreen(pixel, "Soleil", false, null, Rights(), null, {}, {}, {}, {}, {}, share = it == 1)
+    }
+
+    /** Yes is yes, no is no, "back" is no, reading more is neither, and only the first answer counts. */
+    @Test fun touchOnTheQuestion() {
+        shelf.put(the("swirl"))
+        val said = mutableListOf<String>()
+        var turn by mutableIntStateOf(0)
+        var back: androidx.activity.OnBackPressedDispatcher? = null
+        lateinit var view: View
+        alone { view = LocalView.current; back = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher; key(turn) { Ask({ said += "yes" }, { said += "no" }) } }
+        rule.onNodeWithText("Which faces do you love?").assertExists()
+        assertEquals("nothing before a tap", emptyList<String>(), said)
+        rule.onNodeWithText("Yes, share").performClick(); rule.onNodeWithText("No, thanks").performClick(); rule.runOnUiThread { back!!.onBackPressed() }
+        rule.waitForIdle()
+        assertEquals(listOf("yes"), said)
+        rule.runOnIdle { turn = 1; said.clear() }
+        rule.onNodeWithText("No, thanks").performClick(); rule.onNodeWithText("Yes, share").performClick()
+        assertEquals(listOf("no"), said)
+        rule.runOnIdle { turn = 2; said.clear() }
+        rule.onNodeWithText("Read more about your privacy").performScrollTo().performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Yes, share").assertDoesNotExist()
+        keep(view, "ask-privacy")
+        rule.runOnUiThread { back!!.onBackPressed() }; rule.waitForIdle()
+        assertEquals("from the text back to the question", emptyList<String>(), said)
+        rule.onNodeWithText("Yes, share").assertExists()
+        rule.runOnUiThread { back!!.onBackPressed() }; rule.waitForIdle()
+        assertEquals(listOf("no"), said)
+    }
+
+    /** The show knows no two faces of one group after each other, and only faces that are there. */
+    @Test fun theShowIsMixed() {
+        assertTrue(BEST.size in 12..16)
+        BEST.indices.forEach { i -> assertTrue(BEST[i].name, FaceCatalog.groupOf(BEST[i]) != FaceCatalog.groupOf(BEST[(i + 1) % BEST.size])) }
     }
 
     /** The line for testers is easy to see. A wrong code says so and opens nothing; seven taps on the version open nothing. */
@@ -442,7 +596,7 @@ class ScreensTest {
         assertEquals("lucent_gt", wished?.id)
         rule.runOnIdle { page = 1 }
         rule.onNodeWithText("Buy for $2.49").performClick()
-        rule.onNodeWithText("Everything: 80 faces").performClick()
+        rule.onNodeWithText("Everything").performClick()
         rule.onNodeWithText("Buy for $9.99").performClick()
         assertEquals(listOf("group_classics", ALL), bought)
     }

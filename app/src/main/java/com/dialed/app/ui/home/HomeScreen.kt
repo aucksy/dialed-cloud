@@ -69,11 +69,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
@@ -165,6 +168,7 @@ fun HomeScreen(
     val sale = !locks.rights.full && !wrist.status.isUnsupported
     val foot = safe.calculateBottomPadding()
     val lead = if (unfinished) 1 else 0
+    val wide = LocalWide.current
     val scope = rememberCoroutineScope()
     val hand = rememberTouch()
     val still = LocalStill.current
@@ -189,18 +193,19 @@ fun HomeScreen(
         if (LocalWide.current) Row(Modifier.padding(start = left, end = right), verticalAlignment = Alignment.CenterVertically) { rail(Modifier.weight(1f)); top(Modifier.width(280.dp)) }
         else { top(Modifier.padding(start = left, end = right)); rail(Modifier.padding(start = left, end = right)) }
         Box(Modifier.weight(1f)) {
-            LazyColumn(Modifier.fillMaxSize().clicks(), list, contentPadding = PaddingValues(top = 6.dp, bottom = foot + if (sale) 104.dp else 28.dp)) {
+            LazyColumn(Modifier.fillMaxSize().clicks(), list, contentPadding = PaddingValues(top = 6.dp, bottom = foot + if (sale && !wide) 104.dp else 28.dp)) {
                 if (unfinished) item("setup") { Unfinished(wrist, since, onSetup, Modifier.padding(start = start - 8.dp, end = end - 8.dp, top = 8.dp, bottom = 8.dp)) }
                 items(groups, key = { it.id }) { Tray(it, looks, wrist, locks, lean, start, end, spots, if (it.id == LOVED) onHeartFace else onFace, onGroup, hearts, loved) }
                 if (locks.rights.full) item("all") { AllYours(Modifier.padding(start = start - 8.dp, end = end - 8.dp, top = 20.dp)) }
             }
             // What scrolls goes softly under the names of the groups.
             Box(Modifier.fillMaxWidth().height(16.dp).drawBehind { drawRect(Brush.verticalGradient(listOf(Room.Black, Color.Transparent))) })
+            // On a page that lies on its side the bar stands in the corner that is empty, not over the name of the watch.
             val slide = if (still) tween<IntOffset>(0) else tween(520, 300, Motion.Out)
-            androidx.compose.animation.AnimatedVisibility(rememberShown(sale), Modifier.align(Alignment.BottomCenter), slideInVertically(slide) { it }, slideOutVertically(tween(320)) { it }) {
+            androidx.compose.animation.AnimatedVisibility(rememberShown(sale), Modifier.align(if (wide) Alignment.BottomStart else Alignment.BottomCenter), slideInVertically(slide) { it }, slideOutVertically(tween(320)) { it }) {
                 Everything(
                     locks, onEverything,
-                    Modifier.fillMaxWidth().drawBehind { drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.38f to Room.Black.copy(alpha = 0.88f), 0.7f to Room.Black)) }
+                    (if (wide) Modifier.width(360.dp + left + right) else Modifier.fillMaxWidth()).drawBehind { if (!wide) drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.38f to Room.Black.copy(alpha = 0.88f), 0.7f to Room.Black)) }
                         .padding(start = 14.dp + left, end = 14.dp + right, top = 22.dp, bottom = foot + 12.dp),
                 )
             }
@@ -303,16 +308,21 @@ private fun Tray(
     }
 }
 
+/**
+ * The watches of a tray. [big]: how large the middle one is; [part]: the way from one to the next, as a part of that. The ones at
+ * the sides get [dark]. Without [onFace] a tap only turns the tray.
+ */
 @Composable
-private fun Watches(
-    faces: List<Face>, pager: PagerState, looks: Map<String, Map<String, String>>, wrist: Wrist, locks: Locks, lean: Lean?, onFace: (Face) -> Unit, flies: (Face) -> Boolean,
+internal fun Watches(
+    faces: List<Face>, pager: PagerState, looks: Map<String, Map<String, String>>, wrist: Wrist, locks: Locks, lean: Lean?, onFace: ((Face) -> Unit)?,
+    big: Dp? = null, part: Float = 0.78f, dark: Float = 0f, flies: (Face) -> Boolean = { false },
 ) {
     val scope = rememberCoroutineScope()
     val still = LocalStill.current
     val hand = rememberTouch()
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val big = if (LocalWide.current) 200.dp else min(maxWidth * 0.57f, 244.dp)
-        val step = big * 0.78f
+        val big = big ?: if (LocalWide.current) 200.dp else min(maxWidth * 0.57f, 244.dp)
+        val step = big * part
         HorizontalPager(
             pager, Modifier.fillMaxWidth().height(big + 10.dp), PaddingValues(horizontal = (maxWidth - step) / 2), PageSize.Fixed(step),
             flingBehavior = PagerDefaults.flingBehavior(pager, PagerSnapDistance.atMost(5)), key = { faces[it].id }, verticalAlignment = Alignment.CenterVertically,
@@ -323,13 +333,13 @@ private fun Watches(
             val touch = remember { MutableInteractionSource() }
             Box(
                 Modifier.size(step, big).zIndex(if (middle) 1f else 0f)
-                    .clickable(touch, null, role = Role.Button) {
+                    .clickable(touch, null, enabled = onFace != null || !middle, role = Role.Button) {
                         hand.press()
                         // A watch at the side first comes to the middle, and opens from there.
-                        if (page == pager.currentPage) onFace(face)
+                        if (page == pager.currentPage) onFace?.invoke(face)
                         else scope.launch {
                             if (still) pager.scrollToPage(page) else pager.animateScrollToPage(page, animationSpec = tween(240, easing = Motion.Out))
-                            onFace(face)
+                            onFace?.invoke(face)
                         }
                     }
                     .semantics(mergeDescendants = true) { contentDescription = "${face.name}, ${face.kind}$news" },
@@ -341,6 +351,11 @@ private fun Watches(
                         val o = abs(pager.getOffsetDistanceInPages(page))
                         val k = 1f - 0.36f * o.coerceAtMost(1f) - 0.12f * (o - 1f).coerceIn(0f, 1f)
                         scaleX = k; scaleY = k
+                        if (dark > 0f && o > 0.01f) compositingStrategy = CompositingStrategy.Offscreen // the dark lies only on the watch, not round it
+                    }.drawWithContent {
+                        drawContent()
+                        val o = abs(pager.getOffsetDistanceInPages(page))
+                        if (dark > 0f && o > 0.01f) drawRect(Color.Black, alpha = dark * o.coerceAtMost(1f), blendMode = BlendMode.SrcAtop)
                     }.gives(touch).flies(face, middle && flies(face)),
                     if (middle) lean else null, running = middle, everyFrames = 2,
                 )

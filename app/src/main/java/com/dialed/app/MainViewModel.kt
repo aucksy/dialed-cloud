@@ -10,6 +10,7 @@ import com.dialed.app.catalog.FaceCatalog
 import com.dialed.app.catalog.Group
 import com.dialed.app.data.SettingsStore
 import com.dialed.app.data.Start
+import com.dialed.app.data.Teller
 import com.dialed.app.model.WatchConnection
 import com.dialed.app.model.WatchStatus
 import com.dialed.app.shop.Counter
@@ -47,6 +48,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.LocalDate
 
 /** What brought a person to the shop: a [face] they want to wear, a [group], or all the first faces (both null). */
 data class Wish(val group: Group?, val face: Face? = null)
@@ -206,6 +208,25 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val feels: StateFlow<Boolean> = settings.feels.stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     fun setFeels(on: Boolean) { viewModelScope.launch { settings.setFeels(on) } }
+
+    private val teller = Teller(settings)
+
+    /** May we count the faces? Null: not asked yet, or not read yet. */
+    val share: StateFlow<Boolean?> = settings.share.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** The question stands on the screen for this face: the first one that landed. */
+    private val _asking = MutableStateFlow<Face?>(null)
+    val asking: StateFlow<Face?> = _asking.asStateFlow()
+
+    fun setShare(on: Boolean) {
+        _asking.value = null
+        viewModelScope.launch { settings.setShare(on); if (on) { activeFaceId.value?.let { noteWorn(it) }; teller.tellSoon() } }
+    }
+
+    private suspend fun noteWorn(id: String) = settings.noteWorn(id, LocalDate.now().toString())
+
+    /** The app comes or goes: a good moment to tell what is new. */
+    fun tell() = teller.tellSoon()
 
     override fun onCleared() = shop.close()
 
@@ -451,7 +472,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 // installed must update the badges even if this sheet was dismissed or superseded,
                 // and a watch that can't install anything should say so everywhere.
                 if (status is PushStatus.Done) refreshInstalledState()
-                if (status is PushStatus.Done && !status.needsActivation) viewModelScope.launch { settings.addWorn(face.id) }
+                if (status is PushStatus.Done && !status.needsActivation) viewModelScope.launch { settings.addWorn(face.id); noteWorn(face.id) }
                 if (status is PushStatus.Unsupported) watchSupported.value = false
                 if (status is PushStatus.NeedsWatchSetup) watchSetupDone.value = false
                 // Only the sheet write is gated — a stale transfer must never repaint a sheet that
@@ -522,6 +543,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
             _installedPackages.value = state.installedPackages
             _activePackage.value = state.activePackage
+            state.activePackage?.let(::pkgToFaceId)?.let { noteWorn(it) }
         }
     }
 
@@ -573,6 +595,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun dismissPush() {
         pushToken++
+        // The first face is on the wrist: now, and only one time, the question about the counting.
+        if ((_pushStatus.value as? PushStatus.Done)?.needsActivation == false && share.value == null) _asking.value = _pushingFace.value
         _pushingFace.value = null
         _pushStatus.value = PushStatus.Idle
     }

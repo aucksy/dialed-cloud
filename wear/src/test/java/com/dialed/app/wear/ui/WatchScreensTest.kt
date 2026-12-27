@@ -26,6 +26,7 @@ import com.dialed.app.wear.wfp.faceNameOf
 import com.dialed.player.FolderFaceSource
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -44,8 +45,10 @@ class WatchScreensTest {
 
     private val out = File(System.getProperty("screens.out")!!).apply { mkdirs() }
     private fun face(name: String) = File(System.getProperty("faces.root")!!, "Lucent-$name/app/src/main/res")
+    private var plan: Plan? = null
     private val stage = Stage(
         still = true, work = Dispatchers.Unconfined, open = { _, f -> FolderFaceSource(f) },
+        seen = { plan = it },
         now = { Calendar.getInstance().apply { set(2026, Calendar.JUNE, 17, 10, 8, 36); set(Calendar.MILLISECOND, 0) }.timeInMillis },
     )
 
@@ -66,6 +69,10 @@ class WatchScreensTest {
         "landed" to came(WatchFaceActivationStrategy.NO_ACTION_NEEDED),
         "wear-it" to came(WatchFaceActivationStrategy.FOLLOW_PROMPT_ON_WATCH, "Selene"),
         "by-hand" to came(WatchFaceActivationStrategy.LONG_PRESS_TO_SET, "Overprint"),
+        "installing-long" to worn.copy(receive = ReceiveState.Installing("Tourbillon", face("Tourbillon"))),
+        "installing-duck" to worn.copy(receive = ReceiveState.Installing("Duck", face("Duck"))),
+        "landed-long" to came(WatchFaceActivationStrategy.NO_ACTION_NEEDED, "Tourbillon"),
+        "by-hand-long" to came(WatchFaceActivationStrategy.LONG_PRESS_TO_SET, "Tourbillon"),
         "failed" to worn.copy(receive = ReceiveState.Failed("Horizon")),
         "home" to worn,
         "home-alone" to worn.copy(phoneNear = false),
@@ -84,13 +91,25 @@ class WatchScreensTest {
             }
         }
         list.forEachIndexed { i, (name, _) ->
+            plan = null
             rule.runOnIdle { at = i }
             rule.mainClock.advanceTimeBy(800)
             rule.waitForIdle()
             // Not captureToImage: that waits for a real screen to draw, and there is none.
             val b = rule.runOnIdle { Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also { view.draw(Canvas(it)) } }
             File(out, "$prefix-$name.png").outputStream().use { round(b).compress(Bitmap.CompressFormat.PNG, 100, it) }
+            measure("$prefix-$name", view.height.toFloat())
         }
+    }
+
+    /** With a ring: clear air of at least 5% of the glass between it and the face. Always: the face is away from the edge and from the words, and the page stands in the middle. */
+    private fun measure(name: String, glass: Float) {
+        val p = plan ?: return // a page without a face
+        println("PLAN $name glass $glass face ${p.y - p.r} to ${p.y + p.r}, words ${p.words}, ring ${p.ring}")
+        if (p.r <= 28f) return // so small it is not drawn: the words need all of the glass
+        assertTrue("$name: $p", p.y - p.r >= glass * 0.05f)
+        if (p.lit) assertTrue("$name: air to the ring: $p", p.ring - (glass / 2 - p.y) - p.r >= glass * 0.05f)
+        assertTrue("$name: face and words: $p", p.words - (p.y + p.r) >= glass * 0.02f)
     }
 
     private fun round(b: Bitmap): Bitmap = Bitmap.createBitmap(b.width, b.height, Bitmap.Config.ARGB_8888).also {
@@ -99,7 +118,8 @@ class WatchScreensTest {
 
     @Test fun large() = shots("watch")
     @Test @Config(qualifiers = SMALL) fun small() = shots("watch-small")
-    @Test @Config(qualifiers = SMALL) fun smallWithLargeText() = shots("watch-text", 1.24f, states.filter { it.first in setOf("setup", "waiting", "no-forever", "by-hand", "home", "failed", "busy", "installing", "landed") })
+    @Test fun largeWithLargeText() = shots("watch-large-text", 1.24f, states.filter { it.first in setOf("installing-duck", "landed-long", "by-hand-long", "busy", "home") })
+    @Test @Config(qualifiers = SMALL) fun smallWithLargeText() = shots("watch-text", 1.24f, states.filter { it.first in setOf("setup", "waiting", "no-forever", "by-hand", "home", "failed", "busy", "installing", "landed", "installing-long", "landed-long", "by-hand-long", "home-alone", "home-off") })
 
     @Test fun names() {
         assertEquals("Soleil", faceNameOf("com.dialedfaces.app.watchfacepush.lucent.soleil.v000"))
