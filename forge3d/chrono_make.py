@@ -274,14 +274,14 @@ def jewel(sc, x, y, z, r=4., gold='gold'):
     if x or y: put(sc, i, x, y)
 
 
-def stripes(w=17., a=38., lo=.50, hi=1.):
+def stripes(w=14., a=38., lo=.66, hi=1.):
     """the broad stripes that a watchmaker polishes into a bridge: each one runs from dark to light"""
     c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
     def f(x, y): u = (x * c + y * s) / w; k = u - np.floor(u); return lo + (hi - lo) * (.5 - .5 * np.cos(np.pi * k ** .85)) + .05 * np.sin((x * s - y * c) * 5 + 9 * np.sin(np.pi * k))
     return f
 
 
-def pearls(d=9.5, r=7.2, lo=.30, hi=.95):
+def pearls(d=9.5, r=7.2, lo=.42, hi=.92):
     """hundreds of small polished circles, one half over the next"""
     def f(x, y):
         x, y = np.broadcast_arrays(x, y); v = np.full(x.shape, .5, np.float32); j0 = np.floor(y / (d * .86))
@@ -302,13 +302,13 @@ smin = lambda a, b, k=14.: np.minimum(a, b) - np.maximum(k - np.abs(a - b), 0) *
 def openwork(sc):
     """Openwork: no dial. You look at the machine: striped bridges, wheels, a balance with a blue spring, red stones."""
     ink = '#eceff2'; W3 = [(-87, 0, 54), (87, 0, 54), (0, -92, 54)]
-    stuff(sc, 'floor', '#a9a49a', Print(240), pearls(), metal=1., rough=.36); turned(sc, 'floor', [(.01, -17), (200, -17)], 360)
-    stuff(sc, 'bridge', '#d3d6dc', Print(240), stripes(), metal=1., rough=.30, aniso=.5, brush='line'); X, Y = grid((-199, -199, 199, 199), .36); C = lambda x, y, r: np.hypot(X - x, Y - y) - r
+    stuff(sc, 'floor', '#b3aea4', Print(240), pearls(), metal=1., rough=.36); turned(sc, 'floor', [(.01, -17), (200, -17)], 360)
+    stuff(sc, 'bridge', '#969aa3', Print(240), stripes(), metal=1., rough=.33, aniso=.5, brush='line'); X, Y = grid((-199, -199, 199, 199), .36); C = lambda x, y, r: np.hypot(X - x, Y - y) - r
     holes = [C(0, 116, 53)] + [smin(C(s * 122, 92, 33), C(s * 152, 48, 22)) for s in (-1, 1)] + [smin(C(s * 106, -112, 37), C(s * 150, -62, 22)) for s in (-1, 1)] + [C(x, y, r + 1) for x, y, r in W3]; sd = np.hypot(X, Y) - 198
     for h in holes: sd = np.maximum(sd, -h)
     relief(sc, 'pale', sd, X, Y, roof(.72, 1.7, .5), -5, deep=9, top='bridge')
     for x, y, r, n, m, z, arms in ((-122, 94, 27, 40, 'gold', -14, 5), (-150, 52, 20, 28, 'rose', -10.5, 4), (-104, 68, 18, 24, 'gold', -11, 4), (152, 50, 21, 30, 'gold', -12, 4), (-106, -110, 33, 48, 'gold', -14, 5), (-148, -66, 21, 28, 'rose', -10.5, 4), (-76, -136, 17, 22, 'rose', -10.5, 4), (106, -110, 33, 48, 'gold', -14, 5), (148, -66, 21, 28, 'rose', -10.5, 4), (76, -136, 17, 22, 'rose', -10.5, 4)): wheel(sc, x, y, r, n, m, z, arms, rim=4.)
-    i = len(sc.items); x1, y1 = grid((-49, -49, 49, 49), .3); R, T = np.hypot(x1, y1), np.arctan2(x1, y1); rim = np.maximum(R - 46, 39.5 - R); arm = np.maximum(np.abs(x1 * math.cos(.5) - y1 * math.sin(.5)) - 2.6, R - 41); relief(sc, 'gold', np.minimum(np.minimum(rim, arm), R - 7), x1, y1, roof(.8, 1.2, .5), -11, deep=3.5, top='gold_satin')   # the balance
+    i = len(sc.items); x1, y1 = grid((-49, -49, 49, 49), .3); R, T = np.hypot(x1, y1), np.arctan2(x1, y1); rim = np.maximum(R - 46, 39.5 - R); arm = np.maximum(np.abs(x1 * math.cos(.5) - y1 * math.sin(.5)) - 2.6, R - 41); relief(sc, 'gold_satin', np.minimum(np.minimum(rim, arm), R - 7), x1, y1, roof(.7, 1.5, .4), -11, deep=3.5)   # the balance
     for k in range(14):
         if k % 7 not in (0,): a = k * 360 / 14 + 28.6; n = len(sc.items); turned(sc, 'pale', [(.01, 1.6), (2.0, 1.5), (2.6, .8), (2.6, -1)], 90, -9.6); [it.update(org=[float(v) for v in at(a, 42.8)]) for it in sc.items[n:]]
     u = (R - 9) / 3.0 - (T / (2 * np.pi)) % 1; relief(sc, 'blue', np.maximum(np.maximum(np.abs(u - np.round(u)) * 3.0 - .55, 9 - R), R - 31), x1, y1, roof(.7, .5, .3), -8.4, deep=1.2); [it.update(org=[it.get('org', [0, 0])[0], it.get('org', [0, 0])[1] + 116.]) for it in sc.items[i:]]
@@ -316,11 +316,11 @@ def openwork(sc):
     i = len(sc.items); x3, y3 = grid((-27, -27, 27, 27), .25); R, T = np.hypot(x3, y3), np.arctan2(x3, y3); relief(sc, 'steel', (R - 24 + 2.4 * ((T * 18 / (2 * np.pi)) % 1)) * .8, x3, y3, roof(.7, 1., .4), -13, deep=3, top='steel_satin'); relief(sc, 'blue', np.maximum(np.maximum(R - 18.5, 8 - R), 3.4 - np.abs(((T + .3) % (np.pi / 3)) - np.pi / 6) * R), x3, y3, roof(.75, 1.4, .5), -7, deep=6, top='blue'); screw(sc, 0, 0, -9, 4.4, 60, 'steel'); put(sc, i, 122, 93)   # the column wheel: it starts and stops a chronograph
     X, Y = grid((-130, 30, 130, 92), .3); LEV = [([(112, 72), (84, 76), (52, 62), (20, 34)], 7.5), ([(-112, 72), (-84, 76), (-52, 62), (-20, 34)], 7.5)]
     for pts, w in LEV: relief(sc, 'steel', np.minimum(stroke(X, Y, pts, w), np.hypot(X - pts[2][0], Y - pts[2][1]) - 8.5), X, Y, roof(.72, 1.4, .4), -1.6, deep=2, top='steel_satin'); screw(sc, *pts[2], .2, 4.2, 20)
-    for x, y in ((0, 40), (-58, 150), (58, 150), (-172, 6), (172, 6), (-60, -172), (60, -172)): jewel(sc, x, y, -3.2, 4.8)
+    for x, y in ((0, 40), (-58, 150), (58, 150), (-172, 6), (172, 6), (-60, -172), (60, -172)): jewel(sc, x, y, -2.5, 5.2)
     for k, (x, y) in enumerate(((-84, 142), (84, 142), (-176, -28), (176, -28), (-36, -182), (36, -182), (0, 182))): screw(sc, x, y, -3.6, 5., 25 + 47 * k)
     c = Print(240); c.ticks(60, 212, 222, 1.4, ink, skip=5); c.ticks(12, 210, 222, 2.6, ink); stuff(sc, 'chapter', '#17181b', c, rough=.5, metal=.4, grain=(420, .2)); turned(sc, 'chapter', [(200, 1.2), (201, 2.4), (228, 2.4)]); turned(sc, 'steel', [(197.6, -8), (197.8, 1.4), (199, 2.8), (200.4, 2.4)]); stuff(sc, 'rehaut', '#121316', metal=.7, rough=.35); flange(sc, 'rehaut', 2.4)
     h = Print(54); scale(h, 51, ink, 8, 5, marks=['40', '', '80', '', '120', '', '160', '', '200'], size=11, rr=38.5); data(h, 'heart', '72', ink, 19, soft='#ff3b30'); b = Print(54); scale(b, 51, ink, 10, 5, marks=['0', '2', '4', '6', '8', '10'], size=11, rr=39); data(b, 'steps', '6.4K', ink, 18, z=13); e = Print(54); scale(e, 51, ink, 4, 5, marks=['0', '', '50', '', '100'], size=11, rr=38); data(e, 'power', '84', ink, 19)
-    for nm, u, (x, y, r) in (('fh', h, W3[0]), ('fb', b, W3[1]), ('fe', e, W3[2])): stuff(sc, nm, '#141519', u, rough=.42, metal=.5, aniso=.7, brush='round', coat=.4); well(sc, x, y, r, nm, 'steel', 4.6, z=2.4); i = len(sc.items); turned(sc, 'steel', [(r + 5, 3.0), (r + 5.4, 1.5), (r + 5.4, -9)], 720); put(sc, i, x, y)
+    for nm, u, (x, y, r) in (('fh', h, W3[0]), ('fb', b, W3[1]), ('fe', e, W3[2])): stuff(sc, nm, '#141519', u, rough=.42, metal=.5, aniso=.7, brush='round', coat=.4); well(sc, x, y, r, nm, 'steel', 4.6, z=2.4); i = len(sc.items); turned(sc, 'steel', [(r + 5, 2.3), (r + 5.8, 1.2), (r + 5.8, -9)], 720); put(sc, i, x, y)
     for a in range(12): stick(sc, a * 30, 184, 208, 9 if a % 3 == 0 else 7, 'steel', 2.8, 'lume_white', 1.8, 'steel_satin') if a not in (3, 6, 9) else None
     for (x, y, r), v in zip(W3, (.2, .64, .84)): needle(sc, x, y, RANGE(v), r - 14, 11, 2.8, '#ff3b30', 3.6)
     glow_hand(sc, HD, sword(106, 19, 24), 'steel', 12, 'lume_white', 2.6, 26, 96, top='steel_satin'); glow_hand(sc, MD, sword(186, 15, 28, .46, .8), 'steel', 17, 'lume_white', 2.4, 30, 174, top='steel_satin'); seconds(sc, SD, 206, 50, '#ff3b30', 22, 1.7, 7.5); cap(sc, 7.4, 'steel', 23.5)
@@ -344,4 +344,4 @@ DIALS = dict(kinds=kinds, night=night, salmon=salmon, emerald=emerald, regatta=r
 if __name__ == '__main__':
     name, out = sys.argv[1:3]; sc = Scene(); DIALS[name](sc)
     for s in sc.mats.get('stuff', {}).values(): s.pop('fume', None)
-    sc.save(out, back='#050506', stuff=sc.mats.get('stuff', {}), exposure=dict(night=.35, kinds=.35, aviator=.35, rally=.35, openwork=.1, enamel=.42).get(name, .05)); print(name, len(sc.items), 'parts,', sum(v.nbytes for v in sc.a.values()) // 2 ** 20, 'MB', flush=True)
+    sc.save(out, back='#050506', stuff=sc.mats.get('stuff', {}), exposure=dict(night=.35, kinds=.35, aviator=.35, rally=.35, openwork=.2, enamel=.42).get(name, .05)); print(name, len(sc.items), 'parts,', sum(v.nbytes for v in sc.a.values()) // 2 ** 20, 'MB', flush=True)

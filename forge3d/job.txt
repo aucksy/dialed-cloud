@@ -1,10 +1,15 @@
-chrono openwork 960 64
-chrono rally 960 64
-chrono regatta 960 64
-chrono enamel 960 64
-chrono salmon 960 64
-chrono emerald 960 64
-chrono night 960 64
-chrono kinds 960 64
-chrono night 960 64 dark
-chrono aviator 960 64 dark
+chrono openwork 1440 128
+chrono night 1440 128
+chrono salmon 1440 128
+chrono emerald 1440 128
+chrono regatta 1440 128
+chrono aviator 1440 128
+chrono enamel 1440 128
+chrono rally 1440 128
+chrono kinds 1440 128
+chrono night 1440 96 dark
+chrono aviator 1440 96 dark
+chrono openwork 1440 128 macro,0,100
+chrono salmon 1440 128 macro,80,0
+chrono emerald 1440 128 macro,0,-80
+chrono rally 1440 128 macro,75,30

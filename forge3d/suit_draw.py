@@ -124,7 +124,7 @@ cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.ob
 view = (sys.argv[sys.argv.index('--') + 1:] + ['top'])[4]
 if view == 'dark':                                                                 # the lights go out: only the paint glows, a little light stays on the metal
     for o in sc.objects:
-        if o.type == 'LIGHT': o.data.energy *= .035
+        if o.type == 'LIGHT': o.data.energy *= .085
     N['Background'].inputs[1].default_value = .06
     for n, m in made.items():
         if n.startswith('lume_'): p = m.node_tree.nodes['Principled BSDF']; p.inputs['Emission Strength'].default_value = .9; p.inputs['Emission Color'].default_value = hexc(dict(green='#7dff9a', cream='#8dffb0', white='#6fd8ff')[n[5:]])
