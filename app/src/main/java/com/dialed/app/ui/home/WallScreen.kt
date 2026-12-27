@@ -180,7 +180,7 @@ fun WallScreen(
         // On a wide page the words stand at the right side, so the wall goes dark there.
         if (wide) Box(Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.52f).drawBehind { drawRect(Brush.horizontalGradient(0f to Color.Transparent, 0.36f to Room.Black.copy(alpha = 0.9f), 1f to Room.Black)) })
         val worn = faces.count { it.id in wrist.ever }
-        Row(Modifier.fillMaxWidth().drawBehind { drawRect(Brush.verticalGradient(0f to Room.Black, 0.5f to Room.Black.copy(alpha = 0.8f), 1f to Color.Transparent)) }.safeDrawingPadding().padding(start = 8.dp, end = 56.dp, top = 4.dp, bottom = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().drawBehind { drawRect(Brush.verticalGradient(0f to Room.Black, 0.55f to Room.Black.copy(alpha = 0.95f), 0.74f to Room.Black.copy(alpha = 0.86f), 1f to Color.Transparent)) }.safeDrawingPadding().padding(start = 8.dp, end = 56.dp, top = 4.dp, bottom = 40.dp), verticalAlignment = Alignment.CenterVertically) {
             RoundButton(Icons.Back, "Back", onBack)
             Column(Modifier.weight(1f).comes(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("All ${faces.size} faces", Modifier.semantics { heading() }, style = Voice.Title, color = Room.Ink)
