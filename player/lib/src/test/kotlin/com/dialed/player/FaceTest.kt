@@ -293,7 +293,7 @@ class FaceTest {
 
     private companion object {
         // Mean difference per channel, 0..255. Edges of text and lines alone give 0.5 to 1.8 between two font renderers.
-        val HEART = mapOf("Lucent-Aloft" to 88, "Lucent-Columns" to 60, "Lucent-Elixir" to 98, "Lucent-Facet" to 81, "Lucent-Loop" to 70, "Lucent-Pebbles" to 105, "Lucent-Weave" to 96)
+        val HEART = mapOf("Lucent-Aloft" to 88, "Lucent-Columns" to 60, "Lucent-Elixir" to 75, "Lucent-Facet" to 81, "Lucent-Loop" to 70, "Lucent-Pebbles" to 105, "Lucent-Weave" to 96)
         val FIRST = setOf("soleil-5")
         const val LIMIT_AWAKE = 2.1f
         const val LIMIT_AMBIENT = 1f
