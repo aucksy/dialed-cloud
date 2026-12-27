@@ -6,6 +6,6 @@
     <string name="look_1">Rose dawn</string>
     <string name="look_2">North light</string>
     <string name="look_3">Red gift</string>
-    <string name="slot_1">Temperature</string>
+    <string name="slot_1">Date</string>
     <string name="slot_2">Steps</string>
 </resources>

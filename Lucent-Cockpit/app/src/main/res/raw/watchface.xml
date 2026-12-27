@@ -132,7 +132,7 @@
       </PartText>
     </Group>
     <ComplicationSlot slotId="1" x="70" y="194" width="84" height="92" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_1" isCustomizable="TRUE">
-      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/>
+      <DefaultProviderPolicy defaultSystemProvider="WATCH_BATTERY" defaultSystemProviderType="SHORT_TEXT"/>
       <BoundingBox x="0" y="0" width="84" height="92"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="EMPTY">
@@ -155,7 +155,7 @@
               <PartImage x="32" y="16" width="21" height="21" tintColor="[CONFIGURATION.look.3]">
                 <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
               </PartImage>
-              <PartText x="4" y="35" width="76" height="46">
+              <PartText x="11" y="35" width="62" height="46">
                 <Text align="CENTER" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
                   <Font family="archivo_700" size="23" color="#ffF2EFE5"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Upper></Font>
                 </Text>
@@ -163,7 +163,7 @@
             </Group>
           </Compare>
           <Default>
-            <PartText x="6" y="0" width="72" height="92">
+            <PartText x="11" y="0" width="62" height="92">
               <Text align="CENTER" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
                 <Font family="archivo_700" size="23" color="#ffF2EFE5"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Upper></Font>
               </Text>
@@ -173,7 +173,7 @@
       </Complication>
     </ComplicationSlot>
     <ComplicationSlot slotId="2" x="326" y="194" width="84" height="92" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_2" isCustomizable="TRUE">
-      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/>
+      <DefaultProviderPolicy defaultSystemProvider="STEP_COUNT" defaultSystemProviderType="SHORT_TEXT"/>
       <BoundingBox x="0" y="0" width="84" height="92"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="EMPTY">
@@ -196,7 +196,7 @@
               <PartImage x="32" y="16" width="21" height="21" tintColor="[CONFIGURATION.look.3]">
                 <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
               </PartImage>
-              <PartText x="4" y="35" width="76" height="46">
+              <PartText x="11" y="35" width="62" height="46">
                 <Text align="CENTER" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
                   <Font family="archivo_700" size="23" color="#ffF2EFE5"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Upper></Font>
                 </Text>
@@ -204,7 +204,7 @@
             </Group>
           </Compare>
           <Default>
-            <PartText x="6" y="0" width="72" height="92">
+            <PartText x="11" y="0" width="62" height="92">
               <Text align="CENTER" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
                 <Font family="archivo_700" size="23" color="#ffF2EFE5"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Upper></Font>
               </Text>
@@ -214,7 +214,7 @@
       </Complication>
     </ComplicationSlot>
     <ComplicationSlot slotId="3" x="185" y="396" width="110" height="30" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_3" isCustomizable="TRUE">
-      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/>
+      <DefaultProviderPolicy defaultSystemProvider="DAY_AND_DATE" defaultSystemProviderType="SHORT_TEXT"/>
       <BoundingBox x="0" y="0" width="110" height="30"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="EMPTY">

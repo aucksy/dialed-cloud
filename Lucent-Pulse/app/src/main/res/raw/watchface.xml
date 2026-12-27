@@ -153,8 +153,8 @@
       <Image resource="ring_aod"/>
     </PartImage>
     <ComplicationSlot slotId="1" x="0" y="0" width="480" height="480" supportedTypes="RANGED_VALUE SHORT_TEXT EMPTY" displayName="@string/slot_1" isCustomizable="TRUE">
-      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/>
-      <BoundingArc centerX="240" centerY="240" width="480" height="480" thickness="60" startAngle="192" endAngle="316"/>
+      <DefaultProviderPolicy defaultSystemProvider="STEP_COUNT" defaultSystemProviderType="SHORT_TEXT"/>
+      <BoundingArc centerX="240" centerY="240" width="480" height="480" thickness="60" startAngle="186" endAngle="316"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="EMPTY">
         <PartDraw x="0" y="0" width="480" height="480">
@@ -169,7 +169,7 @@
           </Arc>
         </PartDraw>
         <PartText x="0" y="0" width="480" height="480">
-          <TextCircular centerX="240" centerY="240" width="444" height="444" align="CENTER" startAngle="213" endAngle="195" direction="COUNTER_CLOCKWISE">
+          <TextCircular centerX="240" centerY="240" width="444" height="444" align="CENTER" startAngle="220" endAngle="188" direction="COUNTER_CLOCKWISE">
             <Font family="archivo_600" size="17" color="[CONFIGURATION.look.4]"><Template>%.1fK<Parameter expression="[STEP_COUNT] / 1000"/></Template></Font>
           </TextCircular>
         </PartText>
@@ -191,11 +191,25 @@
             <Stroke color="[CONFIGURATION.look.1]" thickness="7" cap="ROUND"/>
           </Arc>
         </PartDraw>
-        <PartText x="0" y="0" width="480" height="480">
-          <TextCircular centerX="240" centerY="240" width="444" height="444" align="CENTER" startAngle="213" endAngle="195" direction="COUNTER_CLOCKWISE">
-            <Font family="archivo_600" size="17" color="[CONFIGURATION.look.4]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
-          </TextCircular>
-        </PartText>
+        <Condition>
+          <Expressions>
+            <Expression name="long">textLength([COMPLICATION.TEXT]) &gt; 6</Expression>
+          </Expressions>
+          <Compare expression="long">
+            <PartText x="0" y="0" width="480" height="480">
+              <TextCircular centerX="240" centerY="240" width="444" height="444" align="CENTER" startAngle="220" endAngle="188" direction="COUNTER_CLOCKWISE">
+                <Font family="archivo_600" size="14" color="[CONFIGURATION.look.4]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
+              </TextCircular>
+            </PartText>
+          </Compare>
+          <Default>
+            <PartText x="0" y="0" width="480" height="480">
+              <TextCircular centerX="240" centerY="240" width="444" height="444" align="CENTER" startAngle="220" endAngle="188" direction="COUNTER_CLOCKWISE">
+                <Font family="archivo_600" size="17" color="[CONFIGURATION.look.4]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
+              </TextCircular>
+            </PartText>
+          </Default>
+        </Condition>
         <Group name="i" x="96" y="407" width="18" height="18" angle="37.5" pivotX="0.5" pivotY="0.5">
           <PartImage x="0" y="0" width="18" height="18" tintColor="[CONFIGURATION.look.4]">
             <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
@@ -208,11 +222,25 @@
             <Stroke color="#ff1b1f28" thickness="7" cap="ROUND"/>
           </Arc>
         </PartDraw>
-        <PartText x="0" y="0" width="480" height="480">
-          <TextCircular centerX="240" centerY="240" width="444" height="444" align="CENTER" startAngle="213" endAngle="195" direction="COUNTER_CLOCKWISE">
-            <Font family="archivo_600" size="17" color="[CONFIGURATION.look.4]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
-          </TextCircular>
-        </PartText>
+        <Condition>
+          <Expressions>
+            <Expression name="long">textLength([COMPLICATION.TEXT]) &gt; 6</Expression>
+          </Expressions>
+          <Compare expression="long">
+            <PartText x="0" y="0" width="480" height="480">
+              <TextCircular centerX="240" centerY="240" width="444" height="444" align="CENTER" startAngle="220" endAngle="188" direction="COUNTER_CLOCKWISE">
+                <Font family="archivo_600" size="14" color="[CONFIGURATION.look.4]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
+              </TextCircular>
+            </PartText>
+          </Compare>
+          <Default>
+            <PartText x="0" y="0" width="480" height="480">
+              <TextCircular centerX="240" centerY="240" width="444" height="444" align="CENTER" startAngle="220" endAngle="188" direction="COUNTER_CLOCKWISE">
+                <Font family="archivo_600" size="17" color="[CONFIGURATION.look.4]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
+              </TextCircular>
+            </PartText>
+          </Default>
+        </Condition>
         <Group name="i" x="96" y="407" width="18" height="18" angle="37.5" pivotX="0.5" pivotY="0.5">
           <PartImage x="0" y="0" width="18" height="18" tintColor="[CONFIGURATION.look.4]">
             <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
@@ -221,8 +249,8 @@
       </Complication>
     </ComplicationSlot>
     <ComplicationSlot slotId="2" x="0" y="0" width="480" height="480" supportedTypes="RANGED_VALUE SHORT_TEXT EMPTY" displayName="@string/slot_2" isCustomizable="TRUE">
-      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/>
-      <BoundingArc centerX="240" centerY="240" width="480" height="480" thickness="60" startAngle="44" endAngle="168"/>
+      <DefaultProviderPolicy defaultSystemProvider="WATCH_BATTERY" defaultSystemProviderType="RANGED_VALUE"/>
+      <BoundingArc centerX="240" centerY="240" width="480" height="480" thickness="60" startAngle="44" endAngle="174"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="EMPTY">
         <PartDraw x="0" y="0" width="480" height="480">
@@ -237,7 +265,7 @@
           </Arc>
         </PartDraw>
         <PartText x="0" y="0" width="480" height="480">
-          <TextCircular centerX="240" centerY="240" width="444" height="444" align="CENTER" startAngle="165" endAngle="147" direction="COUNTER_CLOCKWISE">
+          <TextCircular centerX="240" centerY="240" width="444" height="444" align="CENTER" startAngle="172" endAngle="140" direction="COUNTER_CLOCKWISE">
             <Font family="archivo_600" size="17" color="[CONFIGURATION.look.4]"><Template>%d%%<Parameter expression="[BATTERY_PERCENT]"/></Template></Font>
           </TextCircular>
         </PartText>
@@ -259,11 +287,25 @@
             <Stroke color="[CONFIGURATION.look.2]" thickness="7" cap="ROUND"/>
           </Arc>
         </PartDraw>
-        <PartText x="0" y="0" width="480" height="480">
-          <TextCircular centerX="240" centerY="240" width="444" height="444" align="CENTER" startAngle="165" endAngle="147" direction="COUNTER_CLOCKWISE">
-            <Font family="archivo_600" size="17" color="[CONFIGURATION.look.4]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
-          </TextCircular>
-        </PartText>
+        <Condition>
+          <Expressions>
+            <Expression name="long">textLength([COMPLICATION.TEXT]) &gt; 6</Expression>
+          </Expressions>
+          <Compare expression="long">
+            <PartText x="0" y="0" width="480" height="480">
+              <TextCircular centerX="240" centerY="240" width="444" height="444" align="CENTER" startAngle="172" endAngle="140" direction="COUNTER_CLOCKWISE">
+                <Font family="archivo_600" size="14" color="[CONFIGURATION.look.4]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
+              </TextCircular>
+            </PartText>
+          </Compare>
+          <Default>
+            <PartText x="0" y="0" width="480" height="480">
+              <TextCircular centerX="240" centerY="240" width="444" height="444" align="CENTER" startAngle="172" endAngle="140" direction="COUNTER_CLOCKWISE">
+                <Font family="archivo_600" size="17" color="[CONFIGURATION.look.4]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
+              </TextCircular>
+            </PartText>
+          </Default>
+        </Condition>
         <Group name="i" x="366" y="407" width="18" height="18" angle="-37.5" pivotX="0.5" pivotY="0.5">
           <PartImage x="0" y="0" width="18" height="18" tintColor="[CONFIGURATION.look.4]">
             <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
@@ -276,11 +318,25 @@
             <Stroke color="#ff1b1f28" thickness="7" cap="ROUND"/>
           </Arc>
         </PartDraw>
-        <PartText x="0" y="0" width="480" height="480">
-          <TextCircular centerX="240" centerY="240" width="444" height="444" align="CENTER" startAngle="165" endAngle="147" direction="COUNTER_CLOCKWISE">
-            <Font family="archivo_600" size="17" color="[CONFIGURATION.look.4]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
-          </TextCircular>
-        </PartText>
+        <Condition>
+          <Expressions>
+            <Expression name="long">textLength([COMPLICATION.TEXT]) &gt; 6</Expression>
+          </Expressions>
+          <Compare expression="long">
+            <PartText x="0" y="0" width="480" height="480">
+              <TextCircular centerX="240" centerY="240" width="444" height="444" align="CENTER" startAngle="172" endAngle="140" direction="COUNTER_CLOCKWISE">
+                <Font family="archivo_600" size="14" color="[CONFIGURATION.look.4]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
+              </TextCircular>
+            </PartText>
+          </Compare>
+          <Default>
+            <PartText x="0" y="0" width="480" height="480">
+              <TextCircular centerX="240" centerY="240" width="444" height="444" align="CENTER" startAngle="172" endAngle="140" direction="COUNTER_CLOCKWISE">
+                <Font family="archivo_600" size="17" color="[CONFIGURATION.look.4]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
+              </TextCircular>
+            </PartText>
+          </Default>
+        </Condition>
         <Group name="i" x="366" y="407" width="18" height="18" angle="-37.5" pivotX="0.5" pivotY="0.5">
           <PartImage x="0" y="0" width="18" height="18" tintColor="[CONFIGURATION.look.4]">
             <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>

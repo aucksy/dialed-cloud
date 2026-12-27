@@ -5,7 +5,8 @@
 
 Each tour line:  name | FaceDir | config overrides | options
   overrides:  theme=2 pureBlack=TRUE
-  options:    time=22:14:05  date=2026-06-17  tilt=3:2:9  aod=0  batt=34  wait=8  wake=1  letters=0 (the fonts without their own weights)
+  overrides also: slots=ABC, slot1=STEP_COUNT:SHORT_TEXT (see pack.py)
+  options:    log=1 (what the watch says about the slots)  take=STEPS,HEART,DATA (without these permissions)  time=22:14:05  date=2026-06-17  tilt=3:2:9  aod=0  batt=34  wait=8  wake=1  letters=0 (the fonts without their own weights)
 Every shot writes shots/<name>.png (awake) and shots/<name>~aod.png (ambient).
 wake=1 also films the watch as it wakes: shots/<name>~wake.mp4 (forge/strip.py turns it into a sheet of frames).
 """
@@ -81,6 +82,12 @@ for ln in open(tour, encoding='utf-8'):
         rows.append([p.strip() for p in (ln + '|||').split('|')[:4]])
 rows = rows[shard::shards]
 setup()
+RUNTIME = 'com.google.wear.watchface.runtime'
+if os.path.exists('source.apk'):  # the app with test data for the slots
+    print('test data:', adb('install', '-r', '-g', 'source.apk', t=60).splitlines()[-1:])
+    for p in ('com.google.android.wearable.permission.RECEIVE_COMPLICATION_DATA', 'com.google.android.wearable.permission.RECEIVE_COMPLICATION_DATA_PRIVILEGED'):
+        print('  ', p[-34:], sh(f'pm grant {RUNTIME} {p}')[:160] or 'given')
+print(sh(f"dumpsys package {RUNTIME} | grep -E 'versionName|permission.*granted'"))
 bad = 0
 for i, (name, face, conf, opts) in enumerate(rows):
     o = dict(p.split('=', 1) for p in opts.split())
@@ -95,6 +102,9 @@ for i, (name, face, conf, opts) in enumerate(rows):
     sh(f"dumpsys battery set level {o.get('batt', 78)}")
     adb('emu', 'sensor', 'set', 'acceleration', o.get('tilt', '0:0:9.81'))
     adb('logcat', '-c')
+    for p in o.get('take', '').split(','):  # take=STEPS,HEART: what if the watch does not allow it?
+        for full in {'STEPS': ['android.permission.ACTIVITY_RECOGNITION'], 'HEART': ['android.permission.BODY_SENSORS', 'android.permission.health.READ_HEART_RATE'], 'DATA': ['com.google.android.wearable.permission.RECEIVE_COMPLICATION_DATA']}.get(p, []):
+            print('   taken:', full, sh(f'pm revoke {RUNTIME} {full}')[:160])
     res = sh(f'am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation set-watchface --es watchFaceId {pkg}')
     if 'result=1' not in res:
         print(f'::error::{name}: not accepted: {res}')
@@ -115,6 +125,9 @@ for i, (name, face, conf, opts) in enumerate(rows):
         bad += 1
     for ln in sh("logcat -d | grep -iE 'DWF|wff' | grep -E ' [EW] ' | grep -vE 'Path is empty|FrameTimer|channel'").splitlines()[:12]:
         print('   ', ln[:220])
+    if o.get('log'):
+        for ln in sh("logcat -d | grep -E 'WearComplicationProvider|WearHealthProvider|default provider|NO_PERMISSION|ComplicationSlotFactory'").splitlines()[:40]:
+            print('     ', ln[31:230])
     if o.get('aod', '1') == '1':
         sh('input keyevent KEYCODE_SLEEP')
         time.sleep(3.2)

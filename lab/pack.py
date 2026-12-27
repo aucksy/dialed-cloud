@@ -4,6 +4,8 @@
   pack.py <FaceDir> <out.apk> <package> [key=value ...]
 
 key=value overrides the defaultValue of a user configuration, so any theme can be photographed.
+slots=ABC gives the slots data of the test app in lab/source (slot 1 = source A, slot 2 = B, slot 3 = C, slot 4 = A ...); slots=ABC* asks for RANGED_VALUE.
+slot2=STEP_COUNT:SHORT_TEXT gives slot 2 a source of the system.
 Runs in the cloud lab only.
 """
 import glob, os, re, shutil, subprocess, sys, tempfile
@@ -25,6 +27,22 @@ with tempfile.TemporaryDirectory() as t:
     x = open(wf, encoding='utf-8').read()
     for s in sets:
         k, v = s.split('=', 1)
+        if re.fullmatch(r'slots?\d*', k):
+            n = [0]
+            def give(m):
+                n[0] += 1
+                id = re.search(r'slotId="(\d+)"', m[1])[1]
+                if k != 'slots' and k != 'slot' + id:
+                    return m[0]
+                if k == 'slots':
+                    kind = 'RANGED_VALUE' if '*' in v and 'RANGED_VALUE' in m[1] else 'SHORT_TEXT'
+                    names = v.rstrip('*')
+                    app = f'com.dialed.probe/com.dialed.probe.{names[(n[0] - 1) % len(names)]}'
+                    return f'{m[1]}<DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" primaryProvider="{app}" primaryProviderType="{kind}"/>'
+                who, kind = v.split(':')
+                return f'{m[1]}<DefaultProviderPolicy defaultSystemProvider="{who}" defaultSystemProviderType="{kind}"/>'
+            x = re.sub(r'(<ComplicationSlot\b[^>]*>\s*)<DefaultProviderPolicy\b[^>]*/>', give, x)
+            continue
         tag = r'<(?:Color|List|Boolean)Configuration\b'
         done = 0
         for pat in (rf'({tag}[^>]*?\bid="{re.escape(k)}"[^>]*?\bdefaultValue=")[^"]*(")',

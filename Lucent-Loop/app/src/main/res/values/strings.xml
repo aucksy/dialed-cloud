@@ -9,5 +9,5 @@
     <string name="slot_1">Battery</string>
     <string name="slot_2">Steps</string>
     <string name="slot_3">Heart rate</string>
-    <string name="slot_4">Temperature</string>
+    <string name="slot_4">Date</string>
 </resources>
