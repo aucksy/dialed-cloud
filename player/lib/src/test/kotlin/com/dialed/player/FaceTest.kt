@@ -33,7 +33,10 @@ class FaceTest {
     private val LATE = (0..66).map { it / 2f }
     private val size = 454
 
-    private class Shot(val name: String, val face: String, val choices: Map<String, String>, val time: String, val tilt: List<Float>, val lean: List<Float>? = null, val date: String = "2026-06-17")
+    private class Shot(val name: String, val face: String, val choices: Map<String, String>, val time: String, val tilt: List<Float>, val lean: List<Float>? = null, val date: String = "2026-06-17") {
+        /** The heart of the emulator: another number in each photo. Read from the photo. */
+        val heart = HEART[name]
+    }
 
     private fun faces() = root.listFiles()!!.filter { File(it, "app/src/main/res/raw/watchface.xml").exists() }.map { it.name }.sorted()
     private fun player(face: String) = FacePlayer(FolderFaceSource(File(root, "$face/app/src/main/res")))
@@ -48,17 +51,18 @@ class FaceTest {
         return faces().filter { File(photos, "$it.png").exists() }.map { Shot(it, it, emptyMap(), "10:08:36", listOf(0f, 0f, 9.81f)) } + extra
     }
 
-    /** What the lab's emulator had to show: no account, no location, no heart. */
-    private fun labSlots(p: FacePlayer, steps: Int): Map<String, SlotData> = p.slots.associate { s ->
+    /** What the lab's emulator had to show: no account, no location. Its steps and its heart come without a sign. */
+    private fun labSlots(p: FacePlayer, steps: Int, heart: Int?): Map<String, SlotData> = p.slots.associate { s ->
         s.id to when (s.defaultProvider) {
             "DATE" -> SlotData(text = "17", icon = SlotIcon.CALENDAR)
+            "DAY_OF_WEEK" -> SlotData(text = "Wed", icon = SlotIcon.CALENDAR)
             "DAY_AND_DATE" -> SlotData(text = "Jun 17", icon = SlotIcon.CALENDAR)
             "WATCH_BATTERY" -> SlotData(text = "78", icon = SlotIcon.BATTERY, value = 78f, max = 100f)
             "STEP_COUNT" -> SlotData(text = "$steps", value = steps.toFloat(), max = 10000f, target = 10000f)
             "SUNRISE_SUNSET" -> SlotData(text = "--", icon = SlotIcon.SUN)
             "NEXT_EVENT" -> SlotData(type = "EMPTY")
             "UNREAD_NOTIFICATION_COUNT" -> SlotData(text = "0", icon = SlotIcon.BELL)
-            "HEART_RATE" -> SlotData(type = "EMPTY")
+            "HEART_RATE" -> if (heart == null) SlotData(type = "EMPTY") else SlotData(text = "$heart", value = heart.toFloat(), max = 200f)
             "WORLD_CLOCK" -> SlotData(text = "6:08AM")
             else -> SlotData(type = "EMPTY")
         }
@@ -67,7 +71,7 @@ class FaceTest {
     private fun state(p: FacePlayer, s: Shot, late: Float, steps: Int, ambient: Float): FaceState {
         val (x, y, z) = s.tilt
         return FaceState(Instant.parse("${s.date}T${s.time}Z").toEpochMilli() + (late * 1000).toLong(), TimeZone.getTimeZone("UTC"), s.lean?.get(0) ?: tiltAngleX(x), s.lean?.get(1) ?: tiltAngleY(y),
-            s.choices, ambient, battery = 78, steps = steps, notifications = 0, heartRate = 0, weather = null, slots = labSlots(p, steps), locale = Locale.US)
+            s.choices, ambient, battery = 78, steps = steps, notifications = 0, heartRate = 0, weather = null, slots = labSlots(p, steps, s.heart), locale = Locale.US)
     }
 
     private val shot = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
@@ -137,7 +141,7 @@ class FaceTest {
                 fun err(l: Float, n: Int): Float { render(p, state(p, s, l, n, amb)); return error(want, p, skip) }
                 if (mode == "") {
                     // The emulator's step counter and the delay of the photo are unknown, so find them.
-                    steps = listOf(0, 20, 40, 60).minBy { err(late, it) }
+                    steps = (0..90 step 10).minBy { err(late, it) }
                     late = LATE.minBy { err(it, steps) }
                 }
                 val e = err(late, steps)
@@ -289,7 +293,8 @@ class FaceTest {
 
     private companion object {
         // Mean difference per channel, 0..255. Edges of text and lines alone give 0.5 to 1.8 between two font renderers.
-        val FIRST = setOf("soleil-0", "soleil-5", "soleil-9", "abyss-1")
+        val HEART = mapOf("Lucent-Aloft" to 88, "Lucent-Columns" to 60, "Lucent-Elixir" to 98, "Lucent-Facet" to 81, "Lucent-Loop" to 70, "Lucent-Pebbles" to 105, "Lucent-Weave" to 96)
+        val FIRST = setOf("soleil-5")
         const val LIMIT_AWAKE = 2.1f
         const val LIMIT_AMBIENT = 1f
         val LIMITS = mapOf(

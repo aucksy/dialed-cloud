@@ -110,8 +110,8 @@
             </Group>
           </Compare>
           <Default>
-            <PartText x="16" y="0" width="110" height="48">
-              <Text align="START" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
+            <PartText x="8" y="0" width="118" height="48">
+              <Text align="CENTER" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
                 <Font family="outfit_600" size="25" color="[CONFIGURATION.look.2]"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Upper></Font>
               </Text>
             </PartText>
@@ -157,8 +157,8 @@
             </Group>
           </Compare>
           <Default>
-            <PartText x="16" y="0" width="110" height="48">
-              <Text align="START" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
+            <PartText x="8" y="0" width="118" height="48">
+              <Text align="CENTER" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
                 <Font family="outfit_600" size="25" color="[CONFIGURATION.look.2]"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Upper></Font>
               </Text>
             </PartText>
@@ -198,8 +198,8 @@
             </Group>
           </Compare>
           <Default>
-            <PartText x="0" y="0" width="150" height="36">
-              <Text align="START" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
+            <PartText x="0" y="0" width="112" height="36">
+              <Text align="CENTER" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
                 <Font family="outfit_600" size="24" color="[CONFIGURATION.look.2]"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Upper></Font>
               </Text>
             </PartText>

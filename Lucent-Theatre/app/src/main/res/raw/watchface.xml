@@ -242,8 +242,8 @@
             </Group>
           </Compare>
           <Default>
-            <PartText x="0" y="0" width="110" height="32">
-              <Text align="START" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
+            <PartText x="0" y="0" width="76" height="32">
+              <Text align="CENTER" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
                 <Font family="archivo_600" size="19" color="[CONFIGURATION.look.2]"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Upper></Font>
               </Text>
             </PartText>
