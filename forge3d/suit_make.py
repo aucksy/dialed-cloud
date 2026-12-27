@@ -59,11 +59,11 @@ def grid(box, step):
     x0, y0, x1, y1 = box; return np.meshgrid(np.arange(x0, x1 + step, step), np.arange(y1, y0 - step, -step))
 
 
-def relief(sc, mat, sd, X, Y, prof, z=0., deep=6., top=None, bend=None):
+def relief(sc, mat, sd, X, Y, prof, z=0., deep=6., top=None, bend=None, H=None):
     """a cut or polished thing: prof(d) = its height d inside the edge. top = the material of flat parts."""
     step = abs(X[0, 1] - X[0, 0]); ins = sd <= 0; gy, gx = np.gradient(sd, step); g = np.maximum(np.hypot(gx, gy), 1e-6); k = np.clip(sd, 0, 1.6 * step) / g
     x, y = np.where(ins, X, X - gx / g * k), np.where(ins, Y, Y + gy / g * k)      # rows of Y go down
-    h = np.where(ins, prof(np.maximum(-sd, 0)), prof(np.zeros(1))[0] - deep); zz = z + h + (bend(x, y) if bend else 0)
+    h = np.where(ins, prof(np.maximum(-sd, 0)), prof(np.zeros(1))[0] - deep) + (0 if H is None else H); zz = z + h + (bend(x, y) if bend else 0)
     grow = nd.binary_dilation(ins, np.ones((3, 3))); q = grow[:-1, :-1] & grow[1:, :-1] & grow[:-1, 1:] & grow[1:, 1:] & (ins[:-1, :-1] | ins[1:, :-1] | ins[:-1, 1:] | ins[1:, 1:])
     idx = np.arange(sd.size).reshape(sd.shape); F = np.stack([idx[1:, :-1][q], idx[1:, 1:][q], idx[:-1, 1:][q], idx[:-1, :-1][q]], 1)
     use = np.unique(F); new = np.full(sd.size, -1); new[use] = np.arange(len(use)); V = np.stack([x.ravel()[use], y.ravel()[use], zz.ravel()[use]], 1).astype(np.float32); F = new[F].astype(np.int32)
@@ -80,7 +80,7 @@ def turned(sc, mat, prof, seg=1440, z=0.):
     sc.add('mesh', [mat], V=V, F=np.stack([i * m + k, i * m + k + 1, j * m + k + 1, j * m + k], 1).astype(np.int32))
 
 
-roof = lambda slope, cap=99, edge=0.: lambda d: edge + np.minimum(d * slope, cap)
+roof = lambda slope, cap=99, edge=0., hw=None: lambda d: edge + np.minimum(d * slope * (1 - (.20 * d / hw if hw else 0)), cap)
 def soft(r, cap): return lambda d: cap * np.sqrt(np.clip(1 - (1 - np.clip(d / r, 0, 1)) ** 2, 0, 1))    # a round edge
 
 
@@ -99,7 +99,7 @@ def field(rng, size, scale, octave=2):
     return lambda x, y: nd.map_coordinates(g, [(np.asarray(y) + size / 2) * k + 1, (np.asarray(x) + size / 2) * k + 1], order=1, mode='nearest')
 
 
-def weave(sc, draft, warp, weft, yarns, p=3.2, q=None, R=240, seed=1, fibres=8, twist=2.6, fat=1.06, loose=.18, melange=.16, slub=.10, wander=.10, tilt=0., mats=('wool', 'wool'), dome=5., tone=None, back='#050506', fuzz=0, fuzz_len=(6, 20), comb=None, lift=1.0, fuzz_light=1.25, fuzz_r=.10, ds=1.0, fleck=None, z=0., hole=None, shift=0., plain_at=None):
+def weave(sc, draft, warp, weft, yarns, p=3.2, q=None, R=240, seed=1, fibres=8, twist=2.6, fat=1.06, loose=.18, melange=.16, slub=.10, wander=.10, tilt=0., mats=('wool', 'wool'), dome=5., tone=None, back='#050506', fuzz=0, fuzz_len=(6, 20), comb=None, lift=1.0, fuzz_light=1.25, fuzz_r=.10, bare=None, ds=1.0, fleck=None, z=0., hole=None, shift=0., plain_at=None):
     """draft(i, j) True = the long thread i is on top. warp(i), weft(j) = number of the yarn colour. mats = material of each yarn group (per yarn number, or one)."""
     q = q or p; rng = np.random.default_rng(seed); C = np.stack([lin(c) for c in yarns]); n_i, n_j = int(R / p) + 2, int(R / q) + 2; I, J = np.arange(-n_i, n_i), np.arange(-n_j, n_j)
     T = draft(I[None, :], J[:, None]); T = np.broadcast_to(T, (len(J), len(I))); wave = field(rng, 2 * R + 40, 95), field(rng, 2 * R + 40, 95); rw, rf = p / 2 * fat, q / 2 * fat; A = (rw + rf) / 2 * .62; ca, sa = math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
@@ -126,7 +126,8 @@ def weave(sc, draft, warp, weft, yarns, p=3.2, q=None, R=240, seed=1, fibres=8, 
             col = np.broadcast_to(col, (*off.shape, 3)); zz = zz - dome * (rr / R) ** 2 + z; fr = np.broadcast_to((rad * .30 * fatn), off.shape)
             m_of = np.array(mats)[yarn] if len(mats) == len(yarns) else np.full(N, mats[0])
             for mt in np.unique(m_of):
-                w = (m_of == mt)[:, None] & keep; e = store.setdefault(str(mt), []); cnt = w.sum(1); e.append((cnt[cnt > 1], *(v[w & (cnt > 1)[:, None]] for v in (x, y, zz, fr, col))))
+                w = (m_of == mt)[:, None] & keep; l_, r_ = np.zeros_like(w), np.zeros_like(w); l_[:, 1:], r_[:, :-1] = w[:, :-1], w[:, 1:]; w = w & (l_ | r_); l_[:, 1:] = w[:, :-1]; run = np.cumsum((w & ~l_).ravel())[w.ravel()]; e = store.setdefault(str(mt), [])
+                if len(run): e.append((np.bincount(run)[1:], *(v[w] for v in (x, y, zz, fr, col))))
     top = A + rw * .8
     if fuzz:                                                                       # loose wool on the cloth
         r = R * np.sqrt(rng.random(fuzz)); a = rng.uniform(0, 6.2832, fuzz); x0, y0 = r * np.cos(a), r * np.sin(a); ux, uy = x0 * ca + y0 * sa, -x0 * sa + y0 * ca; i, j = np.floor((ux - shift) / p).astype(int), np.floor(uy / q).astype(int); on = draft(i, j)
@@ -135,6 +136,7 @@ def weave(sc, draft, warp, weft, yarns, p=3.2, q=None, R=240, seed=1, fibres=8, 
         for k in range(1, K): x.append(x[-1] + np.cos(d) * Ln / K); y.append(y[-1] + np.sin(d) * Ln / K); d = d + bend + rng.normal(0, .06, fuzz)
         x, y = np.stack(x, 1), np.stack(y, 1); up = rng.uniform(.2, 1, fuzz)[:, None] * lift; rr = np.hypot(x, y); zz = top - rad * .55 + up * 3.0 * np.sin(np.pi * np.clip(t * .9 + .05, 0, 1))[None] - dome * (rr / R) ** 2 + z; keep = (rr < R).all(1)
         if hole is not None: keep &= ~hole(x, y).any(1)
+        if bare is not None: keep &= ~bare(x, y).any(1)
         col = np.repeat(col[:, None, :], K, 1)
         if tone is not None: col = col * tone(x, y)[..., None]
         fr = np.broadcast_to(fuzz_r * (1 - .7 * t)[None], x.shape); e = store.setdefault('fuzz', []); w = np.broadcast_to(keep[:, None], x.shape); e.append((np.full(keep.sum(), K), *(v[w] for v in (x, y, zz, fr, col))))
@@ -160,7 +162,7 @@ def groups(*g):
 
 # ---------------------------------------------------------------- the jeweller
 def baton(sc, a, r0, r1, w, mat='gold', z=2., slope=.55, dx=0., step=.25, taper=1., top=None, cap=99):
-    X, Y = grid((-w - 2, r0 - 2, w + 2, r1 + 2), step); sd = poly(X, Y, [(-w / 2 * taper, r0), (w / 2 * taper, r0), (w / 2, r1), (-w / 2, r1)]); k = len(sc.items); relief(sc, mat, sd, X, Y, roof(slope, cap, 1.6), z, top=top); spin(sc, k, a, dx)
+    X, Y = grid((-w - 2, r0 - 2, w + 2, r1 + 2), step); sd = poly(X, Y, [(-w / 2 * taper, r0), (w / 2 * taper, r0), (w / 2, r1), (-w / 2, r1)]); k = len(sc.items); relief(sc, mat, sd, X, Y, roof(slope, cap, 1.6, w / 2), z, top=top, H=-.0016 * (Y - (r0 + r1) / 2) ** 2); spin(sc, k, a, dx)
 
 
 def spin(sc, k, a, dx=0., up=0.):
@@ -174,7 +176,7 @@ def dauphine(L, w, tail, b=.0): return [(0, L), (w / 2, b), (w * .20, -tail), (-
 
 
 def hand(sc, a, pts, mat, z, slope=.42, step=.25, edge=1.2):
-    x, y = np.array(pts).T; X, Y = grid((x.min() - 2, y.min() - 2, x.max() + 2, y.max() + 2), step); k = len(sc.items); relief(sc, mat, poly(X, Y, pts), X, Y, roof(slope, 99, edge), z, deep=2.2); spin(sc, k, a)
+    x, y = np.array(pts).T; X, Y = grid((x.min() - 2, y.min() - 2, x.max() + 2, y.max() + 2), step); k = len(sc.items); L = y.max(); relief(sc, mat, poly(X, Y, pts), X, Y, roof(slope, 99, edge, x.max()), z, deep=2.2, H=-.028 * L * (Y / L - .42) ** 2); spin(sc, k, a)
 
 
 def seconds(sc, a, L, tail, mat, z, w=1.5, ball=None):
@@ -192,20 +194,22 @@ def bevel_ring(sc, r0, r1, mat, z, h=5., b=2.2):
 
 
 # ================================================================ the dials
-def hound(sc, c=('#e9e0cf', '#cfc3ad'), P=286, metal='gold'):
+def hound(sc, c=('#fbf7ee', '#efe7d8'), P=286, metal='gold', lacquer='black'):
     """One giant tooth of black lacquer, with a gold edge, laid into ivory wool."""
-    top = weave(sc, twill, groups(4, 4), groups(4, 4), list(c), p=3.1, seed=5, fuzz=9000, fuzz_len=(5, 16), melange=.10, dome=3)
-    X, Y = grid((-242, -242, 242, 242), .33); u = P / 8; x, y = X / u + 2 , Y / u + 2; kx, ky = np.floor(x % 8), np.floor(y % 8); dx, dy = kx < 4, ky < 4
-    m = (dx & dy) | ((dx ^ dy) & (((x + y) % 4) < 2)); sd = from_mask(nd.gaussian_filter(m.astype(np.float32), 1.2), .33); rim = np.hypot(X, Y) - 238.5
-    relief(sc, 'black', np.maximum(sd + 1.1, rim), X, Y, soft(3.0, 2.2), top - .6, deep=5)
-    relief(sc, metal, np.maximum(np.abs(sd) - 1.15, rim), X, Y, soft(1.2, 1.5), top + .1, deep=5)
-    for a in range(12): baton(sc, a * 30, 203 if a % 3 == 0 else 211, 228, 5.4 if a % 3 == 0 else 4.2, metal, top + 1.5)
-    hand(sc, HD, dauphine(112, 17, 26), metal, top + 9); hand(sc, MD, dauphine(178, 14, 30), metal, top + 14); seconds(sc, SD, 188, 46, metal, top + 19, ball=6.5); cap(sc, 6.5, metal, top + 20)
+    X, Y = grid((-242, -242, 242, 242), .33); u = P / 8; x, y = X / u + 2, Y / u + 2; dx, dy = np.floor(x % 8) < 4, np.floor(y % 8) < 4
+    m = (dx & dy) | ((dx ^ dy) & (((x + y) % 4) < 2)); sd = from_mask(nd.gaussian_filter(m.astype(np.float32), 1.2), .33); rim = np.hypot(X, Y) - 236
+    under = lambda a, b: nd.map_coordinates(sd, [(242 - b) / .33, (a + 242) / .33], order=0, mode='nearest') < 1.5
+    top = weave(sc, twill, groups(4, 4), groups(4, 4), list(c), p=2.65, seed=5, fuzz=12000, fuzz_len=(5, 15), melange=.07, slub=.07, dome=0, bare=under, back='#8d8576', fat=1.12)
+    sag = -5.5 * (X ** 2 + Y ** 2) / 238 ** 2
+    relief(sc, lacquer, np.maximum(sd + 1.2, rim), X, Y, soft(3.2, 2.2), top + 1.2, deep=9, H=sag); relief(sc, metal, np.maximum(np.abs(sd) - 1.3, rim), X, Y, soft(1.3, 1.6), top + 1.5, deep=7, H=sag)
+    turned(sc, metal, [(232.5, top - 9), (232.5, top + 1.5), (234.5, top + 3.6), (237.5, top + 3.6), (239.8, top)])
+    for a in range(12): baton(sc, a * 30, 194 if a % 3 == 0 else 204, 226, 6.6 if a % 3 == 0 else 5.2, metal, top + 2.2, .62)
+    hand(sc, HD, dauphine(112, 19, 26), metal, top + 10); hand(sc, MD, dauphine(174, 15.5, 30), metal, top + 15); seconds(sc, SD, 184, 46, metal, top + 20, ball=6.5); cap(sc, 6.8, metal, top + 21)
 
 
-def houndb(sc, c=('#ece4d4', '#0d0d0f'), metal='gold'):
+def houndb(sc, c=('#f3ecde', '#0e0e11'), metal='gold'):
     """A ring of fine houndstooth round a well of black lacquer; the figures are gold."""
-    top = weave(sc, twill, groups(4, 4), groups(4, 4), list(c), p=3.3, seed=5, fuzz=9000, fuzz_len=(5, 16), melange=.10, dome=3, hole=lambda x, y: np.hypot(x, y) < 138, tone=fume(190, 242, .35))
+    top = weave(sc, twill, groups(4, 4), groups(4, 4), list(c), p=3.3, seed=5, fuzz=9000, fuzz_len=(5, 16), melange=.10, dome=3, hole=lambda x, y: np.hypot(x, y) < 138, tone=fume(190, 242, .5))
     turned(sc, 'black', [(.01, -9.0), (60, -9.2), (120, -10), (142, -10.6)]); turned(sc, metal, [(136, -11), (140, -7), (146, 3), (150, 5), (152.5, 5), (155, 2.5), (155, -4)])
     for s, y in (('10', 58), ('08', -58)):
         X, Y = grid((-130, y - 70, 130, y + 70), .25); relief(sc, metal, text(X, Y, s, 'bodonimoda_600', 132, 0, y, 2, .5), X, Y, roof(.85, 2.6, 1.5), -6, top=metal + '_satin')
@@ -234,19 +238,21 @@ def gold_bars(sc, metal, digit, x0, y0, h, pitch, n, z, thick, tip=5.5, step=.25
     for k, parts in enumerate(bars(digit, n)):
         for lo, hi in parts:
             lo, hi = y0 + lo * h / 2, y0 + hi * h / 2; X, Y = grid((-thick / 2 - 1, lo - 1, thick / 2 + 1, hi + 1), step); e = np.clip(np.minimum(Y - lo, hi - Y) / tip, 0, 1); w = thick * (1 - (1 - e) ** 2.2)
-            i = len(sc.items); relief(sc, metal, np.abs(X) - w / 2 + (w < .2), X, Y, roof(slope, 99, .4), z, deep=2.5); spin(sc, i, 0, x0 + k * pitch)
+            i = len(sc.items); relief(sc, metal, np.abs(X) - w / 2 + (w < .2), X, Y, roof(slope, 99, .6, thick / 2), z, deep=6, H=-.00045 * (Y - y0) ** 2); spin(sc, i, 0, x0 + k * pitch)
 
 
-def chalk(sc, c=('#18213c', '#9aa3b8'), metal='gold', pitch=11, n=7, h=172, stack=False):
+def chalk(sc, c=('#22305e', '#c9cfdd'), metal='gold', pitch=11, n=7, h=172, stack=False):
     """Soft stripes of wool; where the time is, each stripe grows into a cut bar of gold."""
     m = 3; p = pitch / m; s = (lambda x, y: (np.abs(x) < 86) & (np.abs(y + 142) < 18)) if not stack else None
-    top = weave(sc, twill, lambda i: np.where(i % m == 0, 1, 0), lambda j: 0 * j, list(c), p=p, q=3.4, seed=7, fuzz=70000, fuzz_len=(6, 22), comb=(-80, .6), melange=.20, dome=3, fuzz_light=1.05, shift=-.5 * p, plain_at=s, tone=fume(120, 245, .30))
+    near = lambda x, y: (np.abs(y) < h / 2 + 4) & (np.abs(x) < (2 * n + 3) * pitch) if not stack else (np.abs(y) < h + 12) & (np.abs(x) < (n + 1.5) * pitch)
+    gold_at = lambda x, y: near(x, y) & (np.abs(x - np.round(x / pitch) * pitch) < pitch * .46)
+    top = weave(sc, lambda i, j: np.where(i % m == 0, (j + i // m * 2) % 5 != 0, (i + j) % 4 < 2), lambda i: np.where(i % m == 0, 1, 0), lambda j: 0 * j, list(c), p=p, q=3.3, seed=7, fuzz=46000, fuzz_len=(6, 20), comb=(-85, .5), melange=.22, dome=3, fuzz_light=1.0, fuzz_r=.085, lift=.7, shift=-.5 * p, plain_at=s, tone=fume(120, 245, .46), bare=gold_at)
     if stack: spots = [('1', -(n + .5) * pitch, h / 2 + 8), ('0', pitch, h / 2 + 8), ('0', -(n) * pitch, -h / 2 - 8), ('8', pitch, -h / 2 - 8)]
     else: spots = [('1', -(2 * n + 2) * pitch, 0), ('0', -(n + 1) * pitch, 0), ('0', 2 * pitch, 0), ('8', (n + 3) * pitch, 0)]
-    for s, x, y in spots: gold_bars(sc, metal, s, round(x / pitch) * pitch, y, h, pitch, n, top - .8, pitch * .74)
+    for s, x, y in spots: gold_bars(sc, metal, s, round(x / pitch) * pitch, y, h, pitch, n, top + .8, pitch * .76)
     if not stack:
         X, Y = grid((-90, -160, 90, -124), .2); relief(sc, metal, text(X, Y, 'SAT 27 DEC', 'outfit_600', 23, 0, -142, 3.0), X, Y, roof(.8, 1.0, .8), top - .6)
-        ball(sc, 'pearl', 5.6, 0, 200 - 400 * S / 60, top + 3.5)
+        ball(sc, 'pearl', 6.2, 0, 0, top + 5)
 
 
 def ball(sc, mat, r, x, y, z, n=48):
@@ -254,7 +260,138 @@ def ball(sc, mat, r, x, y, z, n=48):
     i, j = np.meshgrid(np.arange(n), np.arange(n // 2), indexing='ij'); i, j = i.ravel(), j.ravel(); sc.add('mesh', [mat], V=V, F=np.stack([i * k + j, i * k + j + 1, (i + 1) * k + j + 1, (i + 1) * k + j], 1).astype(np.int32))
 
 
-DIALS = dict(hound=hound, houndb=houndb, chalk=chalk, chalkb=lambda sc: chalk(sc, pitch=12, n=9, h=184, stack=True))
+def polar(sc, mat, r0, r1, h, z=0., nr=60, na=2880):
+    """a ring that is cut by an engine: h(angle, 0..1) = height"""
+    a = np.arange(na) * 2 * np.pi / na; r = np.linspace(r0, r1, nr); A, R = np.meshgrid(a, r, indexing='ij'); V = np.stack([R * np.sin(A), R * np.cos(A), z + h(A, (R - r0) / (r1 - r0))], -1).reshape(-1, 3).astype(np.float32); i, k = np.meshgrid(np.arange(na), np.arange(nr - 1), indexing='ij'); i, k = i.ravel(), k.ravel(); j = (i + 1) % na
+    sc.add('mesh', [mat], V=V, F=np.stack([i * nr + k, j * nr + k, j * nr + k + 1, i * nr + k + 1], 1).astype(np.int32))
+
+
+def words(sc, s, font, size, x, y, z, mat='gold', track=1., fat=.15, h=1.0):
+    w = size * .45 * len(s) + track * len(s) + 20; X, Y = grid((x - w, y - size * .75, x + w, y + size * .75), .2); relief(sc, mat, text(X, Y, s, font, size, x, y, track, fat), X, Y, roof(.8, h, .5), z, deep=3)
+
+
+def window(sc, s, x, y, w, h, z, frame, plate, ink, size=20, font='outfit_600', r=4., b=3.2, track=1.2):
+    """a small window with a polished frame and words on a deep plate"""
+    X, Y = grid((x - w / 2 - 6, y - h / 2 - 6, x + w / 2 + 6, y + h / 2 + 6), .22); sd = rbox(X, Y, w, h, x, y, r)
+    relief(sc, plate, sd + 1, X, Y, lambda d: 0 * d, z - 1.0, deep=2); relief(sc, frame, np.maximum(sd - b, -sd), X, Y, lambda d: 2.0 + np.minimum(d * .9, 1.6), z, deep=6); words(sc, s, font, size, x, y, z - .9, ink, track, .1, .5)
+
+
+def stitches(sc, r, n, length, color, z, thick=1.0, mat='silk'):
+    """small hand stitches in a ring"""
+    K = 14; t = np.linspace(-1, 1, K); P, C, Rr, N = [], [], [], []; rng = np.random.default_rng(3); c = lin(color)
+    for a in range(n):
+        a0 = 2 * math.pi * (a + .5) / n + rng.normal(0, .002)
+        for f in range(7):
+            q = f * 2.4; o = (0, 0) if f == 0 else (thick * .55 * math.cos(q), thick * .55 * math.sin(q)); ph = t * length / 2 / r; tw = t * 3 + q; rr = r + (thick * .55 * np.cos(tw) if f else 0); h = z + thick * 1.5 * np.sqrt(np.clip(1 - t ** 4, 0, 1)) - .8 + (thick * .55 * np.sin(tw) if f else 0)
+            P.append(np.stack([rr * np.sin(a0 + ph), rr * np.cos(a0 + ph), h], 1)); C.append(np.tile([*(c * rng.uniform(.8, 1.15)), 1], (K, 1))); Rr.append(np.full(K, thick * .36)); N.append(K)
+    sc.add('curves', [mat], n=np.array(N, np.int32), P=np.concatenate(P).astype(np.float32), r=np.concatenate(Rr).astype(np.float32), c=np.concatenate(C).astype(np.float32))
+
+
+def track(sc, r0, r1, mat, z, big=0., n=60, w=.9, skip=lambda k: False):
+    for k in range(n):
+        if skip(k): continue
+        X, Y = grid((-3, r0 - big - 1, 3, r1 + 1), .25); i = len(sc.items); relief(sc, mat, rbox(X, Y, w * (1.6 if big and k % 5 == 0 else 1), r1 - r0 + (big if k % 5 == 0 else 0), 0, (r0 + r1 - (big if k % 5 == 0 else 0)) / 2), X, Y, roof(.8, .5, .3), z, deep=1.5); spin(sc, i, k * 360 / n)
+
+
+def birdseye(sc, c=('#1c2856', '#0c1330', '#f2f4fa'), metal='rose', plate='navy', ink='rose', enamel='enamel_navy'):
+    """His watch: midnight cloth with small glints of silk, a ring of deep blue enamel, rose gold."""
+    r = np.random.default_rng(3); N = 240; D = np.zeros((N, N), bool); pick = r.random((N, N))
+    for i in range(0, N, 2):
+        for j in range((i // 2 * 3) % 8, N - 3, 8):
+            if pick[j, i] > .05: D[j:j + 4, i] = True
+    f = lambda i, j: D[(j + 120) % N, (i + 120) % N]
+    top = weave(sc, lambda i, j: np.where(i % 2 == 0, f(i, j), (i // 2 + j) % 2 == 0), lambda i: np.where(i % 2 == 0, 2, 0), lambda j: 0 * j + 1, list(c), p=2.9, q=2.7, R=186, seed=4, fuzz=3500, fuzz_len=(5, 14), melange=.16, dome=4, mats=('wool', 'wool', 'silk'), tone=fume(90, 190, .55), fat=1.1)
+    polar(sc, enamel, 186, 234, lambda a, u: 1.3 * np.sin(a * 60 + 2.4 * np.sin(u * math.pi * 3)) * np.sin(np.pi * u) ** .5 * .55 + 2.2, top - 3)
+    bevel_ring(sc, 183, 189, metal, top - 1, 4.2, 2.4); turned(sc, metal, [(232, top - 4), (232, top + 1.5), (234, top + 4), (237, top + 4), (239.5, top + .5)])
+    for a in range(12):
+        big = a % 3 == 0; X, Y = grid((-9, 176, 9, 228), .25); k = len(sc.items); relief(sc, metal, poly(X, Y, [(0, 180), (5.4 if big else 4.2, 212), (0, 226 if big else 221), (-5.4 if big else -4.2, 212)]), X, Y, roof(.62, 99, .8), top + 2.6, deep=5); spin(sc, k, a * 30)
+    window(sc, 'SAT 27', 0, -98, 88, 29, top, metal, plate, ink, 19)
+    hand(sc, HD, dauphine(108, 17, 26), metal, top + 9); hand(sc, MD, dauphine(166, 13.5, 30), metal, top + 14); seconds(sc, SD, 176, 46, metal, top + 19, 1.4, 6); cap(sc, 6.5, metal, top + 20)
+
+
+def herringbone(sc, c=('#9aa0aa', '#14161a'), metal='steel', plate='wine', ink='pale', thread='#d9dce2'):
+    """The overcoat: soft grey wool, steel cut like a diamond, one drop of wine red."""
+    top = weave(sc, herring(15), lambda i: 0 * i, lambda j: 0 * j + 1, list(c), p=3.55, q=3.3, seed=8, fuzz=52000, fuzz_len=(6, 20), comb=(-90, .9), melange=.30, slub=.16, dome=5, tone=fume(110, 245, .34), fuzz_light=.95, fuzz_r=.085)
+    turned(sc, metal, [(232.5, top - 6), (232.5, top + 1.5), (234.5, top + 3.6), (237.5, top + 3.6), (239.8, top)]); stitches(sc, 225, 120, 5.0, thread, top, .75)
+    for a in range(12):
+        for dx in ((-5.2, 5.2) if a == 0 else (0,)): baton(sc, a * 30, 168 if a % 3 == 0 else 182, 212, 7.2 if a % 3 == 0 and a else 6.0, metal, top + 1, .62, dx)
+    window(sc, 'SAT 27', 0, -98, 90, 30, top, metal, plate, ink, 19.5)
+    hand(sc, HD, dauphine(108, 19, 26), metal, top + 9); hand(sc, MD, dauphine(166, 15, 30), metal, top + 14); seconds(sc, SD, 176, 46, metal, top + 19, 1.4, 6); cap(sc, 6.8, metal, top + 20)
+
+
+def glen(sc, c=('#dedbd3', '#2b2e35', '#3f79d6'), metal='steel', hands='blue', rim='navy', ink='steel', cord='#2f63c4'):
+    """The check of kings: fine grey wool, hands of blue steel, a button of mother-of-pearl that turns with the seconds."""
+    seq = np.array(sum([[e[1]] * e[0] for e in [(4, 0), (4, 1)] * 4 + [(2, 0), (2, 1)] * 8], [])); n = len(seq); seq[15:17] = 2; k = lambda i: seq[(i + 16) % n]
+    well = lambda x, y: np.hypot(x, y + 94) < 45
+    top = weave(sc, twill, k, k, list(c), p=2.95, R=194, seed=6, fuzz=9000, fuzz_len=(5, 15), melange=.14, dome=4, tone=fume(110, 200, .62), hole=well)
+    turned(sc, rim, [(188, top - 3), (192, top - 1.2), (212, top - .6), (236, top - 1.6)]); bevel_ring(sc, 189, 194.5, metal, top - 1, 4.0, 2.3); turned(sc, metal, [(232.5, top - 6), (232.5, top + 1.5), (234.5, top + 3.6), (237.5, top + 3.6), (239.8, top)])
+    for a in range(12):
+        for dx in ((-4.6, 4.6) if a == 0 else (0,)): baton(sc, a * 30, 199, 227, 5.6 if a % 3 == 0 and a else 4.6, metal, top + .6, .62, dx)
+    i = len(sc.items); turned(sc, rim, [(.01, -9), (40, -9), (44, -8)]); turned(sc, metal, [(41, -9), (42, 1), (44, 4.2), (47.5, 4.2), (49.5, 1.5), (49.5, -5)])
+    X, Y = grid((-38, -38, 38, 38), .22); R = np.hypot(X, Y); holes = np.minimum.reduce([disc(X, Y, 3.3, a, b) for a in (-6.4, 6.4) for b in (-6.4, 6.4)]); sd = np.maximum(R - 35, -holes)
+    relief(sc, 'mop', sd, X, Y, soft(3, 3.2), -5, H=2.2 * np.exp(-((R - 27) / 5) ** 2) - 2.4 * np.exp(-(R / 17) ** 4)); 
+    for q in (45, -45):                                                            # the thread that holds it
+        t = np.linspace(-1, 1, 24); P = []; ca, sa = math.cos(math.radians(q)), math.sin(math.radians(q))
+        for f in range(12):
+            o, h = 1.5 * math.cos(f * 2.4) * math.sqrt(f / 11), 1.5 * math.sin(f * 2.4) * math.sqrt(f / 11); u = t * 9.4; P.append(np.stack([u * ca - o * sa, u * sa + o * ca, -1.2 + h * .7 + (2.4 if q > 0 else 1.2) - 6.5 * np.abs(t) ** 6], 1))
+        P = np.concatenate(P); sc.add('curves', ['silk'], n=np.full(12, 24, np.int32), P=P.astype(np.float32), r=np.full(len(P), .55, np.float32), c=np.tile([*lin(cord), 1], (len(P), 1)).astype(np.float32))
+    spin(sc, i + 2, SD); 
+    for it in sc.items[i:]: sc.a[it['key'] + ('V' if it['kind'] == 'mesh' else 'P')][:, 1] -= 94
+    window(sc, 'SAT 27', 0, 98, 88, 29, top, metal, rim, ink, 19)
+    hand(sc, HD, dauphine(112, 19, 26), hands, top + 9); hand(sc, MD, dauphine(176, 15, 30), hands, top + 14); cap(sc, 6.8, metal, top + 16)
+
+
+def windowpane(sc, c=('#12382e', '#0c2a22'), metal='gold'):
+    """The country suit: deep green wool in a window frame of gold wire, one figure in each window."""
+    q = 60
+    top = weave(sc, plain, lambda i: 0 * i, lambda j: 0 * j + 1, list(c), p=3.2, seed=9, fuzz=16000, fuzz_len=(5, 16), melange=.24, dome=4, tone=fume(120, 245, .42))
+    X, Y = grid((-240, -240, 240, 240), .33); lines = np.minimum.reduce([np.abs(X - v) for v in (-120, 0, 120)] + [np.abs(Y - v) for v in (-120, 0, 120)]); relief(sc, metal, np.maximum(lines - 1.25, np.hypot(X, Y) - 236), X, Y, soft(1.25, 1.5), top - .5, deep=4)
+    for a in (-120, 0, 120):
+        for b in (-120, 0, 120):
+            X, Y = grid((a - 9, b - 9, a + 9, b + 9), .22); relief(sc, metal, (np.abs(X - a) + np.abs(Y - b)) / 1.4142 - 4.6, X, Y, roof(.7, 99, 1.4), top - .5, deep=4)
+    for s, x, y in (('1', -q - 2, q), ('0', q, q), ('0', -q, -q), ('8', q, -q)):
+        X, Y = grid((x - 60, y - 60, x + 60, y + 60), .22); relief(sc, metal, text(X, Y, s, 'outfit_600', 124, x, y), X, Y, roof(.75, 2.6, 1.6), top, top=metal + '_satin')
+    for s, x, y, z in (('SAT', -q, 168, 28), ('27', q, 168, 28), ('6,482', -q + 3, -160, 25), ('84%', q - 3, -160, 25), ('72', -172, q, 27), ('24°', 174, q, 27), ('30%', -172, -q, 25), ('6:14', 172, -q, 25)): words(sc, s, 'outfit_600', z, x, y, top - .4, metal)
+
+
+def tweed(sc, c=('#8a6a45', '#a5845a', '#45321f', '#57432d'), metal='gold', hide='leather_cognac', ink='gold'):
+    """The country house: rich wool with drops of colour, woven leather buttons, old gold."""
+    top = weave(sc, twill, lambda i: (i * 7 + i // 3) % 2, lambda j: 2 + (j * 5 + j // 4) % 2, list(c), p=4.0, seed=11, slub=.30, melange=.34, fuzz=60000, fuzz_len=(6, 24), dome=5, tone=fume(110, 245, .36), fleck=(.045, ['#c8622a', '#2f7a72', '#d9b45a', '#e8dcc4', '#7d2a34'], 20), fuzz_r=.09)
+    turned(sc, metal, [(232.5, top - 6), (232.5, top + 1.5), (234.5, top + 3.6), (237.5, top + 3.6), (239.8, top)])
+    for a in range(12):
+        if a % 3: baton(sc, a * 30, 184, 216, 6, metal, top + 1, .62)
+        else:
+            x0, y0 = at(a * 30, 196); X, Y = grid((-25, -25, 25, 25), .25); R = np.hypot(X, Y); u, v = X / 14, Y / 14; iu, iv = np.round(u), np.round(v); on = (iu + iv) % 2 == 0; fu, fv = (u - iu) * 2, (v - iv) * 2; A = np.where(on, fu, fv); B = np.where(on, fv, fu); strip = 2.6 * np.sqrt(np.clip(1 - (A * .97) ** 2, 0, 1)) * (1 - .30 * B ** 2) + .25 * np.cos(A * 9)
+            i = len(sc.items); relief(sc, hide, R - 21.5, X, Y, soft(21.5, 9), top - 1, deep=8, H=nd.gaussian_filter(strip, 1.2)); spin(sc, i, 45)
+            for it in sc.items[i:]: sc.a[it['key'] + 'V'][:, 0] += x0; sc.a[it['key'] + 'V'][:, 1] += y0
+    X, Y = grid((-66, -128, 66, -70), .22); relief(sc, hide, rbox(X, Y, 104, 38, 0, -98, 19), X, Y, soft(4, 2.6), top - .4); words(sc, 'SAT 27', 'outfit_600', 20, 0, -98, top + 1.7, ink, 1.4, .1, .4)
+    leaf = lambda L, w, t: [(0, L), (w * .22, L * .86), (w * .5, L * .52), (w * .42, L * .26), (w * .16, L * .08), (w * .16, -t), (-w * .16, -t), (-w * .16, L * .08), (-w * .42, L * .26), (-w * .5, L * .52), (-w * .22, L * .86)]
+    hand(sc, HD, leaf(112, 22, 24), metal, top + 9); hand(sc, MD, leaf(172, 18, 28), metal, top + 14); seconds(sc, SD, 176, 46, metal, top + 19, 1.4, 6); cap(sc, 6.8, metal, top + 20)
+
+
+def blacktie(sc, c=('#1f2026', '#0c0d10'), metal='gold', satin='satin_black', ink='gold'):
+    """The dinner suit: a shawl collar of silk satin, fine pleats, studs of onyx in gold."""
+    top = weave(sc, lambda i, j: (i + 2 * j) % 4 < 2, lambda i: 0 * i, lambda j: 0 * j + 1, list(c), p=2.9, seed=21, fuzz=9000, fuzz_len=(5, 14), melange=.22, dome=3, tone=fume(150, 245, .5), hole=lambda x, y: (np.abs(x) < 60 * np.clip((y + 150) / 390, 0, 1)) & (y > -140))
+    X, Y = grid((-240, -240, 240, 240), .4); ax = np.abs(X); s = np.clip((240 - Y) / 402, 0, 1.3); xi = 90 * (1 - np.clip(s, 0, 1) ** 1.35) - np.clip(s - 1, 0, 1) * 200; xo = xi + 66 * np.clip(np.sin(np.pi * np.clip(.16 + .84 * s, 0, 1)), 0, 1) ** .62; rim = np.hypot(X, Y) - 238
+    u = (ax - 15) / 11.5; f = u - np.floor(u); pl = np.where(ax > 15, 1.7 * f ** .7, 2.4) ; relief(sc, 'cotton', np.maximum((ax - xi - 14) * .94, rim), X, Y, lambda d: 0 * d, -5.5, H=nd.gaussian_filter(pl, .8) + .10 * np.sin(X * 4.2) * np.sin(Y * 4.2))
+    q = np.clip((ax - xi) / np.maximum(xo - xi, 1), 0, 1); d1 = np.clip((ax - xi) / 20, 0, 1); roll = 10 * np.sqrt(np.clip(1 - (1 - d1) ** 2, 0, 1)) + 2.4 * np.sin(q * np.pi) + .8 * np.sin(Y / 47 + q * 2.0) * q; relief(sc, satin, np.maximum(np.maximum(xi - ax, ax - xo) * .94, rim), X, Y, soft(2.0, 1.5), top - 1.5, deep=9, H=nd.gaussian_filter(roll, 1.5))
+    for y in (88, 44, -44, -88):
+        i = len(sc.items); turned(sc, metal, [(5.0, 1), (5.6, 3.4), (6.6, 4.0), (7.8, 3.2), (8.2, 0), (8.2, -3)], 180, -3); turned(sc, 'onyx', [(.01, 5.6), (1.5, 5.4), (3, 4.9), (4.4, 3.9), (5.4, 2.6)], 180, -3)
+        for it in sc.items[i:]: sc.a[it['key'] + 'V'][:, 1] += y
+    X, Y = grid((-84, 124, 84, 212), .3); a = np.abs(X); y = Y - 168; half = 10.5 + 26 * (lambda t: t * t * (3 - 2 * t))(np.clip((a - 4) / 62, 0, 1)) - 2 * np.clip((a - 60) / 14, 0, 1) + 1.2 * np.sin(a / 11); sd = np.maximum(np.maximum(np.abs(y) - half, a - 73 - 2 * np.cos(y / 16)), 3 - a) * .92
+    fold = 6.5 * np.exp(-((y - 4 * np.sin(X / 20)) / (3 + a * .12)) ** 2) * np.exp(-a / 40) - 5 * np.exp(-((y - 11 - .10 * a) / (2.6 + a * .07)) ** 2) * np.exp(-a / 36) - 5 * np.exp(-((y + 11 + .10 * a) / (2.6 + a * .07)) ** 2) * np.exp(-a / 36); relief(sc, satin, sd, X, Y, soft(15, 9), top + 1, deep=10, H=nd.gaussian_filter(fold, 1.5))
+    X, Y = grid((-14, 150, 14, 186), .25); relief(sc, satin, rbox(X, Y, 21, 27, 0, 168, 7) + .7 * np.sin((Y - 168) / 5), X, Y, soft(9, 7), top + 8, deep=10, H=nd.gaussian_filter(1.3 * np.sin(X / 2.8 + (Y - 168) / 13), 1))
+    X, Y = grid((-22, -212, 22, -168), .25); relief(sc, satin, disc(X, Y, 16.5, 0, -190), X, Y, soft(14, 7), top - .5, deep=6)
+    turned(sc, metal, [(232.5, top - 6), (232.5, top + 1.5), (234.5, top + 3.6), (237.5, top + 3.6), (239.8, top)])
+    for a in range(12):
+        if a in (0, 6, 1, 11): continue
+        baton(sc, a * 30, 188 if a % 3 == 0 else 198, 222, 5.4, metal, top + 1, .62)
+    X, Y = grid((108, -28, 176, 8), .25); lx, ly = turn(X - 142, Y + 8, 5); relief(sc, 'cotton', rbox(lx, ly, 50, 9, 0, 0, .8), X, Y, soft(2, 1.4), top - .6, deep=3)
+    words(sc, 'SAT 27', 'outfit_600', 20.5, -142, -26, top - .4, ink, 1.4)
+    hand(sc, HD, dauphine(108, 17, 26), metal, top + 14); hand(sc, MD, dauphine(168, 13.5, 30), metal, top + 19); seconds(sc, SD, 176, 46, metal, top + 24, 1.4, 6); cap(sc, 6.6, metal, top + 25)
+
+
+DIALS = dict(birdseye=birdseye, herringbone=herringbone, glen=glen, windowpane=windowpane, tweed=tweed, blacktie=blacktie, hound=hound, houndb=houndb, chalk=chalk, chalkb=lambda sc: chalk(sc, pitch=12, n=9, h=184, stack=True))
 
 if __name__ == '__main__':
     name, out = sys.argv[1:3]; sc = Scene(); DIALS[name](sc); sc.save(out, back=sc.mats.get('back', '#050506')); print(name, len(sc.items), 'parts,', sum(v.nbytes for v in sc.a.values()) // 2 ** 20, 'MB', flush=True)
