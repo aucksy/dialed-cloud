@@ -71,6 +71,7 @@ fun MoreScreen(
     test: TestMode = TestMode(), onCode: suspend (String) -> Boolean = { false }, onTest: (TestMode) -> Unit = {}, onAgain: () -> Unit = {},
     opened: Boolean = false, onEnter: suspend (String) -> Boolean = { false }, onEnd: () -> Unit = {},
     feels: Boolean = true, onFeels: (Boolean) -> Unit = {},
+    share: Boolean = false, onShare: (Boolean) -> Unit = {},
 ) {
     var taps by rememberSaveable { mutableIntStateOf(0) }
     var typing by rememberSaveable { mutableStateOf(false) }
@@ -109,7 +110,10 @@ fun MoreScreen(
                 if (typing) Code("Code", onEnter)
             }
             Flip("Small vibrations", if (feels) "On. You feel each watch that passes, like the crown of a real one." else "Off. The app does not vibrate.", feels, onFeels)
-            Line("Nothing leaves your phone", "No account, no ads, no counting. Google Play takes the payment, so Dialed never sees your card. Tap to read more.", { reading = PRIVACY })
+            // The words say what is sent before the finger can say yes (Google's rule for a consent).
+            Flip("Count my faces", if (share) "On. Dialed tells us the names of the faces you wear and of the faces with your heart, so that we make more like them. Nothing about you or your phone."
+                else "Off. If you turn it on, Dialed tells us the names of the faces you wear and of the faces with your heart, so that we make more like them. Nothing about you or your phone.", share, onShare)
+            Line("Your privacy", "No account and no ads. Google Play takes the payment, so Dialed never sees your card. Tap to read more.", { reading = PRIVACY })
             Line("Letters and licences", "The typefaces that Dialed uses, and thanks to the people who drew them.", { reading = LICENCES })
             Line("Dialed", "Version ${BuildConfig.VERSION_NAME}", { taps++ })
             if (test.on) {
@@ -150,6 +154,10 @@ private fun Flip(title: String, text: String, on: Boolean, onChange: (Boolean) -
     }
     HorizontalDivider(Modifier.padding(horizontal = 24.dp), color = Room.Line)
 }
+
+/** The privacy text, for the page that asks about the counting. */
+@Composable
+fun Privacy() = Pages("privacy.txt")
 
 /** A field for a code. Without the right one it does nothing. */
 @Composable

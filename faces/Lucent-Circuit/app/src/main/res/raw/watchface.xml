@@ -65,8 +65,8 @@
         </Text>
       </PartText>
     </Group>
-    <ComplicationSlot slotId="1" x="142" y="324" width="104" height="36" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_1" isCustomizable="TRUE">
-      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/>
+    <ComplicationSlot slotId="1" x="138" y="324" width="104" height="36" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_1" isCustomizable="TRUE">
+      <DefaultProviderPolicy defaultSystemProvider="HEART_RATE" defaultSystemProviderType="SHORT_TEXT"/>
       <BoundingBox x="0" y="0" width="104" height="36"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="EMPTY">
@@ -74,7 +74,7 @@
           <PartImage x="5" y="8" width="17" height="16" tintColor="[CONFIGURATION.look.4]">
             <Image resource="ic_heart"/>
           </PartImage>
-          <PartText x="30" y="0" width="74" height="36">
+          <PartText x="30" y="0" width="66" height="36">
             <Text align="START" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
               <Font family="jost_600" size="23" color="[CONFIGURATION.look.2]"><Template>%s<Parameter expression="[HEART_RATE] &gt; 30 ? [HEART_RATE] : &quot;--&quot;"/></Template></Font>
             </Text>
@@ -82,20 +82,34 @@
         </Group>
       </Complication>
       <Complication type="SHORT_TEXT">
-        <Group name="row" x="0" y="0" width="104" height="36">
-          <PartImage x="4" y="8" width="20" height="20" tintColor="[CONFIGURATION.look.4]">
-            <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
-          </PartImage>
-          <PartText x="30" y="0" width="74" height="36">
-            <Text align="START" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
-              <Font family="jost_600" size="23" color="[CONFIGURATION.look.2]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
-            </Text>
-          </PartText>
-        </Group>
+        <Condition>
+          <Expressions>
+            <Expression name="sign">[COMPLICATION.MONOCHROMATIC_IMAGE] != null</Expression>
+          </Expressions>
+          <Compare expression="sign">
+            <Group name="row" x="0" y="0" width="104" height="36">
+              <PartImage x="4" y="8" width="20" height="20" tintColor="[CONFIGURATION.look.4]">
+                <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+              </PartImage>
+              <PartText x="30" y="0" width="66" height="36">
+                <Text align="START" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
+                  <Font family="jost_600" size="23" color="[CONFIGURATION.look.2]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
+                </Text>
+              </PartText>
+            </Group>
+          </Compare>
+          <Default>
+            <PartText x="2" y="0" width="100" height="36">
+              <Text align="CENTER" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
+                <Font family="jost_600" size="23" color="[CONFIGURATION.look.2]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
+              </Text>
+            </PartText>
+          </Default>
+        </Condition>
       </Complication>
     </ComplicationSlot>
-    <ComplicationSlot slotId="2" x="256" y="324" width="104" height="36" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_2" isCustomizable="TRUE">
-      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/>
+    <ComplicationSlot slotId="2" x="246" y="324" width="104" height="36" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_2" isCustomizable="TRUE">
+      <DefaultProviderPolicy defaultSystemProvider="WATCH_BATTERY" defaultSystemProviderType="SHORT_TEXT"/>
       <BoundingBox x="0" y="0" width="104" height="36"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="EMPTY">
@@ -103,7 +117,7 @@
           <PartImage x="5" y="8" width="13" height="19" tintColor="[CONFIGURATION.look.4]">
             <Image resource="ic_batt"/>
           </PartImage>
-          <PartText x="30" y="0" width="74" height="36">
+          <PartText x="30" y="0" width="66" height="36">
             <Text align="START" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
               <Font family="jost_600" size="23" color="[CONFIGURATION.look.2]"><Template>%d%%<Parameter expression="[BATTERY_PERCENT]"/></Template></Font>
             </Text>
@@ -111,16 +125,30 @@
         </Group>
       </Complication>
       <Complication type="SHORT_TEXT">
-        <Group name="row" x="0" y="0" width="104" height="36">
-          <PartImage x="4" y="8" width="20" height="20" tintColor="[CONFIGURATION.look.4]">
-            <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
-          </PartImage>
-          <PartText x="30" y="0" width="74" height="36">
-            <Text align="START" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
-              <Font family="jost_600" size="23" color="[CONFIGURATION.look.2]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
-            </Text>
-          </PartText>
-        </Group>
+        <Condition>
+          <Expressions>
+            <Expression name="sign">[COMPLICATION.MONOCHROMATIC_IMAGE] != null</Expression>
+          </Expressions>
+          <Compare expression="sign">
+            <Group name="row" x="0" y="0" width="104" height="36">
+              <PartImage x="4" y="8" width="20" height="20" tintColor="[CONFIGURATION.look.4]">
+                <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+              </PartImage>
+              <PartText x="30" y="0" width="66" height="36">
+                <Text align="START" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
+                  <Font family="jost_600" size="23" color="[CONFIGURATION.look.2]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
+                </Text>
+              </PartText>
+            </Group>
+          </Compare>
+          <Default>
+            <PartText x="2" y="0" width="100" height="36">
+              <Text align="CENTER" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
+                <Font family="jost_600" size="23" color="[CONFIGURATION.look.2]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
+              </Text>
+            </PartText>
+          </Default>
+        </Condition>
       </Complication>
     </ComplicationSlot>
     <Group name="night" x="0" y="0" width="480" height="480" alpha="0">

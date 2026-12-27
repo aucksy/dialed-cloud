@@ -33,6 +33,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -79,6 +80,7 @@ import com.dialed.app.ui.parts.Icons
 import com.dialed.app.ui.parts.LiveWatch
 import com.dialed.app.ui.parts.Motion
 import com.dialed.app.ui.parts.RoundButton
+import com.dialed.app.ui.parts.Touch
 import com.dialed.app.ui.parts.comes
 import com.dialed.app.ui.parts.flies
 import com.dialed.app.ui.parts.lightOf
@@ -92,7 +94,6 @@ import com.dialed.app.ui.theme.Room
 import com.dialed.app.ui.theme.Voice
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlin.math.exp
 import kotlin.math.sqrt
@@ -100,6 +101,9 @@ import kotlin.random.Random
 
 /** How much larger the watch in the middle is than its own place. */
 private const val POP = 0.30f
+
+/** Farther from the last watch than this the wall is at its end: it goes heavily, and there is one bump. */
+private const val END = 0.8f
 
 /** Where the middle of the wall lies on the page, from the top. */
 private const val EYE = 0.40f
@@ -118,9 +122,8 @@ fun WallScreen(
     val scope = rememberCoroutineScope()
     val hand = rememberTouch()
     val wall = remember(faces) { Wall(honeycomb(faces.size), faces.indexOf(start).coerceAtLeast(0), still) }
-    LaunchedEffect(wall) { snapshotFlow { wall.middle }.drop(1).collect { hand.tick() } }
+    SideEffect { wall.hand = hand }
     LaunchedEffect(wall) { snapshotFlow { wall.rest }.collect { onRest(faces[it]) } }
-    LaunchedEffect(wall) { snapshotFlow { wall.moving }.drop(1).collect { if (!it) hand.step() } } // it came to rest
 
     val face = faces[wall.rest]
     val light by lightOf(face, looks[face.id].orEmpty())
@@ -141,6 +144,7 @@ fun WallScreen(
         val wide = LocalWide.current
         val bead = if (wide) min(maxHeight * 0.40f, 170.dp) else min(maxWidth * 0.37f, maxHeight * 0.21f)
         val cell = with(LocalDensity.current) { (bead * 1.03f).toPx() }
+        wall.notch = 40.dp / (bead * 1.03f)
         val eye = with(LocalDensity.current) { Offset(maxWidth.toPx() * (if (wide) 0.36f else 0.5f), maxHeight.toPx() * (if (wide) 0.5f else EYE)) }
         val lens = remember(cell, constraints) { Lens(constraints.maxWidth * 0.68f / cell, constraints.maxHeight * 0.50f / cell) }
 
@@ -154,7 +158,7 @@ fun WallScreen(
                 ) { change, by -> change.consume(); speed.addPointerInputChange(change); wall.push(Offset(-by.x / cell, -by.y / cell)) }
             },
         ) {
-            Beads(faces, wall, lens, bead, cell, eye, wrist, locks, { bloom.value }, { hand.press(); onFace(it) }) { i -> hand.tick(); wall.go(scope) { glide(i) } }
+            Beads(faces, wall, lens, bead, cell, eye, wrist, locks, { bloom.value }, { hand.press(); onFace(it) }) { i -> wall.go(scope) { glide(i) } }
             // The one in the middle is a whole watch and alive. While the wall moves it is a still picture like the others.
             val whole = bead * (1f + POP)
             key(face.id) {
@@ -262,7 +266,10 @@ internal class Lens(private val wide: Float, private val high: Float) {
     }
 }
 
-/** Where the wall is, and how it moves. One movement at a time; a finger stops all of them. */
+/**
+ * Where the wall is, and how it moves. One movement at a time; a finger stops all of them. The [hand] feels all of it: small grains
+ * over the way, one each [notch], a tick for each watch that passes the middle, a click when it stands, and one bump at the edge.
+ */
 @Stable
 internal class Wall(val spots: List<Offset>, start: Int, private val still: Boolean) {
     val begin = spots[start]
@@ -276,12 +283,29 @@ internal class Wall(val spots: List<Offset>, start: Int, private val still: Bool
     val middle by derivedStateOf { nearest(pan) }
     private var job: Job? = null
 
+    var hand: Touch? = null
+    /** From one grain to the next, in steps of one place. */
+    var notch = 0.3f
+    private var grain = begin
+    private var passed = start
+    private var edge = false
+
+    /** Each movement goes through here. (Until 1.7.3 there was one weak tick for a whole watch that passed, and the click came long after the wall stood still.) */
+    private fun move(to: Offset, ends: Boolean = true) {
+        pan = to
+        val far = (spots[middle] - to).getDistance() // inside of the wall never more than 0.58
+        if (far < 0.62f) edge = false
+        else if (ends && far > END && !edge) { edge = true; hand?.end() }
+        if (middle != passed) { passed = middle; grain = to; hand?.tick() }
+        else if ((to - grain).getDistance() >= notch) { grain = to; if (far < 0.62f) hand?.grain() }
+    }
+
     private fun nearest(p: Offset): Int = spots.indices.minBy { (spots[it] - p).getDistanceSquared() }
 
     fun hold() { job?.cancel(); moving = true }
 
     /** The finger moves it. Beyond the last watch it goes heavily. */
-    fun push(by: Offset) { pan += by * if ((spots[middle] - pan).getDistance() > 0.8f) 0.3f else 1f }
+    fun push(by: Offset) = move(pan + by * if ((spots[middle] - pan).getDistance() > END) 0.3f else 1f)
 
     fun go(scope: CoroutineScope, how: suspend Mover.() -> Unit) {
         job?.cancel()
@@ -298,8 +322,14 @@ internal class Wall(val spots: List<Offset>, start: Int, private val still: Bool
         }
 
         suspend fun glide(to: Int, speed: Offset = Offset.Zero) {
-            if (still) pan = spots[to]
-            else animate(Offset.VectorConverter, pan, spots[to], speed, spring(0.86f, 110f, Offset(0.002f, 0.002f))) { v, _ -> pan = v }
+            var stands = false
+            if (still) move(spots[to])
+            else animate(Offset.VectorConverter, pan, spots[to], speed, spring(0.86f, 110f, Offset(0.002f, 0.002f))) { v, fast ->
+                move(v)
+                // The click comes when the eye sees it stand. The spring itself needs half a second more for its last dot.
+                if (!stands && (v - spots[to]).getDistance() < 0.025f && fast.getDistance() < 0.25f) { stands = true; hand?.step() }
+            }
+            if (!stands) hand?.step()
             settle(to)
         }
 
@@ -312,7 +342,7 @@ internal class Wall(val spots: List<Offset>, start: Int, private val still: Bool
             val bend = Offset(-way.y, way.x) * (2.6f / way.getDistance() * if (random.nextBoolean()) 1f else -1f)
             val over = from + way * 0.5f + bend * 2f
             if (!still) animate(0f, 1f, animationSpec = tween(1_900, easing = CubicBezierEasing(0.3f, 0.12f, 0.08f, 1f))) { t, _ ->
-                pan = from * ((1 - t) * (1 - t)) + over * (2 * t * (1 - t)) + spots[to] * (t * t)
+                move(from * ((1 - t) * (1 - t)) + over * (2 * t * (1 - t)) + spots[to] * (t * t), ends = false)
             }
             settle(to)
         }

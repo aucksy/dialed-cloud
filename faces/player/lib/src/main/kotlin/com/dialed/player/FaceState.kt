@@ -82,7 +82,7 @@ internal class Samples {
 
     private fun make(p: String, s: FaceState, c: Clock): SlotData = when (p) {
         "DATE" -> SlotData(text = "${c.day}", title = c.dowS, icon = SlotIcon.CALENDAR)
-        "DAY_AND_DATE" -> SlotData(text = "${c.monthS} ${c.day}", title = c.dowS, icon = SlotIcon.CALENDAR)
+        "DAY_AND_DATE" -> SlotData(text = if (dayFirst(s.locale)) "${c.day} ${c.monthS}" else "${c.monthS} ${c.day}", title = c.dowS, icon = SlotIcon.CALENDAR)
         "DAY_OF_WEEK" -> SlotData(text = c.dowS, title = "${c.day}", icon = SlotIcon.CALENDAR)
         "WATCH_BATTERY" -> SlotData(text = "${s.battery}", icon = SlotIcon.BATTERY, value = s.battery.toFloat(), max = 100f)
         "STEP_COUNT" -> SlotData(
@@ -102,4 +102,9 @@ internal class Samples {
         "HEART_RATE" -> SlotData(text = "${s.heartRate}", icon = SlotIcon.HEART, value = s.heartRate.toFloat(), max = 200f)
         else -> SlotData(type = "EMPTY")
     }
+
+    private val order = HashMap<Locale, Boolean>()
+
+    /** "27 Dec" or "Dec 27", as the watch writes it in this language. */
+    private fun dayFirst(l: Locale) = order.getOrPut(l) { runCatching { android.text.format.DateFormat.getBestDateTimePattern(l, "MMMd").trimStart('\'').startsWith('d') }.getOrDefault(false) }
 }

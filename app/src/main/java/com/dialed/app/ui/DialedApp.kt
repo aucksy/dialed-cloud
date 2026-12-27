@@ -63,7 +63,9 @@ import com.dialed.app.ui.parts.Touch
 import com.dialed.app.ui.parts.onlyRealTaps
 import com.dialed.app.ui.parts.rememberTouch
 import com.dialed.app.ui.setup.SetupScreen
+import com.dialed.app.ui.share.AskScreen
 import com.dialed.app.ui.setup.WelcomeScreen
+import com.dialed.app.ui.setup.firstChoice
 import com.dialed.app.ui.shop.ShopScreen
 import com.dialed.app.ui.stage.LocalWide
 import com.dialed.app.ui.stage.Locks
@@ -127,7 +129,8 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
     val lookOf = { f: Face -> looks[f.id].orEmpty() }
 
     // The person may have changed the face, or the watch itself, while the app was away.
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.refreshWatchSetup(); model.backInShop() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.refreshWatchSetup(); model.backInShop(); model.tell() }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { model.tell() }
     LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.collect { if (place != Place.WELCOME) model.remember(faces[it]) } }
 
     // Setup and "More" are reached from more than one page, and go back to where the person was.
@@ -183,8 +186,9 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
 
     val still = LocalStill.current
     val going by model.pushingFace.collectAsStateWithLifecycle()
+    val asking by model.asking.collectAsStateWithLifecycle()
     // While a face goes to the watch, a screen reader must not find the rooms behind that page.
-    SharedTransitionLayout(Modifier.background(Room.Black).onlyRealTaps().then(if (going != null || wish != null) Modifier.clearAndSetSemantics { } else Modifier)) {
+    SharedTransitionLayout(Modifier.background(Room.Black).onlyRealTaps().then(if (going != null || wish != null || asking != null) Modifier.clearAndSetSemantics { } else Modifier)) {
         AnimatedContent(place, transitionSpec = {
             val on = targetState.depth > initialState.depth
             (fadeIn(tween(380)) + scaleIn(tween(520, easing = Motion.Out), if (on) 0.94f else 1.05f)) togetherWith (fadeOut(tween(220)) + scaleOut(tween(320, easing = Motion.Out), if (on) 1.05f else 0.95f))
@@ -232,7 +236,7 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
                             onRefresh = model::refreshWatchSetup, onDone = { next = null; back() }, onBack = { next = null; back() },
                             knock = knock, onInstall = { model.installOnWatch() }, onOpenWatch = { model.openOnWatch() },
                             next = faces.firstOrNull { it.id == next }, onNext = { next = null; back(); wear(it) },
-                            guide = guide, choice = faces.filter { it.free }, since = since,
+                            guide = guide, choice = firstChoice(faces), since = since,
                         )
                     }
                     Place.MORE -> MoreScreen(
@@ -249,6 +253,7 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
                         onAgain = { place = Place.WELCOME },
                         opened = model.code.collectAsStateWithLifecycle().value, onEnter = model::enterCode, onEnd = model::endCode,
                         feels = model.feels.collectAsStateWithLifecycle().value, onFeels = { hand.on = it; model.setFeels(it) },
+                        share = model.share.collectAsStateWithLifecycle().value == true, onShare = model::setShare,
                     )
                 }
             }
@@ -263,6 +268,10 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
             onClose = model::closeShop,
             onGift = if (TestMode.HERE) model::gift else null,
         )
+    }
+
+    AnimatedContent(asking, transitionSpec = { fadeIn(tween(320)) togetherWith fadeOut(tween(240)) }, label = "ask") { f ->
+        if (f != null) AskScreen(f, lookOf(f), lean, onYes = { model.setShare(true) }, onNo = { model.setShare(false) })
     }
 
     val look by model.pushingChoices.collectAsStateWithLifecycle()

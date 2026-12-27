@@ -334,7 +334,7 @@
       </PartImage>
     </Group>
     <ComplicationSlot slotId="1" x="262" y="300" width="138" height="42" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_1" isCustomizable="TRUE">
-      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/>
+      <DefaultProviderPolicy defaultSystemProvider="STEP_COUNT" defaultSystemProviderType="SHORT_TEXT"/>
       <BoundingBox x="0" y="0" width="138" height="42"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="EMPTY">
@@ -371,8 +371,8 @@
             </Group>
           </Compare>
           <Default>
-            <PartText x="14" y="0" width="117" height="42">
-              <Text align="START" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
+            <PartText x="7" y="0" width="124" height="42">
+              <Text align="CENTER" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
                 <Font family="archivo_700" size="22" color="[CONFIGURATION.look.2]"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Upper></Font>
               </Text>
             </PartText>
@@ -381,7 +381,7 @@
       </Complication>
     </ComplicationSlot>
     <ComplicationSlot slotId="2" x="262" y="350" width="118" height="42" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_2" isCustomizable="TRUE">
-      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/>
+      <DefaultProviderPolicy defaultSystemProvider="DAY_AND_DATE" defaultSystemProviderType="SHORT_TEXT"/>
       <BoundingBox x="0" y="0" width="118" height="42"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="EMPTY">

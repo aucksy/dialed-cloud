@@ -17,7 +17,7 @@ import glob, io, itertools, json, os, re, shutil, struct, subprocess, sys, tempf
 from concurrent.futures import ThreadPoolExecutor
 
 APP = 'com.dialedfaces.app'
-FACE_CODE = '3'  # add 1 when a face that people already wear changes. 2 = 24 Dec 2026, smooth motion. 3 = 26 Dec 2026, letters
+FACE_CODE = '4'  # add 1 when a face that people already wear changes. 2 = 24 Dec 2026, smooth motion. 3 = 26 Dec 2026, letters. 4 = 27 Dec 2026, slots that start filled
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = f'{ROOT}/app/src/main/assets/faces'
 WATCH = f'{ROOT}/wear/src/main/assets'

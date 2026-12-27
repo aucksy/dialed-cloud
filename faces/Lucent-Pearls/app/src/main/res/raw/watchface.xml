@@ -830,7 +830,7 @@
       </PartText>
     </Group>
     <ComplicationSlot slotId="1" x="160" y="280" width="160" height="30" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_1" isCustomizable="TRUE">
-      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/>
+      <DefaultProviderPolicy defaultSystemProvider="DAY_AND_DATE" defaultSystemProviderType="SHORT_TEXT"/>
       <BoundingBox x="0" y="0" width="160" height="30"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="EMPTY">
@@ -849,7 +849,7 @@
       </Complication>
     </ComplicationSlot>
     <ComplicationSlot slotId="2" x="196" y="143" width="110" height="26" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_2" isCustomizable="TRUE">
-      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/>
+      <DefaultProviderPolicy defaultSystemProvider="STEP_COUNT" defaultSystemProviderType="SHORT_TEXT"/>
       <BoundingBox x="0" y="0" width="110" height="26"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="EMPTY">
@@ -880,8 +880,8 @@
             </Group>
           </Compare>
           <Default>
-            <PartText x="0" y="0" width="110" height="26">
-              <Text align="START" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
+            <PartText x="0" y="0" width="88" height="26">
+              <Text align="CENTER" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
                 <Font family="archivo_600" size="18" color="[CONFIGURATION.look.3]"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Upper></Font>
               </Text>
             </PartText>

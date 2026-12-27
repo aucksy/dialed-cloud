@@ -35,7 +35,7 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** The faces a person gave a heart, the newest first. They stay on the phone: nobody else sees them, and nobody counts them. */
+/** The faces a person gave a heart, the newest first. They stay on the phone, unless the person said yes to the counting (ui/share). */
 @Immutable
 data class Hearts(val ids: List<String> = emptyList(), val tap: (Face) -> Unit = {})
 

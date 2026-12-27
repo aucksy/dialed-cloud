@@ -45,6 +45,9 @@ object Motion {
     /** Fast, then a long soft stop. */
     val Out = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
 
+    /** A thing that a finger takes, pushes over and lets go: slow for a moment, then quick, then soft. For what moves by itself and must be seen. */
+    val Push = CubicBezierEasing(0.42f, 0f, 0.12f, 1f)
+
     fun <T> press() = spring<T>(0.5f, 900f)
     fun <T> settle() = spring<T>(0.8f, 320f)
     fun <T> bounce() = spring<T>(0.45f, 380f)

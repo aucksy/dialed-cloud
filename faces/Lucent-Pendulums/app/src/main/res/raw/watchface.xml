@@ -227,7 +227,7 @@
       </PartImage>
     </Group>
     <ComplicationSlot slotId="1" x="160" y="408" width="160" height="32" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_1" isCustomizable="TRUE">
-      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/>
+      <DefaultProviderPolicy defaultSystemProvider="DAY_AND_DATE" defaultSystemProviderType="SHORT_TEXT"/>
       <BoundingBox x="0" y="0" width="160" height="32"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="EMPTY">
@@ -245,23 +245,45 @@
         </PartText>
       </Complication>
     </ComplicationSlot>
-    <ComplicationSlot slotId="2" x="190" y="20" width="100" height="28" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_2" isCustomizable="TRUE">
-      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/>
-      <BoundingBox x="0" y="0" width="100" height="28"/>
+    <ComplicationSlot slotId="2" x="186" y="20" width="108" height="28" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_2" isCustomizable="TRUE">
+      <DefaultProviderPolicy defaultSystemProvider="WATCH_BATTERY" defaultSystemProviderType="SHORT_TEXT"/>
+      <BoundingBox x="0" y="0" width="108" height="28"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="EMPTY">
-        <PartText x="0" y="0" width="100" height="28">
-          <Text align="CENTER" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
+        <PartImage x="16" y="4" width="13" height="19" tintColor="[CONFIGURATION.look.4]">
+          <Image resource="ic_bolt"/>
+        </PartImage>
+        <PartText x="43" y="0" width="57" height="28">
+          <Text align="START" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
             <Font family="archivo_600" size="18" color="[CONFIGURATION.look.3]" letterSpacing="0.04"><Template>%d%%<Parameter expression="[BATTERY_PERCENT]"/></Template></Font>
           </Text>
         </PartText>
       </Complication>
       <Complication type="SHORT_TEXT">
-        <PartText x="0" y="0" width="100" height="28">
-          <Text align="CENTER" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
-            <Font family="archivo_600" size="18" color="[CONFIGURATION.look.3]" letterSpacing="0.04"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Upper></Font>
-          </Text>
-        </PartText>
+        <Condition>
+          <Expressions>
+            <Expression name="icon">[COMPLICATION.MONOCHROMATIC_IMAGE] != null</Expression>
+          </Expressions>
+          <Compare expression="icon">
+            <Group name="withIcon" x="0" y="0" width="108" height="28">
+              <PartImage x="16" y="4" width="19" height="19" tintColor="[CONFIGURATION.look.4]">
+                <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+              </PartImage>
+              <PartText x="43" y="0" width="57" height="28">
+                <Text align="START" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
+                  <Font family="archivo_600" size="18" color="[CONFIGURATION.look.3]" letterSpacing="0.04"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Upper></Font>
+                </Text>
+              </PartText>
+            </Group>
+          </Compare>
+          <Default>
+            <PartText x="8" y="0" width="92" height="28">
+              <Text align="CENTER" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
+                <Font family="archivo_600" size="18" color="[CONFIGURATION.look.3]" letterSpacing="0.04"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Upper></Font>
+              </Text>
+            </PartText>
+          </Default>
+        </Condition>
       </Complication>
     </ComplicationSlot>
     <Group name="night" x="0" y="0" width="480" height="480" alpha="0">

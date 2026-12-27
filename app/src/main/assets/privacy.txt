@@ -1,11 +1,17 @@
 This page is about Dialed, a phone app and a watch app by the developer MettleUp on Google Play.
-Last change: 26 December 2026.
+Last change: 27 December 2026.
 
 THE SHORT VERSION
-We do not collect anything about you. Dialed has no account, no ads and no counting of what you do. We have no server that your data could go to.
+Dialed has no account and no ads. We do not know who you are. The app asks you one time if it may count which watch faces are worn and loved. If you do not say yes, it sends us nothing.
+
+COUNTING WATCH FACES, ONLY IF YOU SAY YES
+If you say yes, the app sends us the names of the watch faces that you wear, and of the faces that you give a heart or take a heart from. We use this only to see which faces people like, so that we know what to make next.
+The app does not send your name, an account, a number for you or your phone, your place, or which phone you have. We add 1 to the total of a face for that day, and we do not keep the message. We keep only these totals. They do not show who wore a face, so we cannot find or remove one person's part in them.
+The message goes over a safe connection (HTTPS) to our counter. The counter runs at Cloudflare, a company that carries internet messages for us. Cloudflare sees your internet address while it carries the message, as with every web page. Our counter does not keep that address. We do not give or sell the totals to other companies.
+You can change your answer at any time: open "More" in the app and use the switch "Count my faces". After that, the app sends nothing more.
 
 WHAT DIALED KEEPS ON YOUR PHONE AND WATCH
-The colours you chose, the faces you gave a heart, the face you looked at last, that you have seen the welcome page, and what you bought. The watch also keeps which face it wears. This stays on your devices. If the backup of your phone is on, Google can keep a copy of it in your own Google account.
+The colours you chose, the faces you gave a heart, the faces you have worn, the face you looked at last, that you have seen the welcome page, your answer about the counting, and what you bought. The watch also keeps which face it wears. This stays on your devices. If the backup of your phone is on, Google can keep a copy of it in your own Google account.
 
 HEART RATE, STEPS, BATTERY AND WEATHER
 Some faces show your heart rate, your steps, your battery or the weather. Your watch puts these numbers on the face. Our apps do not read them, keep them or send them. Your watch can ask you for permission first. If you say no, the face still tells the time.
@@ -23,10 +29,10 @@ WHAT GOOGLE SHOWS US
 Google Play gives developers a list of orders and reports about crashes and installs. We use them only to help with an order and to repair faults.
 
 CHILDREN
-Dialed is not made for children, and it collects nothing from anyone.
+Dialed is not made for children.
 
 HOW TO REMOVE EVERYTHING
-Remove Dialed from your phone and from your watch. Then what it kept there is gone.
+Remove Dialed from your phone and from your watch. Then what it kept there is gone. The totals of the counter stay, because they hold nothing about you.
 
 IF THIS CHANGES
 We change this page first and put a new date on it.

@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.io.IOException
 import com.dialed.app.shop.TestMode
@@ -31,6 +32,10 @@ class SettingsStore(private val context: Context) {
     private val wornKey = stringSetPreferencesKey("worn")
     private val heartsKey = stringPreferencesKey("hearts")
     private val feelsKey = booleanPreferencesKey("feels")
+    private val shareKey = booleanPreferencesKey("share")
+    private val freshKey = stringSetPreferencesKey("share_worn")    // worn, and the counter does not know it yet
+    private val dayKey = stringPreferencesKey("share_day")          // the day, and the faces that were noted on it
+    private val toldKey = stringSetPreferencesKey("share_hearts")   // the hearts that the counter knows
 
     private val data: Flow<Preferences> = context.settingsDataStore.data.catch { if (it is IOException) emit(emptyPreferences()) else throw it }
 
@@ -76,7 +81,7 @@ class SettingsStore(private val context: Context) {
 
     suspend fun addWorn(id: String) = edit { d -> d[wornKey] = (d[wornKey] ?: emptySet()) + id }
 
-    /** The ids of the faces with a heart, the newest first. They never leave the phone. */
+    /** The ids of the faces with a heart, the newest first. They stay on the phone, unless the person said yes to [share]. */
     val hearts: Flow<List<String>> = data.map { it[heartsKey].orEmpty().split(' ').filter(String::isNotEmpty) }
 
     /** Gives a heart, or takes it back. */
@@ -89,6 +94,36 @@ class SettingsStore(private val context: Context) {
     val feels: Flow<Boolean> = data.map { it[feelsKey] ?: true }
 
     suspend fun setFeels(on: Boolean) = edit { it[feelsKey] = on }
+
+    /** May we count which faces are worn and have a heart? Null: not asked yet. Only true lets anything out. */
+    val share: Flow<Boolean?> = data.map { it[shareKey] }
+
+    /** A no also forgets what was not told yet. */
+    suspend fun setShare(on: Boolean) = edit { it[shareKey] = on; if (!on) it.remove(freshKey) }
+
+    /** The watch wears this face on this [day]: one count for each face and day. */
+    suspend fun noteWorn(id: String, day: String) = edit { d ->
+        val noted = d[dayKey].orEmpty().split(' ').let { if (it.first() == day) it else listOf(day) }
+        if (d[shareKey] == true && id !in noted) {
+            d[dayKey] = (noted + id).joinToString(" ")
+            d[freshKey] = (d[freshKey] ?: emptySet()) + id
+        }
+    }
+
+    /** What the counter does not know yet. Empty without a yes. */
+    suspend fun slip(): Slip {
+        val d = data.first()
+        if (d[shareKey] != true) return Slip()
+        val now = d[heartsKey].orEmpty().split(' ').filter(String::isNotEmpty)
+        val told = d[toldKey] ?: emptySet()
+        return Slip((d[freshKey] ?: emptySet()).sorted().take(Slip.MOST), (now - told).take(Slip.MOST), (told - now.toSet()).sorted().take(Slip.MOST))
+    }
+
+    /** The counter has got [slip]. */
+    suspend fun told(slip: Slip) = edit { d ->
+        d[freshKey] = (d[freshKey] ?: emptySet()) - slip.worn.toSet()
+        d[toldKey] = (d[toldKey] ?: emptySet()) + slip.heart - slip.unheart.toSet()
+    }
 
     private companion object { const val LOOK = "look:" }
 }

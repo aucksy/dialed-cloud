@@ -158,7 +158,7 @@
       </PartDraw>
     </Group>
     <ComplicationSlot slotId="1" x="92" y="382" width="200" height="30" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_1" isCustomizable="TRUE">
-      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/>
+      <DefaultProviderPolicy defaultSystemProvider="DAY_AND_DATE" defaultSystemProviderType="SHORT_TEXT"/>
       <BoundingBox x="0" y="0" width="200" height="30"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="EMPTY">
@@ -176,19 +176,19 @@
         </PartText>
       </Complication>
     </ComplicationSlot>
-    <ComplicationSlot slotId="2" x="322" y="104" width="60" height="32" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_2" isCustomizable="TRUE">
-      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/>
-      <BoundingBox x="0" y="0" width="60" height="32"/>
+    <ComplicationSlot slotId="2" x="325" y="104" width="54" height="32" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_2" isCustomizable="TRUE">
+      <DefaultProviderPolicy defaultSystemProvider="WATCH_BATTERY" defaultSystemProviderType="SHORT_TEXT"/>
+      <BoundingBox x="0" y="0" width="54" height="32"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="EMPTY">
-        <PartText x="0" y="0" width="60" height="32">
+        <PartText x="0" y="0" width="54" height="32">
           <Text align="CENTER" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
             <Font family="archivo_700" size="19" color="[CONFIGURATION.look.0]"><Template>%d%%<Parameter expression="[BATTERY_PERCENT]"/></Template></Font>
           </Text>
         </PartText>
       </Complication>
       <Complication type="SHORT_TEXT">
-        <PartText x="0" y="0" width="60" height="32">
+        <PartText x="0" y="0" width="54" height="32">
           <Text align="CENTER" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
             <Font family="archivo_700" size="19" color="[CONFIGURATION.look.0]"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Upper></Font>
           </Text>

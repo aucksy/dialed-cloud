@@ -103,15 +103,21 @@ class PhoneMotor(private val view: View) : Motor {
     private val motor: Vibrator? =
         (if (Build.VERSION.SDK_INT >= 31) view.context.getSystemService(VibratorManager::class.java)?.defaultVibrator else view.context.getSystemService(Vibrator::class.java))?.takeIf { it.hasVibrator() }
     private val fine = Build.VERSION.SDK_INT >= 31 && motor?.areAllPrimitivesSupported(PRIMITIVE_LOW_TICK, PRIMITIVE_TICK, PRIMITIVE_CLICK) == true
-    // Without fine ticks a row of grains can feel like a buzz. Then only a phone that has a real tick of its own plays them.
-    private val grains = fine || Build.VERSION.SDK_INT >= 30 && motor?.areEffectsSupported(VibrationEffect.EFFECT_TICK)?.firstOrNull() == Vibrator.VIBRATION_EFFECT_SUPPORT_YES
+    // Without fine ticks a row of grains can feel like a buzz. Then only a phone that has a real tick of its own plays them, and fewer.
+    private val grains = Build.VERSION.SDK_INT >= 30 && motor?.areEffectsSupported(VibrationEffect.EFFECT_TICK)?.firstOrNull() == Vibrator.VIBRATION_EFFECT_SUPPORT_YES
+    private var grainAt = 0L
     private val made = HashMap<Feel, VibrationEffect>()
 
     override fun play(feel: Feel) {
         val m = motor ?: return
         if (fine && Build.VERSION.SDK_INT >= 31) return send(m, made.getOrPut(feel) { compose(m, feel) })
-        if (feel == Feel.BEAT && Build.VERSION.SDK_INT >= 29) return send(m, made.getOrPut(feel) { VibrationEffect.createPredefined(VibrationEffect.EFFECT_DOUBLE_CLICK) })
-        if (feel == Feel.GRAIN && !grains) return
+        if (feel == Feel.GRAIN) {
+            val t = SystemClock.uptimeMillis()
+            if (!grains || t - grainAt < 120) return
+            grainAt = t
+        }
+        // Not performHapticFeedback for the small ones: on a phone without a "texture tick" Android then plays nothing at all, and says nothing.
+        if (Build.VERSION.SDK_INT >= 29) plain(feel)?.let { return send(m, made.getOrPut(feel) { VibrationEffect.createPredefined(it) }) }
         view.performHapticFeedback(
             when (feel) {
                 Feel.GRAIN, Feel.TICK, Feel.END, Feel.SOFT -> if (Build.VERSION.SDK_INT >= 34) HapticFeedbackConstants.SEGMENT_FREQUENT_TICK else HapticFeedbackConstants.CLOCK_TICK
@@ -124,13 +130,22 @@ class PhoneMotor(private val view: View) : Motor {
         )
     }
 
+    /** The clicks that each maker has made for his own motor. Android plays something like them where one is missing. */
+    @RequiresApi(29)
+    private fun plain(feel: Feel): Int? = when (feel) {
+        Feel.GRAIN, Feel.TICK, Feel.SOFT -> VibrationEffect.EFFECT_TICK
+        Feel.STEP, Feel.END, Feel.PRESS -> VibrationEffect.EFFECT_CLICK
+        Feel.BEAT -> VibrationEffect.EFFECT_DOUBLE_CLICK
+        else -> null
+    }
+
     @RequiresApi(31)
     private fun compose(m: Vibrator, feel: Feel): VibrationEffect = VibrationEffect.startComposition().apply {
         when (feel) {
-            Feel.GRAIN -> addPrimitive(PRIMITIVE_LOW_TICK, 0.45f)
-            Feel.TICK -> addPrimitive(PRIMITIVE_TICK, 0.75f)
+            Feel.GRAIN -> addPrimitive(PRIMITIVE_LOW_TICK, 0.55f)
+            Feel.TICK -> addPrimitive(PRIMITIVE_TICK, 1f)
             Feel.END -> { addPrimitive(PRIMITIVE_CLICK, 0.4f); addPrimitive(PRIMITIVE_LOW_TICK, 0.4f, 50) }
-            Feel.STEP -> addPrimitive(PRIMITIVE_CLICK, 0.55f)
+            Feel.STEP -> addPrimitive(PRIMITIVE_CLICK, 0.65f)
             Feel.SOFT -> { addPrimitive(PRIMITIVE_TICK, 0.6f); addPrimitive(PRIMITIVE_LOW_TICK, 0.4f, 80) }
             Feel.PRESS -> addPrimitive(PRIMITIVE_CLICK, 0.8f)
             Feel.HOLD -> { addPrimitive(PRIMITIVE_TICK, 0.5f); addPrimitive(PRIMITIVE_CLICK, 1f, 60) }

@@ -1,3 +1,13 @@
+# Dialed 1.8.0
+
+- **The small numbers are there from the start.** Battery, steps, heart, date, messages: a new face shows them at once. Before, a real watch left some of these places empty until you opened its editor.
+- **Long words fit.** We put short and long words from other apps (27 Dec, 12,345, 10:59 PM, Mumbai) in each place on each face. Nothing is cut, and nothing touches the edge.
+- **A show while you wait.** While the watch loads Dialed, the watch on the phone shows our best faces, one after the other.
+- **Choose your first face.** The ten free faces now stand on a tray that you turn: one large living watch, all on one page. Nothing to scroll.
+- **You feel the wall.** Push the wall of all faces: small grains under the finger, a tick for each watch that passes, a click when it stands.
+- **Room on the watch.** While a face goes on, there is now clear air between the face and the light at the edge.
+- **"Which faces do you love?"** After your first face, Dialed asks one time if it may count which faces are worn and loved. Without your yes nothing is sent, and the switch is on the page "More".
+
 # Dialed 1.7.3
 
 - **Hearts.** Tap the heart on a face that you love. All faces with a heart stand together in a new first row: "Favourites". The hearts stay on the phone.
