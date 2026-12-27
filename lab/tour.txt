@@ -1,0 +1,94 @@
+# name | FaceDir | overrides | options
+warm-0 | Zz-Probe | | aod=0
+warm-1 | Zz-Probe | | aod=0
+warm-2 | Zz-Probe | | aod=0
+warm-3 | Zz-Probe | | aod=0
+warm-4 | Zz-Probe | | aod=0
+warm-5 | Zz-Probe | | aod=0
+warm-6 | Zz-Probe | | aod=0
+warm-7 | Zz-Probe | | aod=0
+warm-8 | Zz-Probe | | aod=0
+warm-9 | Zz-Probe | | aod=0
+warm-10 | Zz-Probe | | aod=0
+warm-11 | Zz-Probe | | aod=0
+warm-12 | Zz-Probe | | aod=0
+warm-13 | Zz-Probe | | aod=0
+warm-14 | Zz-Probe | | aod=0
+warm-15 | Zz-Probe | | aod=0
+weave-own | Lucent-Weave | | time=10:08:36 batt=78 wait=10
+weave-text | Lucent-Weave | slots=ABCDE | time=10:08:36 wait=12
+weave-range | Lucent-Weave | look=1 slots=EFHCE* | time=22:24:10 wait=12
+facet-own | Lucent-Facet | | time=10:08:36 batt=78 wait=10
+facet-text | Lucent-Facet | slots=ABCDEF | time=10:08:36 wait=12
+facet-range | Lucent-Facet | look=1 slots=EFHCEF* | time=22:24:10 wait=12
+nightwatch-own0 | Lucent-NightWatch | look=0 | time=10:10:32 batt=84 wait=12
+nightwatch-own1 | Lucent-NightWatch | look=1 | time=03:52:10 batt=30 wait=12
+nightwatch-own2 | Lucent-NightWatch | look=2 | time=08:20:48 batt=8 wait=12
+nightwatch-own3 | Lucent-NightWatch | look=3 | time=14:36:20 batt=100 wait=12
+nightwatch-text | Lucent-NightWatch | slots=ABC | time=03:52:10 wait=12
+nightwatch-range | Lucent-NightWatch | look=1 slots=EFH* | time=10:10:32 wait=12
+nightwatch-goal | Lucent-NightWatch | look=2 slots=CHE:GOAL_PROGRESS,GOAL_PROGRESS,RANGED_VALUE | time=10:10:32 wait=12
+nightwatch-mix | Lucent-NightWatch | slots=ABC:SMALL_IMAGE,MONOCHROMATIC_IMAGE,SHORT_TEXT | time=08:20:48 wait=12
+nightwatch-wake | Lucent-NightWatch | | time=10:10:32 wait=12 wake=1 aod=0
+doctor-own0 | Lucent-Doctor | look=0 | time=10:10:32 batt=84 wait=12
+doctor-own1 | Lucent-Doctor | look=1 | time=03:52:10 batt=30 wait=12
+doctor-own2 | Lucent-Doctor | look=2 | time=08:20:48 batt=8 wait=12
+doctor-own3 | Lucent-Doctor | look=3 | time=14:36:20 batt=100 wait=12
+doctor-text | Lucent-Doctor | slots=ABC | time=03:52:10 wait=12
+doctor-range | Lucent-Doctor | look=1 slots=EFH* | time=10:10:32 wait=12
+doctor-goal | Lucent-Doctor | look=2 slots=CHE:GOAL_PROGRESS,GOAL_PROGRESS,RANGED_VALUE | time=10:10:32 wait=12
+doctor-mix | Lucent-Doctor | slots=ABC:SMALL_IMAGE,MONOCHROMATIC_IMAGE,SHORT_TEXT | time=08:20:48 wait=12
+doctor-wake | Lucent-Doctor | | time=10:10:32 wait=12 wake=1 aod=0
+openwork-own0 | Lucent-Openwork | look=0 | time=10:10:32 batt=84 wait=12
+openwork-own1 | Lucent-Openwork | look=1 | time=03:52:10 batt=30 wait=12
+openwork-own2 | Lucent-Openwork | look=2 | time=08:20:48 batt=8 wait=12
+openwork-text | Lucent-Openwork | slots=ABC | time=03:52:10 wait=12
+openwork-range | Lucent-Openwork | look=1 slots=EFH* | time=10:10:32 wait=12
+openwork-goal | Lucent-Openwork | look=2 slots=CHE:GOAL_PROGRESS,GOAL_PROGRESS,RANGED_VALUE | time=10:10:32 wait=12
+openwork-mix | Lucent-Openwork | slots=ABC:SMALL_IMAGE,MONOCHROMATIC_IMAGE,SHORT_TEXT | time=08:20:48 wait=12
+openwork-wake | Lucent-Openwork | | time=10:10:32 wait=12 wake=1 aod=0
+regatta-own0 | Lucent-Regatta | look=0 | time=10:10:32 batt=84 wait=12
+regatta-own1 | Lucent-Regatta | look=1 | time=03:52:10 batt=30 wait=12
+regatta-own2 | Lucent-Regatta | look=2 | time=08:20:48 batt=8 wait=12
+regatta-own3 | Lucent-Regatta | look=3 | time=14:36:20 batt=100 wait=12
+regatta-text | Lucent-Regatta | slots=ABC | time=03:52:10 wait=12
+regatta-range | Lucent-Regatta | look=1 slots=EFH* | time=10:10:32 wait=12
+regatta-goal | Lucent-Regatta | look=2 slots=CHE:GOAL_PROGRESS,GOAL_PROGRESS,RANGED_VALUE | time=10:10:32 wait=12
+regatta-mix | Lucent-Regatta | slots=ABC:SMALL_IMAGE,MONOCHROMATIC_IMAGE,SHORT_TEXT | time=08:20:48 wait=12
+regatta-wake | Lucent-Regatta | | time=10:10:32 wait=12 wake=1 aod=0
+runway-own0 | Lucent-Runway | look=0 | time=10:10:32 batt=84 wait=12
+runway-own1 | Lucent-Runway | look=1 | time=03:52:10 batt=30 wait=12
+runway-own2 | Lucent-Runway | look=2 | time=08:20:48 batt=8 wait=12
+runway-own3 | Lucent-Runway | look=3 | time=14:36:20 batt=100 wait=12
+runway-text | Lucent-Runway | slots=ABC | time=03:52:10 wait=12
+runway-range | Lucent-Runway | look=1 slots=EFH* | time=10:10:32 wait=12
+runway-goal | Lucent-Runway | look=2 slots=CHE:GOAL_PROGRESS,GOAL_PROGRESS,RANGED_VALUE | time=10:10:32 wait=12
+runway-mix | Lucent-Runway | slots=ABC:SMALL_IMAGE,MONOCHROMATIC_IMAGE,SHORT_TEXT | time=08:20:48 wait=12
+runway-wake | Lucent-Runway | | time=10:10:32 wait=12 wake=1 aod=0
+spiral-own0 | Lucent-Spiral | look=0 | time=10:10:32 batt=84 wait=12
+spiral-own1 | Lucent-Spiral | look=1 | time=03:52:10 batt=30 wait=12
+spiral-own2 | Lucent-Spiral | look=2 | time=08:20:48 batt=8 wait=12
+spiral-own3 | Lucent-Spiral | look=3 | time=14:36:20 batt=100 wait=12
+spiral-text | Lucent-Spiral | slots=ABC | time=03:52:10 wait=12
+spiral-range | Lucent-Spiral | look=1 slots=EFH* | time=10:10:32 wait=12
+spiral-goal | Lucent-Spiral | look=2 slots=CHE:GOAL_PROGRESS,GOAL_PROGRESS,RANGED_VALUE | time=10:10:32 wait=12
+spiral-mix | Lucent-Spiral | slots=ABC:SMALL_IMAGE,MONOCHROMATIC_IMAGE,SHORT_TEXT | time=08:20:48 wait=12
+spiral-wake | Lucent-Spiral | | time=10:10:32 wait=12 wake=1 aod=0
+rally-own0 | Lucent-Rally | look=0 | time=10:10:32 batt=84 wait=12
+rally-own1 | Lucent-Rally | look=1 | time=03:52:10 batt=30 wait=12
+rally-own2 | Lucent-Rally | look=2 | time=08:20:48 batt=8 wait=12
+rally-own3 | Lucent-Rally | look=3 | time=14:36:20 batt=100 wait=12
+rally-text | Lucent-Rally | slots=ABCD | time=03:52:10 wait=12
+rally-range | Lucent-Rally | look=1 slots=EFHG* | time=10:10:32 wait=12
+rally-goal | Lucent-Rally | look=2 slots=CHEC:GOAL_PROGRESS,GOAL_PROGRESS,RANGED_VALUE,RANGED_VALUE | time=10:10:32 wait=12
+rally-mix | Lucent-Rally | slots=ABCA:SMALL_IMAGE,MONOCHROMATIC_IMAGE,SHORT_TEXT,SHORT_TEXT | time=08:20:48 wait=12
+rally-wake | Lucent-Rally | | time=10:10:32 wait=12 wake=1 aod=0
+sunray-own0 | Lucent-Sunray | look=0 | time=10:10:32 batt=84 wait=12
+sunray-own1 | Lucent-Sunray | look=1 | time=03:52:10 batt=30 wait=12
+sunray-own2 | Lucent-Sunray | look=2 | time=08:20:48 batt=8 wait=12
+sunray-own3 | Lucent-Sunray | look=3 | time=14:36:20 batt=100 wait=12
+sunray-text | Lucent-Sunray | slots=ABCD | time=03:52:10 wait=12
+sunray-range | Lucent-Sunray | look=1 slots=EFHG* | time=10:10:32 wait=12
+sunray-goal | Lucent-Sunray | look=2 slots=CHEC:GOAL_PROGRESS,GOAL_PROGRESS,RANGED_VALUE,RANGED_VALUE | time=10:10:32 wait=12
+sunray-mix | Lucent-Sunray | slots=ABCA:SMALL_IMAGE,MONOCHROMATIC_IMAGE,SHORT_TEXT,SHORT_TEXT | time=08:20:48 wait=12
+sunray-wake | Lucent-Sunray | | time=10:10:32 wait=12 wake=1 aod=0
