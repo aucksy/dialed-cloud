@@ -347,7 +347,8 @@ internal fun Watches(
             ) {
                 LiveWatch(
                     face, looks[face.id].orEmpty(),
-                    Modifier.requiredSize(big).graphicsLayer {
+                    // Larger than the watch, so that its shadow has room in the picture that gets dark.
+                    Modifier.requiredSize(big * 1.3f).graphicsLayer {
                         val o = abs(pager.getOffsetDistanceInPages(page))
                         val k = 1f - 0.36f * o.coerceAtMost(1f) - 0.12f * (o - 1f).coerceIn(0f, 1f)
                         scaleX = k; scaleY = k
@@ -356,7 +357,7 @@ internal fun Watches(
                         drawContent()
                         val o = abs(pager.getOffsetDistanceInPages(page))
                         if (dark > 0f && o > 0.01f) drawRect(Color.Black, alpha = dark * o.coerceAtMost(1f), blendMode = BlendMode.SrcAtop)
-                    }.gives(touch).flies(face, middle && flies(face)),
+                    }.padding(big * 0.15f).gives(touch).flies(face, middle && flies(face)),
                     if (middle) lean else null, running = middle, everyFrames = 2,
                 )
             }

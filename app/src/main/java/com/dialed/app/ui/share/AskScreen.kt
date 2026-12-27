@@ -40,6 +40,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import com.dialed.app.catalog.Face
@@ -92,9 +99,12 @@ fun AskScreen(face: Face, look: Map<String, String>, lean: Lean?, onYes: () -> U
             Box(Modifier.weight(0.8f), contentAlignment = Alignment.Center) { picture(min(w * 0.30f, h * 0.70f)) }
             Words({ answer(true) }, { answer(false) }, { reading = true }, Modifier.weight(1.2f).fillMaxHeight())
         } else Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Spacer(Modifier.height(h * if (h < 700.dp) 0.03f else 0.07f))
-            picture(min(w * 0.56f, h * 0.27f))
-            Words({ answer(true) }, { answer(false) }, { reading = true }, Modifier.weight(1f))
+            // What is sent must be read before the answer. So the words win, and the picture gets smaller, or goes.
+            var need by remember { mutableStateOf(0.dp) }
+            val top = h * if (h < 700.dp) 0.03f else 0.07f
+            val side = min(min(w * 0.56f, h * 0.27f), h - top - need)
+            if (side >= 84.dp) { Spacer(Modifier.height(top)); picture(side) }
+            Words({ answer(true) }, { answer(false) }, { reading = true }, Modifier.weight(1f)) { need = it }
         }
     }
 }
@@ -112,14 +122,21 @@ private fun Mark(side: Dp, modifier: Modifier) {
 }
 
 @Composable
-private fun Words(onYes: () -> Unit, onNo: () -> Unit, onRead: () -> Unit, modifier: Modifier) {
+private fun Words(onYes: () -> Unit, onNo: () -> Unit, onRead: () -> Unit, modifier: Modifier, /** Hears how high all of it is. */ onNeed: (Dp) -> Unit = {}) {
+    var words by remember { mutableIntStateOf(0) }
+    var foot by remember { mutableIntStateOf(0) }
+    val dots = LocalDensity.current
+    LaunchedEffect(words, foot) { onNeed(with(dots) { (words + foot).toDp() }) }
     val scroll = rememberScrollState()
     Column(modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(
-            Modifier.weight(1f).clicks().softEnds(scroll).verticalScroll(scroll).padding(vertical = 20.dp),
-            Arrangement.spacedBy(16.dp, if (LocalWide.current) Alignment.CenterVertically else Alignment.Top), Alignment.CenterHorizontally,
+            Modifier.weight(1f).clicks().softEnds(scroll).verticalScroll(scroll).onSizeChanged { words = it.height }.padding(top = 16.dp, bottom = 12.dp),
+            Arrangement.spacedBy(12.dp, if (LocalWide.current) Alignment.CenterVertically else Alignment.Top), Alignment.CenterHorizontally,
         ) {
-            Text("Which faces do you love?", Modifier.comes(0).semantics { heading() }, style = Voice.Head, color = Room.Ink, textAlign = TextAlign.Center)
+            BasicText(
+                "Which faces do you love?", Modifier.comes(0).fillMaxWidth().semantics { heading() }, style = Voice.Head.copy(color = Room.Ink, textAlign = TextAlign.Center), maxLines = 1,
+                autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = Voice.Head.fontSize, stepSize = 0.5.sp),
+            )
             Text("Dialed can tell us, so that we make more faces like them. May it?", Modifier.comes(1).widthIn(max = 360.dp), style = Voice.Say, color = Room.Soft)
             Column(Modifier.comes(2).widthIn(max = 380.dp), Arrangement.spacedBy(12.dp)) {
                 Fact(Icons.Check, true, "It sends us the names of the faces you wear, and of the faces with your heart. We only count them.")
@@ -128,9 +145,11 @@ private fun Words(onYes: () -> Unit, onNo: () -> Unit, onRead: () -> Unit, modif
             TextLink("Read more about your privacy", onRead, Modifier.comes(3), color = Room.Soft)
         }
         // Both answers are as large and as near as each other.
-        BigButton("Yes, share", onYes)
-        BigButton("No, thanks", onNo, Modifier.padding(top = 10.dp), Tone.QUIET)
+        Column(Modifier.onSizeChanged { foot = it.height }, horizontalAlignment = Alignment.CenterHorizontally) {
+        if (LocalWide.current) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) { BigButton("No, thanks", onNo, Modifier.weight(1f), Tone.QUIET); BigButton("Yes, share", onYes, Modifier.weight(1f)) }
+        else { BigButton("Yes, share", onYes); BigButton("No, thanks", onNo, Modifier.padding(top = 10.dp), Tone.QUIET) }
         Text("You can change this at any time on the page More.", Modifier.padding(top = 10.dp, bottom = 14.dp), style = Voice.Small, color = Room.Soft, textAlign = TextAlign.Center)
+        }
     }
 }
 
@@ -138,6 +157,6 @@ private fun Words(onYes: () -> Unit, onNo: () -> Unit, onRead: () -> Unit, modif
 private fun Fact(icon: ImageVector, good: Boolean, text: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Icon(icon, null, Modifier.size(22.dp), tint = if (good) Room.Gold else Room.Faint)
-        Text(text, style = Voice.Body, color = Room.Ink)
+        Text(text, style = Voice.Body.copy(lineBreak = LineBreak.Heading), color = Room.Ink)
     }
 }

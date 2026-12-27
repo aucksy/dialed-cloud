@@ -214,7 +214,7 @@ class ScreensTest {
         val sent = mutableListOf<String>()
         alone { SetupScreen(faces[0], WatchSetup(WatchSetupState.READY, "Pixel Watch 4"), false, null, {}, {}, {}, onNext = { sent += it.name }, guide = true, choice = faces.filter { it.free }) }
         rule.onNodeWithText("Put Soleil on my watch").assertExists()
-        rule.onNodeWithText("All ten are free", substring = true).assertExists()
+        rule.onNodeWithText("All\u00A0ten\u00A0are\u00A0free", substring = true).assertExists()
         rule.onNodeWithText("Look at all faces first").assertExists()
         rule.onNodeWithText("1 of 10").assertDoesNotExist() // it is one word for a voice, not a row of letters
         rule.onNodeWithContentDescription("1 of 10").assertExists()
@@ -357,6 +357,7 @@ class ScreensTest {
         rule.runOnIdle { turn = 2; said.clear() }
         rule.onNodeWithText("Read more about your privacy").performScrollTo().performClick(); rule.waitForIdle()
         rule.onNodeWithText("Yes, share").assertDoesNotExist()
+        rule.waitUntil(10_000) { rule.onAllNodesWithText(" ", substring = true).fetchSemanticsNodes().isNotEmpty() } // the text comes from a file
         keep(view, "ask-privacy")
         rule.runOnUiThread { back!!.onBackPressed() }; rule.waitForIdle()
         assertEquals("from the text back to the question", emptyList<String>(), said)

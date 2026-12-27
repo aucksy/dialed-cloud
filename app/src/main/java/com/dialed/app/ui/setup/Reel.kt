@@ -152,10 +152,10 @@ internal fun ReelWatch(reel: Reel, modifier: Modifier, lean: Lean?, asleep: () -
 internal fun ReelName(reel: Reel, modifier: Modifier = Modifier) = Box(modifier.clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
     for (f in listOfNotNull(reel.here, reel.comes)) key(f.id) {
         val new = f.id == reel.comes?.id
-        FaceName(f, Modifier.graphicsLayer {
+        // The outer one fades and is wide, the inner one moves: so no letter is cut on the way.
+        Box(Modifier.fillMaxSize().graphicsLayer { val t = reel.way.value; alpha = 0.82f * if (new) ((t - 0.45f) / 0.55f).coerceIn(0f, 1f) else (1f - t * 2.2f).coerceIn(0f, 1f) }, contentAlignment = Alignment.Center) { FaceName(f, Modifier.graphicsLayer {
             val t = reel.way.value
-            alpha = 0.82f * if (new) ((t - 0.45f) / 0.55f).coerceIn(0f, 1f) else (1f - t * 2.2f).coerceIn(0f, 1f)
             if (new) translationX = (1f - t) * 26.dp.toPx() else translationX = -t * 26.dp.toPx()
-        }, scale = 0.44f)
+        }, scale = 0.44f) }
     }
 }

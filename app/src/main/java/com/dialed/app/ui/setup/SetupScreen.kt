@@ -223,7 +223,7 @@ fun SetupScreen(
         ready -> {
             main = if (picks) null else if (next == null) "Choose a face" to onDone else "Put ${next.name} on my watch" to { onNext(next) }
             Say(
-                "$big is ready",
+                "${whole(big)} is\u00A0ready",
                 if (picks) "Now it gets its first face." else if (declined) "Dialed may not switch the face for you. After you send one, press and hold the face on your watch and choose it." else if (next != null) "${next.name} can come now." else "Choose a face. One tap puts it on your wrist.",
             )
         }
@@ -358,8 +358,14 @@ private fun Words(say: Say, step: Int, wait: () -> Int, modifier: Modifier, onTa
 
 @Composable
 private fun Ways(main: Pair<String, () -> Unit>?, second: Pair<String, () -> Unit>?, busy: Boolean) = Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-    main?.let { (t, f) -> BigButton(t, f, tone = if (busy) Tone.QUIET else Tone.FULL) }
-    second?.let { (t, f) -> BigButton(t, f, Modifier.padding(top = 4.dp), Tone.BARE) }
+    val tone = if (busy) Tone.QUIET else Tone.FULL
+    // A page that lies on its side is low: there the two stand side by side, and the words get the room.
+    if (LocalWide.current && main != null && second != null) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+        BigButton(main.first, main.second, Modifier.weight(1.6f), tone); BigButton(second.first, second.second, Modifier.weight(1f), Tone.BARE)
+    } else {
+        main?.let { (t, f) -> BigButton(t, f, tone = tone) }
+        second?.let { (t, f) -> BigButton(t, f, Modifier.padding(top = 4.dp), Tone.BARE) }
+    }
 }
 
 /** How far they are: "Step 2 of 4", and the same as four short lines that fill up. */

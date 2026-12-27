@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 import com.dialed.app.ui.live.LocalStill
 import com.dialed.app.ui.parts.Icons
@@ -108,7 +109,7 @@ fun Journey(stops: List<Stop>, done: Int, seconds: () -> Int, modifier: Modifier
                         if (now && done > 0) seconds().let { Roll("${it / 60}:${"%02d".format(it % 60)}", Voice.Body, Room.Gold, silent = true) }
                     }
                     if (now) Creep(seconds, Modifier.padding(top = 8.dp, bottom = 6.dp))
-                    if (now && s.hint.isNotEmpty()) Text(s.hint, style = Voice.Small, color = Room.Soft)
+                    if (now && s.hint.isNotEmpty()) Text(s.hint, style = Voice.Small.copy(lineBreak = LineBreak.Heading), color = Room.Soft)
                 }
             }
         }

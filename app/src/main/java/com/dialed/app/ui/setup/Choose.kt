@@ -108,7 +108,7 @@ internal fun Choose(choice: List<Face>, watchName: String, declined: Boolean, st
     val light by lightOf(here, emptyMap())
     val next by lightOf(near, emptyMap())
 
-    val news = (if (declined) "Dialed may not switch the face for you. After you send one, press and hold the face on your watch and choose it." else "$watchName is ready.") + " All ${count(choice.size)} are free."
+    val news = (if (declined) "Dialed may not switch the face for you. After you send one, press and hold the face on your watch and choose it." else "${whole(watchName)} is\u00A0ready.") + " All\u00A0${count(choice.size)}\u00A0are\u00A0free."
     val head: @Composable () -> Unit = {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) {
             // One line on every phone: smaller letters are better than a headline in two pieces above so small a page.
@@ -131,7 +131,7 @@ internal fun Choose(choice: List<Face>, watchName: String, declined: Boolean, st
     BoxWithConstraints(Modifier.fillMaxSize().room(0.42f) { lerp(light, next, abs(pager.currentPageOffsetFraction)) }.safeDrawingPadding()) {
         val h = maxHeight; val w = maxWidth
         if (w > h) Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f).softSides(w * 0.09f), contentAlignment = Alignment.Center) { tray(min(w * 0.31f, h * 0.74f)) }
+            Box(Modifier.weight(1f).fillMaxHeight().softSides(w * 0.09f), contentAlignment = Alignment.Center) { tray(min(w * 0.31f, h * 0.74f)) }
             Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                 val scroll = rememberScrollState()
                 Column(Modifier.weight(1f).clicks().softEnds(scroll).verticalScroll(scroll).padding(vertical = 12.dp), Arrangement.spacedBy(12.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) { Way(step); head(); words() }
@@ -161,7 +161,7 @@ private fun Fit(high: Dp, most: Dp, modifier: Modifier, head: @Composable () -> 
     val spare = (left - side).coerceAtLeast(0)
     val all = maxOf(high.roundToPx(), top.height + low.height + end.height + side + 3 * gap)
     layout(room.maxWidth, all) {
-        val y = top.height + gap + (spare * 0.42f).roundToInt()
+        val y = top.height + gap + (spare * 0.5f).roundToInt()
         top.place(0, (spare * 0.10f).roundToInt()); middle.place(0, y); low.place(0, y + side + gap); end.place(0, all - end.height)
     }
 }
@@ -172,7 +172,7 @@ private fun About(choice: List<Face>, here: Face, pager: PagerState) = Column(Mo
     val fade = Modifier.graphicsLayer { val f = pager.currentPageOffsetFraction; alpha = (1f - abs(f) * 2.2f).coerceIn(0f, 1f); translationX = -f * size.width * 0.28f }
     Column(fade.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, horizontalAlignment = Alignment.CenterHorizontally) {
         // One height for all the names and for all the lines: when the tray turns, nothing below it jumps.
-        Box(Modifier.height(44.dp * minOf(LocalDensity.current.fontScale, 1.15f)), contentAlignment = Alignment.Center) { FaceName(here, Modifier.wrapContentHeight(unbounded = true), scale = 0.74f) }
+        Box(Modifier.height(52.dp * minOf(LocalDensity.current.fontScale, 1.15f)), contentAlignment = Alignment.Center) { FaceName(here, Modifier.wrapContentHeight(unbounded = true), scale = 0.74f) }
         Box(Modifier.widthIn(max = 380.dp), contentAlignment = Alignment.TopCenter) {
             choice.forEach { Text(it.line, Modifier.graphicsLayer { alpha = 0f }.clearAndSetSemantics { }, style = Voice.Say) }
             Text(here.line, style = Voice.Say, color = Room.Ink)
@@ -183,5 +183,8 @@ private fun About(choice: List<Face>, here: Face, pager: PagerState) = Column(Mo
         Roll("${pager.currentPage + 1} of ${choice.size}", Voice.Small, Room.Soft)
     }
 }
+
+/** "Pixel Watch 4": the number stays with its word when the line ends. */
+internal fun whole(name: String) = name.substringBeforeLast(' ') + if (' ' in name) "\u00A0" + name.substringAfterLast(' ') else ""
 
 private fun count(n: Int) = listOf("none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten").getOrElse(n) { "$n" }
