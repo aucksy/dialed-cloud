@@ -1,0 +1,2 @@
+chrono openwork 1440 128
+chrono openwork 1440 128 macro,0,100
