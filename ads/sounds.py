@@ -20,6 +20,8 @@ INST = {
     'solo':     ('vsco', 'Strings/Solo Contrabass/SusVib', rf'BKCtbss_SusVib_{N}_(?P<v>v\d)_rr1\.wav', 12, ('v1', 'v3'), 'long'),     # one player, singing high: with LEAN it sounds like a solo cello
     'bassflat': ('vsco', 'Strings/Solo Contrabass/SusNV', rf'BKCtbss_SusNV_{N}_(?P<v>v\d)_rr1\.wav', 12, ('v1', 'v3'), 'long'),
     'pizz':     ('vsco', 'Strings/Solo Contrabass/Pizz', rf'BKCtbss_Pizz_{N}_(?P<v>v\d)_rr1\.wav', 12, ('v1', 'v3'), 'struck'),
+    'pizzhigh': ('vsco', 'Strings/Violin Section/Pizz', rf'VlnEns_Pizz_{N}_(?P<v>v\d)_rr1\.wav', 12, ('v1', 'v2'), 'struck'),
+    'pizzmid':  ('vsco', 'Strings/Viola Section/pizz', rf'ViolaEns_pizz_{N}_(?P<v>v\d)_rr1\.wav', 12, ('v1', 'v2'), 'struck'),
     'horn':     ('vsco', 'Brass/F Horn/sus', rf'MOHorn_sus_{N}_(?P<v>v\d)_1\.wav', 12, ('v1', 'v2'), 'long'),
     'tuba':     ('vsco', 'Brass/Tuba/sus', rf'Tuba3_sus_{N}_(?P<v>v\d)_rr1_Mid\.wav', 12, ('v1', 'v2'), 'long'),
     'clarinet': ('vsco', 'Woodwinds/Clarinet/susLong', rf'DCClar_susLong_{N}_(?P<v>v\d)_rr1_sum\.wav', 12, ('v1', 'v2'), 'long'),

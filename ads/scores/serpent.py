@@ -1,16 +1,16 @@
-"""She does not hurry. 23 seconds, 56 a minute in slow threes, D phrygian that ends in D major.
+"""She does not hurry. 24 seconds, 56 a minute in slow threes, D phrygian that ends in D major.
 The bars begin at 2.0 5.2 8.4 11.6 14.8 18.0: 8.4 = the tail, 14.8 = the great moment. 19.6 = the name.
 Chords:  Dm7 | Ebmaj7 | Gm9 | Am7b5 | (14.8) Bbmaj9  (16.4) Gm9 | (18.0) Ebmaj7  (19.6) D add9, major: the gold comes last
 The bass goes up D Eb G A Bb and comes back the same way: Bb G Eb D. The song winds round one note and never jumps; a low clarinet sings it alone in the dark,
 from 14.8 one violin sings it an octave higher. Harp and plucked bass are her steps, a skin drum with the palm is her heart."""
 import re
-CUTS = [0, 2, 5.2, 8.4, 11.6, 13.6, 14.8, 16.4, 18, 19.6, 21, 23]
+CUTS = [0, 2, 5.2, 8.4, 11.6, 13.6, 14.8, 16.4, 18, 19.6, 21, 24]
 E = 1.6 / 3            # the eighth: six in a bar
 BARS = [2.0, 5.2, 8.4, 11.6]
 
 
 def score(Story):
-    M = Story(23.0, bpm=56.25, loud=-18.5, human=.010); p = M.play; M.tilt = (-1, 3.5); M.mark(1.4, 6.0, 9.4, 14.8, 19.6)
+    M = Story(24.0, bpm=56.25, loud=-18.5, human=.010); p = M.play; M.tilt = (-1, 3.5); M.mark(1.4, 6.0, 9.4, 14.8, 19.6)
     M.halls['night'] = (4.2, 30, .45, .8); ex = dict(exact=True)
 
     # 0.0  out of the black: one low tone, air, and the clarinet that is there before you notice it
@@ -45,13 +45,13 @@ def score(Story):
     p('cymbalup', 12.4, None, 2.32, -42, attack=.7, release=.1, send=-6, shift=-5, layer='air', **ex)
 
     # 14.8  she is all there: wide, warm, golden
-    M.strength((0, 0), (5.6, 0), (6.1, 1.8), (6.7, 1), (7.2, 0), (9.0, .3), (9.5, 3), (10.3, 2.5), (10.9, .5), (13.2, .5), (14.0, 1), (14.72, 0), (14.8, 1), (19.6, 1), (20.0, 2.5), (20.9, 4), (23, 4))
+    M.strength((0, 0), (5.6, 0), (6.1, 1.8), (6.7, 1), (7.2, 0), (9.0, .3), (9.5, 3), (10.3, 2.5), (10.9, .5), (13.2, .5), (14.0, 1), (14.72, 0), (14.8, 1), (19.6, 1), (20.0, 2), (20.9, 3), (24, 3))
     # (the clarinet is weak on some notes: at 6.0 and 9.5 the whole music leans forward a little, so it never sinks under a word; the same at 19.6, against the end that begins)
     for t, d, b, c, v, h, ar, s in (
         (14.8, 1.6, 'Bb1', 'Bb2 F3', 'A3 D4', 'F4 C5', 'Bb2 F3 A3 D4 F4 C5', 0),
         (16.4, 1.6, 'G1', 'G2 D3', 'F3 D4', 'D4 F4', 'G2 D3 F3 C4 D4 A4', 0),
         (18.0, 1.6, 'Eb2', 'Bb2 G3', 'G3 D4', 'G4 D5', 'Eb3 G3 D4 F4 G4 D5', 0),
-        (19.6, 3.4, 'D2', 'A2 D3', 'F#3 A3', 'E4 A4', 'D3 A3 D4 F#4 A4 E5', -1)):
+        (19.6, 4.2, 'D2', 'A2 D3', 'F#3 A3', 'E4 A4', 'D3 A3 D4 F#4 A4 E5', -1)):
         first, end = t == 14.8, t == 19.6; a = .1 if first else .3; r = 1.4 if end else .35
         p('boom', t, b, 2.2, (-19.5 if first else -20.5) + s, send=-15, layer='heart', **ex); p('frame', t, None, .9, (-29 if first else -33) + s, release=.3, tone=1100, send=-5, shift=-6, layer='heart', **ex)
         if not end: p('heart', t + 2 * E, b, .9, -28, send=-14, layer='heart', **ex)
@@ -66,7 +66,7 @@ def score(Story):
         for k, m in enumerate(n): p('harp', t + (k * .07 if first else k * E / 2), m, (3.2 if end else d - k * (.07 if first else E / 2)), -25 - k * .5 + s * 2, release=.8 if end else .25, pan=-.45 + .18 * k, send=-2, tone=10000)
     for k, m in enumerate('D5 F5 A5 C6'.split()): p('chimes', 15.25 + k * .2, m, 1.9 - k * .2, -37 + k, pan=-.4 + .27 * k, release=.7, send=1, tone=8000, layer='light', **ex)      # the light runs over the gold
 
-    song = f'D5:{2*E} C5:{E} Bb4:{1.5*E} A4:{1.5*E} G4:{2*E} A4:{E} F#4:3.4'
+    song = f'D5:{2*E} C5:{E} Bb4:{1.5*E} A4:{1.5*E} G4:{2*E} A4:{E} F#4:4.2'
     down = re.sub(r'(\d):', lambda m: f'{int(m[1]) - 1}:', song)          # the same an octave lower
     p('violin', 14.27, 'C5', .55, -26, attack=.25, release=.15, pan=-.05, send=-4, tone=5000, **ex)
     M.line('violin', 14.8, song, -18.5, vel=.2, pan=-.05, send=-4, hall='night', tone=6000, last=1.3, attack=.13)
@@ -75,5 +75,5 @@ def score(Story):
 
     # 19.6  the last light
     p('chimes', 19.62, 'F#5', 3.2, -32, send=3, tone=4500, layer='light', **ex); p('glass', 20.7, 'D6', 2.2, -36, send=3, layer='light', **ex); p('chimes', 21.2, 'A5', 1.7, -34, send=3, tone=4000, layer='light', **ex)
-    M.end(19.8, 22.95, dark=1800, curve=2.1)
+    M.end(19.8, 23.95, dark=1800, curve=1.9)
     return M
