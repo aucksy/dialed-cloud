@@ -7,7 +7,7 @@ import shots, words as T
 
 COVER = {'chrono-1': ('Chronographs', 'Small dials that know your day.'), 'tailor-1': ('The Tailor', 'Fine suit cloth. Hands of metal.'), 'orb-1': ('Orb', 'The whole watch is one round thing.'),
          'wrist-1': ('Turn Your Wrist', 'They move when your hand moves.'), 'classic-1': ('The Classics', 'Metal, water and moving hands.')}
-FACE = {'chrono-2': ('Regatta', 'Five lamps are your battery.'), 'chrono-3': ('Openwork', 'There is no dial, only the machine.'), 'chrono-4': ('Spiral', 'Drive one kilometre, and read your speed.'), 'chrono-5': ('Rally', 'Your battery is the fuel.'),
+FACE = {'chrono-2': ('Regatta', 'Five lamps are your battery.'), 'chrono-3': ('Openwork', 'There is no dial, only the machine.'), 'chrono-4': ('Spiral', 'Time one kilometre, and read your speed.'), 'chrono-5': ('Rally', 'Your battery is the fuel.'),
         'tailor-2': ('Houndstooth', 'A small stone runs round the time, once a minute.'), 'tailor-3': ('Tweed', 'Four leather buttons hold the day.'), 'tailor-4': ('Glen Check', 'The button turns, once a minute.'), 'tailor-5': ('Chalk Stripe', 'The time is sewn onto the stripes.'),
         'orb-2': ('Iris', 'Tip your wrist, and the eye looks that way.'), 'orb-3': ('Bubble', 'The colours swim with your hand.'), 'orb-4': ('Giant', 'Tip your wrist, and you move its sun.'), 'orb-5': ('Plasma', 'Tilt your hand, and you lead the storm.'),
         'wrist-2': ('Canyon', 'Turn your wrist, and look deep into the valley.'), 'wrist-3': ('Whale', 'A whale and her child swim round under the ice.'), 'wrist-4': ('Harbour', 'One side is day. The other side is night.'), 'wrist-5': ('Fluff', 'Tip your wrist, and its eyes roll that way.'),
