@@ -31,6 +31,7 @@ class SettingsStore(private val context: Context) {
     private val ownedKey = stringSetPreferencesKey("owned")
     private val wornKey = stringSetPreferencesKey("worn")
     private val heartsKey = stringPreferencesKey("hearts")
+    private val offerKey = booleanPreferencesKey("offer_closed")
     private val feelsKey = booleanPreferencesKey("feels")
     private val shareKey = booleanPreferencesKey("share")
     private val freshKey = stringSetPreferencesKey("share_worn")    // worn, and the counter does not know it yet
@@ -89,6 +90,11 @@ class SettingsStore(private val context: Context) {
         val now = d[heartsKey].orEmpty().split(' ').filter(String::isNotEmpty)
         d[heartsKey] = (if (id in now) now - id else listOf(id) + now).joinToString(" ")
     }
+
+    /** True: the person closed the card with the offer on the first page. It does not come back. */
+    val offerClosed: Flow<Boolean> = data.map { it[offerKey] ?: false }
+
+    suspend fun closeOffer() = edit { it[offerKey] = true }
 
     /** False: the app never vibrates. */
     val feels: Flow<Boolean> = data.map { it[feelsKey] ?: true }

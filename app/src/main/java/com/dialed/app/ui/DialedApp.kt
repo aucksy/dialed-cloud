@@ -131,6 +131,7 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
     // The person may have changed the face, or the watch itself, while the app was away.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.refreshWatchSetup(); model.backInShop(); model.tell() }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { model.tell() }
+    LaunchedEffect(activity) { activity?.let(model::checkAge) }
     LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.collect { if (place != Place.WELCOME) model.remember(faces[it]) } }
 
     // Setup and "More" are reached from more than one page, and go back to where the person was.
@@ -172,14 +173,14 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
             else -> { model.forgetKnock(); model.startPush(f, lookOf(f)) }
         }
     }
-    // Paid for a face they wanted to wear: it goes to the watch now. When the watch is not ready, the shop says "it is yours" and
+    // Paid for a face they wanted to wear: it goes to the watch now. When the watch is not ready, the shop says "unlocked" and
     // nothing else happens: a page about the watch looked as if the payment had failed.
     var won by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(payment, rights) {
         val f = wish?.face
         val done = payment as? Payment.Done ?: return@LaunchedEffect
         if (f != null && rights?.has(f) == true && status.connection == WatchConnection.CONNECTED) {
-            won = FaceCatalog.groups.firstOrNull { it.id == done.product }?.let { "${it.name}: yours now" } ?: "Everything is yours now"
+            won = FaceCatalog.groups.firstOrNull { it.id == done.product }?.let { "${it.name}: unlocked" } ?: "Everything is unlocked"
             model.closeShop(); wear(f)
         }
     }
@@ -216,6 +217,7 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
                         onSetup = { visit(Place.SETUP) }, unfinished = unfinished, since = since,
                         spots = spots, onWall = { place = Place.WALL }, hearts = hearts, onHeartFace = { open(it, false); fromHearts = true },
                         knock = knock, onUpdate = { model.updateWatch() },
+                        offer = !model.offerClosed.collectAsStateWithLifecycle().value, onOfferClosed = model::closeOffer,
                     )
                     // It opens on the face they looked at last, and rests on the one they come back from.
                     Place.WALL -> WallScreen(
@@ -255,6 +257,7 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
                         opened = model.code.collectAsStateWithLifecycle().value, onEnter = model::enterCode, onEnd = model::endCode,
                         feels = model.feels.collectAsStateWithLifecycle().value, onFeels = { hand.on = it; model.setFeels(it) },
                         share = model.share.collectAsStateWithLifecycle().value == true, onShare = model::setShare,
+                        counts = model.grown.collectAsStateWithLifecycle().value != false,
                     )
                 }
             }

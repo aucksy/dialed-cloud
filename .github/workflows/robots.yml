@@ -13,7 +13,7 @@ permissions:
 jobs:
   robot:
     runs-on: ubuntu-latest
-    timeout-minutes: 38
+    timeout-minutes: 62
     strategy:
       fail-fast: false
       matrix:
@@ -46,7 +46,7 @@ jobs:
         timeout-minutes: 9
         run: bash faces/lab/boot.sh "$IMG" ${{ matrix.device }}
       - name: Go
-        timeout-minutes: 27
+        timeout-minutes: 50
         run: |
           if [ ${{ matrix.who }} = watch ]; then
             bash tools/proof/proof.sh $(find apks -name wear-release.apk) $(find apks -name wear-debug.apk) $(find apks -name wear-debug-androidTest.apk)

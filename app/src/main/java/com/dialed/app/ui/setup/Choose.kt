@@ -190,4 +190,4 @@ private fun About(choice: List<Face>, here: Face, pager: PagerState) = Column(Mo
 /** "Pixel Watch 4": the number stays with its word when the line ends. */
 internal fun whole(name: String) = name.substringBeforeLast(' ') + if (' ' in name) "\u00A0" + name.substringAfterLast(' ') else ""
 
-private fun count(n: Int) = listOf("none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten").getOrElse(n) { "$n" }
+private fun count(n: Int) = listOf("none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve").getOrElse(n) { "$n" }

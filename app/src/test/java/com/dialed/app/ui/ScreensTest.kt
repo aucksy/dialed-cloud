@@ -178,6 +178,9 @@ class ScreensTest {
     @Composable private fun Home(locks: Locks, wrist: Wrist = pixel, down: Int = 0, hearts: Hearts = Hearts()) =
         HomeScreen(looks, wrist, locks, null, {}, {}, {}, {}, {}, rememberLazyListState(down), hearts = hearts)
 
+    /** A new person: the face of the setup and one more. */
+    private val early = pixel.copy(ever = setOf("lucent_soleil", "lucent_abyss"))
+
     private val behind = Wrist(WatchStatus(WatchConnection.CONNECTED, "Pixel Watch 4", old = true))
 
     /** A watch with an older Dialed: one card, one tap, and it opens nothing by itself. */
@@ -190,13 +193,14 @@ class ScreensTest {
         assertEquals(1, taps)
     }
 
-    @Test fun home() = shots(listOf("home-1", "home-2", "home-3", "home-closed", "home-yours", "home-yours-end", "home-4", "home-5", "home-turned", "home-hearts", "home-hearts-india", "home-hearts-yours", "home-old-watch", "home-update", "home-update-opened", "home-update-no", "more-update")) {
+    @Test fun home() = shots(listOf("home-1", "home-2", "home-3", "home-closed", "home-yours", "home-yours-end", "home-4", "home-5", "home-turned", "home-hearts", "home-hearts-india", "home-hearts-yours", "home-old-watch", "home-update", "home-update-opened", "home-update-no", "more-update", "home-early", "home-early-india", "home-offer-closed")) {
         when (it) {
             0 -> Home(shut); 1 -> Home(shut, down = 2); 2 -> Home(shut, down = 4); 3 -> Home(Locks(), Wrist())
             4 -> Home(Locks(Rights(setOf("group_flowers")), prices)); 5 -> Home(all, down = 10); 6 -> Home(shut, down = 6); 7 -> Home(shut, down = 9)
             9 -> Home(shut, hearts = given); 10 -> Home(Locks(Rights(), india), down = 1, hearts = given); 11 -> Home(all, hearts = Hearts(listOf("lucent_abyss")))
             12 -> Home(shut, Wrist(WatchStatus(WatchConnection.UNSUPPORTED, "Pixel Watch")))
             13, 14, 15 -> HomeScreen(looks, behind, shut, null, {}, {}, {}, {}, {}, knock = listOf(Knock.NONE, Knock.OPENED, Knock.NO_ANSWER)[it - 13])
+            17 -> Home(shut, early); 18 -> Home(Locks(Rights(), india), early, hearts = given); 19 -> HomeScreen(looks, pixel, shut, null, {}, {}, {}, {}, {}, offer = false)
             16 -> MoreScreen(behind, "Soleil", false, null, Rights(), null, {}, {}, {}, {}, {})
             else -> HomeScreen(looks, pixel, shut, null, {}, {}, {}, {}, {}, spots = hashMapOf("group_classics" to 3, "group_dark" to 7))
         }
@@ -228,15 +232,15 @@ class ScreensTest {
         free.forEach(shelf::put)
         val sent = mutableListOf<String>()
         alone { SetupScreen(faces[0], WatchSetup(WatchSetupState.READY, "Pixel Watch 4"), false, null, {}, {}, {}, onNext = { sent += it.name }, guide = true, choice = free) }
-        rule.onNodeWithText("Put Canyon on my watch").assertExists()
-        rule.onNodeWithText("All\u00A0ten\u00A0are\u00A0free", substring = true).assertExists()
+        rule.onNodeWithText("Put Night Watch on my watch").assertExists()
+        rule.onNodeWithText("All\u00A0twelve\u00A0are\u00A0free", substring = true).assertExists()
         rule.onNodeWithText("Look at all faces first").assertExists()
-        rule.onNodeWithText("1 of 10").assertDoesNotExist() // it is one word for a voice, not a row of letters
-        rule.onNodeWithContentDescription("1 of 10").assertExists()
-        rule.onNodeWithContentDescription("Bubble, ", substring = true).performClick() // the one at the side comes to the middle
+        rule.onNodeWithText("1 of 12").assertDoesNotExist() // it is one word for a voice, not a row of letters
+        rule.onNodeWithContentDescription("1 of 12").assertExists()
+        rule.onNodeWithContentDescription("Houndstooth, ", substring = true).performClick() // the one at the side comes to the middle
         rule.waitForIdle()
-        rule.onNodeWithText("Put Bubble on my watch").assertExists()
-        repeat(9) { rule.onRoot().performTouchInput { swipe(Offset(right * 0.7f, bottom * 0.45f), Offset(right * 0.3f, bottom * 0.45f), 200) }; rule.waitForIdle() }
+        rule.onNodeWithText("Put Houndstooth on my watch").assertExists()
+        repeat(11) { rule.onRoot().performTouchInput { swipe(Offset(right * 0.7f, bottom * 0.45f), Offset(right * 0.3f, bottom * 0.45f), 200) }; rule.waitForIdle() }
         rule.onNodeWithText("Put Soleil on my watch").performClick() // on the watch already since the setup, so it comes last
         assertEquals(listOf("Soleil"), sent)
     }
@@ -246,10 +250,10 @@ class ScreensTest {
     /** The page with the free faces. */
     @Composable private fun Pick(at: Int, declined: Boolean = false) = Choose(free, "Pixel Watch 4", declined, 4, null, {}, {}, {}, start = at)
 
-    @Test fun choose() = shots(listOf("choose-first", "choose-middle", "choose-last", "choose-declined")) { Pick(listOf(0, 5, 9, 2)[it], it == 3) }
-    @Test @Config(qualifiers = SMALL) fun chooseSmall() = shots(listOf("small-choose", "small-choose-last", "small-choose-declined")) { Pick(listOf(1, 9, 2)[it], it == 2) }
-    @Test @Config(qualifiers = LAND) fun chooseWide() = shots(listOf("land-choose", "land-choose-last", "land-choose-declined")) { Pick(listOf(1, 9, 2)[it], it == 2) }
-    @Test fun chooseLarge() = shots(listOf("text-choose", "text-choose-last", "text-choose-declined"), 1.5f) { Pick(listOf(1, 9, 2)[it], it == 2) }
+    @Test fun choose() = shots(listOf("choose-first", "choose-middle", "choose-last", "choose-declined")) { Pick(listOf(0, 5, 11, 2)[it], it == 3) }
+    @Test @Config(qualifiers = SMALL) fun chooseSmall() = shots(listOf("small-choose", "small-choose-last", "small-choose-declined")) { Pick(listOf(1, 11, 2)[it], it == 2) }
+    @Test @Config(qualifiers = LAND) fun chooseWide() = shots(listOf("land-choose", "land-choose-last", "land-choose-declined")) { Pick(listOf(1, 11, 2)[it], it == 2) }
+    @Test fun chooseLarge() = shots(listOf("text-choose", "text-choose-last", "text-choose-declined"), 1.5f) { Pick(listOf(1, 11, 2)[it], it == 2) }
     @Test @Config(qualifiers = SMALL) fun chooseSmallLarge() = shots(listOf("small-text-choose", "small-text-wait", "small-text-ask"), 1.5f) { when (it) { 0 -> Pick(5); 1 -> Waits(); else -> Ask() } }
 
     @Composable private fun Waits(state: WatchSetupState = WatchSetupState.WATCH_APP_MISSING, knock: Knock = Knock.OPENED, name: String = "Pixel Watch 4") =
@@ -292,7 +296,7 @@ class ScreensTest {
         go(3_600, "yes-1-asks")
         rule.runOnUiThread { state = WatchSetupState.READY; Snapshot.sendApplyNotifications() }
         go(1_200, "yes-2-ready"); go(750, "yes-3-changes"); go(500, "yes-4-tray"); go(1_000, "yes-5-turns"); go(1_800, "yes-6-rests")
-        rule.onNodeWithText("Put Canyon on my watch").assertExists()
+        rule.onNodeWithText("Put Night Watch on my watch").assertExists()
     }
 
     private fun feeling(page: @Composable () -> Unit): Pair<ArrayList<Feel>, (Long, String?) -> Unit> {
@@ -515,9 +519,9 @@ class ScreensTest {
         "sending" to PushStatus.Sending, "done" to PushStatus.Done(false), "choose" to PushStatus.Done(true), "watchsetup" to PushStatus.NeedsWatchSetup,
         "nowatch" to PushStatus.NoWatch, "old" to PushStatus.Unsupported, "error" to PushStatus.Error("Your watch is busy. Try again in a moment."),
     )
-    /** Just bought, and then the watch does not answer: the page says first that the faces are theirs. */
+    /** Just bought, and then the watch does not answer: the page says first that the faces are unlocked. */
     @Test fun handOverAfterBuying() = shots(listOf("hand-won", "hand-won-problem")) {
-        HandOver(the("gt"), emptyMap(), if (it == 0) PushStatus.Done(false) else PushStatus.Error("Your watch did not answer. Keep it near and try again."), "Pixel Watch 4", false, null, {}, {}, {}, won = "Everything is yours now")
+        HandOver(the("gt"), emptyMap(), if (it == 0) PushStatus.Done(false) else PushStatus.Error("Your watch did not answer. Keep it near and try again."), "Pixel Watch 4", false, null, {}, {}, {}, won = "Everything is unlocked")
     }
 
     @Test fun handOver() = shots(news.map { "hand-${it.first}" } + listOf("hand-packs", "hand-first", "hand-group", "hand-heart")) {
@@ -612,18 +616,23 @@ class ScreensTest {
         rule.onNodeWithText("7 faces for $2.49").performClick()
         assertEquals("lucent_gt", wished?.id)
         rule.runOnIdle { page = 1 }
+        // Right above the button, before each purchase: it is a licence, and there are the terms.
+        rule.onNodeWithText("You buy a licence to use these faces. Read the terms").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("WHAT A LICENCE IS", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithContentDescription("Back").performClick()
+        rule.onAllNodesWithText("WHAT A LICENCE IS", substring = true).assertCountEquals(0)
+        assertEquals("reading buys nothing", emptyList<String>(), bought)
         rule.onNodeWithText("Buy for $2.49").performClick()
         rule.onNodeWithText("Everything").performClick()
         rule.onNodeWithText("Buy for $9.99").performClick()
         assertEquals(listOf("group_classics", ALL), bought)
     }
 
-    /** On the first page: a tap on the heart makes the row of favourites, a second tap takes it away, and the bar at the foot opens the offer for everything. */
+    /** On the first page: a tap on the heart makes the row of favourites, and a second tap takes it away. */
     @Test fun touchOnTheHeart() {
         faces.take(2).forEach(shelf::put)
         var ids by mutableStateOf(emptyList<String>())
-        var offers = 0
-        alone { HomeScreen(looks, pixel, shut, null, {}, {}, { offers++ }, {}, {}, hearts = Hearts(ids) { f -> ids = if (f.id in ids) ids - f.id else listOf(f.id) + ids }) }
+        alone { HomeScreen(looks, pixel, shut, null, {}, {}, {}, {}, {}, hearts = Hearts(ids) { f -> ids = if (f.id in ids) ids - f.id else listOf(f.id) + ids }) }
         rule.onAllNodesWithText("Favourites").assertCountEquals(0)
         rule.onNodeWithContentDescription("Heart for Soleil").performClick()
         rule.waitForIdle()
@@ -634,8 +643,42 @@ class ScreensTest {
         rule.waitForIdle()
         assertEquals(emptyList<String>(), ids)
         rule.onAllNodesWithText("Favourites").assertCountEquals(0)
-        rule.onNodeWithContentDescription("Unlock everything, 80 faces and each new group, $9.99").performClick()
+    }
+
+    /** First try, then buy: no price until three faces were on the wrist. Then one card, which has no price itself and goes when it is closed. */
+    @Test fun touchOnTheOffer() {
+        faces.take(2).forEach(shelf::put)
+        var wrist by mutableStateOf(early)
+        var offer by mutableStateOf(true)
+        var locks by mutableStateOf(shut)
+        var opened: Face? = null
+        var offers = 0
+        alone { HomeScreen(looks, wrist, locks, null, { opened = it }, {}, { offers++ }, {}, {}, offer = offer, onOfferClosed = { offer = false }) }
+        val price = "Unlock The Classics, 7 faces, $2.49"
+        fun there(price: Int, card: Int) {
+            rule.waitForIdle()
+            rule.onAllNodesWithContentDescription("Unlock The Classics, 7 faces, $2.49").assertCountEquals(price)
+            rule.onAllNodesWithText("See the offer").assertCountEquals(card)
+            rule.onAllNodesWithText("$", substring = true).assertCountEquals(0)
+        }
+        there(price = 0, card = 0)
+        rule.onNodeWithContentDescription("1 face of The Classics is free: Soleil").performClick()
+        assertEquals("lucent_soleil", opened?.id)
+        rule.runOnIdle { wrist = early.copy(ever = early.ever + "lucent_zip") }
+        there(price = 0, card = 0) // the face of the setup does not count
+        rule.runOnIdle { locks = Locks(Rights(setOf("group_art")), prices) }
+        there(price = 1, card = 0) // who bought something knows the prices
+        rule.runOnIdle { locks = shut; wrist = early.copy(ever = early.ever + "lucent_zip" + "lucent_swirl") }
+        there(price = 1, card = 1)
+        rule.onNodeWithText("You tried 3 faces").assertExists()
+        rule.onNodeWithText("${faces.count { !it.free }} more wait for you. Unlock one group, or all of them.").assertExists()
+        rule.onNodeWithText("See the offer").performClick()
         assertEquals(1, offers)
+        rule.onNodeWithContentDescription("Close the offer").performClick()
+        there(price = 1, card = 0)
+        rule.onNodeWithContentDescription(price).assertExists()
+        rule.runOnIdle { offer = true; locks = all }
+        there(price = 0, card = 0) // nothing is left to sell
     }
 
     /** What the hand feels on the first page: small ones while it scrolls, a click for a group, one bump at the end, and a heart that beats. */
@@ -649,7 +692,7 @@ class ScreensTest {
         var more by mutableStateOf(false)
         alone { CompositionLocalProvider(LocalTouch provides touch) {
             if (more) MoreScreen(pixel, null, false, null, Rights(), null, {}, {}, {}, {}, {}, feels = touch.on, onFeels = { touch.on = it })
-            else HomeScreen(looks, pixel, shut, null, {}, {}, {}, {}, {}, hearts = Hearts(ids) { f -> ids = if (f.id in ids) ids - f.id else listOf(f.id) + ids })
+            else HomeScreen(looks, early, shut, null, {}, {}, {}, {}, {}, hearts = Hearts(ids) { f -> ids = if (f.id in ids) ids - f.id else listOf(f.id) + ids })
         } }
         rule.waitForIdle()
         assertEquals("a page that only stands there is silent", emptyList<Feel>(), lately())
