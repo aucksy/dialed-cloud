@@ -338,7 +338,7 @@ def after(face, halo, at, look=(0, 0), az=18, el=11, dist=5.6, tilt=0, case=GRAP
 DAILY = {
     'Tourbillon': ('Tourbillon', 'The turning cage counts the seconds.', '#27356e', '10:09:22', GOLD, NAVY, -1, dict(look=(0, -.38)), {}),
     'Serpent': ('Serpent', 'The head is the minute. The tail is the hour.', '#0f5a48', '10:08:36', GOLD, FOREST, 1, dict(look=(.1, .2)), {}),
-    'BlackTie': ('Black Tie', 'Always dressed for the evening.', '#2c3a5e', '10:08:52', GOLD, NIGHT, -1, dict(look=(0, .40)), {}),
+    'BlackTie': ('Black Tie', 'Always dressed for the evening.', '#2c3a5e', '10:08:52', GOLD, NIGHT, -1, dict(look=(-.12, .34), dist=3.6), {}),
     'Filament': ('Filament', 'The time burns in thin wire.', '#7a3a14', '10:08:41', GRAPHITE, NIGHT, 1, dict(look=(.0, .05), dist=4.2), {}),
     'Selene': ('Selene', 'Tonight\u2019s real moon.', '#1b2c66', '10:08:36', STEEL, NAVY, -1, dict(look=(.05, .1), date='2026-12-24'), dict(date='2026-12-24')),
     'Necklace': ('Necklace', 'The large drop shows the hour.', '#6a3a34', '10:08:36', GOLD, WINE, 1, dict(look=(.08, .16), dist=3.7), {}),
@@ -349,7 +349,7 @@ DAILY = {
     'NightWatch': ('Night Watch', 'Let your hand rest, and the paint glows.', '#3c4a5a', '10:08:40', GRAPHITE, NIGHT, -1, dict(look=(.0, .1)), dict(halo='#1c4a34')),
     'Flurry': ('Flurry', 'It always snows here.', '#2a3a9a', '10:08:36', STEEL, NAVY, 1, dict(look=(.0, -.2)), {}),
     'Sunray': ('Sunray', 'Tip your wrist, and the rays run round.', '#0f5a3c', '10:08:52', GOLD, FOREST, -1, dict(look=(.2, -.1)), {}),
-    'Record': ('Record', 'Each hour is one side of the record.', '#7a1c18', '10:08:36', GRAPHITE, WINE, 1, dict(look=(.35, .25)), {}),
+    'Record': ('Record', 'Each hour is one side of the record.', '#7a1c18', '10:08:36', GRAPHITE, WINE, 1, dict(look=(.18, .16), dist=3.75), {}),
     'Abyss': ('Abyss', 'In the evening, the hands begin to glow.', '#0f5560', '10:08:36', STEEL, NIGHT, -1, dict(look=(.4, .3)), {}),
     'Houndstooth': ('Houndstooth', 'One small stone never rests.', '#5c4a2a', '10:08:36', GOLD, NIGHT, 1, dict(look=(.24, .30), dist=3.7), {}),
     'Birdseye': ('Birdseye', 'A cloth full of tiny eyes.', '#1d3a8a', '10:08:36', STEEL, NAVY, -1, dict(look=(-.15, .3)), {}),
