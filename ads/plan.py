@@ -8,7 +8,7 @@ work = []
 for r in J.get('reels', []):
     work += [['reel', r['name'], f] for f in (r['frames'] if 'frames' in r else range(r.get('from', 0), r.get('to', shots.REELS[r['name']][1]), r.get('step', 1)))]
 for j in J.get('stories', []): work += shots.story.work(j)
-work += [['still', s, 0] for s in (shots.STILLS if J.get('stills') == 'all' else J.get('stills', []))]
+work += [['still', s, 0] for s in (shots.STILLS if J.get('stills') == 'all' else J.get('stills', []) + [s for s in shots.STILLS for k in J.get('kits', []) if s.startswith(f'kit-{k}-') or s == 'kit-' + k])]
 if J.get('cut'): work = []                # the pictures are there already (again = their run): only words and sound are new
 N = min(J.get('machines', 4), len(work))
 a = sys.argv[1] if len(sys.argv) > 1 else None

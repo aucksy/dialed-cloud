@@ -384,4 +384,9 @@ for _f, (_n, _l, _h, _t, _c, _s, _d, _b, _k) in DAILY.items():
 import story
 STORIES = story.names()
 REELS.update(story.reels())
+
+
+# ---------- the still pictures of each day: ads/kits.py, ads/kits/*.json ----------
+import kits
+STILLS.update(kits.stills())
 SIZE = {'grand': (1920, 1080), **{n + e: (1920, 1080) for n in STORIES for e in ('.wide', '.wide.b')}}

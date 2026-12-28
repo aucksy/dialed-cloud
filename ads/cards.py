@@ -64,5 +64,7 @@ if __name__ == '__main__':
         if im.shape[1] != W: im = cv2.resize(im, (W, H), interpolation=cv2.INTER_CUBIC)
         im = T.bloom(im.astype(np.float32), .10, max(W, H)); fn(im)
         cv2.imwrite(os.path.join(out, n + '.jpg'), cv2.cvtColor(np.clip(T.grain(im, 3, 1.4) + .5, 0, 255).astype(np.uint8), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 96]); print(n, W, H)
-    for n, (_, W, H) in shots.STILLS.items(): do(os.path.join(src, n + '.png'), n, lambda im: post(im, n), W, H)
+    import kits; kits.cards(src, out)
+    for n, (_, W, H) in shots.STILLS.items():
+        if not n.startswith('kit-'): do(os.path.join(src, n + '.png'), n, lambda im: post(im, n), W, H)
     for r, (f, lines) in FILMS.items(): do(os.path.join(src, f'{r}-{f:04d}.png'), 'cover-' + r, lambda im: film(im, lines), 1080, 1920)

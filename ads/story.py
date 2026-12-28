@@ -49,10 +49,13 @@ OFF = ((0, 0, 60), (0, 0, 0), (1, 1), (1, 1, 1), 0.0)
 CAM = dict(az=0, el=9, dist=6.6, lens=88, x=0, y=0, sx=0, sy=-.13, roll=0, blur=.05)
 
 
+GIVEN = {}      # stories that are no file (ads/kits.py: one still picture is a story of one moment)
+
+
 @lru_cache(None)
 def load(name):
     """The story with all its defaults filled in. A shot that says "go on" keeps the camera and the light of the one before."""
-    S = json.load(open(os.path.join(H, 'stories', name + '.json'), encoding='utf-8'))
+    S = json.loads(json.dumps(GIVEN[name])) if name in GIVEN else json.load(open(os.path.join(H, 'stories', name + '.json'), encoding='utf-8'))
     S['frames'] = round(S['length'] * FPS)
     S['still'] = min(S['frames'], round(S.get('still', S['length']) * FPS))      # from here on the picture stands: the last drawn one is used again
     old = {}

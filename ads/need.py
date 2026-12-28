@@ -29,9 +29,12 @@ def used(a):
 def main(name, full):
     import story
     S = story.load(name)
+    films([story.scene(name, f) for f in range(0, S['frames'])], full)
+
+
+def films(states, full):
     runs = {}
-    for f in range(0, S['frames']):
-        st = story.scene(name, f)
+    for st in states:
         ds = [st['dial']] + [dict(st['dial'], face=x['face'], conf=x['conf']) for x in [st['dial'].get('from')] if x and isinstance(x, dict)]
         for d in ds:
             for dark in (False, True):

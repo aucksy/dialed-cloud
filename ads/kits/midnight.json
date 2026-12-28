@@ -1,0 +1,16 @@
+{"name": "midnight", "clock": "01:50:18", "pictures": [
+ {"n": "1a", "size": "post", "face": "Raven", "night": true, "aura": "#9fb4ff", "case": "graphite", "strap": "night", "edge_at": 0.2, "cam": {"az": -17, "el": 9.5, "dist": 6.55, "sy": -0.105}, "words": {"lines": ["Raven"], "small": "Twelve feathers for twelve hours."}},
+ {"n": "1b", "size": "post", "face": "Raven", "night": true, "aura": "#9fb4ff", "cam": {"az": -26, "el": 24, "dist": 3.3, "lens": 90, "x": 0.12, "y": 0.22, "sy": -0.02, "roll": 4}},
+ {"n": "1c", "size": "post", "face": "Raven", "light": "moon", "lamp": 0.8, "case": "graphite", "cam": {"az": 24, "el": -9, "dist": 5.2, "sx": -0.02, "sy": -0.03}},
+ {"n": "2", "size": "post", "face": "Abyss", "night": true, "clean": true, "cam": {"az": -46, "el": 14, "dist": 3.7, "lens": 90, "x": -0.05, "y": 0.02, "sy": -0.10, "blur": 0.085}, "words": {"lines": ["Some things only wake", "in the dark."]}},
+ {"n": "3a", "size": "post", "face": "NightWatch", "night": true, "aura": "#dfe8ff", "rest": 0.3, "cam": {"az": 20, "el": 20, "dist": 3.6, "lens": 90, "x": -0.04, "y": 0.06, "sy": -0.10, "roll": 4}, "words": {"lines": ["After midnight."], "small": "Five watch faces that wake in the dark."}},
+ {"n": "3b", "size": "post", "face": "Openwork", "night": true, "cam": {"az": -15, "el": 28, "dist": 2.9, "lens": 90, "x": 0, "y": 0.16, "sy": -0.02}},
+ {"n": "3c", "size": "post", "face": "Filament", "night": true, "cam": {"az": 14, "el": 11, "dist": 3.9, "lens": 90, "x": 0.02, "y": 0, "sy": -0.02, "roll": -5}},
+ {"n": "3d", "size": "post", "face": "GT", "night": true, "cam": {"az": 16, "el": -17, "dist": 4.1, "lens": 90, "x": 0, "y": 0.08, "sy": -0.02, "blur": 0.06}},
+ {"n": "3e", "size": "post", "face": "Eclipse", "night": true, "rest": 0.7, "cam": {"az": -18, "el": 12, "dist": 4.7, "lens": 90, "sy": -0.02}},
+ {"n": "google-wide", "size": "wide", "face": "NightWatch", "night": true, "aura": "#dfe8ff", "rest": 0.35, "zoom": 1.5, "clean": true, "cam": {"az": 16, "el": 16, "dist": 5.2, "lens": 90, "sx": 0.20, "sy": 0.0, "roll": 3}, "words": {"at": "left", "lines": ["Some things only", "wake in the dark."], "small": "Living watch faces for Wear OS"}},
+ {"n": "google-square", "size": "square", "face": "NightWatch", "night": true, "aura": "#dfe8ff", "rest": 0.35, "clean": true, "cam": {"az": 16, "el": 16, "dist": 5.4, "lens": 90, "sy": -0.07, "roll": 3}, "words": {"lines": ["After midnight."]}},
+ {"n": "google-tall", "size": "tall", "face": "Abyss", "night": true, "clean": true, "cam": {"az": -24, "el": 12, "dist": 5.3, "lens": 90, "sy": -0.09}, "words": {"lines": ["Some things only wake", "in the dark."]}},
+ {"n": "story", "size": "story", "face": "Openwork", "night": true, "cam": {"az": -18, "el": 20, "dist": 3.7, "lens": 90, "x": 0, "y": 0.05, "sy": -0.10}, "words": {"lines": ["Turn off the light.", "Now... look."]}},
+ {"n": "pin", "size": "pin", "face": "NightWatch", "night": true, "aura": "#dfe8ff", "rest": 0.35, "cam": {"az": -17, "el": 12, "dist": 5.3, "lens": 90, "sy": -0.10}, "words": {"lines": ["After midnight."], "small": "Living watch faces for Wear OS"}}
+]}
