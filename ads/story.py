@@ -179,7 +179,7 @@ def scene(name, f, before=False, wide=False):
             boxes['run'] = (tuple(r[m] * 4.2 + X[m] * w + Y[m] * w * .32 for m in range(3)), (0, 0, 0), run.get('size', (1.1, 7.5)), tuple(run.get('color', (1.0, .96, .90))), run.get('power', 2.0) * math.sin(math.pi * u) ** .5 * (k if s.get('night') else lamp), tuple(X[m] * -.42 + Y[m] for m in range(3)))
 
     # the dial
-    day, lume = v('day', None) if 'day' in s else min(1, lamp), v('lume', 1 if s.get('night') else 0) * k
+    day, lume = v('day', None) * k if 'day' in s else min(1, lamp), v('lume', 1 if s.get('night') else 0) * k
     H0, M0, S0 = map(float, (s.get('clock') or S.get('clock', '10:08:36')).split(':'))
     sec = H0 * 3600 + M0 * 60 + S0 + (0 if s.get('clock') else s['from'])
     moves = s.get('seconds', not s.get('night'))      # in the dark the picture of a real watch rests
