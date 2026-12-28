@@ -376,7 +376,7 @@ def place(st, path, sky, W, H, screen=None):
 for kind, name, f in work:
     t0 = time.time()
     if kind == 'reel':
-        st, W, H, out = shots.REELS[name][0](f), 1080, 1920, f'{name}-{f:04d}.png'
+        st, W, H, out = shots.REELS[name][0](f), *((1920, 1080) if name == 'grand' else (1080, 1920)), f'{name}-{f:04d}.png'
     else:
         st, W, H = shots.STILLS[name]
         out = f'{name}.png'

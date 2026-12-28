@@ -277,7 +277,22 @@ def touch(f):
     return st
 
 
-REELS = {'sides': (sides, 450), 'near': (near, 450), 'store': (sides, 750), 'wide': (sides, 750), 'touch': (touch, 840)}      # store and wide: the pictures of sides, with the phone app in the middle (ads/cut.py)
+def grand(f):
+    """One touch, wide (1920 x 1080), for the page in the store. The same moves and the same size; the words stand left, the watch and the phone right."""
+    t, st = f / FPS, touch(f)
+    k = lambda a, b, t0, d: ease(a, b, (t - t0) / d)
+    q = {**st['cam']}
+    at, s = list(q['at']), 1.0
+    if t < 4.8 - 1e-6: x = .185
+    elif t < 8.0 - 1e-6: x, s = .20, .80
+    else:
+        x, s = .19 - k(0, .19, 25.9, 1.7), .90 + k(0, .10, 15.95, 1.9)
+        at[1] += .40 - k(0, .40, 14.44, 1.0)
+    st['cam'] = {**q, 'at': tuple(at), 'lens': q['lens'] * 1080 / 1920 * s, 'shift': (x, .004)}
+    return st
+
+
+REELS = {'grand': (grand, 840), 'sides': (sides, 450), 'near': (near, 450), 'store': (sides, 750), 'wide': (sides, 750), 'touch': (touch, 840)}      # store and wide: the pictures of sides, with the phone app in the middle (ads/cut.py)
 
 
 def hero(face, halo, at='10:08:36', az=-16, el=9, dist=8.0, shift=(0, 0), tilt=20, **kw):

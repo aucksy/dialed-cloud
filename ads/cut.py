@@ -11,7 +11,7 @@ from shots import FPS, ease, lerp
 W, H = 1080, 1920
 
 
-def middle(st):
+def middle(st, W=W, H=H):
     """Where the middle of the dial is on the picture, and how big the dial is."""
     q = st['cam']
     az, el = math.radians(q['az']), math.radians(q['el'])
@@ -35,11 +35,11 @@ def say(img, t, a, b, text, y, size=104, k='head', color=T.IVORY, track=-0.005, 
            light=lambda i, n: ease(0, 1, (t - a - i * slow * 14 / max(14, n)) / .75), rise=lambda i, n: ease(16, 0, (t - a - i * slow * 14 / max(14, n)) / .95))
 
 
-def end(img, t, a, st, free=True, move=(0, 0)):
+def end(img, t, a, st, free=True, move=(0, 0), size=(W, H)):
     """The last card stands on the dark screen of the watch itself."""
     if t < a:
         return
-    cx, cy, r = middle(st)
+    cx, cy, r = middle(st, *size)
     cx, cy = cx + move[0], cy + move[1]
     T.line(img, 'DIALED', cx + 14, cy - 34, 'mark', 92, 0.26 + 0.035 * ease(0, 1, (t - a) / 3.2), T.IVORY,
            light=lambda i, n: ease(0, 1, (t - a - i * .10) / .9))
@@ -114,8 +114,26 @@ def touch(img, t, st):
     end(img, t, 27.35, st)
 
 
-SAY = {'sides': sides, 'near': near, 'touch': touch}
-REST = {'touch': 168, 'sides': 90, 'store': 90, 'wide': 90}      # the last card stands three seconds longer (the watch is still by then), so the music can end by itself
+def veil(img, x0, x1, k):
+    """A soft dark veil from the left, under the words."""
+    v = np.clip((x1 - np.arange(img.shape[1], dtype=np.float32)) / (x1 - x0), 0, 1)
+    v = v * v * (3 - 2 * v)
+    img *= (1 - k * v)[None, :, None]
+
+
+def grand(img, t, st):
+    if t < 8.0 - 1e-6: veil(img, 420, 1080, .95)
+    if t < 3.2 - 1e-6: words(img, t, 0.45, 3.18, 'Some things', 'are not used.', slow=.05, gap=1.25)
+    elif t < 4.8 - 1e-6: words(img, t, 3.25, 4.79, 'They are felt.', slow=.035)
+    words(img, t, 5.00, 11.70, 'Silk', 'beneath', 'your thumb.', slow=.05, gap=(.95, 1.4))
+    words(img, t, 14.98, 17.30, 'One touch.', slow=.045)
+    words(img, t, 18.20, 20.10, 'And it lives.', slow=.05)
+    words(img, t, 20.45, 25.60, 'Time', 'dressed', 'in light.', slow=.05, gap=(1.0, 1.5))
+    end(img, t, 27.35, st, free=False, size=(WW, WH))
+
+
+SAY = {'sides': sides, 'near': near, 'touch': touch, 'grand': grand}
+REST = {'grand': 168, 'touch': 168, 'sides': 90, 'store': 90, 'wide': 90}      # the last card stands three seconds longer (the watch is still by then), so the music can end by itself
 
 
 # ---------- the film of the store page: the watch, the phone app, the watch ----------
@@ -240,11 +258,11 @@ def wide_view(n, y=0.0):
     return cv2.warpAffine(small(n), np.float32([[1, 0, 0], [0, 1, -y * QW / PW]]), (QW, WH - QY), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(8, 8, 8))
 
 
-def words(img, t, a, b, *lines, size=128, slow=.045):
-    """One or two lines, left."""
-    y = 578 if len(lines) == 1 else 506
+def words(img, t, a, b, *lines, size=128, slow=.045, gap=.35):
+    """One, two or three lines, left."""
+    y = 578 - (len(lines) - 1) * size * .56
     for i, s in enumerate(lines):
-        say(img, t, a + i * .35, b, s, y + i * size * 1.12, size, slow=slow, x=132, align='l')
+        say(img, t, a + (i * gap if not isinstance(gap, tuple) else (0, *gap)[i]), b, s, y + i * size * 1.12, size, slow=slow, x=132, align='l')
 
 
 def wide_phone(t):
@@ -320,8 +338,9 @@ def frame(a):
     q, last = min(f, shots.REELS[name][1] - 1), (shots.REELS[name][1] + REST.get(name, 0)) / FPS
     p = os.path.join(src, f'{name}-{q:04d}.png')
     im = cv2.cvtColor(cv2.imread(p), cv2.COLOR_BGR2RGB)
-    if im.shape[1] != W:
-        im = cv2.resize(im, (W, H), interpolation=cv2.INTER_CUBIC)
+    w, h = (WW, WH) if name == 'grand' else (W, H)
+    if im.shape[1] != w:
+        im = cv2.resize(im, (w, h), interpolation=cv2.INTER_CUBIC)
     t, st = f / FPS, shots.REELS[name][0](q)
     img = T.bloom(im.astype(np.float32))
     SAY[name](img, t, st)
@@ -332,8 +351,8 @@ def frame(a):
 
 def film(name, src, mus, out):
     n = shots.REELS[name][1] + REST.get(name, 0)
-    w, h = (WW, WH) if name == 'wide' else (W, H)
-    c = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{w}x{h}', '-r', str(FPS), '-i', '-', '-i', os.path.join(mus, ('store' if name == 'wide' else name) + '.wav'),
+    w, h = (WW, WH) if name in ('wide', 'grand') else (W, H)
+    c = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{w}x{h}', '-r', str(FPS), '-i', '-', '-i', os.path.join(mus, {'wide': 'store', 'grand': 'touch'}.get(name, name) + '.wav'),
          '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-profile:v', 'high', '-colorspace', 'bt709', '-color_primaries', 'bt709',
          '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '256k', '-t', str(n / FPS), '-movflags', '+faststart', os.path.join(out, f'dialed-{name}.mp4')]
     p = subprocess.Popen(c, stdin=subprocess.PIPE)
@@ -349,10 +368,10 @@ def film(name, src, mus, out):
     assert p.wait() == 0
     sheet = np.vstack([np.hstack(tiles[k:k + 10]) for k in range(0, 30, 10)])
     cv2.imwrite(os.path.join(out, f'{name}-sheet.jpg'), cv2.cvtColor(sheet, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 90])
-    if name == 'wide':      # YouTube: the upload tool takes at most 10 MB
-        a, b = os.path.join(out, 'dialed-wide.mp4'), os.path.join(out, 'dialed-youtube.mp4')
+    if name in ('wide', 'grand'):      # YouTube: the upload tool takes at most 10 MB
+        a, b = os.path.join(out, f'dialed-{name}.mp4'), os.path.join(out, 'dialed-youtube.mp4')
         for k in (1, 2):
-            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a, '-c:v', 'libx265', '-preset', 'slow', '-b:v', '2450k', '-tag:v', 'hvc1', '-pix_fmt', 'yuv420p', '-x265-params', f'pass={k}:log-level=error']
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a, '-c:v', 'libx265', '-preset', 'slow', '-b:v', '2450k' if name == 'wide' else '2080k', '-tag:v', 'hvc1', '-pix_fmt', 'yuv420p', '-x265-params', f'pass={k}:log-level=error']
                            + (['-an', '-f', 'null', os.devnull] if k == 1 else ['-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', b]), check=True)
         print('youtube', os.path.getsize(b) / 1e6, 'MB')
         assert os.path.getsize(b) < 10e6
