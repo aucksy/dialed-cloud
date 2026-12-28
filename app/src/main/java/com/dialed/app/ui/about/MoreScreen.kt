@@ -35,6 +35,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -190,5 +192,16 @@ private fun Code(label: String, onCode: suspend (String) -> Boolean) {
 private fun Pages(file: String) {
     val context = LocalContext.current
     val text by produceState("", file) { value = withContext(Dispatchers.IO) { runCatching { context.assets.open(file).bufferedReader().readText() }.getOrDefault("") } }
-    Text(text, Modifier.padding(horizontal = 24.dp), style = Voice.Small, color = Room.Soft)
+    // Part by part, with real headings: a tool that reads aloud can go from one heading to the next.
+    Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), Arrangement.spacedBy(18.dp)) {
+        if (text.isNotEmpty()) text.replace("\r", "").trim().split("\n\n").forEach { part ->
+            val first = part.substringBefore('\n')
+            val head = first.takeIf { it == it.uppercase() && it.any(Char::isLetter) }
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                if (head != null) Text(head, Modifier.semantics { heading() }, style = Voice.Small, color = Room.Ink)
+                val rest = if (head != null) part.substringAfter('\n', "") else part
+                if (rest.isNotEmpty()) Text(rest, style = Voice.Small, color = Room.Soft)
+            }
+        }
+    }
 }

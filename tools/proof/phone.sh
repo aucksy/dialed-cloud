@@ -134,9 +134,9 @@ must tap 'More'; must see 'Letters and licences.*'; shot p20_more
 must tap 'I have a code.*'; must tap 'Code'; adb shell input text wrong; adb shell input keyevent ENTER; must see 'This is not the code.*' 20; shot p20_code
 if adb shell dumpsys input_method | grep -q 'mInputShown=true'; then adb shell input keyevent BACK; sleep 1; fi  # the keyboard goes first
 must see 'I have a code.*'; must tap 'I have a code.*'
-must tap 'Your privacy.*'; must see 'Privacy'; shot p20_privacy
+must tap 'Your privacy.*'; must see 'THE SHORT VERSION'; shot p20_privacy
 adb shell input keyevent BACK; must see 'Letters and licences.*'
-must tap 'Terms.*'; must see 'These are the terms of Dialed.*'; shot p20_terms
+must tap 'Terms.*'; must see 'THE SHORT VERSION'; shot p20_terms
 adb shell input keyevent BACK; must see 'Letters and licences.*'
 must tap 'Letters and licences.*'; must see 'Licences'; shot p21_licences
 fresh; for i in 1 2 3; do drag 50 80 50 40 700; drag 50 45 50 80 700; done; smooth "(our page of text)"

@@ -33,6 +33,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -207,12 +208,15 @@ class ScreensTest {
     }
 
     /** Parts for the film on the store page: the first page as one long picture, one face in its four colours, and that face on its way to the watch. */
-    @Test @Config(qualifiers = "w412dp-h2600dp-port-xhdpi") fun filmHome() = shots(listOf("film-home")) { Home(all) }
+    @Test @Config(qualifiers = "w412dp-h2600dp-port-xhdpi") fun filmHome() = shots(listOf("film-home")) { Home(all, film) }
     @Test fun filmLooks() = shots(List(4) { "film-look-$it" } + listOf("film-send", "film-done")) {
-        val look = mapOf("look" to "${it.coerceAtMost(3)}")
-        if (it < 4) StudioScreen(the("swirl"), look, pixel, all, null, {}, {}, {})
-        else HandOver(the("swirl"), look, news.first { n -> n.first == if (it == 4) "sending" else "done" }.second, "Pixel Watch 4", false, null, {}, {}, {})
+        val look = mapOf("look" to "${listOf(0, 1, 2, 0).getOrElse(it) { 0 }}") // it ends with the look that the watch in the film wears
+        if (it < 4) StudioScreen(the("openwork"), look, film, all, null, {}, {}, {})
+        else HandOver(the("openwork"), look, news.first { n -> n.first == if (it == 4) "sending" else "done" }.second, null, false, null, {}, {}, {}, ever = setOf("lucent_openwork"))
     }
+
+    /** For films: no maker's name, no numbers of faces. */
+    private val film = Wrist(WatchStatus(WatchConnection.CONNECTED, "Your watch"))
 
     /** The way in for a new person ends with a free face; until it has ended, the first page says what is left. */
     @Test fun firstSetup() = shots(listOf("setup-first", "setup-first-horizon", "home-unfinished", "home-unfinished-watch", "more-code", "shop-empty", "home-waiting")) {
@@ -403,6 +407,20 @@ class ScreensTest {
         rule.onNodeWithText("Open").performScrollTo().performClick()
         rule.onNodeWithText("This is not the code.").assertExists()
         assertEquals(listOf("abc"), typed)
+    }
+
+    /** A page of text can be read aloud: the part of Android that reads the screen gets the parts that show. */
+    @Test fun theTermsCanBeReadAloud() {
+        alone { MoreScreen(pixel, null, false, null, Rights(), null, {}, {}, {}, {}, {}) }
+        rule.onNodeWithText("Terms").performScrollTo().performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("THE SHORT VERSION").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitForIdle()
+        for (words in listOf("Terms", "These are the terms of Dialed", "THE SHORT VERSION", "You pay one time, and you may wear", "WHO SELLS")) {
+            val node = rule.onNodeWithText(words, substring = true).fetchSemanticsNode()
+            val reader = (node.root as ViewRootForTest).view.accessibilityNodeProvider
+            val said = rule.runOnUiThread { reader.createAccessibilityNodeInfo(node.id) }
+            assertTrue("$words: ${said?.text}", said?.text.toString().startsWith(words))
+        }
     }
 
     @Composable private fun Wall(key: String, wrist: Wrist = pixel, onRest: (Face) -> Unit = {}, onFace: (Face) -> Unit = {}, random: kotlin.random.Random = kotlin.random.Random(7)) =
@@ -617,7 +635,7 @@ class ScreensTest {
         assertEquals("lucent_gt", wished?.id)
         rule.runOnIdle { page = 1 }
         // Right above the button, before each purchase: it is a licence, and there are the terms.
-        rule.onNodeWithText("You buy a licence to use these faces. Read the terms").performClick()
+        rule.onNodeWithText("You buy a licence to use these faces. Read\u00A0the\u00A0terms").performClick()
         rule.waitUntil(5_000) { rule.onAllNodesWithText("WHAT A LICENCE IS", substring = true).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("Back").performClick()
         rule.onAllNodesWithText("WHAT A LICENCE IS", substring = true).assertCountEquals(0)
