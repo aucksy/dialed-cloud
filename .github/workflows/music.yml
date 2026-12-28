@@ -1,4 +1,4 @@
-# The music of the film "touch": recorded instruments, free for everyone (VSCO 2 Community Edition, CC0).
+# The music of the films: ads/scores/<name>.py, played with free recordings (VSCO 2 Community Edition and VCSL, both CC0). How: ads/scores/HOW.md
 name: music
 on:
   push:
@@ -11,6 +11,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install -q numpy scipy matplotlib; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null; mkdir -p out; python ads/music_touch.py out
+      - run: pip install -q numpy pillow; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null; mkdir -p out; for f in ads/scores/*.py; do python ads/music_story.py "$(basename "$f" .py)" out stems; done
       - uses: actions/upload-artifact@v4
         with: { name: music, path: out, retention-days: 14 }
