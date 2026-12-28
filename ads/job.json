@@ -1,1 +1,1 @@
-{"machines": 16, "samples": 48, "percent": 50, "stories": [{"name": "moon", "frames": [60, 135, 180, 225, 270, 330, 430, 520]}, {"name": "road", "frames": [55, 110, 155, 190, 230, 270, 320, 345, 440]}, {"name": "fire", "frames": [75, 125, 170, 225, 265, 330, 430, 540]}, {"name": "deep", "frames": [60, 120, 170, 225, 280, 340, 440]}]}
+{"machines":4,"samples":48,"percent":50,"stories":[{"name":"deep","frames":[60,125,150,175,215,280]}]}
