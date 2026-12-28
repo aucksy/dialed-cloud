@@ -80,7 +80,7 @@ def page(a):
             break
     c = p.get('gone', 0)                       # the dial has left the glass
     if c > 0:
-        d = np.hypot(x - w / 2, y - 885)
+        d = np.hypot(x - w / 2, y - 786.5)
         im *= (1 - c * np.clip((392 - d) / 6, 0, 1))[..., None]
     c = p.get('dark', 0)
     if c > 0: im *= 1 - c

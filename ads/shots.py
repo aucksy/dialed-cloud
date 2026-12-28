@@ -247,7 +247,7 @@ def touch(f):
         if n < 6: iris = {'from': [WRIST[i - 1][1], WRIST[i - 1][2]], 'open': (n + 1) / 7}
     end = k(0, 1, 25.0, 1.4)
     dist = 12.9 + k(0, -0.9, 8.0, 4.0) + k(0, -1.4, 12.1, 1.5) + k(0, 1.6, 14.5, 1.1) + k(0, -4.5, 15.95, 1.9) + k(0, -0.65, 17.6, 9.5)
-    aty = -0.50 + k(0, -1.75, 12.1, 1.5) + k(0, 2.10, 14.5, 1.1) + k(0, 0.15, 15.95, 1.5)
+    aty = -0.75 + k(0, -1.75, 12.1, 1.5) + k(0, 2.35, 14.5, 1.1) + k(0, 0.15, 15.95, 1.5)
     az = -26 + k(0, 19, 7.2, 5.6) + k(0, 13, 12.4, 3.6) + k(0, -20, 15.8, 2.6) + k(0, 31, 17.4, 9.7)
     el = 15 + k(0, -8, 7.2, 5.6) + k(0, 5, 15.8, 2.2) + k(0, -7, 18.0, 9.0)
     far = 5.001 + k(0, 9, 14.6, 1.6)
@@ -261,7 +261,7 @@ def touch(f):
     lift = 16.05
     if t < 17.35:              # the phone, until it has fallen out of the picture
         q = min(1, max(0, (t - lift - 0.12) / 1.0)) ** 2.3
-        st['phone'] = dict(take='path', n=app, gone=round(min(1, max(0, (t - lift + 0.034) * 10)), 2), glow=1 - 0.75 * q, at=(0, -9.5 * q, -2.0 * q), pitch=-46 * q, roll=5 * q, about=(0, -1.17, 0))
+        st['phone'] = dict(take='path', n=app, gone=round(min(1, max(0, (t - lift + 0.034) * 10)), 2), glow=1 - 0.75 * q, at=(0, -9.5 * q, -2.0 * q), pitch=-46 * q, roll=5 * q, about=(0, -1.43, 0))
     if t < lift - 1e-6:
         st['dial'], st['watch'] = None, False
     elif t < LAND - 1e-6:

@@ -190,7 +190,7 @@ DISC = hook('disc', [face_, coin])
 # ---------- the phone: no maker, a thin frame. Its screen is 412 x 892 dp of the real app; one unit is the radius of the dial on the page "On its way" ----------
 DP = 128.6
 PW_, PH_, PR_ = 412 / DP, 892 / DP, 0.36
-PY_ = -(446 - 295) / DP          # the middle of that dial is the middle of the world
+PY_ = -(446 - 262.2) / DP          # the middle of that dial is the middle of the world
 
 
 def slab(name, rings, mat, seg=28, uv=False, angle=32):
