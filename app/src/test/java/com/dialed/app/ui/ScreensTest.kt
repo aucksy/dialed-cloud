@@ -33,6 +33,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -403,6 +404,20 @@ class ScreensTest {
         rule.onNodeWithText("Open").performScrollTo().performClick()
         rule.onNodeWithText("This is not the code.").assertExists()
         assertEquals(listOf("abc"), typed)
+    }
+
+    /** A page of text can be read aloud: the part of Android that reads the screen gets the parts that show. */
+    @Test fun theTermsCanBeReadAloud() {
+        alone { MoreScreen(pixel, null, false, null, Rights(), null, {}, {}, {}, {}, {}) }
+        rule.onNodeWithText("Terms").performScrollTo().performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("THE SHORT VERSION").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitForIdle()
+        for (words in listOf("Terms", "These are the terms of Dialed", "THE SHORT VERSION", "You pay one time, and you may wear", "WHO SELLS")) {
+            val node = rule.onNodeWithText(words, substring = true).fetchSemanticsNode()
+            val reader = (node.root as ViewRootForTest).view.accessibilityNodeProvider
+            val said = rule.runOnUiThread { reader.createAccessibilityNodeInfo(node.id) }
+            assertTrue("$words: ${said?.text}", said?.text.toString().startsWith(words))
+        }
     }
 
     @Composable private fun Wall(key: String, wrist: Wrist = pixel, onRest: (Face) -> Unit = {}, onFace: (Face) -> Unit = {}, random: kotlin.random.Random = kotlin.random.Random(7)) =
