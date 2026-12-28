@@ -158,7 +158,7 @@ class Story:
             t += d
 
     def strength(self, *points): self.curve = list(points)          # (second, dB): the big arc of the music
-    def end(self, start, silent, dark=900): self.tail = (start, silent, dark)     # from `start` it goes away, slowly, and darker; at `silent` there is nothing
+    def end(self, start, silent, dark=900, curve=3.2): self.tail = (start, silent, dark, curve)     # from `start` it goes away, slowly, and darker; at `silent` there is nothing
     def mark(self, *t): self.marks += t
 
     # ---- making it
@@ -217,7 +217,7 @@ class Story:
         ref = np.sqrt((m ** 2).mean()) * 4; b = band(m, 38, 150); m = m + self.body * high(np.tanh(b / ref * 1.6) * ref / 1.6 - b, 90, 1) * -1.5          # their overtones, so a phone can tell them
         y = np.stack([m + side, m - side], 1); lo, hi = self.tilt; y = shape(y, lambda f: db(lo / (1 + (f / 160) ** 2) + hi / (1 + (3500 / f) ** 2)))
         if self.tail:
-            s, q, dark = self.tail; u = np.clip((t - s) / (q - s), 0, 1); fall = -(7 * u + 42 * u ** 3.2); y2 = low(y, dark, 1); w = np.clip(u * 1.25, 0, 1)[:, None] ** 1.3
+            s, q, dark, c = self.tail; u = np.clip((t - s) / (q - s), 0, 1); fall = -(7 * u + 42 * u ** c); y2 = low(y, dark, 1); w = np.clip(u * 1.25, 0, 1)[:, None] ** 1.3
             y = (y * (1 - w) + y2 * w) * (db(fall) * np.cos(np.clip((u - .8) / .2, 0, 1) * math.pi / 2) ** 2)[:, None]
         y *= db(self.loud - lufs(y)); self.squeeze = 0.
         g = limit(y, db(-1.9), .2); self.squeeze, self.where = float(-to_db(g.min())), g.argmin() / SR; return y * g[:, None]

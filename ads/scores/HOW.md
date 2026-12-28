@@ -19,7 +19,7 @@ Only numpy, Pillow and ffmpeg are needed. A push to `music/**` makes all scores 
 | `exact=True` | for everything that belongs to a cut. Without it a note is a few ms loose, like a person |
 | `back=True` | played backwards, it ENDS at `at`: the breath before a light or a hit |
 | `M.strength((0, 0), (14.9, -3), (15.0, 1.5), ...)` | the big arc. A small breath just before the great moment makes it greater |
-| `M.end(20.0, 23.95)` | from here it goes away, darker and darker, to nothing. Give it at least 2.5 seconds. NEVER stop suddenly |
+| `M.end(20.0, 23.95)` | from here it goes away, darker and darker, to nothing. Give it at least 3 seconds; `curve=2.4` falls more evenly (short films), 3.2 stays longer and falls later. NEVER stop suddenly |
 | `M.halls['near'] = (seconds, first echo ms, bright, wide)` | another room. There are `hall`, `room`, `cave`, `studio` |
 
 **Instruments (recorded):** cello violas violins trem violin solo (one player, like a solo cello) bass bassflat pizz horn tuba clarinet harp upright piano (dark and soft with `vel=.1, tone=1500` = felt) vibes bowed chimes bells glock wine sax.
