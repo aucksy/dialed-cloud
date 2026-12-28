@@ -15,6 +15,7 @@ if a is None:
     print('shards=' + json.dumps(list(range(N))))
     print('film=' + ('1' if J.get('reels') and not any('frames' in r for r in J['reels']) else '0'))
     print('again=' + str(J.get('again', '')))
+    print('takes=' + str(J.get('takes', '')))
 elif a == 'names': print(' '.join(r['name'] for r in J.get('reels', [])))
 elif a == 'quality': print(J.get('samples', 64), J.get('percent', 100))
 else: print(json.dumps(work[int(a)::N]))

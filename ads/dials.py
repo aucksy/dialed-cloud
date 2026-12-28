@@ -39,12 +39,67 @@ def one(a):
     return n, p, [float(c) for c in (v ** 2.2).mean((0, 1))]
 
 
+TAKES = os.path.join(os.path.dirname(H), 'takes')
+_J, marks = {}, {}
+
+
+def page(a):
+    """One picture of the real app (app/src/test/.../FilmTest.kt), ready for the glass of the phone."""
+    import cv2
+    p, out = a
+    take, n = p['take'], int(p['n'])
+    if take not in _J:
+        rows = json.load(open(os.path.join(TAKES, take + '.json')))
+        _J[take], marks[take] = {r['n']: r for r in rows if 't' in r}, [r for r in rows if 'mark' in r]
+    J = _J[take]
+    im = cv2.cvtColor(cv2.imread(os.path.join(TAKES, f'{take}-{n:04d}.jpg')), cv2.COLOR_BGR2RGB).astype(np.float32)
+    h, w = im.shape[:2]
+    for x0, y0, x1, y1, word in J[n]['hide']:          # words about money, and numbers that change: the light of the page closes over them
+        l, v = {'Unlocked': (96, 10), 'New': (34, 14)}.get(word, (16, 8))
+        x0, y0, x1, y1 = max(4, x0 - l), max(0, y0 - v), min(w - 5, x1 + (34 if word == 'New' else 12)), min(h, y1 + v)
+        if x1 <= x0 or y1 <= y0: continue
+        a, b = im[y0:y1, x0 - 4:x0].mean(1, keepdims=True), im[y0:y1, x1:x1 + 4].mean(1, keepdims=True)
+        k = np.linspace(0, 1, x1 - x0, dtype=np.float32)[None, :, None]
+        im[y0:y1, x0:x1] = a * (1 - k) + b * k
+    done = next((r['n'] for r in marks[take] if r['mark'] == 'done'), 1 << 30)
+    if take == 'path' and n >= done:                    # "You have worn 0 of ..." and its marks
+        y0, y1, x0, x1 = 1700, 1850, 300, 936
+        k = np.linspace(0, 1, x1 - x0, dtype=np.float32)[None, :, None]
+        im[y0:y1, x0:x1] = im[y0:y1, x0 - 6:x0].mean(1, keepdims=True) * (1 - k) + im[y0:y1, x1:x1 + 6].mean(1, keepdims=True) * k
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    # the touch: a soft light where the finger is, that goes out when it lifts
+    for back in range(0, 13):
+        r = J.get(n - back)
+        if r and r['finger']:
+            i = 0
+            while J.get(n - back - i, {}).get('finger') and i < 6: i += 1
+            k, R = (i / 6 if back == 0 else 1 - back / 13), 62 + 5.5 * back
+            d = np.hypot(x - r['finger'][0], y - r['finger'][1])
+            m = (0.30 * np.clip((R - d) / 5, 0, 1) + 0.42 * np.exp(-((d - R) / 4.5) ** 2) + 0.16 * np.exp(-(d / (R * 1.7)) ** 2)) * k
+            im = im * (1 - m[..., None]) + np.array((255, 246, 230), np.float32) * m[..., None]
+            break
+    c = p.get('gone', 0)                       # the dial has left the glass
+    if c > 0:
+        d = np.hypot(x - w / 2, y - 885)
+        im *= (1 - c * np.clip((392 - d) / 6, 0, 1))[..., None]
+    c = p.get('dark', 0)
+    if c > 0: im *= 1 - c
+    m = np.clip(18 - np.hypot(x - w / 2, y - 60), 0, 1)[..., None]      # the small camera
+    im = im * (1 - m) + np.array((3, 3, 4), np.float32) * m
+    q = os.path.join(out, f"page-{abs(hash(json.dumps(p, sort_keys=True)))}-{take}-{n}.png")
+    cv2.imwrite(q, cv2.cvtColor(np.clip(im + .5, 0, 255).astype(np.uint8), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_PNG_COMPRESSION, 1])
+    return q
+
+
 if __name__ == '__main__':
     work, out = json.load(open(sys.argv[1])), os.path.abspath(sys.argv[2])
     os.makedirs(out, exist_ok=True)
-    seen, todo, idx = {}, [], {}
+    seen, todo, idx, pages = {}, [], {}, {}
     for w in work:
         st = state(*w)
+        if st.get('phone'):
+            pages['/'.join(map(str, w))] = {k: st['phone'][k] for k in ('take', 'n', 'gone', 'dark') if k in st['phone']}
+        if st['dial'] is None: continue
         key = json.dumps([st['dial'], st['size']], sort_keys=True)
         if key not in seen:
             seen[key] = len(todo)
@@ -52,5 +107,6 @@ if __name__ == '__main__':
         idx['/'.join(map(str, w))] = seen[key]
     with ProcessPoolExecutor(os.cpu_count()) as ex:
         res = {n: (p, c) for n, p, c in ex.map(one, todo)}
-    json.dump({k: res[n] for k, n in idx.items()}, open(os.path.join(out, 'index.json'), 'w'))
+        shown = dict(zip(pages, ex.map(page, [(p, out) for p in pages.values()])))
+    json.dump({'/'.join(map(str, w)): [*(res[idx[k]] if k in idx else (None, [0, 0, 0])), shown.get(k)] for w in work for k in ['/'.join(map(str, w))]}, open(os.path.join(out, 'index.json'), 'w'))
     print(len(work), 'frames,', len(todo), 'dials')

@@ -204,7 +204,76 @@ def near(f):
                 top=((0.0, 5.2, 2.6), (0, 0.6, 0), (6.0, 1.6), (1, 1, 1), lerp(3.5, 0.6, end)), low=low(end))
 
 
-REELS = {'sides': (sides, 450), 'near': (near, 450), 'store': (sides, 750), 'wide': (sides, 750)}      # store and wide: the pictures of sides, with the phone app in the middle (ads/cut.py)
+# ---------- 28 December 2026, evening: one touch. The dials, the app on a phone, and the dial that leaves the glass and becomes the watch. 75 beats a minute ----------
+BEAT, SEND, LAND, LAST = 0.8, 14.4, 17.6, 27.2
+APP = 403                     # the picture of the app on which the finger lies on "Put it on my watch" (takes/path.json, mark "send"); two pictures of the app for one of the film
+LAGOON = {'look': 1}          # the colour that is chosen in the app
+WRIST = [(0, 'Kaleido', LAGOON, '#1c4f7e'), (2, 'Serpent', {}, '#0f5a48'), (3, 'Necklace', {}, '#6a3a34'), (4, 'Birdseye', {}, '#1d3a8a'), (5, 'GT', {}, '#4c5260'), (6, 'Flurry', {}, '#2a3a9a'),
+         (6.5, 'Map', {}, '#4c4a1e'), (7, 'Record', {}, '#7a1c18'), (7.5, 'Poise', {}, '#6a6660'), (8, 'Pebbles', {}, '#3a3a5a'), (8.5, 'Tweed', {}, '#6a4418'), (9, 'Filament', {}, '#7a3a14')]
+
+
+def touch(f):
+    t = f / FPS
+    k = lambda a, b, t0, d: ease(a, b, (t - t0) / d)
+    if t < 3.2 - 1e-6:         # the lamps of Filament, near and slow
+        u = t / 3.2
+        return base(dial=dict(face='Filament', conf={}, time=clock(10, 8, 41 + t), tilt=lerp(14, -12, u)), size=1440, case=GRAPHITE,
+                    cam=dict(az=lerp(31, 17, u), el=lerp(15, 10, u), dist=lerp(3.75, 3.3, u), lens=90, at=(0.10, 0.05, 0), focus=(0.1, 0.05, 0), blur=0.06, shift=(0, -0.13)),
+                    halo=(hexc('#7a3a14'), 0.8), glow=1.15, key=((3.8, 2.4, 2.4), (0, 0, 0), (0.7, 5), (1, 0.82, 0.62), 4), rim=((-4.2, 0.4, 1.0), (0, 0, 0), (0.6, 4), (0.9, 0.95, 1), 4))
+    if t < 4.8 - 1e-6:         # the cloth of Tweed
+        u = (t - 3.2) / 1.6
+        return base(dial=dict(face='Tweed', conf={}, time=clock(10, 8, 36 + t), tilt=lerp(-34, 26, u)), size=1440, case=GOLD, strap=TAN,
+                    cam=dict(az=lerp(-27, -13, u), el=lerp(27, 21, u), dist=lerp(3.45, 3.2, u), lens=90, at=(-0.10, 0.14, 0), focus=(-0.05, 0.1, 0), blur=0.055, shift=(0, -0.12)),
+                    halo=(hexc('#6a4418'), 0.8), key=((-4.2 + 4 * u, 2.8, 3.2), (0, 0, 0), (0.8, 5), (1, 0.94, 0.86), 6))
+    if t < 8.0 - 1e-6:         # the app, near: the page glides under the thumb
+        u = (t - 4.8) / 3.2
+        return base(dial=None, watch=False, phone=dict(take='home', n=9 + (f - 144), glow=1.0), wall=(5.001, 1.1),
+                    cam=dict(az=lerp(-31, -21, u), el=lerp(41, 34, u), dist=lerp(5.5, 5.9, u), lens=85, at=(0.10, lerp(-1.75, -1.35, u), 0), focus=(0, -1.7, 0), blur=0.075, shift=(0, -0.10), roll=lerp(7, 4, u)),
+                    halo=(hexc('#5a4424'), 0.7), key=((-4.4, 2.0, 1.6), (0, -1, 0), (0.7, 6), (1, 0.93, 0.84), 4.0), rim=((4.4, 0.0, 1.0), (0, -1, 0), (0.7, 7), (0.9, 0.95, 1), 4.0),
+                    top=((0.0, 5.2, 1.4), (0, 0.6, 0), (5.0, 0.8), (1, 1, 1), 2.4), low=((0.6, -7.0, 1.4), (0, -2, -0.1), (5, .8), (1.0, 0.96, 0.92), 1.6))
+    # from here on one long move, without a cut: the phone, the tap, the dial that rises, the watch that comes round it, all the faces
+    app = APP + 2 * round((t - SEND) * FPS)
+    i = max(n for n, a in enumerate(WRIST) if LAND + a[0] * BEAT <= max(t, LAND) + 1e-6)
+    beat, face, conf, col = WRIST[i]
+    col, iris = hexc(col), {}
+    if t < LAND:               # the light behind the phone goes with the face on it
+        rooms = [(0, '#5a4a34'), (10.4, '#6a3a34'), (12.2, '#0f5a48'), (13.0, '#7a1c4a'), (13.7, '#1c4f7e')]
+        col = hexc(rooms[0][1])
+        for at, h in rooms[1:]: col = mix(col, hexc(h), (t - at) / 0.7)
+    elif i:
+        at = LAND + beat * BEAT
+        col = mix(hexc(WRIST[i - 1][3]), col, (t - at) / 0.3)
+        n = round((t - at) * FPS)
+        if n < 6: iris = {'from': [WRIST[i - 1][1], WRIST[i - 1][2]], 'open': (n + 1) / 7}
+    end = k(0, 1, 25.0, 1.4)
+    dist = 12.9 + k(0, -0.9, 8.0, 4.0) + k(0, -1.4, 12.1, 1.5) + k(0, 1.6, 14.5, 1.1) + k(0, -4.5, 15.95, 1.9) + k(0, -0.65, 17.6, 9.5)
+    aty = -0.50 + k(0, -1.75, 12.1, 1.5) + k(0, 2.10, 14.5, 1.1) + k(0, 0.15, 15.95, 1.5)
+    az = -26 + k(0, 19, 7.2, 5.6) + k(0, 13, 12.4, 3.6) + k(0, -20, 15.8, 2.6) + k(0, 31, 17.4, 9.7)
+    el = 15 + k(0, -8, 7.2, 5.6) + k(0, 5, 15.8, 2.2) + k(0, -7, 18.0, 9.0)
+    far = 5.001 + k(0, 9, 14.6, 1.6)
+    puls = math.exp(-(t - LAND) / 0.32) if t >= LAND else 0.0
+    st = base(dial=dict(face=face, conf=conf, time=clock(10, 8, 30 + (APP + (t - SEND) * 60) * 0.016), tilt=round(-az * 1.2, 2), **iris),
+              cam=dict(az=az, el=el, dist=dist, at=(0, aty, -0.05 * k(0, 1, 16, 1)), shift=(0, 0.06 * k(0, 1, 15.95, 1.9)), blur=0.05, focus=(0, aty if t < 16 else 0, 0)), wall=(far, (dist + far) / (dist + 5)),
+              case=GRAPHITE, halo=(col, lerp(1.0, 0.25, end) * (1 + 0.9 * puls)), glow=lerp(1.0, 0.0, end) * (1 + 0.35 * puls),
+              key=((-4.6 + k(0, 2.4, 17.6, 8), 2.4, 3.6), (0, 0, 0), (1.9, 7.0), (1.0, 0.95, 0.88), lerp(4.4, 1.6, end) * (1 + 0.5 * puls)),
+              rim=((4.5, 0.2 + k(0, 1.6, 17.6, 8), 1.8), (0, 0, -0.1), (1.5, 6.0), (0.86, 0.93, 1.0), lerp(4.6, 4.0, end)),
+              top=((0.0, 5.2, 2.6), (0, 0.6, 0), (6.0, 1.6), (1, 1, 1), lerp(3.4, 0.6, end)), low=low(end))
+    lift = 16.05
+    if t < 17.35:              # the phone, until it has fallen out of the picture
+        q = min(1, max(0, (t - lift - 0.12) / 1.0)) ** 2.3
+        st['phone'] = dict(take='path', n=app, gone=round(min(1, max(0, (t - lift + 0.034) * 10)), 2), glow=1 - 0.75 * q, at=(0, -9.5 * q, -2.0 * q), pitch=-46 * q, roll=5 * q, about=(0, -1.17, 0))
+    if t < lift - 1e-6:
+        st['dial'], st['watch'] = None, False
+    elif t < LAND - 1e-6:
+        up, down = k(0, 1, lift, 0.75), k(0, 1, 16.75, 0.85)
+        b = up - down
+        st['disc'], st['coin'] = dict(at=(0, 0.05 * b, 0.016 + 1.05 * b - 0.016 * down), yaw=-15 * b, pitch=11 * b), True
+        c = min(1, max(0, (t - 16.25) / 1.35))
+        st['watch'] = dict(at=(0, 0.9 * (1 - c) ** 3, -10.5 * (1 - c) ** 3), yaw=26 * (1 - c) ** 3, pitch=-16 * (1 - c) ** 3) if c > 0 else False
+    return st
+
+
+REELS = {'sides': (sides, 450), 'near': (near, 450), 'store': (sides, 750), 'wide': (sides, 750), 'touch': (touch, 816)}      # store and wide: the pictures of sides, with the phone app in the middle (ads/cut.py)
 
 
 def hero(face, halo, at='10:08:36', az=-16, el=9, dist=8.0, shift=(0, 0), tilt=20, **kw):

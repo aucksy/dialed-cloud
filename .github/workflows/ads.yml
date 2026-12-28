@@ -8,7 +8,7 @@ concurrency: { group: '${{ github.ref }}', cancel-in-progress: true }
 jobs:
   plan:
     runs-on: ubuntu-latest
-    outputs: { shards: '${{ steps.p.outputs.shards }}', film: '${{ steps.p.outputs.film }}', again: '${{ steps.p.outputs.again }}' }
+    outputs: { shards: '${{ steps.p.outputs.shards }}', film: '${{ steps.p.outputs.film }}', again: '${{ steps.p.outputs.again }}', takes: '${{ steps.p.outputs.takes }}' }
     steps:
       - uses: actions/checkout@v4
       - id: p
@@ -30,6 +30,10 @@ jobs:
           pip install -q numpy pillow opencv-python-headless scipy resvg_py
           sudo apt-get update -qq; sudo apt-get install -yqq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 libice6 >/dev/null
           for n in 1 2 3 4 5 6; do [ -x ~/blender/blender ] && break; mkdir -p ~/blender; curl -fsSL https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz -o /tmp/b.tar.xz && tar xJf /tmp/b.tar.xz -C ~/blender --strip-components=1 || sleep $((RANDOM % 40 + 15)); done; ~/blender/blender --version | head -1
+      - name: The film of the app
+        if: ${{ needs.plan.outputs.takes != '' }}
+        uses: actions/download-artifact@v4
+        with: { name: takes, path: takes, run-id: '${{ needs.plan.outputs.takes }}', github-token: '${{ github.token }}' }
       - name: The work of this machine
         run: python ads/plan.py ${{ matrix.shard }} > work.json; head -c 400 work.json; cat ads/job.json
       - name: Dials
