@@ -60,8 +60,8 @@ def mix(plan, music, out):
         want = max(under + stand, min(loudest - 7.5 + STAND[1], under + 11.5));             # never thinner than a voice right beside you
         for _ in range(3): x *= db(want - level(band(x, 200, 4000)) + own); x *= limit(x, db(level(x) + 8.5), .05)
         x = x[:n - q]; voice[q:q + len(x)] += x; rows.append((words, at, at + b - a))
-    y = mus + voice[:, None]; goal = P.get('loud', -15.5); G = goal - lufs(y); g = limit(y * db(G), db(-1.75), .12)
-    if -to_db(g.min()) > 2.2: goal -= min(.5, float(-to_db(g.min())) - 1.8); G = goal - lufs(y); g = limit(y * db(G), db(-1.75), .12)
+    y = mus + voice[:, None]; goal = P.get('loud', -15.5); G = goal - lufs(y); g = limit(y * db(G), db(-1.85), .12)
+    if -to_db(g.min()) > 2.2: goal -= min(.5, float(-to_db(g.min())) - 1.8); G = goal - lufs(y); g = limit(y * db(G), db(-1.85), .12)
     z = y * (db(G) * g)[:, None]; save(out, z); z = load(out)
     vm = band(voice, 200, 4000); print(f'{"words":24s} {"place":>12s}  voice  music   stand  the last limiter')
     for w, a, b in rows: print(f'{w[:24]:24s} {a:5.2f}-{b:5.2f}  {level(voice[int(a * SR):int(b * SR)]) + G:6.1f} {rms(mus, a, b) + G:6.1f}  {level(vm[int(a * SR):int(b * SR)]) - rms(mid, a, b):5.1f}  {-to_db(g[int(a * SR):int(b * SR)].min()):4.1f} dB at most, {-to_db(g[int(a * SR):int(b * SR)].mean()):.2f} on average')
