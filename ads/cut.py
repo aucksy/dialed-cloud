@@ -99,18 +99,18 @@ def touch(img, t, st):
     if t < 3.2 - 1e-6:
         T.shade(img, 520, 800, .96)
         say(img, t, 0.45, 3.18, 'Some things', 338, 94, slow=.05)
-        say(img, t, 1.45, 3.18, 'are not used.', 450, 94, slow=.05)
+        say(img, t, 1.70, 3.18, 'are not used.', 450, 94, slow=.05)
     elif t < 4.8 - 1e-6:
         T.shade(img, 430, 720, .96)
         say(img, t, 3.25, 4.79, 'They are felt.', 392, 100, slow=.035)
     elif t < 8.0 - 1e-6:
         T.shade(img, 520, 800, .96)
         say(img, t, 5.00, 7.98, 'Silk', 338, 94, slow=.06)
-        say(img, t, 5.90, 7.98, 'beneath your thumb.', 450, 94, slow=.045)
-    say(img, t, 14.95, 16.40, 'One touch.', 330, 100, slow=.045)
-    say(img, t, 17.80, 19.75, 'And it lives.', 392, 100, slow=.05)
-    say(img, t, 20.30, 24.60, 'Time', 330, 94, slow=.06)
-    say(img, t, 21.15, 24.60, 'dressed in light.', 440, 94, slow=.05)
+        say(img, t, 5.95, 7.98, 'beneath your thumb.', 450, 90, slow=.045)
+    say(img, t, 14.98, 16.35, 'One touch.', 352, 104, slow=.045)
+    say(img, t, 18.20, 20.05, 'And it lives.', 392, 100, slow=.05)
+    say(img, t, 20.45, 24.60, 'Time', 330, 94, slow=.06)
+    say(img, t, 21.45, 24.60, 'dressed in light.', 440, 94, slow=.05)
     end(img, t, 26.0, st)
 
 
