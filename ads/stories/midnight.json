@@ -1,0 +1,33 @@
+{
+ "name": "midnight", "title": "After midnight", "length": 24, "still": 22.5, "clock": "01:50:18",
+ "shots": [
+  {"from": 0, "face": "NightWatch", "case": "graphite", "strap": "night", "light": "lamp", "ease": "soft",
+   "lamp": [[0, 1], [3.0, 1], [3.36, 0]], "edge": [[0, 0], [3.0, 0], [3.36, 0.55]],
+   "cam": {"az": [-21, -14], "el": [12, 9], "dist": [6.9, 6.1], "sy": -0.125}},
+  {"from": 3.5, "face": "NightWatch", "night": true, "aura": "#dfe8ff", "edge": [[3.5, 0.55], [5.5, 0.4]], "edge_at": [0.2, -0.3],
+   "lume": [[3.6, 0], [5.9, 1]], "rest": [[5.0, 0], [6.6, 0.3]],
+   "cam": {"az": [27, 15], "el": [29, 23], "dist": [3.0, 2.65], "lens": 90, "x": [-0.14, -0.02], "y": [0.20, 0.17], "sy": -0.12, "roll": [5, 1], "blur": 0.05}},
+  {"from": 7.0, "face": "GT", "night": true, "in": "dark",
+   "cam": {"az": [16, 9], "el": [-21, -13], "dist": [4.3, 3.95], "lens": 90, "x": 0, "y": 0.10, "blur": 0.06}},
+  {"from": 8.5, "face": "Abyss", "night": true, "in": "dark",
+   "cam": {"az": [-52, -43], "el": [13, 11], "dist": [3.7, 3.5], "lens": 90, "x": -0.05, "y": 0.08, "blur": 0.085}},
+  {"from": 10.0, "face": "Openwork", "night": true, "in": "dark",
+   "cam": {"az": [-20, -9], "el": [33, 28], "dist": [2.35, 2.15], "lens": 90, "x": [-0.10, 0.02], "y": 0.20, "blur": 0.05}},
+  {"from": 11.5, "face": "Filament", "night": true, "in": "dark",
+   "cam": {"az": [16, 8], "el": [12, 9], "dist": [4.2, 3.9], "lens": 90, "x": 0.14, "y": 0, "roll": [-9, 5], "blur": 0.055}},
+  {"from": 13.0, "face": "Eclipse", "night": true, "in": "dark", "rest": 0.7,
+   "cam": {"az": [-24, -8], "el": [16, 9], "dist": [5.4, 4.7], "lens": 90, "blur": 0.05}},
+  {"from": 15.0, "face": "NightWatch", "night": true, "in": "dissolve", "in_time": 0.8,
+   "lume": [[15, 1], [19.5, 1], [20.7, 0]], "edge": [[15, 0.9], [19.5, 0.9], [21.5, 0.6]], "edge_at": [[15, -0.4], [22.5, 0.5]],
+   "run": [16.4, 18.6], "wrist": {"yaw": [[15, 13], [21, -3], [22.5, -4]], "pitch": [[15, -4], [21, 1]]},
+   "cam": {"az": [[15, -10], [22.5, 0]], "el": [[15, 13], [21.5, 6]], "dist": [[15, 7.3], [22.5, 6.9]], "lens": 85, "sy": [[18.4, -0.125], [20.6, 0.06]]}}
+ ],
+ "words": [
+  {"from": 0.8, "to": 3.1, "lines": [[0, "Turn off the light."]]},
+  {"from": 4.6, "to": 6.8, "lines": [[0, "Now... look."]], "size": 108, "slow": 0.09},
+  {"from": 8.0, "to": 12.6, "lines": [[0, "Some things only wake"], [1.8, "in the dark."]]},
+  {"from": 15.8, "to": 19.3, "lines": [[0, "Let your hand rest..."], [1.7, "and they glow."]]}
+ ],
+ "end": {"at": 20.5},
+ "cover": {"at": 16.2, "lines": ["Some things only wake", "in the dark."]}
+}

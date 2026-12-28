@@ -381,5 +381,8 @@ def film(name, src, mus, out):
 if __name__ == '__main__':
     src, mus, out = sys.argv[1:4]
     os.makedirs(out, exist_ok=True)
-    for r in sys.argv[4:] or shots.REELS:
-        film(r, src, mus, out)
+    for r in sys.argv[4:]:
+        if r.removesuffix('.wide') in shots.STORIES:
+            import cut_story
+            cut_story.film(r, src, mus, out)
+        else: film(r, src, mus, out)

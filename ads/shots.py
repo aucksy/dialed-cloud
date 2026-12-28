@@ -378,3 +378,10 @@ for _f, (_n, _l, _h, _t, _c, _s, _d, _b, _k) in DAILY.items():
     STILLS[_f + '-a'] = (hero(_f, _h, **{**POST, **(dict(dist=6.75, shift=(-0.034, -0.105)) if _d > 0 else {})}, at=_t, az=17 * _d, el=9.5, case=_c, strap=_s, tilt=_b.get('tilt', 20), date=_dt), 1080, 1440)
     STILLS[_f + '-b'] = (nearer(_f, _h, _t, **{**dict(az=-24 * _d, case=_c, strap=_s), **_b}), 1080, 1440)
     STILLS[_f + '-c'] = (after(_f, _k.get('halo', _h), _t, **{**dict(az=-17 * _d, case=_c, strap=_s), **{a: b for a, b in _k.items() if a != 'halo'}}), 1080, 1440)
+
+
+# ---------- films from a JSON file: ads/story.py, ads/stories/*.json ----------
+import story
+STORIES = story.names()
+REELS.update(story.reels())
+SIZE = {'grand': (1920, 1080), **{n + e: (1920, 1080) for n in STORIES for e in ('.wide', '.wide.b')}}

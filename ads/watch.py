@@ -3,7 +3,7 @@ import json, math, os, sys, time
 import bpy
 from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import shots
+import shots, story
 
 argv = sys.argv[sys.argv.index('--') + 1:]
 work, index, OUT = json.load(open(argv[0])), json.load(open(argv[1])), os.path.abspath(argv[2])
@@ -282,7 +282,7 @@ def softbox(name):
     return o, e, g
 
 
-BOX = {k: softbox(k) for k in ('key', 'rim', 'top', 'low')}
+BOX = {k: softbox(k) for k in ('key', 'rim', 'top', 'low', 'edge1', 'edge2', 'run')}      # the last three only in the stories
 
 
 def aim(o, at, to, size, up=(0, 1, 0)):
@@ -322,6 +322,7 @@ def put(node, path):
 def place(st, path, sky, W, H, screen=None):
     if path:
         put(img, path)
+        img.image.colorspace_settings.name = 'sRGB'
     if screen:
         put(pimg, screen)
         pem.inputs['Strength'].default_value = st['phone'].get('glow', 1.0)
@@ -347,9 +348,12 @@ def place(st, path, sky, W, H, screen=None):
     col = tuple(0.41 * c + 0.59 * g_ * w_ for c, w_ in zip(col, (1.12, 1.0, 0.9)))     # calm colours
     hue.inputs[0].default_value = (*col, 1)
     mu.inputs[1].default_value = 0.0 if light else 0.46 * k
+    wm.inputs[1].default_value = st.get('room', 0.075)
+    cy.adaptive_threshold = 0.012 if st.get('dark', 0) > .5 else 0.03      # in the dark each grain is seen
     for n in BOX:
-        at, to, size, color, power = st[n]
+        at, to, size, color, power = st.get(n, story.OFF)
         o, e, g = BOX[n]
+        o.hide_render = power <= 0
         aim(o, at, to, size)
         e.inputs[0].default_value = (*color, 1)
         g.inputs[1].default_value = power
@@ -376,7 +380,7 @@ def place(st, path, sky, W, H, screen=None):
 for kind, name, f in work:
     t0 = time.time()
     if kind == 'reel':
-        st, W, H, out = shots.REELS[name][0](f), *((1920, 1080) if name == 'grand' else (1080, 1920)), f'{name}-{f:04d}.png'
+        st, W, H, out = shots.REELS[name][0](f), *shots.SIZE.get(name, (1080, 1920)), f'{name}-{f:04d}.png'
     else:
         st, W, H = shots.STILLS[name]
         out = f'{name}.png'

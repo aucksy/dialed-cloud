@@ -1,6 +1,7 @@
 """ads.dials: draws the dial of each frame. python ads/dials.py work.json out/   -> out/<n>.png and out/index.json"""
 import json, os, sys
 from concurrent.futures import ProcessPoolExecutor
+from functools import lru_cache
 H = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [H, os.path.join(os.path.dirname(H), 'forge')]
 import numpy as np
@@ -12,9 +13,101 @@ def state(kind, name, f):
     return shots.REELS[name][0](f) if kind == 'reel' else shots.STILLS[name][0]
 
 
+def lin(a): return np.where(a <= .04045, a / 12.92, ((np.maximum(a, 0) + .055) / 1.055) ** 2.4).astype(np.float32)
+
+
+def srgb(a): return np.where(a <= .0031308, a * 12.92, 1.055 * np.maximum(a, 1e-9) ** (1 / 2.4) - .055).astype(np.float32)
+
+
+def smooth(k): k = np.clip(k, 0, 1); return k * k * (3 - 2 * k)
+
+
+def finer(size):
+    """The pictures of a face are small (480). Very near, their slanted edges show steps: make them finer first, with clean edges."""
+    import cv2, look as L
+    if not hasattr(L.Look, 'plain'): L.Look.plain = L.Look.bitmap
+    n = 2 if size <= 1300 else 3 if size <= 1900 else 4
+    @lru_cache(maxsize=16)
+    def big(res, name, look):
+        b = L.Look.plain(look[0], name)
+        k = n if max(b.shape[:2]) <= 520 else 2
+        a = cv2.resize(b, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
+        s = cv2.GaussianBlur(a, (0, 0), .62 * k)
+        a = np.clip(s + 1.15 * (s - cv2.GaussianBlur(s, (0, 0), .85 * k)), 0, 1)
+        a[..., :3] = np.minimum(a[..., :3], a[..., 3:4])
+        return a
+    L.Look.bitmap = lambda self, name: big(self.res, name, _Any(self))
+
+
+class _Any(tuple):
+    """Carries the drawing along without being part of the key of the cache."""
+    def __new__(cls, x): return super().__new__(cls, (x,))
+    def __hash__(self): return 0
+    def __eq__(self, o): return True
+
+
+@lru_cache(maxsize=2)
+def bare(face, time, tilt, size, conf, date, dark):
+    """The picture of the face as light. The two of the last dial stay in memory: in the dark only the strength changes."""
+    from look import look
+    if size > 900 and _fine[0] != size: finer(size); _fine[0] = size
+    return lin(np.asarray(look('Lucent-' + face, time=time, tilt=tilt, size=size, conf=dict(conf), date=date, ambient=dark).convert('RGB'), np.float32) / 255)
+
+
+_fine = [0]
+
+
+def glowing(d, size):
+    """The dial of a story, as light (linear): the picture of the day in the light of the lamp, and the paint that glows by itself.
+    What glows, and its colour, is the always-on picture of the face. The glow also lies softly on the dial round it, as with real paint."""
+    import cv2
+    raw = lambda dark: bare(d['face'], d['time'], d['tilt'], size, tuple(sorted((k, str(v)) for k, v in d['conf'].items())), d['date'], dark)
+    out = np.zeros((size, size, 3), np.float32)
+    day = raw(False) if d['day'] > 0 or (d['lume'] > 0 and d['near'] > 0) else None
+    if d['day'] > 0: out += day * np.array(d['tint'], np.float32) * d['day']
+    if d['lume'] > 0:
+        a = raw(True)
+        top = a.max(2)
+        p = np.ones_like(top)
+        if d.get('paint'):                        # only what has the colour of the paint is paint: not the small dials, not the metal
+            c = np.array(shots.hexc(d['paint']), np.float32); u = c - c.mean(); w = float(u @ u) ** .5; u /= w
+            p = smooth((((a - a.mean(2, keepdims=True)) @ u) / (top + .004) / (w / c.max()) - .30) / .35)
+        y, x = np.mgrid[:size, :size].astype(np.float32)
+        r = np.hypot(x - size / 2, y - size / 2) / (size / 2)
+        s = d['spread']                           # it wakes in the middle and runs out to the marks
+        k = smooth(d['lume'] * (1 + s) - s * r)[..., None] if d['lume'] < 1 else 1.0
+        L = a * p[..., None]
+        core = np.clip(cv2.GaussianBlur(p * (top > .02), (0, 0), size * .0032) * 2 - 1, 0, 1)[..., None] if d.get('paint') else .5
+        glow = L * (.62 + .55 * core) + a * (1 - p[..., None]) * d['rest'] * smooth(np.float32(d['lume'] * 1.6 - .6))
+        L = L * k
+        q = cv2.resize(L, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA)
+        b = [cv2.resize(cv2.GaussianBlur(q, (0, 0), size / 4 * v), (size, size), interpolation=cv2.INTER_LINEAR) for v in (.007, .020, .060)]
+        out += glow * k + d['halo'] * (.20 * b[0] + .16 * b[1] + .07 * b[2])
+        if d['near'] > 0: out += d['near'] * day * (.9 * b[1] + 1.6 * b[2])
+        r = np.clip((1 - r) * size / 2, 0, 1)[..., None]
+        out *= r
+    return out
+
+
+def save(p, a):
+    """16 bit: the dark has many fine steps."""
+    import cv2
+    a = srgb(np.clip(a, 0, 1))
+    cv2.imwrite(p, cv2.cvtColor(np.uint16(a * 65535 + .5), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_PNG_COMPRESSION, 1])
+
+
 def one(a):
     from look import look
     n, (d, size), out = a
+    if 'lume' in d:           # a story
+        im = glowing(d, size)
+        if d.get('from'):
+            y, x = np.mgrid[:size, :size]
+            m = smooth((d['open'] * 1.16 - np.hypot(x - size / 2, y - size / 2) / (size / 2)) / .16)[..., None].astype(np.float32)
+            im = im * m + glowing({**d, **d['from'], 'from': None}, size) * (1 - m)
+        p = os.path.join(out, f'{n}.png')
+        save(p, im)
+        return n, p, [0.0, 0.0, 0.0]
     raw = lambda face, conf, dark=False: look('Lucent-' + face, time=d['time'], tilt=d['tilt'], size=size, conf={k: str(v) for k, v in conf.items()}, date=d.get('date', '2026-06-17'), ambient=dark or bool(d.get('ambient')))
     def draw(face, conf, dark=False):
         im = raw(face, conf, dark)
