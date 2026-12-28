@@ -1,1 +1,1 @@
-{"machines": 7, "samples": 48, "percent": 60, "stories": [{"name": "serpent", "frames": [12, 45, 90, 140, 190, 240, 290, 335, 380, 420, 470, 510, 560, 640]}]}
+{"machines": 14, "samples": 96, "percent": 100, "stills": ["kit-midnight-google-wide", "kit-suit-google-wide", "kit-suit-1b", "kit-suit-3b", "kit-suit-3c", "kit-suit-3d", "kit-suit-3e"], "kits": ["serpent"]}

@@ -22,7 +22,7 @@ def kits(): return [json.load(open(p, encoding='utf-8')) for p in sorted(glob.gl
 
 def state(K, p):
     n = f"kit-{K['name']}-{p['n']}"
-    story.GIVEN[n] = {'name': n, 'length': 1, 'clock': K.get('clock', '10:08:36'), 'date': K.get('date', '2026-06-17'),
+    story.GIVEN[n] = {'name': n, 'length': 1, 'style': K.get('style', 2), 'clock': K.get('clock', '10:08:36'), 'date': K.get('date', '2026-06-17'),
                       'shots': [{'from': 0, 'to': 1, **{k: v for k, v in p.items() if k not in MINE}}]}
     st = story.scene(n, 0)
     st['cam']['lens'] *= p.get('zoom', 1) * ZOOM.get(p.get('size', 'post'), 1)
