@@ -21,7 +21,7 @@ Each value is one of three: `5` (stays), `[5, 3]` (from, to, over the shot), `[[
 | `still` | from this second nothing moves: the last picture stands (saves machines). Put it after the last move |
 | `clock` | the time on all watches at second 0; it runs on. `date`: default 2026-06-17 |
 | `shots`, `words`, `end`, `cover` | below |
-| `slope` | 1: the room is light above and black below, metal gets a round tone. 0: even |
+| `style` | leave it out. 1 = as in "After midnight" (even room, lamps may show in the glass); without it the room is light above and black below, and no lamp lies as a stain on the glass |
 | `square_y` | moves the square cut down by so many points |
 
 ## A shot
