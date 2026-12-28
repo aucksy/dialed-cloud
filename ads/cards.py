@@ -14,6 +14,9 @@ FACE = {'chrono-2': ('Regatta', 'Five lamps are your battery.'), 'chrono-3': ('O
         'classic-2': ('Soleil', 'Tip it, and the light runs round the metal.'), 'classic-3': ('Abyss', 'In the evening, the hands begin to glow.'), 'classic-4': ('Selene', 'It shows tonight\u2019s real moon.'), 'classic-5': ('Sextant', 'The small needle on top is your battery.')}
 
 
+FACE.update({k + '-a': v[:2] for k, v in shots.DAILY.items()})          # one face each day: only its first picture has words
+
+
 def rule(img, y, w=37, h=2):
     x = img.shape[1] // 2
     img[y:y + h, x - w:x + w] = np.array(T.GOLD, np.float32) * .92
@@ -26,6 +29,7 @@ def foot(img, y=None):
 
 def post(img, n):
     W, H = img.shape[1], img.shape[0]
+    if n not in COVER and n not in FACE: return
     cover = n in COVER
     head, line = COVER.get(n) or FACE[n]
     T.shade(img, 40, 430, .93)

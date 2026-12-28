@@ -316,3 +316,50 @@ for n, face, halo, kw in (
         ('classic-5', 'Sextant', '#6a5426', dict(at='10:08:36', az=-16, el=9, case=GOLD, strap=TAN))):
     right = kw.get('az', -16) > 0            # turned to the right, the crown comes to the edge: a little to the left and farther away
     STILLS[n] = (hero(face, halo, **{**POST, **(dict(dist=6.75, shift=(-0.034, -0.105)) if right else {})}, **kw), 1080, 1440)
+
+
+# ---------- one watch face each day (Instagram, from 29 December 2026). Three pictures: a = the watch with its name, b = very near, c = in the dark ----------
+def nearer(face, halo, at, look, az=-24, el=24, dist=3.35, tilt=16, case=STEEL, strap=NIGHT, key=None, date='2026-06-17', conf={}, blur=.05, shift=(0, -.02)):
+    s = -1 if az < 0 else 1
+    return base(dial=dict(face=face, conf=conf, time=at, tilt=tilt, date=date), size=2048, case=case, strap=strap, halo=(hexc(halo), .8),
+                cam=dict(az=az, el=el, dist=dist, lens=90, at=(look[0], look[1], 0), focus=(look[0], look[1], 0), blur=blur, shift=shift),
+                key=((s * 3.4, 2.6, 3.0), (0, 0, 0), (0.8, 5), (1, .94, .86), key or 5.5))
+
+
+def after(face, halo, at, look=(0, 0), az=18, el=11, dist=5.6, tilt=0, case=GRAPHITE, strap=NIGHT, date='2026-06-17', conf={}, shift=(0, -.05), night=1, glow=1.35):
+    s = -1 if az < 0 else 1
+    return base(dial=dict(face=face, conf=conf, time=at, tilt=tilt, date=date, night=night), size=1440, case=case, strap=strap, halo=(hexc(halo), .34), glow=glow,
+                cam=dict(az=az, el=el, dist=dist, lens=88, at=(look[0], look[1], 0), focus=(look[0], look[1], 0), blur=.05, shift=shift),
+                key=((-s * 3.8, 2.4, 2.4), (0, 0, 0), (.7, 5), (1, .95, .88), .5), rim=((s * 4.2, .4, 1.0), (0, 0, 0), (.6, 4), (.86, .95, 1), 1.9),
+                top=((0.0, 5.2, 2.6), (0, .6, 0), (6.0, 1.6), (1, 1, 1), .5), low=((.6, -5.0, 2.5), (0, -.5, -.1), (6.5, 1.8), (1, .96, .92), .25))
+
+
+# face: (name, line under it, light behind, time, metal, strap, side, b, c)
+DAILY = {
+    'Tourbillon': ('Tourbillon', 'The turning cage counts the seconds.', '#27356e', '10:09:22', GOLD, NAVY, -1, dict(look=(0, -.38)), {}),
+    'Serpent': ('Serpent', 'The head is the minute. The tail is the hour.', '#0f5a48', '10:08:36', GOLD, FOREST, 1, dict(look=(.1, .2)), {}),
+    'BlackTie': ('Black Tie', 'Always dressed for the evening.', '#2c3a5e', '10:08:52', GOLD, NIGHT, -1, dict(look=(0, .40)), {}),
+    'Filament': ('Filament', 'The time burns in thin wire.', '#7a3a14', '10:08:41', GRAPHITE, NIGHT, 1, dict(look=(.1, .05)), {}),
+    'Selene': ('Selene', 'Tonight\u2019s real moon.', '#1b2c66', '10:08:36', STEEL, NAVY, -1, dict(look=(.05, .1), date='2026-12-24'), dict(date='2026-12-24')),
+    'Necklace': ('Necklace', 'The large drop shows the hour.', '#6a3a34', '10:08:36', GOLD, WINE, 1, dict(look=(.2, .42)), {}),
+    'GT': ('GT', 'Small dials that know your day.', '#4c5260', '10:08:36', STEEL, NIGHT, -1, dict(look=(-.15, -.15)), {}),
+    'Kaleido': ('Kaleido', 'Move your hand, and the jewels flash.', '#7a1c4a', '10:08:36', GOLD, WINE, 1, dict(look=(-.35, .38)), {}),
+    'Openwork': ('Openwork', 'There is no dial, only the machine.', '#4c5260', '10:09:22', GRAPHITE, NIGHT, -1, dict(look=(0, .42)), {}),
+    'Tweed': ('Tweed', 'Four leather buttons hold the day.', '#6a4418', '10:08:36', GOLD, TAN, 1, dict(look=(-.05, .42)), {}),
+    'NightWatch': ('Night Watch', 'Let your hand rest, and the paint glows.', '#3c4a5a', '10:08:40', GRAPHITE, NIGHT, -1, dict(look=(.0, .1)), dict(halo='#1c4a34')),
+    'Flurry': ('Flurry', 'It always snows here.', '#2a3a9a', '10:08:36', STEEL, NAVY, 1, dict(look=(.0, -.2)), {}),
+    'Sunray': ('Sunray', 'Tip your wrist, and the rays run round.', '#0f5a3c', '10:08:52', GOLD, FOREST, -1, dict(look=(.2, -.1)), {}),
+    'Record': ('Record', 'Each hour is one side of the record.', '#7a1c18', '10:08:36', GRAPHITE, WINE, 1, dict(look=(.35, .25)), {}),
+    'Abyss': ('Abyss', 'In the evening, the hands begin to glow.', '#0f5560', '10:08:36', STEEL, NIGHT, -1, dict(look=(.4, .3)), {}),
+    'Houndstooth': ('Houndstooth', 'One small stone never rests.', '#5c4a2a', '10:08:36', GOLD, NIGHT, 1, dict(look=(.45, .45)), {}),
+    'Birdseye': ('Birdseye', 'A cloth full of tiny eyes.', '#1d3a8a', '10:08:36', STEEL, NAVY, -1, dict(look=(-.15, .3)), {}),
+    'Eclipse': ('Eclipse', 'Your wrist rolls the light round the sun.', '#7a4a1c', '10:08:36', GRAPHITE, NIGHT, 1, dict(look=(.35, .38), tilt=2), {}),
+    'Poise': ('Poise', 'The time hangs in the air.', '#6a6660', '10:08:36', STEEL, NIGHT, -1, dict(look=(.0, .05)), {}),
+    'Pebbles': ('Pebbles', 'Water rises in the stones.', '#3a3a5a', '10:08:36', STEEL, NIGHT, 1, dict(look=(.0, .1)), {}),
+    'Map': ('Map', 'Walk, and the small light climbs.', '#4c4a1e', '10:08:36', GOLD, FOREST, -1, dict(look=(.1, .0)), {}),
+}
+for _f, (_n, _l, _h, _t, _c, _s, _d, _b, _k) in DAILY.items():
+    _dt = _b.get('date', '2026-06-17')
+    STILLS[_f + '-a'] = (hero(_f, _h, **{**POST, **(dict(dist=6.75, shift=(-0.034, -0.105)) if _d > 0 else {})}, at=_t, az=17 * _d, el=9.5, case=_c, strap=_s, tilt=_b.get('tilt', 20), date=_dt), 1080, 1440)
+    STILLS[_f + '-b'] = (nearer(_f, _h, _t, **{**dict(az=-24 * _d, case=_c, strap=_s), **_b}), 1080, 1440)
+    STILLS[_f + '-c'] = (after(_f, _k.get('halo', _h), _t, **{**dict(az=-17 * _d, case=_c, strap=_s), **{a: b for a, b in _k.items() if a != 'halo'}}), 1080, 1440)
