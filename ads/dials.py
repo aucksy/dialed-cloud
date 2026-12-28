@@ -104,6 +104,13 @@ def lamplight(day, p, size):
         b = cv2.GaussianBlur(g, (0, 0), size * s)
         gx, gy = cv2.Sobel(b, cv2.CV_32F, 1, 0, ksize=3), -cv2.Sobel(b, cv2.CV_32F, 0, 1, ksize=3)
         e = e - w * (gx * lx + gy * ly) * (size * s) * .30      # the side that looks to the lamp is bright
+    if p.get('round', 0) > 0:           # a flat thing on a black dial (the head of a snake, a leaf) becomes round: bright to the lamp, dark away from it
+        m = smooth((g - .10) / .16)
+        dome = 0
+        for s, w in ((.0085, .8), (.019, 1.0)):
+            b = cv2.GaussianBlur(cv2.resize(m, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA), (0, 0), size / 4 * s)
+            dome = dome - w * (cv2.Sobel(b, cv2.CV_32F, 1, 0, ksize=3) * lx - cv2.Sobel(b, cv2.CV_32F, 0, 1, ksize=3) * ly) * (size / 4 * s) * .30
+        e = e + p['round'] * np.clip(cv2.resize(dome, (size, size), interpolation=cv2.INTER_LINEAR), -.75, .9)
     if p['threads'] > 0:                # the picture of a cloth is small: very near we see the fine threads that it cannot hold
         u, v = x * 480 / 2, y * 480 / 2
         n = cv2.resize(np.random.default_rng(5).normal(0, 1, (240, 240)).astype(np.float32), (size, size), interpolation=cv2.INTER_CUBIC)
