@@ -114,7 +114,9 @@
     ],
     "sy": -0.02,
     "blur": 0.075
-   }
+   },
+   "out": "dark",
+   "out_time": 0.4
   },
   {
    "from": 9.0,
@@ -122,8 +124,8 @@
    "light": "candle",
    "case": "gold",
    "strap": "tan",
-   "in": "dissolve",
-   "in_time": 1.0,
+   "in": "dark",
+   "in_time": 0.55,
    "tilt": [
     [
      9,
