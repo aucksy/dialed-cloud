@@ -115,6 +115,8 @@ dependencies {
     // already uses to open the phone app). Dormant until Dialed is actually published — see
     // WatchAppInstaller.PLAY_LISTING_LIVE.
     implementation(libs.wear.remote.interactions)
+    // A Google library brings a Fragment library of 2019 (1.1.0). Google Play calls it outdated (28 Dec 2026). The watch app has the same line.
+    constraints { implementation("androidx.fragment:fragment:1.8.9") }
 
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
