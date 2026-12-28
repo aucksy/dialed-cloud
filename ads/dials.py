@@ -15,8 +15,11 @@ def state(kind, name, f):
 def one(a):
     from look import look
     n, (d, size), out = a
-    draw = lambda face, conf: look('Lucent-' + face, time=d['time'], tilt=d['tilt'], size=size, conf={k: str(v) for k, v in conf.items()}, date=d.get('date', '2026-06-17'), ambient=bool(d.get('ambient')))
-    im = draw(d['face'], d['conf'])
+    draw = lambda face, conf, dark=False: look('Lucent-' + face, time=d['time'], tilt=d['tilt'], size=size, conf={k: str(v) for k, v in conf.items()}, date=d.get('date', '2026-06-17'), ambient=dark or bool(d.get('ambient')))
+    k = d.get('night', 0)      # the light goes out: the always-on picture of the face comes through
+    im = draw(d['face'], d['conf'], k >= 1)
+    if 0 < k < 1:
+        im = Image.fromarray(np.uint8(np.asarray(im.convert('RGB'), np.float32) * (1 - k) + np.asarray(draw(d['face'], d['conf'], True).convert('RGB'), np.float32) * k + .5))
     if d.get('from'):      # the new face opens from the middle, like an iris
         old, k = draw(d['from'][0], d['from'][1]), d['open']
         y, x = np.mgrid[:size, :size]

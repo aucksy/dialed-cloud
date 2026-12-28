@@ -153,9 +153,9 @@ def close(f):
 
 # ---------- 28 December 2026: the two new films. No number of faces in them: the line grows every month. ----------
 FOREST, WINE = (0.010, 0.030, 0.020), (0.075, 0.014, 0.020)
-SIDES = [(0.0, 'Regatta', {}, '#12408a'), (1.0, 'Eclipse', {}, '#7a4a1c'), (2.0, 'BlackTie', {}, '#2c3a5e'), (3.0, 'Bubble', {}, '#5a3a86'), (4.0, 'Openwork', {}, '#4c5260'),
-         (5.0, 'Canyon', {}, '#8a3a5c'), (6.0, 'Houndstooth', {}, '#5c4a2a'), (6.5, 'Iris', {}, '#0f5a48'), (7.0, 'Fluff', {}, '#4c2a8e'), (7.5, 'Plasma', {}, '#3a2a86'),
-         (8.0, 'Kaleido', {}, '#7a1c4a'), (8.5, 'Disco', {}, '#46467a'), (9.0, 'Sunray', {}, '#0f5a3c')]
+SIDES = [(0.0, 'Filament', {}, '#7a3a14'), (1.0, 'Birdseye', {}, '#1d3a8a'), (2.0, 'Kaleido', {}, '#7a1c4a'), (3.0, 'Tweed', {}, '#6a4418'), (4.0, 'GT', {}, '#4c5260'),      # the owner chose these; GT is also on the phone of the store film
+         (5.0, 'Serpent', {}, '#0f5a48'), (6.0, 'Necklace', {}, '#6a3a34'), (6.5, 'Flurry', {}, '#2a3a9a'), (7.0, 'Record', {}, '#7a1c18'), (7.5, 'Poise', {}, '#6a6660'),
+         (8.0, 'Map', {}, '#4c4a1e'), (8.5, 'Pebbles', {}, '#3a3a5a'), (9.0, 'Tourbillon', {}, '#27356e')]
 
 
 def sides(f):
@@ -178,20 +178,22 @@ def near(f):
         return base(dial=dict(face='Openwork', conf={}, time=clock(10, 9, 20 + sec), tilt=k(-18, 12)), size=1440, case=GRAPHITE,
                     cam=dict(az=k(-26, -8), el=k(24, 17), dist=k(3.5, 3.05), lens=90, at=(0.0, 0.36, 0), focus=(0, 0.46, 0), blur=0.05, shift=(0, k(-0.10, -0.12))),
                     halo=(hexc('#3c4a6a'), 0.8), key=((-3.6 + u * 2.2, 2.6, 3.0), (0, 0, 0), (0.8, 5), (1, 0.94, 0.86), 6.5))
-    if n == 1:   # the last light rolls along the edge of the black sun
-        return base(dial=dict(face='Eclipse', conf={}, time=clock(10, 8, 40 + sec), tilt=k(-34, 16)), size=1440, case=GRAPHITE,
-                    cam=dict(az=k(24, 8), el=k(16, 11), dist=k(3.9, 3.5), lens=90, at=(0.10, 0.12, 0), focus=(0.12, 0.2, 0), blur=0.055, shift=(0, -0.13)),
-                    halo=(hexc('#7a4a1c'), 0.8), glow=1.12, key=((3.8, 2.4, 2.4), (0, 0, 0), (0.7, 5), (1, 0.84, 0.66), 4),
-                    rim=((-4.2, 0.4, 1.0), (0, 0, 0), (0.6, 4), (0.9, 0.95, 1), 4))
+    if n == 1:   # the light goes out, and the paint on the hands and marks of Night Watch glows
+        a = ease(0, 1, (u - 0.16) / 0.34)
+        return base(dial=dict(face='NightWatch', conf={}, time=clock(10, 8, 40 + sec), tilt=k(-14, 10), night=round(a, 3)), size=1440, case=GRAPHITE,
+                    cam=dict(az=k(24, 8), el=k(17, 12), dist=k(4.0, 3.55), lens=90, at=(0.06, 0.08, 0), focus=(0.05, 0.1, 0), blur=0.05, shift=(0, -0.13)),
+                    halo=(mix(hexc('#3c4a5a'), hexc('#1c4a34'), a), lerp(0.8, 0.45, a)), glow=lerp(1.0, 1.35, a), key=((3.8, 2.4, 2.4), (0, 0, 0), (0.7, 5), (1, 0.95, 0.88), lerp(5.0, 0.25, a)),
+                    rim=((-4.2, 0.4, 1.0), (0, 0, 0), (0.6, 4), (0.86, 0.95, 1), lerp(4.0, 1.3, a)), top=((0.0, 5.2, 2.6), (0, 0.6, 0), (6.0, 1.6), (1, 1, 1), lerp(3.6, 0.35, a)),
+                    low=((0.6, -5.0, 2.5), (0, -0.5, -0.1), (6.5, 1.8), (1.0, 0.96, 0.92), lerp(2.2, 0.25, a)))
     if n == 2:   # heart, steps and battery on the small dials of Sunray
         return base(dial=dict(face='Sunray', conf={}, time=clock(10, 8, 52 + sec), tilt=k(-40, 40)), size=1440, case=GOLD, strap=FOREST,
                     cam=dict(az=k(-24, 4), el=k(27, 21), dist=k(3.3, 3.15), lens=90, at=(k(-0.20, 0.10), -0.08, 0), focus=(k(-0.25, 0.15), -0.1, 0), blur=0.052, shift=(0, -0.10)),
                     halo=(hexc('#0f5a3c'), 0.8), key=((-4.2 + 4 * u, 2.8, 3.2), (0, 0, 0), (0.8, 5), (1, 0.96, 0.9), 5.5))
-    if n == 3:   # the hand turns, and the day of Harbour becomes night, board by board
-        a = ease(0, 1, (u - 0.06) / 0.86)
-        return base(dial=dict(face='Harbor', conf={}, time=clock(10, 9, 5 + sec), tilt=lerp(4, 40, a)), size=1440, case=STEEL, strap=NAVY,
-                    cam=dict(az=lerp(20, -20, a), el=k(14, 11), dist=k(4.75, 4.5), lens=90, at=(0, 0.02, 0), focus=(0, 0, 0), blur=0.05, shift=(0, -0.13)),
-                    halo=(hexc('#2a4a8a'), 0.9), key=((4.0 - 5 * u, 2.4, 2.8), (0, 0, 0), (0.7, 5), (0.94, 0.97, 1), 5))
+    if n == 3:   # the hand turns, and the gold light of Soleil runs round the dial
+        a = ease(0, 1, (u - 0.04) / 0.92)
+        return base(dial=dict(face='Soleil', conf={}, time=clock(10, 9, 5 + sec), tilt=lerp(-40, 40, a)), size=1440, case=GOLD,
+                    cam=dict(az=lerp(22, -20, a), el=k(17, 12), dist=k(4.45, 4.1), lens=90, at=(0, 0.02, 0), focus=(0, 0, 0), blur=0.05, shift=(0, -0.13)),
+                    halo=(hexc('#1d3f78'), 0.9), key=((4.0 - 5 * u, 2.4, 2.8), (0, 0, 0), (0.7, 5), (1, 0.95, 0.88), 5))
     t2 = t - 4 * cut
     end = ease(0, 1, (t2 - 1.7) / 1.4)
     az = ease(-24, 4, (t2 + 1.2) / 5.4)

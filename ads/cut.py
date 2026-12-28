@@ -141,7 +141,7 @@ def shown(u, view=None, seen=H - PY):
         return a * (1 - k) + b * k
     if u < 3.8:
         far = screen('home').shape[0] - seen
-        p = view('home', min(far, 2150) * ease(0, 1, (u - .45) / 3.0))
+        p = view('home', min(far, 1010) * ease(0, 1, (u - .45) / 3.0))
         if u > 3.5:
             p = blend(p, view('look0'), 3.5)
     elif u < 7.8:
