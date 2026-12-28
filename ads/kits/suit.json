@@ -1,0 +1,16 @@
+{"name": "suit", "clock": "20:08:36", "pictures": [
+ {"n": "1a", "size": "post", "face": "GlenCheck", "case": "gold", "strap": "navy", "cam": {"az": -17, "el": 9.5, "dist": 6.55, "sy": -0.105}, "words": {"lines": ["Glen Check"], "small": "The button turns, once a minute."}},
+ {"n": "1b", "size": "post", "face": "GlenCheck", "case": "gold", "strap": "navy", "tilt": 24, "cam": {"az": -34, "el": 24, "dist": 2.8, "lens": 90, "x": 0.05, "y": -0.35, "sy": -0.02, "roll": 6, "blur": 0.06}},
+ {"n": "1c", "size": "post", "face": "GlenCheck", "case": "gold", "strap": "tan", "lamp": 0.55, "tilt": -20, "cam": {"az": 24, "el": -10, "dist": 5.0, "sx": -0.02, "sy": -0.02}},
+ {"n": "2", "size": "post", "face": "BlackTie", "clean": true, "case": "gold", "strap": "night", "tilt": 26, "lamp": 0.9, "cam": {"az": -30, "el": 15, "dist": 4.7, "lens": 90, "x": 0, "y": 0.05, "sy": -0.085, "blur": 0.06}, "words": {"lines": ["Black tie.", "After eight."]}},
+ {"n": "3a", "size": "post", "face": "BlackTie", "case": "gold", "strap": "night", "cam": {"az": 15, "el": 11, "dist": 6.3, "sx": -0.02, "sy": -0.105}, "words": {"lines": ["A good suit", "never speaks."], "small": "Watch faces made of fine cloth."}},
+ {"n": "3b", "size": "post", "face": "Houndstooth", "case": "gold", "strap": "night", "tilt": 20, "cam": {"az": -22, "el": 20, "dist": 4.0, "lens": 90, "x": 0.1, "y": 0.12, "sy": -0.01, "roll": 3}},
+ {"n": "3c", "size": "post", "face": "ChalkStripe", "case": "gold", "strap": "navy", "tilt": -18, "cam": {"az": 24, "el": 18, "dist": 4.0, "lens": 90, "x": -0.06, "y": 0.08, "sy": -0.01, "roll": -4}},
+ {"n": "3d", "size": "post", "face": "Herringbone", "case": "gold", "strap": "tan", "tilt": 24, "cam": {"az": -26, "el": 16, "dist": 4.0, "lens": 90, "x": 0.05, "y": 0.08, "sy": -0.01, "roll": 4}},
+ {"n": "3e", "size": "post", "face": "Birdseye", "case": "gold", "strap": "navy", "tilt": -22, "cam": {"az": 20, "el": 20, "dist": 4.0, "lens": 90, "x": -0.05, "y": 0.1, "sy": -0.01, "roll": -3}},
+ {"n": "google-wide", "size": "wide", "face": "BlackTie", "case": "gold", "strap": "night", "zoom": 1.32, "clean": true, "tilt": 20, "cam": {"az": -16, "el": 12, "dist": 5.4, "lens": 90, "sx": 0.235, "sy": 0.0, "roll": 2}, "words": {"at": "left", "room": 0.36, "lines": ["A good suit", "never speaks."], "small": "Living watch faces for Wear OS"}},
+ {"n": "google-square", "size": "square", "face": "Houndstooth", "case": "gold", "strap": "night", "clean": true, "cam": {"az": 15, "el": 12, "dist": 6.3, "sx": -0.02, "sy": -0.055}, "words": {"lines": ["Made to measure."]}},
+ {"n": "google-tall", "size": "tall", "face": "ChalkStripe", "case": "gold", "strap": "navy", "clean": true, "cam": {"az": -17, "el": 11, "dist": 6.2, "sy": -0.085}, "words": {"lines": ["It is only noticed."]}},
+ {"n": "story", "size": "story", "face": "BlackTie", "case": "gold", "strap": "night", "tilt": 24, "cam": {"az": -20, "el": 16, "dist": 4.7, "lens": 90, "x": 0, "y": 0.05, "sy": -0.12}, "words": {"lines": ["Black tie.", "After eight."]}},
+ {"n": "pin", "size": "pin", "face": "Herringbone", "case": "gold", "strap": "tan", "cam": {"az": -17, "el": 12, "dist": 6.3, "sy": -0.115}, "words": {"lines": ["Made to measure."], "small": "Living watch faces for Wear OS"}}
+]}
