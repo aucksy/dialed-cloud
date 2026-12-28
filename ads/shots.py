@@ -205,11 +205,11 @@ def near(f):
 
 
 # ---------- 28 December 2026, evening: one touch. The dials, the app on a phone, and the dial that leaves the glass and becomes the watch. 75 beats a minute ----------
-BEAT, SEND, LAND, LAST = 0.8, 14.4, 17.6, 27.2
+BEAT, SEND, LAND = 0.8, 14.4, 17.6
 APP = 403                     # the picture of the app on which the finger lies on "Put it on my watch" (takes/path.json, mark "send"); two pictures of the app for one of the film
 LAGOON = {'look': 1}          # the colour that is chosen in the app
 WRIST = [(0, 'Kaleido', LAGOON, '#1c4f7e'), (2, 'Serpent', {}, '#0f5a48'), (3, 'Necklace', {}, '#6a3a34'), (4, 'Birdseye', {}, '#1d3a8a'), (5, 'GT', {}, '#4c5260'), (6, 'Flurry', {}, '#2a3a9a'),
-         (6.5, 'Map', {}, '#4c4a1e'), (7, 'Record', {}, '#7a1c18'), (7.5, 'Poise', {}, '#6a6660'), (8, 'Pebbles', {}, '#3a3a5a'), (8.5, 'Tweed', {}, '#6a4418'), (9, 'Filament', {}, '#7a3a14')]
+         (20 / 3, 'Map', {}, '#4c4a1e'), (22 / 3, 'Record', {}, '#7a1c18'), (8, 'Poise', {}, '#6a6660'), (26 / 3, 'Pebbles', {}, '#3a3a5a'), (28 / 3, 'Tweed', {}, '#6a4418'), (10, 'Filament', {}, '#7a3a14')]     # never more than two changes in a second
 
 
 def touch(f):
@@ -245,22 +245,23 @@ def touch(f):
         col = mix(hexc(WRIST[i - 1][3]), col, (t - at) / 0.3)
         n = round((t - at) * FPS)
         if n < 6: iris = {'from': [WRIST[i - 1][1], WRIST[i - 1][2]], 'open': (n + 1) / 7}
-    end = k(0, 1, 25.0, 1.4)
-    dist = 11.9 + k(0, -0.9, 8.0, 4.0) + k(0, -0.7, 12.1, 1.5) + k(0, 1.9, 14.44, 1.0) + k(0, -4.5, 15.95, 1.9) + k(0, -0.65, 17.6, 9.5)
+    end = k(0, 1, 26.5, 1.3)
+    dist = 11.9 + k(0, -0.9, 8.0, 4.0) + k(0, -0.7, 12.1, 1.5) + k(0, 1.9, 14.44, 1.0) + k(0, -4.5, 15.95, 1.9) + k(0, -0.65, 17.6, 10.2)
     aty = -1.25 + k(0, -1.35, 12.1, 1.5) + k(0, 2.60, 14.44, 1.0)
-    az = -26 + k(0, 19, 7.2, 5.6) + k(0, 13, 12.4, 3.6) + k(0, -20, 15.8, 2.6) + k(0, 31, 17.4, 9.7)
-    el = 15 + k(0, -8, 7.2, 5.6) + k(0, 5, 15.8, 2.2) + k(0, -7, 18.0, 9.0)
+    az = -26 + k(0, 19, 7.2, 5.6) + k(0, 13, 12.4, 3.6) + k(0, -20, 15.8, 2.6) + k(0, 31, 17.4, 10.5)
+    el = 15 + k(0, -8, 7.2, 5.6) + k(0, 5, 15.8, 2.2) + k(0, -7, 18.0, 9.8)
     far = 5.001 + k(0, 9, 14.6, 1.6)
     puls = math.exp(-(t - LAND) / 0.32) if t >= LAND else 0.0
     dark = k(0, 1, 15.95, 0.5)                              # the room goes dark, only the dial shines; then the metal takes light, then the room
     metal = 1 - 0.93 * dark + k(0, 0.75, 16.75, 0.85) + k(0, 0.18, 17.5, 0.3)
     room = 1 - 0.97 * dark + k(0, 0.97, 17.45, 0.35)
+    soft = k(0.30, 1, 16.6, 0.9)                            # the light from below lies on the glass of the phone like fog: little of it there
     st = base(dial=dict(face=face, conf=conf, time=clock(10, 8, 30 + (APP + (t - SEND) * 60) * 0.016), tilt=round(-az * 1.2, 2), **iris),
               cam=dict(az=az, el=el, dist=dist, at=(0, aty, -0.05 * k(0, 1, 16, 1)), shift=(0, 0.06 * k(0, 1, 15.95, 1.9)), blur=0.05, focus=(0, aty if t < 16 else 0, 0)), wall=(far, (dist + far) / (dist + 5)),
               case=GRAPHITE, halo=(col, lerp(1.0, 0.25, end) * room * (1 + 0.9 * puls)), glow=lerp(1.0, 0.0, end) * (1 + 0.35 * puls),
               key=((-4.6 + k(0, 2.4, 17.6, 8), 2.4, 3.6), (0, 0, 0), (1.9, 7.0), (1.0, 0.95, 0.88), lerp(4.4, 1.6, end) * metal * (1 + 0.5 * puls)),
-              rim=((4.5, 0.2 + k(0, 1.6, 17.6, 8), 1.8), (0, 0, -0.1), (1.5, 6.0), (0.86, 0.93, 1.0), lerp(4.6, 4.0, end) * metal),
-              top=((0.0, 5.2, 2.6), (0, 0.6, 0), (6.0, 1.6), (1, 1, 1), lerp(3.4, 0.6, end) * metal), low=(*low(end)[:4], low(end)[4] * metal))
+              rim=((4.5, 0.2 + k(0, 1.6, 17.6, 8), 1.8), (0, 0, -0.1), (1.5, 6.0), (0.86, 0.93, 1.0), lerp(4.6, 4.0, end) * metal * k(1.6, 1, 16.6, 0.9)),
+              top=((0.0, 5.2, 2.6), (0, 0.6, 0), (6.0, 1.6), (1, 1, 1), lerp(3.4, 0.6, end) * metal), low=(*low(end)[:4], low(end)[4] * metal * soft))
     lift = 16.05
     if t < 17.35:              # the phone, until it has fallen out of the picture
         q = min(1, max(0, (t - lift - 0.12) / 1.0)) ** 2.3
@@ -276,7 +277,7 @@ def touch(f):
     return st
 
 
-REELS = {'sides': (sides, 450), 'near': (near, 450), 'store': (sides, 750), 'wide': (sides, 750), 'touch': (touch, 816)}      # store and wide: the pictures of sides, with the phone app in the middle (ads/cut.py)
+REELS = {'sides': (sides, 450), 'near': (near, 450), 'store': (sides, 750), 'wide': (sides, 750), 'touch': (touch, 840)}      # store and wide: the pictures of sides, with the phone app in the middle (ads/cut.py)
 
 
 def hero(face, halo, at='10:08:36', az=-16, el=9, dist=8.0, shift=(0, 0), tilt=20, **kw):

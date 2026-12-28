@@ -108,14 +108,14 @@ def touch(img, t, st):
         say(img, t, 5.00, 7.98, 'Silk', 338, 94, slow=.06)
         say(img, t, 5.95, 7.98, 'beneath your thumb.', 450, 90, slow=.045)
     say(img, t, 14.98, 16.35, 'One touch.', 352, 104, slow=.045)
-    say(img, t, 18.20, 20.05, 'And it lives.', 392, 100, slow=.05)
-    say(img, t, 20.45, 24.60, 'Time', 330, 94, slow=.06)
-    say(img, t, 21.45, 24.60, 'dressed in light.', 440, 94, slow=.05)
-    end(img, t, 26.0, st)
+    say(img, t, 18.20, 20.10, 'And it lives.', 392, 100, slow=.05)
+    say(img, t, 20.45, 25.30, 'Time', 330, 94, slow=.06)
+    say(img, t, 21.45, 25.30, 'dressed in light.', 440, 94, slow=.05)
+    end(img, t, 27.35, st)
 
 
 SAY = {'sides': sides, 'near': near, 'touch': touch}
-REST = {'touch': 144, 'sides': 90, 'store': 90, 'wide': 90}      # the last card stands three seconds longer (the watch is still by then), so the music can end by itself
+REST = {'touch': 168, 'sides': 90, 'store': 90, 'wide': 90}      # the last card stands three seconds longer (the watch is still by then), so the music can end by itself
 
 
 # ---------- the film of the store page: the watch, the phone app, the watch ----------

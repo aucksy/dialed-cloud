@@ -169,8 +169,8 @@ def air(d, lo=500, hi=5200, seed=5):
 
 
 def touch(P):
-    """75 a minute, 32 seconds. Almost nothing; the page glides; one touch; silence; then it lives."""
-    b, m = .8, Mix(33)
+    """75 a minute, 33.6 seconds. Almost nothing; the page glides; one touch; silence; then it lives."""
+    b, m = .8, Mix(35.5)
     felt = lambda q, d, v, top=2300, rel=.7: lowpass(P['piano'].note(q, d, v, release=rel), top)
     #        beat, beats, bass, the chord
     ch = [(0, 4, 'D2', 'A3 D4 E4 F4'), (4, 2, 'Bb1', 'A3 D4 F4 A4'), (6, 4, 'A1', 'A3 C4 F4 G4'), (10, 4, 'G1', 'Bb3 D4 F4 A4'), (14, 4, 'Bb1', 'A3 D4 F4 C5'), (18, 4, 'A1', 'G3 D4 E4 A4'),
@@ -228,13 +228,15 @@ def touch(P):
     # home: one long chord, and it goes out by itself
     t0 = 32 * b
     m.add(t0, boom(36.7, 2.2, .6), .60, 0, .25)
-    m.add(t0, P['bass'].note(midi('D2'), 3.6, .6, release=1.2), .46, 0, .3)
-    for q, g, p in (('D3', .50, -.3), ('A3', .42, -.2)): m.add(t0 - .1, P['cello'].note(midi(q), 4.2, .5, attack=.3, release=1.4), g, p, .7)
+    m.add(t0, P['bass'].note(midi('D2'), 4.2, .6, release=1.5), .46, 0, .3)
+    for q, g, p in (('D3', .50, -.3), ('A3', .42, -.2)): m.add(t0 - .1, P['cello'].note(midi(q), 4.6, .5, attack=.3, release=1.6), g, p, .7)
     for q, p in (('A4', .3), ('D5', .4), ('E5', .5)): m.add(t0 - .1, P['violins'].note(midi(q), 3.8, .45, attack=.6, release=1.5), .16, p, .9)
     for j, q in enumerate(N('D2 A2 D3 A3 E4 F4 A4')): m.add(t0 + j * .055, felt(q, 4.5, .52, 3000, 1.4), .52, (j - 3) * .12, .85)
-    for t, q in ((1.6, 'E5'), (2.4, 'D5'), (3.2, 'A4')): m.add(t0 + t, felt(midi(q), 3.0, .34, 2600, 1.2), .46, .1, 1.1)
-    y = m.out(3.6, .8, .75, .55, walk=[(0, -2, 16000), (4.8, -1.5, 16000), (14.4, -1, 16000), (17.5, -1, 16000), (17.6, 0, 16000), (25.6, 0, 16000), (27.6, -2, 11000), (29.4, -7.5, 5500), (30.8, -17, 2600), (31.6, -32, 1200), (31.97, -60, 800)])
-    return y[:32 * SR]
+    for q, g, p in (('D3', .30, -.3), ('A3', .26, -.1), ('D4', .16, .2)): m.add(t0 + 3.6, P['cello'].note(midi(q), 3.4, .45, attack=1.3, release=1.2), g, p, .9)     # the chord breathes in once more
+    for i, q in enumerate(('C6', 'A5', 'F5', 'E5', 'D5', 'C5')): m.add(22.4 + i * 1.6 / 3, P['glock'].note(midi(q), 1.0, .4, release=.5), .06, .3, 1.0)      # one small bell for each quick face
+    for t, q in ((2.15, 'E5'), (3.2, 'D5'), (4.4, 'A4')): m.add(t0 + t, felt(midi(q), 3.0, .34, 2600, 1.2), .46, .1, 1.1)
+    y = m.out(3.6, .8, .75, .55, walk=[(0, -2, 16000), (4.8, -1.5, 16000), (14.4, -1, 16000), (17.5, -1, 16000), (17.6, 0, 16000), (25.6, 0, 16000), (28.8, -2, 11000), (30.8, -7, 5500), (32.2, -16, 2600), (33.1, -31, 1200), (33.57, -60, 800)])
+    return y[:int(33.6 * SR)]
 
 
 if __name__ == '__main__':
@@ -252,6 +254,6 @@ if __name__ == '__main__':
     import matplotlib.pyplot as plt
     fig, ax = plt.subplots(2, 1, figsize=(18, 9))
     t = np.arange(0, len(y), 200) / SR
-    ax[0].plot(t, y[::200, 0], lw=.4); ax[0].set_xlim(0, 32); ax[0].set_xticks(np.arange(0, 32, 1.6)); ax[0].grid(alpha=.3)
+    ax[0].plot(t, y[::200, 0], lw=.4); ax[0].set_xlim(0, 33.6); ax[0].set_xticks(np.arange(0, 33.6, 1.6)); ax[0].grid(alpha=.3)
     ax[1].specgram(y.mean(1), NFFT=8192, noverlap=6144, Fs=SR, vmin=-130); ax[1].set_ylim(20, 8000); ax[1].set_yscale('log')
     plt.tight_layout(); plt.savefig(os.path.join(OUT, 'sound.png'), dpi=60)
