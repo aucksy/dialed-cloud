@@ -1,1 +1,1 @@
-{"machines": 10, "samples": 48, "percent": 50, "stories": [{"name": "sidea", "frames": [60, 185, 265, 340, 440]}, {"name": "snow", "frames": [190, 245, 330, 440]}, {"name": "opens", "frames": [70, 200, 262, 300, 350, 410, 470]}]}
+{"machines":14,"samples":96,"percent":100,"kits":["opens"]}
