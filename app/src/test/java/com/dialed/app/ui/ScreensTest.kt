@@ -210,9 +210,9 @@ class ScreensTest {
     /** Parts for the film on the store page: the first page as one long picture, one face in its four colours, and that face on its way to the watch. */
     @Test @Config(qualifiers = "w412dp-h2600dp-port-xhdpi") fun filmHome() = shots(listOf("film-home")) { Home(all, film) }
     @Test fun filmLooks() = shots(List(4) { "film-look-$it" } + listOf("film-send", "film-done")) {
-        val look = mapOf("look" to "${listOf(0, 1, 2, 0).getOrElse(it) { 0 }}") // it ends with the look that the watch in the film wears
-        if (it < 4) StudioScreen(the("openwork"), look, film, all, null, {}, {}, {})
-        else HandOver(the("openwork"), look, news.first { n -> n.first == if (it == 4) "sending" else "done" }.second, null, false, null, {}, {}, {}, ever = setOf("lucent_openwork"))
+        val look = mapOf("tone" to "${listOf(0, 2, 3, 0).getOrElse(it) { 0 }}") // it ends with the look that the watch in the film wears
+        if (it < 4) StudioScreen(the("gt"), look, film, all, null, {}, {}, {})
+        else HandOver(the("gt"), look, news.first { n -> n.first == if (it == 4) "sending" else "done" }.second, null, false, null, {}, {}, {}, ever = setOf("lucent_gt"))
     }
 
     /** For films: no maker's name, no numbers of faces. */
