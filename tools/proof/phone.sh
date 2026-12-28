@@ -110,7 +110,7 @@ else echo 'this phone has no motor' | tee -a shots/numbers.txt; fi
 # At a new minute the numbers of Paper fold flat. On Android 8 that once asked for a giant picture, and the app stopped (27 Dec 2026).
 if [ -n "${SHORT:-}" ]; then
   for i in $(seq 24); do see 'Paper, .*' 1 > /dev/null && break; drag 50 78 50 32 600; sleep 1; done
-  drag 50 70 50 52 700; sleep 1  # out from under the bar at the foot of the page
+  drag 50 70 50 52 700; sleep 1  # away from the edge of the page
   must tap 'Paper, .*'; must see 'Paper'; must see 'Face [0-9]+ of 96, .*'; there=$W
   for i in 1 2 3; do s=$(adb shell date +%S | tr -dc 0-9); sleep $((65 - 10#$s)); done
   must see "$there"; shot p16_paper; must tap 'Back'; must see 'Connect your watch'
@@ -122,7 +122,7 @@ must tap 'Unlock .*'; must see 'Wear Abyss'; must see 'The prices did not come.*
 if grep -q 'HERE = true' app/src/main/java/com/dialed/app/shop/TestMode.kt; then
   # A test version opens all faces for free, also when Google Play says no. (In 1.3.0 the owner stood before "Try again" here.)
   must see 'Unlock all for free'; must tap 'Ask for the price again'; must see 'The prices did not come.*' 25
-  must tap 'Unlock all for free'; must see 'Everything is yours' 10; shot p17_unlocked
+  must tap 'Unlock all for free'; must see 'Everything is unlocked' 10; shot p17_unlocked
   must tap 'Choose a face'; must see "$there"; must see 'Put it on my watch'; shot p17_open
 else must tap 'Close'; must see "$there"; fi
 must go_to 1; there=$W
@@ -135,6 +135,8 @@ must tap 'I have a code.*'; must tap 'Code'; adb shell input text wrong; adb she
 if adb shell dumpsys input_method | grep -q 'mInputShown=true'; then adb shell input keyevent BACK; sleep 1; fi  # the keyboard goes first
 must see 'I have a code.*'; must tap 'I have a code.*'
 must tap 'Your privacy.*'; must see 'Privacy'; shot p20_privacy
+adb shell input keyevent BACK; must see 'Letters and licences.*'
+must tap 'Terms.*'; must see 'These are the terms of Dialed.*'; shot p20_terms
 adb shell input keyevent BACK; must see 'Letters and licences.*'
 must tap 'Letters and licences.*'; must see 'Licences'; shot p21_licences
 fresh; for i in 1 2 3; do drag 50 80 50 40 700; drag 50 45 50 80 700; done; smooth "(our page of text)"

@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.dialed.app.catalog.Face
 import com.dialed.app.catalog.FaceCatalog
 import com.dialed.app.catalog.Group
+import com.dialed.app.data.AgeCheck
 import com.dialed.app.data.SettingsStore
 import com.dialed.app.data.Start
 import com.dialed.app.data.Teller
@@ -34,6 +35,7 @@ import com.dialed.app.wardrobe.Wardrobe
 import com.dialed.app.wardrobe.WornLook
 import com.dialed.app.wear.common.QueryStateResult
 import com.dialed.app.wear.common.WatchFaceUninstallResult
+import com.google.android.play.agesignals.AgeSignalsManagerFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -207,6 +209,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun heart(face: Face) { viewModelScope.launch { settings.heart(face.id) } }
 
+    /** The card with the offer on the first page was closed. True until the store is read, so that it never flashes. */
+    val offerClosed: StateFlow<Boolean> = settings.offerClosed.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    fun closeOffer() { viewModelScope.launch { settings.closeOffer() } }
+
     /** The switch for the small vibrations. */
     val feels: StateFlow<Boolean> = settings.feels.stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
@@ -223,13 +230,29 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setShare(on: Boolean) {
         _asking.value = null
-        viewModelScope.launch { settings.setShare(on); if (on) { activeFaceId.value?.let { noteWorn(it) }; teller.tellSoon() } }
+        viewModelScope.launch { settings.setShare(on); if (on) { activeFaceId.value?.let { noteWorn(it) }; tell() } }
+    }
+
+    /** May the app offer the counting to this person? Null: not known yet, and until then nothing goes out. See [AgeCheck]. Never kept. */
+    private val _grown = MutableStateFlow<Boolean?>(null)
+    val grown: StateFlow<Boolean?> = _grown.asStateFlow()
+    private var age: Job? = null
+
+    /** At each start of the app, one time. */
+    fun checkAge(activity: Activity) {
+        if (_grown.value != null || age?.isActive == true) return
+        age = viewModelScope.launch {
+            val yes = AgeCheck(AgeSignalsManagerFactory.create(getApplication<Application>())).grown(activity)
+            if (!yes && settings.share.first() == true) settings.setShare(false) // an earlier yes does not count
+            _grown.value = yes
+            tell()
+        }
     }
 
     private suspend fun noteWorn(id: String) = settings.noteWorn(id, LocalDate.now().toString())
 
     /** The app comes or goes: a good moment to tell what is new. */
-    fun tell() = teller.tellSoon()
+    fun tell() { if (_grown.value == true) teller.tellSoon() }
 
     override fun onCleared() = shop.close()
 
@@ -605,7 +628,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun dismissPush() {
         pushToken++
         // The first face is on the wrist: now, and only one time, the question about the counting.
-        if ((_pushStatus.value as? PushStatus.Done)?.needsActivation == false && share.value == null) _asking.value = _pushingFace.value
+        if ((_pushStatus.value as? PushStatus.Done)?.needsActivation == false && share.value == null && _grown.value == true) _asking.value = _pushingFace.value
         _pushingFace.value = null
         _pushStatus.value = PushStatus.Idle
     }

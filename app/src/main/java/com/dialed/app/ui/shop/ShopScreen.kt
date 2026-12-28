@@ -15,9 +15,9 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -47,7 +48,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -55,16 +55,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
@@ -75,9 +76,10 @@ import com.dialed.app.model.WatchConnection
 import com.dialed.app.shop.Counter
 import com.dialed.app.shop.ALL
 import com.dialed.app.shop.Payment
+import com.dialed.app.ui.about.Terms
 import com.dialed.app.ui.live.Lean
-import com.dialed.app.ui.live.LocalShelf
 import com.dialed.app.ui.parts.BigButton
+import com.dialed.app.ui.parts.Dial
 import com.dialed.app.ui.parts.Icons
 import com.dialed.app.ui.parts.LiveWatch
 import com.dialed.app.ui.parts.RoundButton
@@ -93,13 +95,16 @@ import com.dialed.app.ui.theme.Voice
 /**
  * The shop is one page: the watch they want, what it costs, and one button. A person who came to wear a face gets
  * that face on the watch as soon as it is paid; then this page never says so itself, the way to the watch does.
+ * The law (California, section 17500.6): right before each purchase stands a line of its own that says it is a licence, with a way
+ * to the terms. So no word here may say that the faces become theirs.
  */
 @Composable
 fun ShopScreen(
     wish: Wish, looks: Map<String, Map<String, String>>, wrist: Wrist, locks: Locks, payment: Payment, lean: Lean?,
     onBuy: (String) -> Unit, onAgain: () -> Unit, onClose: () -> Unit, onGift: (() -> Unit)? = null,
 ) {
-    BackHandler(onBack = onClose)
+    var reading by rememberSaveable { mutableStateOf(false) } // the terms lie over the shop
+    BackHandler { if (reading) reading = false else onClose() }
     val face: Face = wish.face ?: wish.group?.paid?.first() ?: FaceCatalog.groups[0].paid.first()
     val look = looks[face.id].orEmpty()
     val light by lightOf(face, look)
@@ -120,7 +125,7 @@ fun ShopScreen(
                         if (wish.face != null) "Wear ${wish.face.name}" else wish.group?.name ?: "Everything",
                         Modifier.semantics { heading() }, style = Voice.Head, color = Room.Ink, textAlign = TextAlign.Center,
                     )
-                    Text("You pay one time. It stays yours.", style = Voice.Say, color = Room.Soft)
+                    Text("You pay one time. No subscription.", style = Voice.Say, color = Room.Soft)
                     Column(Modifier.widthIn(max = 460.dp).padding(top = 6.dp).selectableGroup(), Arrangement.spacedBy(10.dp)) {
                         wish.group?.let { g ->
                             Offer(g.name, "${g.paid.size} faces: " + g.paid.joinToString(", ") { it.name }.replaceLastComma(), locks.counter[g.id], picked == g.id) { if (picked != g.id) hand.step(); picked = g.id }
@@ -131,7 +136,7 @@ fun ShopScreen(
                     News(wrist, locks.counter, payment, picked, onGift != null)
                     WhatYouGet(picked, Modifier.padding(top = 10.dp))
                 }
-                Pay(locks.counter, payment, picked, wrist.status.isUnsupported, onBuy, onAgain, onClose, onGift)
+                Pay(locks.counter, payment, picked, wrist.status.isUnsupported, onBuy, onAgain, onClose, { reading = true }, onGift)
             }
             Spacer(Modifier.height(16.dp))
         }
@@ -150,6 +155,15 @@ fun ShopScreen(
         }
         RoundButton(Icons.Close, "Close", onClose, Modifier.padding(start = 8.dp, top = 4.dp))
     }
+    if (reading) Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }.background(Room.Black).safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+        Column(Modifier.widthIn(max = 560.dp).fillMaxSize().clicks().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+            Row(Modifier.padding(start = 8.dp, top = 4.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                RoundButton(Icons.Back, "Back", { reading = false })
+                Text("Terms", Modifier.padding(start = 8.dp).semantics { heading() }, style = Voice.Title, color = Room.Ink)
+            }
+            Terms()
+        }
+    }
 }
 
 @Composable
@@ -159,7 +173,7 @@ private fun Thanks(product: String, onClose: () -> Unit, modifier: Modifier) {
         modifier.clicks().verticalScroll(rememberScrollState()).padding(vertical = 20.dp).semantics { liveRegion = LiveRegionMode.Polite },
         Arrangement.spacedBy(10.dp, if (LocalWide.current) Alignment.CenterVertically else Alignment.Top), Alignment.CenterHorizontally,
     ) {
-        Text(if (group != null) "${group.name}: yours" else "Everything is yours", Modifier.semantics { heading() }, style = Voice.Head, color = Room.Ink, textAlign = TextAlign.Center)
+        Text(if (group != null) "${group.name}: unlocked" else "Everything is unlocked", Modifier.semantics { heading() }, style = Voice.Head, color = Room.Ink, textAlign = TextAlign.Center)
         Text("Thank you. Choose a face and put it on your watch.", Modifier.widthIn(max = 340.dp), style = Voice.Say, color = Room.Soft)
         WhatYouGet(product, Modifier.padding(top = 14.dp), opens = true)
     }
@@ -189,14 +203,8 @@ private fun WhatYouGet(product: String, modifier: Modifier = Modifier, opens: Bo
 /** [open] goes from 0 (locked) to 1. */
 @Composable
 private fun Still(face: Face, modifier: Modifier, open: () -> Float) {
-    val shelf = LocalShelf.current
-    val from = LocalContext.current.resources
-    val picture by produceState<ImageBitmap?>(null, face.id) { value = shelf.still(face, from) }
     Box(modifier, contentAlignment = Alignment.Center) {
-        Box(Modifier.fillMaxSize().graphicsLayer { val t = open(); val k = 0.84f + 0.16f * t + 0.14f * t * (1f - t) * 4f; scaleX = k; scaleY = k; alpha = 0.26f + 0.74f * t }.clip(CircleShape).background(Room.Black)) {
-            picture?.let { Image(it, null, Modifier.fillMaxSize(), filterQuality = FilterQuality.Medium) }
-            Box(Modifier.fillMaxSize().border(1.dp, Room.Ink.copy(alpha = 0.20f), CircleShape))
-        }
+        Dial(face, Modifier.fillMaxSize().graphicsLayer { val t = open(); val k = 0.84f + 0.16f * t + 0.14f * t * (1f - t) * 4f; scaleX = k; scaleY = k; alpha = 0.26f + 0.74f * t })
         // The lock lifts and is gone.
         Icon(Icons.Lock, null, Modifier.fillMaxSize(0.40f).graphicsLayer { val t = open(); alpha = 1f - t; translationY = -size.height * 0.7f * t; scaleX = 1f + 0.3f * t; scaleY = 1f + 0.3f * t }, tint = Room.Gold)
     }
@@ -245,7 +253,7 @@ private fun News(wrist: Wrist, counter: Counter, payment: Payment, picked: Strin
 
 /** The button that buys. A test version always has a second one that opens all faces for free, whatever Google Play says. */
 @Composable
-private fun Pay(counter: Counter, payment: Payment, picked: String, old: Boolean, onBuy: (String) -> Unit, onAgain: () -> Unit, onClose: () -> Unit, onGift: (() -> Unit)?) {
+private fun Pay(counter: Counter, payment: Payment, picked: String, old: Boolean, onBuy: (String) -> Unit, onAgain: () -> Unit, onClose: () -> Unit, onTerms: () -> Unit, onGift: (() -> Unit)?) {
     val price = counter[picked]
     val gift = onGift.takeIf { !old && payment !is Payment.Waits }
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -253,13 +261,33 @@ private fun Pay(counter: Counter, payment: Payment, picked: String, old: Boolean
         when {
             payment is Payment.Waits || old -> BigButton("OK", onClose)
             payment is Payment.Going -> BigButton("One moment", {}, tone = Tone.QUIET, enabled = false)
-            price != null -> BigButton("Buy for $price", { onBuy(picked) })
+            price != null -> { Licence(onTerms); BigButton("Buy for $price", { onBuy(picked) }) }
             counter.state == Counter.State.OPENING -> BigButton("Asking for the price", {}, tone = Tone.QUIET, enabled = false)
             gift != null -> BigButton("Ask for the price again", onAgain, tone = Tone.QUIET)
             counter.state == Counter.State.EMPTY -> BigButton("OK", onClose)
             else -> BigButton("Try again", onAgain)
         }
         if (gift != null && price != null) BigButton("Test version: all for free", gift, tone = Tone.QUIET)
+    }
+}
+
+/** Right before each purchase, on its own and easy to see: what "buy" means here, and the way to the terms. */
+@Composable
+private fun Licence(onTerms: () -> Unit) {
+    val hand = rememberTouch()
+    val touch = remember { MutableInteractionSource() }
+    Box(
+        Modifier.clip(RoundedCornerShape(16.dp)).clickable(touch, ripple(color = Room.Ink), onClickLabel = "Read the terms", role = Role.Button) { hand.tick(); onTerms() }
+            .heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            buildAnnotatedString {
+                append("You buy a licence to use these faces. ")
+                withStyle(SpanStyle(color = Room.Gold, textDecoration = TextDecoration.Underline)) { append("Read the terms") }
+            },
+            style = Voice.Small, color = Room.Ink, textAlign = TextAlign.Center,
+        )
     }
 }
 

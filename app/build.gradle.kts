@@ -13,8 +13,8 @@ android {
         applicationId = "com.dialedfaces.app"
         minSdk = 26 // Android 8: some testers have such phones. (A watch with Wear OS 6 wants a phone with Android 11 or newer.)
         targetSdk = 36
-        versionCode = 1900 // the watch app has 1901: in the Play Store each file needs its own number
-        versionName = "1.9.0"
+        versionCode = 2000 // the watch app has 2001: in the Play Store each file needs its own number
+        versionName = "1.10.0"
         vectorDrawables { useSupportLibrary = true }
     }
 
@@ -105,6 +105,7 @@ dependencies {
     implementation(libs.datastore.preferences)
 
     implementation(libs.billing) // Google Play takes the payment
+    implementation(libs.age.signals) // the age group, only where a law asks for it (AgeCheck)
 
     // phone -> watch, over the Data Layer
     implementation(libs.play.services.wearable)

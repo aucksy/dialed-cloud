@@ -1,3 +1,14 @@
+# Dialed 1.10.0
+
+First try, then buy. And the pages that the law wants from a shop.
+
+- **The bar at the foot of the first page is gone.** The first page shows no price until three faces were on your wrist. Each group says "1 free", and a tap opens its free face.
+- **One card, one time.** After three faces, a card below the first group says "You tried 3 faces" and shows the way to the offer. The X closes it for ever. "More" still has "Unlock everything".
+- **It is a licence, and the shop says so.** Right above "Buy" stands one line: "You buy a licence to use these faces", with the terms one tap away.
+- **Terms.** A new page in "More" and on the web: who sells, what you get, money back, and who to write to.
+- **New words.** "It stays yours" is now "You pay one time. No subscription." Bought faces are "unlocked".
+- **Age, only where a law asks.** In some states of the USA, Dialed asks Google Play for your age group when it starts. If you are under 18 there, Dialed does not count your faces and does not ask about it. It keeps nothing.
+
 # Dialed 1.9.0
 
 Two new groups, 16 new faces. Dialed now has 96 faces in 12 groups.
