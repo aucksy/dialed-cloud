@@ -198,16 +198,16 @@ class FilmTest {
     /** The first page glides, and then one tray turns. */
     @Test fun home() {
         var go by mutableStateOf(false)
-        val spots = hashMapOf("group_classics" to 2, "group_chrono" to 4, "group_tailor" to 6, "group_wrist" to 3)
+        val spots = hashMapOf("group_classics" to 2, "group_chrono" to 4, "group_tailor" to 6, "group_wrist" to 0)
         show {
             val list = rememberLazyListState()
-            LaunchedEffect(go) { if (go) list.animateScrollBy(list.layoutInfo.visibleItemsInfo.take(2).sumOf { it.size }.toFloat(), tween(2_600, easing = CubicBezierEasing(0.36f, 0f, 0.12f, 1f))) }
+            LaunchedEffect(go) { if (go) list.animateScrollBy(list.layoutInfo.visibleItemsInfo.take(2).sumOf { it.size }.toFloat(), tween(2_100, easing = CubicBezierEasing(0.36f, 0f, 0.14f, 1f))) }
             HomeScreen(emptyMap(), film, all, lean, {}, {}, {}, {}, {}, list, spots = spots)
         }
         begin("home")
         run(160)
         rule.runOnUiThread { go = true; Snapshot.sendApplyNotifications() }
-        run(2_350)
+        run(2_128) // a finger on a list that still glides only stops it
         mark("tray")
         push(at(0.34f, 0.36f), at(0.78f, 0.36f), 420)
         run(1_500)
@@ -222,14 +222,16 @@ class FilmTest {
     }
 
     private enum class Place { WALL, STAGE }
+    private val START = 11
 
     /** The wall glides; one watch opens and flies to the stage; the next ones come; a new colour; and the face goes to the watch. */
     @Test fun path() {
         val stage = Reel(listOf("poise", "birdseye", "necklace", "serpent", "kaleido", "tweed", "filament", "map", "gt", "record", "flurry", "pebbles").map(::the))
         val line = listOf(
-            "soleil", "kaleido", "serpent", "tweed", "filament", "birdseye", "gt",
-            "record", "tourbillon", "abyss", "necklace", "openwork", "map", "selene", "poise", "flurry", "sunray", "blacktie", "pebbles",
-            "eclipse", "regatta", "houndstooth", "iris", "sextant", "nightwatch", "herringbone", "giant", "chalkstripe", "raven", "spiral", "velvet", "glencheck", "pearls", "doctor", "marble", "weave", "rally",
+            "tourbillon", "kaleido", "serpent", "tweed", "filament", "birdseye", "gt",
+            "record", "abyss", "poise", "necklace", "openwork", "map", "selene", "soleil", "flurry", "sunray", "blacktie", "pebbles",
+            "eclipse", "regatta", "houndstooth", "iris", "sextant", "nightwatch", "herringbone", "giant", "chalkstripe", "raven", "spiral", "velvet", "glencheck", "pearls", "doctor", "sector", "dome", "rally",
+            "runway", "windowpane", "plasma", "medusa", "disco", "sequin", "betta", "magnolia", "butterfly", "ribbon", "planets", "tape", "radio", "hourglass", "meter", "orbit", "cockpit", "summit", "kintsugi", "facet", "swirl", "marble", "weave", "bubble", "loop",
         ).map(::the)
         var walls by mutableStateOf(line)
         var round by mutableIntStateOf(0)
@@ -246,21 +248,21 @@ class FilmTest {
                 }, label = "place") { here ->
                     CompositionLocalProvider(LocalFlight provides Flight(this@SharedTransitionLayout, this)) {
                         when (here) {
-                            Place.WALL -> key(round) { WallScreen(walls, looks, film, all, lean, walls[0], { rest = it }, { place = Place.STAGE }, {}) }
+                            Place.WALL -> key(round) { WallScreen(walls, looks, film, all, lean, walls[START], { rest = it }, { place = Place.STAGE }, {}) }
                             Place.STAGE -> StageScreen(stage, pager, looks, film, all, lean, { f, l -> looks = looks + (f.id to l) }, { sent = it }, {}, {}, {}, {})
                         }
                     }
                 }
             }
-            AnimatedContent(sent, transitionSpec = { (fadeIn(tween(320)) + scaleIn(tween(420), 0.96f)) togetherWith fadeOut(tween(240)) }, label = "handover") {
+            AnimatedContent(sent, transitionSpec = { fadeIn(tween(320)) togetherWith fadeOut(tween(240)) }, label = "handover") {
                 if (it != null) HandOver(it, looks[it.id].orEmpty(), news, null, false, lean, {}, {}, {})
             }
         }
         val glide = {
             push(at(0.74f, 0.50f), at(0.30f, 0.36f), 520)
-            run(620)
+            run(540)
             push(at(0.36f, 0.62f), at(0.52f, 0.30f), 460)
-            run(1_330)
+            run(1_200)
         }
         // First without the camera: where does the wall stop? The necklace takes that place.
         glide()
@@ -274,24 +276,24 @@ class FilmTest {
         }
         run(1_600)
         begin("path")
-        run(96)
+        run(48)
         glide()
         mark("rests at ${rest.name}")
         tap(at(0.5f, 0.40f))
         mark("stage")
-        run(880)
-        push(at(0.80f, 0.42f), at(0.30f, 0.42f), 380); run(560)
+        run(720)
+        push(at(0.80f, 0.42f), at(0.30f, 0.42f), 380); run(500)
         mark("second")
-        push(at(0.80f, 0.42f), at(0.30f, 0.42f), 380); run(700)
+        push(at(0.80f, 0.42f), at(0.30f, 0.42f), 380); run(560)
         mark("third")
         val prints = rule.onAllNodesWithContentDescription(": ", substring = true, useUnmergedTree = true).fetchSemanticsNodes()
             .filter { it.config.getOrNull(SemanticsProperties.Selected) != null && it.boundsInRoot.center.x in 0f..view.width.toFloat() }.sortedBy { it.boundsInRoot.center.x }
         prints.forEach { println("PRINT ${it.config.getOrNull(SemanticsProperties.ContentDescription)} ${it.boundsInRoot}") }
-        for (k in listOf(1, 2)) { tap(prints[k].boundsInRoot.center); mark("colour $k"); run(860) }
+        tap(prints[1].boundsInRoot.center); mark("colour"); run(960)
         val button = rule.onNodeWithText("Put it on my watch").fetchSemanticsNode().boundsInRoot
         tap(button.center)
         mark("send")
-        run(1_500)
+        run(1_216)
         rule.runOnUiThread { news = PushStatus.Done(false); Snapshot.sendApplyNotifications() }
         mark("done")
         run(2_200)
