@@ -202,7 +202,7 @@ def near(f):
                 top=((0.0, 5.2, 2.6), (0, 0.6, 0), (6.0, 1.6), (1, 1, 1), lerp(3.5, 0.6, end)), low=low(end))
 
 
-REELS = {'sides': (sides, 450), 'near': (near, 450)}
+REELS = {'sides': (sides, 450), 'near': (near, 450), 'store': (sides, 750), 'wide': (sides, 750)}      # store and wide: the pictures of sides, with the phone app in the middle (ads/cut.py)
 
 
 def hero(face, halo, at='10:08:36', az=-16, el=9, dist=8.0, shift=(0, 0), tilt=20, **kw):

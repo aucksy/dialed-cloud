@@ -21,7 +21,7 @@ def rule(img, y, w=37, h=2):
 
 def foot(img, y=None):
     W, H = img.shape[1], img.shape[0]
-    T.line(img, 'DIALED', W / 2 + 5, y or H - 56, 'mark', 33, .30, T.IVORY)
+    T.line(img, 'DIALED', W / 2 + 5, y or H - 90, 'mark', 33, .30, T.IVORY)
 
 
 def post(img, n):
@@ -29,7 +29,7 @@ def post(img, n):
     cover = n in COVER
     head, line = COVER.get(n) or FACE[n]
     T.shade(img, 40, 430, .93)
-    T.shade(img, H, H - 190, .82)
+    T.shade(img, H, H - 250, .86)
     if cover:
         T.line(img, head, W / 2, 170, 'head', 112, .0, T.IVORY)
         rule(img, 212)
