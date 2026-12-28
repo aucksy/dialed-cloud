@@ -617,7 +617,7 @@ class ScreensTest {
         assertEquals("lucent_gt", wished?.id)
         rule.runOnIdle { page = 1 }
         // Right above the button, before each purchase: it is a licence, and there are the terms.
-        rule.onNodeWithText("You buy a licence to use these faces. Read the terms").performClick()
+        rule.onNodeWithText("You buy a licence to use these faces. Read\u00A0the\u00A0terms").performClick()
         rule.waitUntil(5_000) { rule.onAllNodesWithText("WHAT A LICENCE IS", substring = true).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("Back").performClick()
         rule.onAllNodesWithText("WHAT A LICENCE IS", substring = true).assertCountEquals(0)

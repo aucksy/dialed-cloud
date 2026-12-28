@@ -11,6 +11,7 @@ import com.dialed.app.ui.live.LocalStill
 import com.dialed.app.ui.parts.clicks
 import com.dialed.app.ui.parts.gives
 import com.dialed.app.ui.parts.rememberTouch
+import com.dialed.app.ui.parts.softEnds
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import androidx.compose.animation.core.animateFloatAsState
@@ -63,6 +64,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
@@ -117,8 +119,9 @@ fun ShopScreen(
     val page: @Composable (Modifier) -> Unit = { m ->
         Column(m.fillMaxWidth().padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (done != null) Thanks(done.product, onClose, Modifier.weight(1f)) else {
+                val scroll = rememberScrollState()
                 Column(
-                    Modifier.weight(1f).clicks().verticalScroll(rememberScrollState()).padding(top = 14.dp, bottom = 12.dp),
+                    Modifier.weight(1f).clicks().softEnds(scroll).verticalScroll(scroll).padding(top = 14.dp, bottom = 12.dp),
                     Arrangement.spacedBy(10.dp, if (LocalWide.current) Alignment.CenterVertically else Alignment.Top), Alignment.CenterHorizontally,
                 ) {
                     Text(
@@ -169,8 +172,9 @@ fun ShopScreen(
 @Composable
 private fun Thanks(product: String, onClose: () -> Unit, modifier: Modifier) {
     val group = FaceCatalog.groups.firstOrNull { it.id == product }
+    val scroll = rememberScrollState()
     Column(
-        modifier.clicks().verticalScroll(rememberScrollState()).padding(vertical = 20.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        modifier.clicks().softEnds(scroll).verticalScroll(scroll).padding(vertical = 20.dp).semantics { liveRegion = LiveRegionMode.Polite },
         Arrangement.spacedBy(10.dp, if (LocalWide.current) Alignment.CenterVertically else Alignment.Top), Alignment.CenterHorizontally,
     ) {
         Text(if (group != null) "${group.name}: unlocked" else "Everything is unlocked", Modifier.semantics { heading() }, style = Voice.Head, color = Room.Ink, textAlign = TextAlign.Center)
@@ -247,7 +251,7 @@ private fun News(wrist: Wrist, counter: Counter, payment: Payment, picked: Strin
         else -> "For watches with Wear OS 6 or newer." to false
     }
     val said = if (gift) (payment as? Payment.Failed)?.said ?: counter.said else null
-    Text(text, Modifier.widthIn(max = 380.dp).padding(top = 2.dp).semantics { liveRegion = LiveRegionMode.Polite }, style = Voice.Small, color = if (bad) Room.Warn else Room.Soft, textAlign = TextAlign.Center)
+    Text(text, Modifier.widthIn(max = 380.dp).padding(top = 2.dp).semantics { liveRegion = LiveRegionMode.Polite }, style = Voice.Small.copy(lineBreak = LineBreak.Heading), color = if (bad) Room.Warn else Room.Soft, textAlign = TextAlign.Center)
     if (said != null) Text("For the maker: $said", Modifier.widthIn(max = 380.dp), style = Voice.Small, color = Room.Soft, textAlign = TextAlign.Center)
 }
 
@@ -284,9 +288,9 @@ private fun Licence(onTerms: () -> Unit) {
         Text(
             buildAnnotatedString {
                 append("You buy a licence to use these faces. ")
-                withStyle(SpanStyle(color = Room.Gold, textDecoration = TextDecoration.Underline)) { append("Read the terms") }
+                withStyle(SpanStyle(color = Room.Gold, textDecoration = TextDecoration.Underline)) { append("Read\u00A0the\u00A0terms") } // stays on one line
             },
-            style = Voice.Small, color = Room.Ink, textAlign = TextAlign.Center,
+            style = Voice.Small.copy(lineBreak = LineBreak.Heading), color = Room.Ink, textAlign = TextAlign.Center,
         )
     }
 }
