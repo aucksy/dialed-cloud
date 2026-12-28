@@ -49,10 +49,13 @@ OFF = ((0, 0, 60), (0, 0, 0), (1, 1), (1, 1, 1), 0.0)
 CAM = dict(az=0, el=9, dist=6.6, lens=88, x=0, y=0, sx=0, sy=-.13, roll=0, blur=.05)
 
 
+GIVEN = {}      # stories that are no file (ads/kits.py: one still picture is a story of one moment)
+
+
 @lru_cache(None)
 def load(name):
     """The story with all its defaults filled in. A shot that says "go on" keeps the camera and the light of the one before."""
-    S = json.load(open(os.path.join(H, 'stories', name + '.json'), encoding='utf-8'))
+    S = json.loads(json.dumps(GIVEN[name])) if name in GIVEN else json.load(open(os.path.join(H, 'stories', name + '.json'), encoding='utf-8'))
     S['frames'] = round(S['length'] * FPS)
     S['still'] = min(S['frames'], round(S.get('still', S['length']) * FPS))      # from here on the picture stands: the last drawn one is used again
     old = {}
@@ -180,7 +183,7 @@ def scene(name, f, before=False, wide=False):
     H0, M0, S0 = map(float, (s.get('clock') or S.get('clock', '10:08:36')).split(':'))
     sec = H0 * 3600 + M0 * 60 + S0 + (0 if s.get('clock') else s['from'])
     moves = s.get('seconds', not s.get('night'))      # in the dark the picture of a real watch rests
-    if moves: sec += math.floor((t - s['from']) * 30) / 30
+    if moves: sec += math.floor((t - s['from']) * 30) / 30 * s.get('speed', 1)      # speed 60: one minute of the watch in one second of the film
     dial = dict(face=s['face'], conf=s.get('conf', {}), time=shots.clock(0, 0, sec), date=s.get('date', S.get('date', '2026-06-17')), tilt=round(v('tilt', 0 if s.get('night') else [-q['az'] * 1.2] * 2), 1),
                 day=round(day, 3), lume=round(lume, 3), rest=round(v('rest', .30), 3), near=v('near', .5), halo=v('haze', 1.0), tint=L['tint'], paint=s.get('paint') or PAINT.get(s['face']), spread=s.get('spread', .55))
     if s.get('pool'):             # one low lamp whose light lies and grazes on the dial
