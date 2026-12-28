@@ -615,7 +615,7 @@ class Look:
     def do_ComplicationSlot(self, n, m, dst):
         pol = n.find('DefaultProviderPolicy')
         kind, typ = pol.get('defaultSystemProvider', 'EMPTY'), pol.get('defaultSystemProviderType')
-        data = self.comps.get(n.get('slotId'), COMPS.get(kind))
+        data = self.comps.get(n.get('slotId'), dated(kind, self.env.when))
         typ = (data or {}).get('KIND', typ)  # to try another kind of data
 
         def body(m2, d, w, h, at):
@@ -670,6 +670,15 @@ def blend(dst, src, mode):
     else:
         dst[..., :3] = src[..., :3] + dst[..., :3] * (1 - sa)
     dst[..., 3:4] = sa + dst[..., 3:4] * (1 - sa)
+
+
+def dated(kind, when):
+    """The date slots follow the date of the picture."""
+    c = COMPS.get(kind)
+    if kind == 'DAY_AND_DATE': return dict(c, TEXT=f'{when:%b} {when.day}', TITLE=f'{when:%a}')
+    if kind == 'DATE': return dict(c, TEXT=str(when.day), TITLE=f'{when:%a}')
+    if kind == 'DAY_OF_WEEK': return dict(c, TEXT=f'{when:%a}', TITLE=str(when.day))
+    return c
 
 
 def look(face, time='10:08:36', date='2026-06-17', tilt=0, size=454, ambient=False, conf=None, comps=None, **over):
