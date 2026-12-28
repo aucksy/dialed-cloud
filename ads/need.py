@@ -21,21 +21,24 @@ def used(a):
         seen.add(name.split('/')[-1])
         return old(self, name)
     L.Look.bitmap = bitmap
-    for t, conf, date, dark in runs:
-        L.look(os.path.join(full, 'Lucent-' + face), time=t, tilt=0, size=200, conf={k: str(v) for k, v in conf.items()}, date=date, ambient=dark)
+    for t, conf, date, dark, tilt in runs:
+        L.look(os.path.join(full, 'Lucent-' + face), time=t, tilt=tilt, size=200, conf={k: str(v) for k, v in conf.items()}, date=date, ambient=dark)
     return face, seen
 
 
 def main(name, full):
     import story
     S = story.load(name)
+    films([story.scene(name, f) for f in range(0, S['frames'])], full)
+
+
+def films(states, full):
     runs = {}
-    for f in range(0, S['frames']):
-        st = story.scene(name, f)
+    for st in states:
         ds = [st['dial']] + [dict(st['dial'], face=x['face'], conf=x['conf']) for x in [st['dial'].get('from')] if x and isinstance(x, dict)]
         for d in ds:
             for dark in (False, True):
-                runs.setdefault(d['face'], {})[repr((d['time'][:8], sorted(d['conf'].items()), d['date'], dark))] = (d['time'][:8] + '.5', d['conf'], d['date'], dark)
+                runs.setdefault(d['face'], {})[repr((d['time'][:8], sorted(d['conf'].items()), d['date'], dark, round(d['tilt'])))] = (d['time'][:8] + '.5', d['conf'], d['date'], dark, d['tilt'])      # cloth and metal have other pictures for a tilted wrist
     with ProcessPoolExecutor(4) as ex:
         for face, seen in ex.map(used, [(full, k, list(v.values())) for k, v in runs.items()]):
             src, dst = (os.path.join(b, 'Lucent-' + face) for b in (full, R))
