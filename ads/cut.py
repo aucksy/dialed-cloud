@@ -123,8 +123,8 @@ def veil(img, x0, x1, k):
 
 def grand(img, t, st):
     if t < 8.0 - 1e-6: veil(img, 420, 1080, .95)
-    if t < 3.2 - 1e-6: words(img, t, 0.45, 3.18, 'Some things', 'are not used.', slow=.05, gap=1.25)
-    elif t < 4.8 - 1e-6: words(img, t, 3.25, 4.79, 'They are felt.', slow=.035)
+    if t < 3.2 - 1e-6: words(img, t, 0.45, 3.18, 'Some', 'things', 'are not', 'used.', slow=.05, gap=(.35, 1.25, 1.70))
+    elif t < 4.8 - 1e-6: words(img, t, 3.25, 4.79, 'They', 'are', 'felt.', slow=.035, gap=(.20, .38))
     words(img, t, 5.00, 11.70, 'Silk', 'beneath', 'your thumb.', slow=.05, gap=(.95, 1.4))
     words(img, t, 14.98, 17.30, 'One touch.', slow=.045)
     words(img, t, 18.20, 20.10, 'And it lives.', slow=.05)
