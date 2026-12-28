@@ -206,7 +206,7 @@ REELS = {'sides': (sides, 450), 'near': (near, 450)}
 
 
 def hero(face, halo, at='10:08:36', az=-16, el=9, dist=8.0, shift=(0, 0), tilt=20, **kw):
-    return base(dial=dict(face=face, conf=kw.pop('conf', {}), time=at, tilt=tilt), size=1440, halo=(hexc(halo), kw.pop('halo_k', 1.1)),
+    return base(dial=dict(face=face, conf=kw.pop('conf', {}), time=at, tilt=tilt, date=kw.pop('date', '2026-06-17')), size=1440, halo=(hexc(halo), kw.pop('halo_k', .85)),
                 cam=dict(az=az, el=el, dist=dist, shift=shift, blur=0.05, **kw.pop('cam', {})), **kw)
 
 
@@ -237,6 +237,7 @@ for n, face, halo, kw in (
         ('classic-1', 'Tourbillon', '#27356e', dict(at='10:09:22', az=-20, el=10, case=GOLD, strap=NAVY)),
         ('classic-2', 'Soleil', '#1d3f78', dict(at='10:08:52', az=16, el=10, case=STEEL)),
         ('classic-3', 'Abyss', '#0f5560', dict(at='10:08:36', az=-16, el=9, case=STEEL)),
-        ('classic-4', 'Selene', '#1b2c66', dict(at='10:08:36', az=16, el=9, case=STEEL, strap=NAVY)),
+        ('classic-4', 'Selene', '#1b2c66', dict(at='10:08:36', date='2026-12-24', az=16, el=9, case=STEEL, strap=NAVY)),
         ('classic-5', 'Sextant', '#6a5426', dict(at='10:08:36', az=-16, el=9, case=GOLD, strap=TAN))):
-    STILLS[n] = (hero(face, halo, **POST, **kw), 1080, 1440)
+    right = kw.get('az', -16) > 0            # turned to the right, the crown comes to the edge: a little to the left and farther away
+    STILLS[n] = (hero(face, halo, **{**POST, **(dict(dist=6.75, shift=(-0.034, -0.105)) if right else {})}, **kw), 1080, 1440)

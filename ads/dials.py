@@ -15,7 +15,7 @@ def state(kind, name, f):
 def one(a):
     from look import look
     n, (d, size), out = a
-    draw = lambda face, conf: look('Lucent-' + face, time=d['time'], tilt=d['tilt'], size=size, conf={k: str(v) for k, v in conf.items()}, ambient=bool(d.get('ambient')))
+    draw = lambda face, conf: look('Lucent-' + face, time=d['time'], tilt=d['tilt'], size=size, conf={k: str(v) for k, v in conf.items()}, date=d.get('date', '2026-06-17'), ambient=bool(d.get('ambient')))
     im = draw(d['face'], d['conf'])
     if d.get('from'):      # the new face opens from the middle, like an iris
         old, k = draw(d['from'][0], d['from'][1]), d['open']

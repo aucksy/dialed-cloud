@@ -29,7 +29,7 @@ jobs:
         run: |
           pip install -q numpy pillow opencv-python-headless scipy resvg_py
           sudo apt-get update -qq; sudo apt-get install -yqq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 libice6 >/dev/null
-          if [ ! -x ~/blender/blender ]; then mkdir -p ~/blender; curl -fsSL https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz | tar xJ -C ~/blender --strip-components=1; fi
+          for n in 1 2 3 4 5 6; do [ -x ~/blender/blender ] && break; mkdir -p ~/blender; curl -fsSL https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz -o /tmp/b.tar.xz && tar xJf /tmp/b.tar.xz -C ~/blender --strip-components=1 || sleep $((RANDOM % 40 + 15)); done; ~/blender/blender --version | head -1
       - name: The work of this machine
         run: python ads/plan.py ${{ matrix.shard }} > work.json; head -c 400 work.json; cat ads/job.json
       - name: Dials
