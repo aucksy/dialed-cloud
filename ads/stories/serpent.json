@@ -1,5 +1,5 @@
 {
- "name": "serpent", "title": "She does not hurry", "length": 23, "still": 21.5, "clock": "21:48:00",
+ "name": "serpent", "title": "She does not hurry", "length": 24, "still": 21.5, "clock": "21:48:00",
  "shots": [
   {"from": 0, "face": "Serpent", "case": "gold", "strap": "forest", "light": "moon", "speed": 60, "in": "dark", "in_time": 1.2, "aura": "#a8f0cf",
    "lamp": [[0, 0.65], [18.4, 0.7], [19.8, 0.12]], "day": [[0, 1], [18.4, 1], [19.5, 0]], "edge": [[0, 0.9], [14, 1.2], [18.4, 1.2], [20.5, 0.8]], "edge_at": [[0, -0.5], [21, 0.5]],
@@ -13,7 +13,7 @@
  "words": [
   {"from": 1.4, "to": 4.8, "lines": [[0, "She does not hurry."]]},
   {"from": 6.0, "to": 12.6, "lines": [[0, "Her head is the minute."], [3.4, "Her tail... the hour."]]},
-  {"from": 15.0, "to": 18.2, "lines": [[0, "Let her stay."]]}
+  {"from": 15.3, "to": 18.4, "lines": [[0, "Let her stay."]]}
  ],
  "end": {"at": 19.6},
  "cover": {"at": 15.6, "lines": ["She does", "not hurry."]}
