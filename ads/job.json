@@ -1,1 +1,1 @@
-{"machines": 14, "samples": 48, "percent": 50, "stories": [{"name": "touchnot", "frames": [24, 60, 96, 130, 175, 220, 265, 300, 325, 350, 395, 440, 510, 570]}, {"name": "heart", "frames": [27, 60, 100, 150, 180, 215, 250, 285, 320, 345, 375, 430, 500, 575]}]}
+{"machines": 10, "samples": 48, "percent": 50, "stories": [{"name": "touchnot", "frames": [60, 120, 165, 205, 250, 290, 325, 345, 440]}, {"name": "heart", "frames": [280, 340]}]}

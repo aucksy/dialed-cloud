@@ -187,7 +187,7 @@ def scene(name, f, before=False, wide=False):
     dial = dict(face=s['face'], conf=s.get('conf', {}), time=shots.clock(0, 0, sec), date=s.get('date', S.get('date', '2026-06-17')), tilt=round(v('tilt', 0 if s.get('night') else [-q['az'] * 1.2] * 2), 1),
                 day=round(day, 3), lume=round(lume, 3), rest=round(v('rest', .30), 3), near=v('near', .5), halo=v('haze', 1.0), tint=L['tint'], paint=s.get('paint') or PAINT.get(s['face']), spread=s.get('spread', .55))
     if s.get('pool'):             # one low lamp whose light lies and grazes on the dial
-        w = {'x': 0, 'y': 0, 'size': .9, 'dark': .16, 'graze': 1.0, 'from': 150, 'threads': 0, **s['pool']}
+        w = {'x': 0, 'y': 0, 'size': .9, 'dark': .16, 'graze': 1.0, 'from': 150, 'threads': 0, 'round': 0, **s['pool']}
         dial['pool'] = {n: round(val(x, t, a, b, way), 3) for n, x in w.items()}
     if s.get('in') == 'iris' and i and not before:
         n, o = round((t - s['from']) * FPS), S['shots'][i - 1]
@@ -199,7 +199,7 @@ def scene(name, f, before=False, wide=False):
                     halo=(col, hk), cam=dict(az=q['az'], el=q['el'], dist=q['dist'], lens=q['lens'], at=(q['x'], q['y'], 0), focus=(fx, fy, 0), blur=q['blur'], shift=(q['sx'], q['sy']), roll=q['roll']))
     st.update({n: boxes.get(n, OFF) for n in ('key', 'rim', 'top', 'low', 'edge1', 'edge2', 'edge3', 'run')})
     st['wall'] = (5.001, v('wall', .45))      # how wide the light on the wall is
-    st['room'] = L['room'] * min(1, lamp) + .0035 * k
+    st['room'] = s.get('room', L['room']) * min(1, lamp) + .0035 * k
     st['slope'] = 1 if new else 0
     st['dark'] = 1 - min(1, max(0, lamp))       # for the glow in the lens (cut_story.py)
     if any(pose.values()): st['watch'] = st['disc'] = pose
