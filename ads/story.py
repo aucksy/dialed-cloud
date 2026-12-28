@@ -58,7 +58,7 @@ def load(name):
     old = {}
     for i, s in enumerate(S['shots']):
         go = s.get('cam') == 'go on'
-        keep = {k: v for k, v in old.items() if k not in ('from', 'to', 'in', 'in_time', 'face', 'conf', 'paint', 'aura', 'clock', 'dial', 'halo') and (go or k in ('case', 'strap', 'date'))}
+        keep = {k: v for k, v in old.items() if k not in ('from', 'to', 'in', 'in_time', 'face', 'conf', 'paint', 'aura', 'clock', 'dial', 'halo', 'pool') and (go or k in ('case', 'strap', 'date'))}
         for k, v in keep.items(): s.setdefault(k, v)
         if go: s['cam'] = old['cam']
         s.setdefault('to', S['shots'][i + 1]['from'] if i + 1 < len(S['shots']) else S['length'])
@@ -175,6 +175,9 @@ def scene(name, f, before=False, wide=False):
     if moves: sec += math.floor((t - s['from']) * 30) / 30
     dial = dict(face=s['face'], conf=s.get('conf', {}), time=shots.clock(0, 0, sec), date=s.get('date', S.get('date', '2026-06-17')), tilt=round(v('tilt', 0 if s.get('night') else [-q['az'] * 1.2] * 2), 1),
                 day=round(day, 3), lume=round(lume, 3), rest=round(v('rest', .30), 3), near=v('near', .5), halo=v('haze', 1.0), tint=L['tint'], paint=s.get('paint') or PAINT.get(s['face']), spread=s.get('spread', .55))
+    if s.get('pool'):             # one low lamp whose light lies and grazes on the dial
+        w = {'x': 0, 'y': 0, 'size': .9, 'dark': .16, 'graze': 1.0, 'from': 150, 'threads': 0, **s['pool']}
+        dial['pool'] = {n: round(val(x, t, a, b, way), 3) for n, x in w.items()}
     if s.get('in') == 'iris' and i and not before:
         n, o = round((t - s['from']) * FPS), S['shots'][i - 1]
         if n < 6: dial['from'], dial['open'] = dict(face=o['face'], conf=o.get('conf', {}), paint=o.get('paint') or PAINT.get(o['face'])), (n + 1) / 7
@@ -186,6 +189,7 @@ def scene(name, f, before=False, wide=False):
     st.update({n: boxes.get(n, OFF) for n in ('key', 'rim', 'top', 'low', 'edge1', 'edge2', 'edge3', 'run')})
     st['wall'] = (5.001, v('wall', .45))      # how wide the light on the wall is
     st['room'] = L['room'] * min(1, lamp) + .0035 * k
+    st['slope'] = S.get('slope', 1)
     st['dark'] = 1 - min(1, max(0, lamp))       # for the glow in the lens (cut_story.py)
     if any(pose.values()): st['watch'] = st['disc'] = pose
     if wide:                      # 1920 x 1080: the words stand left, the watch right

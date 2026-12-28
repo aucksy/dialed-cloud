@@ -1,5 +1,5 @@
 {
- "name": "midnight", "title": "After midnight", "length": 24, "still": 22.5, "clock": "01:50:18",
+ "name": "midnight", "title": "After midnight", "length": 24, "still": 22.5, "clock": "01:50:18", "slope": 0,
  "shots": [
   {"from": 0, "face": "NightWatch", "case": "gold", "strap": "night", "light": "lamp", "ease": "soft", "aura": "#ffd9b0",
    "lamp": [[0, 1], [3.0, 1], [3.36, 0]], "edge": [[0, 0], [3.1, 0], [3.45, 0.5]], "run": {"from": -1.5, "to": 4.2, "power": 0.9, "color": [1, 0.78, 0.55]},

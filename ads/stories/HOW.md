@@ -21,6 +21,7 @@ Each value is one of three: `5` (stays), `[5, 3]` (from, to, over the shot), `[[
 | `still` | from this second nothing moves: the last picture stands (saves machines). Put it after the last move |
 | `clock` | the time on all watches at second 0; it runs on. `date`: default 2026-06-17 |
 | `shots`, `words`, `end`, `cover` | below |
+| `slope` | 1: the room is light above and black below, metal gets a round tone. 0: even |
 | `square_y` | moves the square cut down by so many points |
 
 ## A shot
@@ -42,6 +43,7 @@ Each value is one of three: `5` (stays), `[5, 3]` (from, to, over the shot), `[[
 | `aura` | colour of the paint | colour of the thin light |
 | `halo`, `halo_k`, `night_halo`, `wall` | from the lamp, 0.07, 0.45 | colour of the light on the wall, its strength by day and by night, how wide it is (small: black before the edges) |
 | `run` | | `[16.4, 18.6]`: one soft box runs over the glass. Also `{"from", "to", "power", "color", "size"}`: power 0.6 and size [2.4, 8] is a soft veil, more is a bar |
+| `pool` | | a low lamp whose light lies on the dial and grazes it, so each thread and stitch stands up (cloth, wood, engraving): `{"x": [-0.9, 0.2], "y": 0.4, "size": 0.9, "dark": 0.16, "graze": 1, "from": 150, "threads": 0.5}`. `from`: where the lamp stands, in degrees (0 right, 90 above). `threads`: fine threads for very near cloth, 0 for the rest |
 | `wrist` | 0 | `{"yaw", "pitch", "roll"}` in degrees: the watch itself turns |
 | `tilt` | from the camera | the hand moves: faces that answer to it, -45 to 45 |
 | `cam` | below | or `"go on"`: the move, light and metal of the shot before go on (new faces on one long move) |

@@ -16,7 +16,13 @@ sc.world.use_nodes = True
 wn, wl = sc.world.node_tree.nodes, sc.world.node_tree.links
 lp, wm = wn.new('ShaderNodeLightPath'), wn.new('ShaderNodeMath')   # a weak grey room that only metal and glass can see
 wm.operation, wm.inputs[1].default_value = 'MULTIPLY', 0.075
-wl.new(lp.outputs['Is Glossy Ray'], wm.inputs[0]); wl.new(wm.outputs[0], wn['Background'].inputs[1])
+# in the stories the room is light above and black below, so that round metal is never one flat colour (slope 0: even, as in the first films)
+tc, sx_, mrg, slope, wm2 = wn.new('ShaderNodeTexCoord'), wn.new('ShaderNodeSeparateXYZ'), wn.new('ShaderNodeMapRange'), wn.new('ShaderNodeMix'), wn.new('ShaderNodeMath')
+mrg.interpolation_type, mrg.inputs['From Min'].default_value, mrg.inputs['From Max'].default_value, mrg.inputs['To Min'].default_value, mrg.inputs['To Max'].default_value = 'SMOOTHSTEP', -.35, .95, .06, 2.2
+wm2.operation = 'MULTIPLY'
+slope.inputs[0].default_value, slope.inputs[2].default_value = 0.0, 1.0
+wl.new(tc.outputs['Generated'], sx_.inputs[0]); wl.new(sx_.outputs[1], mrg.inputs[0]); wl.new(mrg.outputs[0], slope.inputs[3])
+wl.new(lp.outputs['Is Glossy Ray'], wm.inputs[0]); wl.new(wm.outputs[0], wm2.inputs[0]); wl.new(slope.outputs[0], wm2.inputs[1]); wl.new(wm2.outputs[0], wn['Background'].inputs[1])
 wn['Background'].inputs[0].default_value = (1.0, 0.95, 0.9, 1)
 
 
@@ -349,6 +355,7 @@ def place(st, path, sky, W, H, screen=None):
     hue.inputs[0].default_value = (*col, 1)
     mu.inputs[1].default_value = 0.0 if light else 0.46 * k
     wm.inputs[1].default_value = st.get('room', 0.075)
+    slope.inputs[0].default_value = st.get('slope', 0)
     cy.adaptive_threshold = 0.012 if st.get('dark', 0) > .5 else 0.03      # in the dark each grain is seen
     for n in BOX:
         at, to, size, color, power, *up = st.get(n, story.OFF)

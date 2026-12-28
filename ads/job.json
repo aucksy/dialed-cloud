@@ -1,1 +1,1 @@
-{"machines": 32, "samples": 80, "percent": 100, "stories": [{"name": "midnight"}]}
+{"machines": 8, "samples": 48, "percent": 50, "stories": [{"name": "suit", "frames": [6, 30, 70, 84, 115, 144, 156, 190, 216, 228, 255, 285, 297, 325, 354, 366, 390, 420, 450, 480, 510, 535, 560, 615]}]}
