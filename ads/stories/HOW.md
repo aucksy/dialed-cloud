@@ -29,6 +29,7 @@ Each value is one of three: `5` (stays), `[5, 3]` (from, to, over the shot), `[[
 | `from`, `to` | `to` = start of the next | seconds of the film |
 | `face`, `conf` | , `{}` | `GT`, and its settings, e.g. `{"tone": 2}` |
 | `clock`, `seconds` | runs on; day yes, night no | own time for this shot; does the second hand run |
+| `speed` | 1 | how fast the watch runs: 60 = one minute of the watch in one second of the film |
 | `night` | false | true: the lamp is off, the paint glows, only a thin light on the metal |
 | `in`, `in_time` | cut | `dark` (out of the black, 0.45 s), `dissolve` (0.7 s), `iris` (new dial opens on the same watch) |
 | `out`, `out_time` | | `dark`: goes into the black (0.2 s) |
