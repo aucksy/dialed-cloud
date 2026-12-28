@@ -56,10 +56,12 @@ def write(img, S, t, form, top=0):
             y0, x, al = 578 - (n - 1) * size * .56, 132, 'l'
         else:
             size = min(fit(s, size, 900) for _, s in w['lines'])
-            y0, x, al = (w.get('y', 372 - (n - 1) * 26) if form == 'tall' else 168), 540, 'c'
+            if form == 'square': size *= .74      # small and high: two lines end above the dial, or on its metal ring
+            y0, x, al = (w.get('y', 372 - (n - 1) * 26) if form == 'tall' else 65 + size * .34), 540, 'c'
         k = ease(0, 1, (t - a + .45) / .8) * (1 - ease(0, 1, (t - b + .4) / .5)) * w.get('veil', .90)      # the picture gives the words a dark place, slowly
         if form == 'wide':
             v = np.clip((1080 - np.arange(img.shape[1], dtype=np.float32)) / 660, 0, 1); img *= (1 - k * v * v * (3 - 2 * v))[None, :, None]
+        elif form == 'square': T.shade(img, y0 + (n - 1) * size * 1.17 - 20, y0 + (n - 1) * size * 1.17 + 55, k)      # short: no mark of the dial goes dark
         else: T.shade(img, y0 + (n - 1) * 112 + 40, y0 + (n - 1) * 112 + 330, k)
         for i, (at, s) in enumerate(w['lines']): say(img, t, a + at, b, s, y0 + i * size * 1.17, size, slow=slow, x=x, align=al)
 
