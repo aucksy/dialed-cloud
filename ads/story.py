@@ -61,7 +61,7 @@ def load(name):
     old = {}
     for i, s in enumerate(S['shots']):
         go = s.get('cam') == 'go on'
-        keep = {k: v for k, v in old.items() if k not in ('from', 'to', 'in', 'in_time', 'face', 'conf', 'paint', 'aura', 'clock', 'dial', 'halo') and (go or k in ('case', 'strap', 'date'))}
+        keep = {k: v for k, v in old.items() if k not in ('from', 'to', 'in', 'in_time', 'face', 'conf', 'paint', 'aura', 'clock', 'dial', 'halo', 'pool') and (go or k in ('case', 'strap', 'date'))}
         for k, v in keep.items(): s.setdefault(k, v)
         if go: s['cam'] = old['cam']
         s.setdefault('to', S['shots'][i + 1]['from'] if i + 1 < len(S['shots']) else S['length'])
@@ -137,10 +137,6 @@ def scene(name, f, before=False, wide=False):
     Y = (D[1] * X[2] - D[2] * X[1], D[2] * X[0] - D[0] * X[2], D[0] * X[1] - D[1] * X[0])
     put = lambda p: tuple(p[0] * X[n] + p[1] * Y[n] + p[2] * D[n] for n in range(3))
     boxes = {}
-    for n in ('key', 'rim', 'top', 'low'):
-        if n in L and lamp > .002:
-            p, size, col, power = {**L, **s.get('boxes', {})}[n]
-            boxes[n] = (put(p), (0, 0, -.05), size, mix(ember, col, warm) if L is LAMPS['lamp'] or L is LAMPS['candle'] else col, power * lamp)
     aura = hexc(s.get('aura') or AURA.get(s['face'], '#cfd8ff'))
     pale = lambda k_: tuple(k_ + (1 - k_) * x / max(aura) for x in aura)
     g = v('edge_at', 0)           # the thin light walks round the metal: about -1 to 1
@@ -151,6 +147,18 @@ def scene(name, f, before=False, wide=False):
         y, z = y * math.cos(pt) - z * math.sin(pt), y * math.sin(pt) + z * math.cos(pt)
         return (x * math.cos(yw) + z * math.sin(yw), y, -x * math.sin(yw) + z * math.cos(yw))
     dot = lambda p, r: sum(m * n for m, n in zip(p, r))
+    new = S.get('style', 2) > 1
+    gl = turned(0, 0, 1)
+    mirror = tuple(2 * dot(gl, D) * gl[m] - D[m] for m in range(3))      # there the camera sees itself in the glass
+    side = -1 if new and val(c['az'], (a + b) / 2, a, b, way) > 0 else 1      # the lamp stands on the side from where the glass does not send it to the camera
+    for n in ('key', 'rim', 'top', 'low'):
+        if n in L and lamp > .002:
+            p, size, col, power = {**L, **s.get('boxes', {})}[n]
+            at = put((p[0] * side, *p[1:]))
+            if new:               # what still would lie on the glass as a stain steps back
+                far = math.degrees(math.acos(max(-1, min(1, dot(at, mirror) / math.dist(at, (0, 0, 0))))))
+                power *= EASE['soft'](min(1, max(0, (far - 26) / 22)))
+            boxes[n] = (at, (0, 0, -.05), size, mix(ember, col, warm) if L is LAMPS['lamp'] or L is LAMPS['candle'] else col, power * lamp)
     if edge > .002:               # thin light: each box stands where the round corner of the ring, at this angle, sends it to the camera. The glass and the flat metal stay black
         for n, (at, size, white, power) in enumerate(((28, (1.5, 5.4), .12, 3.4), (207, (1.1, 4.2), .30, 1.9), (112, (.9, 3.6), .55, 1.3)), 1):
             ph = math.radians(at + 40 * g)
@@ -178,6 +186,9 @@ def scene(name, f, before=False, wide=False):
     if moves: sec += math.floor((t - s['from']) * 30) / 30 * s.get('speed', 1)      # speed 60: one minute of the watch in one second of the film
     dial = dict(face=s['face'], conf=s.get('conf', {}), time=shots.clock(0, 0, sec), date=s.get('date', S.get('date', '2026-06-17')), tilt=round(v('tilt', 0 if s.get('night') else [-q['az'] * 1.2] * 2), 1),
                 day=round(day, 3), lume=round(lume, 3), rest=round(v('rest', .30), 3), near=v('near', .5), halo=v('haze', 1.0), tint=L['tint'], paint=s.get('paint') or PAINT.get(s['face']), spread=s.get('spread', .55))
+    if s.get('pool'):             # one low lamp whose light lies and grazes on the dial
+        w = {'x': 0, 'y': 0, 'size': .9, 'dark': .16, 'graze': 1.0, 'from': 150, 'threads': 0, **s['pool']}
+        dial['pool'] = {n: round(val(x, t, a, b, way), 3) for n, x in w.items()}
     if s.get('in') == 'iris' and i and not before:
         n, o = round((t - s['from']) * FPS), S['shots'][i - 1]
         if n < 6: dial['from'], dial['open'] = dict(face=o['face'], conf=o.get('conf', {}), paint=o.get('paint') or PAINT.get(o['face'])), (n + 1) / 7
@@ -189,6 +200,7 @@ def scene(name, f, before=False, wide=False):
     st.update({n: boxes.get(n, OFF) for n in ('key', 'rim', 'top', 'low', 'edge1', 'edge2', 'edge3', 'run')})
     st['wall'] = (5.001, v('wall', .45))      # how wide the light on the wall is
     st['room'] = L['room'] * min(1, lamp) + .0035 * k
+    st['slope'] = 1 if new else 0
     st['dark'] = 1 - min(1, max(0, lamp))       # for the glow in the lens (cut_story.py)
     if any(pose.values()): st['watch'] = st['disc'] = pose
     if wide:                      # 1920 x 1080: the words stand left, the watch right

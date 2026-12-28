@@ -1,5 +1,5 @@
 """ads.dials: draws the dial of each frame. python ads/dials.py work.json out/   -> out/<n>.png and out/index.json"""
-import json, os, sys
+import json, math, os, sys
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 H = os.path.dirname(os.path.abspath(__file__))
@@ -64,7 +64,9 @@ def glowing(d, size):
     raw = lambda dark: bare(d['face'], d['time'], d['tilt'], size, tuple(sorted((k, str(v)) for k, v in d['conf'].items())), d['date'], dark)
     out = np.zeros((size, size, 3), np.float32)
     day = raw(False) if d['day'] > 0 or (d['lume'] > 0 and d['near'] > 0) else None
-    if d['day'] > 0: out += day * np.array(d['tint'], np.float32) * d['day']
+    if d['day'] > 0:
+        lit = day * np.array(d['tint'], np.float32) * d['day']
+        out += lit * lamplight(day, d['pool'], size)[..., None] if d.get('pool') else lit
     if d['lume'] > 0:
         a = raw(True)
         top = a.max(2)
@@ -87,6 +89,30 @@ def glowing(d, size):
         r = np.clip((1 - r) * size / 2, 0, 1)[..., None]
         out *= r
     return out
+
+
+def lamplight(day, p, size):
+    """One lamp that stands low beside the dial. Its light lies on it as a pool, and it grazes: each thread, stitch and button gets a bright side and a dark side.
+    The height is read from the picture itself (what is light stands up). p: x y (the middle of the pool), size, dark (what is left outside), graze, from (degrees, where the lamp stands), threads."""
+    import cv2
+    g = srgb(day.mean(2))
+    y, x = np.mgrid[:size, :size].astype(np.float32)
+    x, y = x / (size / 2) - 1, 1 - y / (size / 2)
+    a = math.radians(p['from']); lx, ly = math.cos(a), math.sin(a)
+    e = 0
+    for s, w in ((.0011, .55), (.0026, .75), (.0065, .55)):          # thread, stitch, fold
+        b = cv2.GaussianBlur(g, (0, 0), size * s)
+        gx, gy = cv2.Sobel(b, cv2.CV_32F, 1, 0, ksize=3), -cv2.Sobel(b, cv2.CV_32F, 0, 1, ksize=3)
+        e = e - w * (gx * lx + gy * ly) * (size * s) * .30      # the side that looks to the lamp is bright
+    if p['threads'] > 0:                # the picture of a cloth is small: very near we see the fine threads that it cannot hold
+        u, v = x * 480 / 2, y * 480 / 2
+        n = cv2.resize(np.random.default_rng(5).normal(0, 1, (240, 240)).astype(np.float32), (size, size), interpolation=cv2.INTER_CUBIC)
+        t = np.sin((u + v) * 2.9 + n * 1.1) * .6 + np.sin((u - v) * 1.45 + n * 1.7) * .4
+        cloth = np.clip((g - .05) / .25, 0, 1) * smooth((cv2.GaussianBlur(np.abs(g - cv2.GaussianBlur(g, (0, 0), size * .003)), (0, 0), size * .010) - .025) / .035)      # smooth metal and buttons have none
+        e = e + p['threads'] * .16 * t * cloth
+    r = np.hypot(x - p['x'], y - p['y'])
+    pool = p['dark'] + (1 - p['dark']) * np.exp(-(r / p['size']) ** 2)
+    return np.clip(pool * (1 + p['graze'] * np.clip(e, -.8, 1.6)), 0, 3)
 
 
 def save(p, a):

@@ -29,7 +29,7 @@ def used(a):
 def main(name, full):
     import story
     S = story.load(name)
-    films([story.scene(name, f) for f in range(0, S['frames'])], full)
+    films([story.scene(name, f) for f in range(0, S['frames'], 12 if any(x.get('speed', 1) > 1 for x in S['shots']) else 1)], full)
 
 
 def films(states, full):
@@ -39,7 +39,7 @@ def films(states, full):
         for d in ds:
             for dark in (False, True):
                 runs.setdefault(d['face'], {})[repr((d['time'][:8], sorted(d['conf'].items()), d['date'], dark, round(d['tilt'])))] = (d['time'][:8] + '.5', d['conf'], d['date'], dark, d['tilt'])      # cloth and metal have other pictures for a tilted wrist
-    with ProcessPoolExecutor(4) as ex:
+    with ProcessPoolExecutor(int(os.environ.get('CORES') or 4)) as ex:
         for face, seen in ex.map(used, [(full, k, list(v.values())) for k, v in runs.items()]):
             src, dst = (os.path.join(b, 'Lucent-' + face) for b in (full, R))
             new = []
