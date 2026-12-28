@@ -51,7 +51,7 @@ def write(img, w):
         T.shade(img, .02 * Hh, y + len(L) * s * 1.18 + (.16 if small else .12) * Hh, w.get('veil', .9))
         for i, x in enumerate(L): T.line(img, x, W / 2, y + i * s * 1.16, 'head', s, .002, T.IVORY)
         if small: T.line(img, small, W / 2, y + (len(L) - 1) * s * 1.16 + .058 * W, 'text', .031 * W, .02, T.IVORY, alpha=.88)
-        if Hh < 1.2 * W or Hh > 1.7 * W: return      # square and story: the place shows our name beside the picture, and the watch needs the room
+        if not w.get('foot', True) or Hh < 1.2 * W or Hh > 1.7 * W: return      # square and story: the place shows our name beside the picture, and the watch needs the room
         T.shade(img, Hh, Hh * .84, .86)
         T.line(img, 'DIALED', W / 2 + 5, Hh - (.062 if Hh < 1.7 * W else .15) * Hh, 'mark', .0305 * W, .30, T.IVORY)
     else:
