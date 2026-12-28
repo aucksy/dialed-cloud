@@ -264,7 +264,7 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
         }
     }
 
-    AnimatedContent(wish, transitionSpec = { (fadeIn(tween(320)) + scaleIn(tween(420), 0.96f)) togetherWith fadeOut(tween(240)) }, label = "shop") { w ->
+    AnimatedContent(wish, transitionSpec = { (fadeIn(tween(320)) + scaleIn(tween(420), 0.96f)) togetherWith fadeOut(tween(240)) using null }, label = "shop") { w ->
         if (w != null) ShopScreen(
             w, looks, wrist, locks, payment, lean,
             onBuy = { product -> activity?.let { model.buy(it, product) } },
@@ -274,14 +274,14 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
         )
     }
 
-    AnimatedContent(asking, transitionSpec = { fadeIn(tween(320)) togetherWith fadeOut(tween(240)) }, label = "ask") { f ->
+    AnimatedContent(asking, transitionSpec = { fadeIn(tween(320)) togetherWith fadeOut(tween(240)) using null }, label = "ask") { f ->
         if (f != null) AskScreen(f, lookOf(f), lean, onYes = { model.setShare(true) }, onNo = { model.setShare(false) })
     }
 
     val look by model.pushingChoices.collectAsStateWithLifecycle()
     val news by model.pushStatus.collectAsStateWithLifecycle()
     // It fades and does not grow: a page that grows shows a strip of the page behind it at the edges. The watch on it rises by itself.
-    AnimatedContent(going, transitionSpec = { fadeIn(tween(320)) togetherWith fadeOut(tween(240)) }, label = "handover") { it ->
+    AnimatedContent(going, transitionSpec = { fadeIn(tween(320)) togetherWith fadeOut(tween(240)) using null }, label = "handover") { it ->
         if (it != null) HandOver(
             it, look, news, status.deviceName, declined, lean,
             onRetry = model::retryPush,

@@ -17,6 +17,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
@@ -195,22 +196,31 @@ class FilmTest {
     }
 
     // ---------- the takes ----------
-    /** The first page glides, and then one tray turns. */
+    /** The first page glides. The thumb goes with the page until it lets go. */
     @Test fun home() {
         var go by mutableStateOf(false)
+        lateinit var pages: LazyListState
         val spots = hashMapOf("group_classics" to 2, "group_chrono" to 4, "group_tailor" to 6, "group_wrist" to 0)
         show {
-            val list = rememberLazyListState()
+            val list = rememberLazyListState().also { pages = it }
             LaunchedEffect(go) { if (go) list.animateScrollBy(list.layoutInfo.visibleItemsInfo.take(2).sumOf { it.size }.toFloat(), tween(2_100, easing = CubicBezierEasing(0.36f, 0f, 0.14f, 1f))) }
             HomeScreen(emptyMap(), film, all, lean, {}, {}, {}, {}, {}, list, spots = spots)
         }
         begin("home")
         run(160)
         rule.runOnUiThread { go = true; Snapshot.sendApplyNotifications() }
-        run(2_128) // a finger on a list that still glides only stops it
-        mark("tray")
-        push(at(0.34f, 0.36f), at(0.78f, 0.36f), 420)
-        run(1_500)
+        val rows = { rule.runOnIdle { pages.layoutInfo.visibleItemsInfo.associate { it.index to it.offset } } }
+        var gone = 0f
+        var was = rows()
+        repeat(2_128 / 16) {
+            touch = if (gone < view.height * 0.5f) Offset(view.width * 0.66f, view.height * 0.80f - gone) else null
+            step()
+            val now = rows()
+            now.keys.firstOrNull { it in was }?.let { gone += was.getValue(it) - now.getValue(it) }
+            was = now
+        }
+        mark("rest")
+        run(320)
         end()
     }
 
@@ -254,7 +264,7 @@ class FilmTest {
                     }
                 }
             }
-            AnimatedContent(sent, transitionSpec = { fadeIn(tween(320)) togetherWith fadeOut(tween(240)) }, label = "handover") {
+            AnimatedContent(sent, transitionSpec = { fadeIn(tween(320)) togetherWith fadeOut(tween(240)) using null }, label = "handover") {
                 if (it != null) HandOver(it, looks[it.id].orEmpty(), news, null, false, lean, {}, {}, {})
             }
         }
