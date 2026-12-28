@@ -34,9 +34,9 @@ AURA = {**PAINT, 'NightWatch': '#5cf08a', 'GT': '#5cf08a', 'Filament': '#ff7a2c'
 
 # Lamps. Each box: place (right, up, to the camera; the watch is in the middle), size, colour, strength. They stand still to the camera, so each camera sees good metal.
 LAMPS = {
-    'lamp': dict(tint=(1.0, .93, .82), wall=('#6b3d16', .62), room=.05,      # one warm lamp at the bed, high at the left
-                 key=((-3.7, 2.9, 2.5), (1.7, 3.4), (1.0, .70, .40), 7.6), top=((.9, 5.0, 1.9), (4.6, 1.1), (1.0, .74, .47), 2.7),
-                 rim=((4.6, -.4, .8), (.8, 5.0), (1.0, .62, .33), 2.6), low=((.4, -5.0, 1.6), (5.0, .8), (1.0, .66, .38), .9)),
+    'lamp': dict(tint=(1.0, .93, .82), wall=('#8a4c1a', .80), room=.03,      # one warm lamp at the bed, high at the left
+                 key=((-3.5, 2.5, 3.3), (1.9, 4.8), (1.0, .74, .46), 7.4), top=((1.2, 5.0, 2.4), (4.2, 1.2), (1.0, .76, .50), 3.2),
+                 rim=((4.5, -.8, 1.9), (.9, 5.6), (1.0, .60, .32), 3.6), low=((.4, -5.0, 2.0), (4.4, .8), (1.0, .66, .38), 1.1)),
     'studio': dict(tint=(1, 1, 1), wall=(None, .9), room=.075,               # the light of the other films
                    key=((-4.5, 2.2, 3.4), (2.0, 7.0), (1.0, .95, .88), 4.6), rim=((4.6, .6, 1.9), (1.6, 6.0), (.86, .93, 1.0), 4.6),
                    top=((0, 5.2, 2.6), (6.0, 1.6), (1, 1, 1), 3.6), low=((.6, -5.0, 2.5), (6.5, 1.8), (1.0, .96, .92), 2.2)),
@@ -141,21 +141,31 @@ def scene(name, f, before=False, wide=False):
     aura = hexc(s.get('aura') or AURA.get(s['face'], '#cfd8ff'))
     pale = lambda k_: tuple(k_ + (1 - k_) * x / max(aura) for x in aura)
     g = v('edge_at', 0)           # the thin light walks round the metal: about -1 to 1
-    if edge > .002:               # beside and a little behind the watch: only the round corners of the metal catch it
-        boxes['edge1'] = (put((4.3 * math.cos(.35 + .5 * g), 4.3 * math.sin(.35 + .5 * g), -.15)), (0, 0, -.1), (.55, 3.2), pale(.10), 3.4 * edge)
-        boxes['edge2'] = (put((-4.3 * math.cos(.30 + .5 * g), -4.3 * math.sin(.30 + .5 * g), -.35)), (0, 0, -.1), (.35, 2.4), pale(.25), 1.7 * edge)
     pose = {n: val(s.get('wrist', {}).get(n, 0), t, a, b, way) for n in ('yaw', 'pitch', 'roll')}
+    yw, pt, rl = (math.radians(pose[n]) for n in ('yaw', 'pitch', 'roll'))
+    def turned(x, y, z):          # from the watch to the room, as pose() in watch.py turns it
+        x, y = x * math.cos(rl) - y * math.sin(rl), x * math.sin(rl) + y * math.cos(rl)
+        y, z = y * math.cos(pt) - z * math.sin(pt), y * math.sin(pt) + z * math.cos(pt)
+        return (x * math.cos(yw) + z * math.sin(yw), y, -x * math.sin(yw) + z * math.cos(yw))
+    dot = lambda p, r: sum(m * n for m, n in zip(p, r))
+    if edge > .002:               # thin light: each box stands where the round corner of the ring, at this angle, sends it to the camera. The glass and the flat metal stay black
+        for n, (at, size, white, power) in enumerate(((28, (1.5, 5.4), .12, 3.4), (207, (1.1, 4.2), .30, 1.9), (112, (.9, 3.6), .55, 1.3)), 1):
+            ph = math.radians(at + 40 * g)
+            for lean in (44, 34, 27):
+                N = turned(math.sin(math.radians(lean)) * math.cos(ph), math.sin(math.radians(lean)) * math.sin(ph), math.cos(math.radians(lean)))
+                if dot(N, D) > .30: break
+            else: continue
+            boxes[f'edge{n}'] = (tuple(4.6 * (2 * dot(N, D) * N[m] - D[m]) for m in range(3)), (0, 0, 0), size, pale(white), power * edge, turned(-math.sin(ph), math.cos(ph), 0))
     run = s.get('run')            # a soft box runs once over the glass: [from second, to second], or {from, to, power, color}
     if run:
         run = run if isinstance(run, dict) else dict(zip(('from', 'to'), run))
         u = (t - run['from']) / (run['to'] - run['from'])
         if 0 < u < 1:
-            yw, pt = math.radians(pose['yaw']), math.radians(pose['pitch'])
-            n = (math.sin(yw) * math.cos(pt), -math.sin(pt), math.cos(yw) * math.cos(pt))      # where the glass looks
-            dn = sum(p * r for p, r in zip(n, D))
+            n = turned(0, 0, 1)      # where the glass looks
+            dn = dot(n, D)
             r = tuple(2 * dn * p - w for p, w in zip(n, D))      # there the camera sees itself in the glass
             w = -3.1 + 6.2 * u
-            boxes['run'] = (tuple(r[m] * 4.2 + X[m] * w + Y[m] * w * .32 for m in range(3)), (0, 0, 0), run.get('size', (.75, 6.5)), tuple(run.get('color', (1.0, .96, .90))), run.get('power', 2.4) * math.sin(math.pi * u) ** .5 * k)
+            boxes['run'] = (tuple(r[m] * 4.2 + X[m] * w + Y[m] * w * .32 for m in range(3)), (0, 0, 0), run.get('size', (1.1, 7.5)), tuple(run.get('color', (1.0, .96, .90))), run.get('power', 2.0) * math.sin(math.pi * u) ** .5 * (k if s.get('night') else lamp), tuple(X[m] * -.42 + Y[m] for m in range(3)))
 
     # the dial
     day, lume = v('day', None) if 'day' in s else min(1, lamp), v('lume', 1 if s.get('night') else 0) * k
@@ -169,11 +179,12 @@ def scene(name, f, before=False, wide=False):
         n, o = round((t - s['from']) * FPS), S['shots'][i - 1]
         if n < 6: dial['from'], dial['open'] = dict(face=o['face'], conf=o.get('conf', {}), paint=o.get('paint') or PAINT.get(o['face'])), (n + 1) / 7
     wall = s.get('halo') or L['wall'][0] or s.get('aura') or AURA.get(s['face'], '#3a4660')
-    hk = v('halo_k', L['wall'][1]) * lamp + v('night_halo', .10) * lume * max(0, 1 - lamp)
-    col = mix(aura, hexc(wall), min(1, lamp / (lamp + .15 * lume + 1e-4)))
+    hk = v('halo_k', L['wall'][1]) * lamp + v('night_halo', .07) * lume * max(0, 1 - lamp)
+    col = mix(hexc(AURA.get(s['face'], '#cfd8ff')), hexc(wall), min(1, lamp / (lamp + .15 * lume + 1e-4)))
     st = shots.base(dial=dial, size=biggest(name, i), case=getattr(shots, s.get('case', 'graphite').upper()), strap=getattr(shots, s.get('strap', 'night').upper()), glow=v('glow', 1.0) * (1 + .30 * max(0, 1 - min(1, lamp)) * (lume > 0)),
                     halo=(col, hk), cam=dict(az=q['az'], el=q['el'], dist=q['dist'], lens=q['lens'], at=(q['x'], q['y'], 0), focus=(fx, fy, 0), blur=q['blur'], shift=(q['sx'], q['sy']), roll=q['roll']))
-    st.update({n: boxes.get(n, OFF) for n in ('key', 'rim', 'top', 'low', 'edge1', 'edge2', 'run')})
+    st.update({n: boxes.get(n, OFF) for n in ('key', 'rim', 'top', 'low', 'edge1', 'edge2', 'edge3', 'run')})
+    st['wall'] = (5.001, v('wall', .45))      # how wide the light on the wall is
     st['room'] = L['room'] * min(1, lamp) + .0035 * k
     st['dark'] = 1 - min(1, max(0, lamp))       # for the glow in the lens (cut_story.py)
     if any(pose.values()): st['watch'] = st['disc'] = pose

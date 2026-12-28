@@ -282,7 +282,7 @@ def softbox(name):
     return o, e, g
 
 
-BOX = {k: softbox(k) for k in ('key', 'rim', 'top', 'low', 'edge1', 'edge2', 'run')}      # the last three only in the stories
+BOX = {k: softbox(k) for k in ('key', 'rim', 'top', 'low', 'edge1', 'edge2', 'edge3', 'run')}      # the last four only in the stories
 
 
 def aim(o, at, to, size, up=(0, 1, 0)):
@@ -351,10 +351,10 @@ def place(st, path, sky, W, H, screen=None):
     wm.inputs[1].default_value = st.get('room', 0.075)
     cy.adaptive_threshold = 0.012 if st.get('dark', 0) > .5 else 0.03      # in the dark each grain is seen
     for n in BOX:
-        at, to, size, color, power = st.get(n, story.OFF)
+        at, to, size, color, power, *up = st.get(n, story.OFF)
         o, e, g = BOX[n]
         o.hide_render = power <= 0
-        aim(o, at, to, size)
+        aim(o, at, to, size, *up)
         e.inputs[0].default_value = (*color, 1)
         g.inputs[1].default_value = power
     q = st['cam']
