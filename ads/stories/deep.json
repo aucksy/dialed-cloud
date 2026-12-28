@@ -142,7 +142,9 @@
     ],
     "sy": -0.03,
     "blur": 0.055
-   }
+   },
+   "out": "dark",
+   "out_time": 0.4
   },
   {
    "from": 12.4,
@@ -150,8 +152,8 @@
    "light": "moon",
    "case": "steel",
    "strap": "navy",
-   "in": "dissolve",
-   "in_time": 0.8,
+   "in": "dark",
+   "in_time": 0.55,
    "aura": "#7fd0ff",
    "lamp": [
     [
