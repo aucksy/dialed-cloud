@@ -1,0 +1,99 @@
+# name | FaceDir | overrides | options
+warm-0 | Zz-Probe | | aod=0
+warm-1 | Zz-Probe | | aod=0
+warm-2 | Zz-Probe | | aod=0
+warm-3 | Zz-Probe | | aod=0
+warm-4 | Zz-Probe | | aod=0
+warm-5 | Zz-Probe | | aod=0
+warm-6 | Zz-Probe | | aod=0
+warm-7 | Zz-Probe | | aod=0
+warm-8 | Zz-Probe | | aod=0
+warm-9 | Zz-Probe | | aod=0
+warm-10 | Zz-Probe | | aod=0
+warm-11 | Zz-Probe | | aod=0
+warm-12 | Zz-Probe | | aod=0
+warm-13 | Zz-Probe | | aod=0
+warm-14 | Zz-Probe | | aod=0
+warm-15 | Zz-Probe | | aod=0
+Soleil-left | Lucent-Soleil | | tilt=-4:2:8 aod=0
+Abyss-left | Lucent-Abyss | | tilt=-4:2:8 aod=0
+GT-left | Lucent-GT | | tilt=-4:2:8 aod=0
+Tourbillon-left | Lucent-Tourbillon | | tilt=-4:2:8 aod=0
+Selene-left | Lucent-Selene | | tilt=-4:2:8 aod=0
+NightWatch-left | Lucent-NightWatch | | tilt=-4:2:8 aod=0
+Spiral-left | Lucent-Spiral | | tilt=-4:2:8 aod=0
+Doctor-left | Lucent-Doctor | | tilt=-4:2:8 aod=0
+Regatta-left | Lucent-Regatta | | tilt=-4:2:8 aod=0
+Openwork-left | Lucent-Openwork | | tilt=-4:2:8 aod=0
+Runway-left | Lucent-Runway | | tilt=-4:2:8 aod=0
+Rally-left | Lucent-Rally | | tilt=-4:2:8 aod=0
+Sunray-left | Lucent-Sunray | | tilt=-4:2:8 aod=0
+Houndstooth-left | Lucent-Houndstooth | | tilt=-4:2:8 aod=0
+BlackTie-left | Lucent-BlackTie | | tilt=-4:2:8 aod=0
+GlenCheck-left | Lucent-GlenCheck | | tilt=-4:2:8 aod=0
+ChalkStripe-left | Lucent-ChalkStripe | | tilt=-4:2:8 aod=0
+Herringbone-left | Lucent-Herringbone | | tilt=-4:2:8 aod=0
+Birdseye-left | Lucent-Birdseye | | tilt=-4:2:8 aod=0
+Tweed-left | Lucent-Tweed | | tilt=-4:2:8 aod=0
+Windowpane-left | Lucent-Windowpane | | tilt=-4:2:8 aod=0
+Canyon-left | Lucent-Canyon | | tilt=-4:2:8 aod=0
+Whale-left | Lucent-Whale | | tilt=-4:2:8 aod=0
+Holo-left | Lucent-Holo | | tilt=-4:2:8 aod=0
+Harbor-left | Lucent-Harbor | | tilt=-4:2:8 aod=0
+Flurry-left | Lucent-Flurry | | tilt=-4:2:8 aod=0
+Fluff-left | Lucent-Fluff | | tilt=-4:2:8 aod=0
+Kaleido-left | Lucent-Kaleido | | tilt=-4:2:8 aod=0
+Duck-left | Lucent-Duck | | tilt=-4:2:8 aod=0
+Bubble-left | Lucent-Bubble | | tilt=-4:2:8 aod=0
+Eclipse-left | Lucent-Eclipse | | tilt=-4:2:8 aod=0
+Iris-left | Lucent-Iris | | tilt=-4:2:8 aod=0
+Giant-left | Lucent-Giant | | tilt=-4:2:8 aod=0
+Plasma-left | Lucent-Plasma | | tilt=-4:2:8 aod=0
+Medusa-left | Lucent-Medusa | | tilt=-4:2:8 aod=0
+Marble-left | Lucent-Marble | | tilt=-4:2:8 aod=0
+Disco-left | Lucent-Disco | | tilt=-4:2:8 aod=0
+Horizon-left | Lucent-Horizon | | tilt=-4:2:8 aod=0
+Pulse-left | Lucent-Pulse | | tilt=-4:2:8 aod=0
+Overprint-left | Lucent-Overprint | | tilt=-4:2:8 aod=0
+Poise-left | Lucent-Poise | | tilt=-4:2:8 aod=0
+Soleil-right | Lucent-Soleil | | tilt=5:4:7 aod=0
+Abyss-right | Lucent-Abyss | | tilt=5:4:7 aod=0
+GT-right | Lucent-GT | | tilt=5:4:7 aod=0
+Tourbillon-right | Lucent-Tourbillon | | tilt=5:4:7 aod=0
+Selene-right | Lucent-Selene | | tilt=5:4:7 aod=0
+NightWatch-right | Lucent-NightWatch | | tilt=5:4:7 aod=0
+Spiral-right | Lucent-Spiral | | tilt=5:4:7 aod=0
+Doctor-right | Lucent-Doctor | | tilt=5:4:7 aod=0
+Regatta-right | Lucent-Regatta | | tilt=5:4:7 aod=0
+Openwork-right | Lucent-Openwork | | tilt=5:4:7 aod=0
+Runway-right | Lucent-Runway | | tilt=5:4:7 aod=0
+Rally-right | Lucent-Rally | | tilt=5:4:7 aod=0
+Sunray-right | Lucent-Sunray | | tilt=5:4:7 aod=0
+Houndstooth-right | Lucent-Houndstooth | | tilt=5:4:7 aod=0
+BlackTie-right | Lucent-BlackTie | | tilt=5:4:7 aod=0
+GlenCheck-right | Lucent-GlenCheck | | tilt=5:4:7 aod=0
+ChalkStripe-right | Lucent-ChalkStripe | | tilt=5:4:7 aod=0
+Herringbone-right | Lucent-Herringbone | | tilt=5:4:7 aod=0
+Birdseye-right | Lucent-Birdseye | | tilt=5:4:7 aod=0
+Tweed-right | Lucent-Tweed | | tilt=5:4:7 aod=0
+Windowpane-right | Lucent-Windowpane | | tilt=5:4:7 aod=0
+Canyon-right | Lucent-Canyon | | tilt=5:4:7 aod=0
+Whale-right | Lucent-Whale | | tilt=5:4:7 aod=0
+Holo-right | Lucent-Holo | | tilt=5:4:7 aod=0
+Harbor-right | Lucent-Harbor | | tilt=5:4:7 aod=0
+Flurry-right | Lucent-Flurry | | tilt=5:4:7 aod=0
+Fluff-right | Lucent-Fluff | | tilt=5:4:7 aod=0
+Kaleido-right | Lucent-Kaleido | | tilt=5:4:7 aod=0
+Duck-right | Lucent-Duck | | tilt=5:4:7 aod=0
+Bubble-right | Lucent-Bubble | | tilt=5:4:7 aod=0
+Eclipse-right | Lucent-Eclipse | | tilt=5:4:7 aod=0
+Iris-right | Lucent-Iris | | tilt=5:4:7 aod=0
+Giant-right | Lucent-Giant | | tilt=5:4:7 aod=0
+Plasma-right | Lucent-Plasma | | tilt=5:4:7 aod=0
+Medusa-right | Lucent-Medusa | | tilt=5:4:7 aod=0
+Marble-right | Lucent-Marble | | tilt=5:4:7 aod=0
+Disco-right | Lucent-Disco | | tilt=5:4:7 aod=0
+Horizon-right | Lucent-Horizon | | tilt=5:4:7 aod=0
+Pulse-right | Lucent-Pulse | | tilt=5:4:7 aod=0
+Overprint-right | Lucent-Overprint | | tilt=5:4:7 aod=0
+Poise-right | Lucent-Poise | | tilt=5:4:7 aod=0
