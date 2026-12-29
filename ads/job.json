@@ -1,1 +1,1 @@
-{"stories": [{"name": "touchnot"}], "again": 52394884503, "cut": true}
+{"machines": 12, "samples": 80, "percent": 100, "stories": [{"name": "touchnot", "from": 0, "to": 297}], "again": 52394884503}
