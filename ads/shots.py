@@ -357,9 +357,13 @@ DAILY = {
     'Poise': ('Poise', 'The time hangs in the air.', '#6a6660', '10:08:36', STEEL, NIGHT, -1, dict(look=(.0, .05)), {}),
     'Pebbles': ('Pebbles', 'Water rises in the stones.', '#3a3a5a', '10:08:36', STEEL, NIGHT, 1, dict(look=(.0, .1)), {}),
     'Map': ('Map', 'Walk, and the small light climbs.', '#4c4a1e', '10:08:36', GOLD, FOREST, -1, dict(look=(.1, .0)), {}),
+    'Pleat': ('Pleat', 'Light runs over the silk.', '#6a1428', '10:08:36', GOLD, WINE, 1, dict(look=(.06, -.2), dist=3.8), {}),
+    'NightDrive': ('Night Drive', 'The needle climbs, and falls back.', '#4c5260', '10:08:36', STEEL, NIGHT, -1, dict(look=(0, -.08), dist=3.75), {}),
+    'Groove': ('Groove', 'Three balls roll in the stone.', '#0f5a3c', '10:08:36', GOLD, FOREST, 1, dict(look=(.3, .12), dist=3.75, conf={'look': 1}), {}),
+    'FirstSnow': ('First Snow', 'One step each minute.', '#3a5a9a', '10:08:36', STEEL, NAVY, -1, dict(look=(.34, .28), dist=3.75), {}),
 }
 for _f, (_n, _l, _h, _t, _c, _s, _d, _b, _k) in DAILY.items():
     _dt = _b.get('date', '2026-06-17')
-    STILLS[_f + '-a'] = (hero(_f, _h, **{**POST, **(dict(dist=6.75, shift=(-0.034, -0.105)) if _d > 0 else {})}, at=_t, az=17 * _d, el=9.5, case=_c, strap=_s, tilt=_b.get('tilt', 20), date=_dt), 1080, 1440)
+    STILLS[_f + '-a'] = (hero(_f, _h, **{**POST, **(dict(dist=6.75, shift=(-0.034, -0.105)) if _d > 0 else {})}, at=_t, az=17 * _d, el=9.5, case=_c, strap=_s, tilt=_b.get('tilt', 20), date=_dt, conf=_b.get('conf', {})), 1080, 1440)
     STILLS[_f + '-b'] = (nearer(_f, _h, _t, **{**dict(az=-24 * _d, case=_c, strap=_s), **_b}), 1080, 1440)
-    STILLS[_f + '-c'] = (after(_f, _k.get('halo', _h), _t, **{**dict(az=-17 * _d, case=_c, strap=_s), **{a: b for a, b in _k.items() if a != 'halo'}}), 1080, 1440)
+    STILLS[_f + '-c'] = (after(_f, _k.get('halo', _h), _t, **{**dict(az=-17 * _d, case=_c, strap=_s, conf=_b.get('conf', {})), **{a: b for a, b in _k.items() if a != 'halo'}}), 1080, 1440)

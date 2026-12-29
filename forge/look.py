@@ -126,6 +126,16 @@ def argb(c):
     return np.array([r, g, b, a], np.float32)
 
 
+def ease(kind, k):
+    """How far a move is, 0 to 1, after the part k of its time: the curves of the real watch."""
+    k = min(1.0, max(0.0, k))
+    if kind == 'EASE_IN': return k * k
+    if kind == 'EASE_OUT': return 1 - (1 - k) ** 2
+    if kind == 'EASE_IN_OUT': return .5 - .5 * math.cos(math.pi * k)
+    if kind == 'OVERSHOOT': return (k - 1) ** 2 * (3 * (k - 1) + 2) + 1
+    return k
+
+
 class Env:
     """Everything a face may read: the clock, the body, the weather, the settings."""
 
@@ -144,7 +154,7 @@ class Env:
             'DAY': d.day, 'DAY_Z': f'{d.day:02d}', 'MONTH': d.month, 'MONTH_Z': f'{d.month:02d}', 'MONTH_S': d.strftime('%b'), 'MONTH_F': d.strftime('%B'),
             'YEAR': d.year, 'YEAR_S': d.year % 100, 'DAY_OF_WEEK': d.isoweekday() % 7 + 1, 'DAY_OF_WEEK_S': d.strftime('%a'), 'DAY_OF_WEEK_F': d.strftime('%A'),
             'DAY_OF_YEAR': d.timetuple().tm_yday, 'UTC_TIMESTAMP': d.timestamp() * 1000, 'SECONDS_IN_DAY': d.hour * 3600 + d.minute * 60 + d.second,
-            'BATTERY_PERCENT': 78, 'STEP_COUNT': 6400, 'STEP_GOAL': 10000, 'STEP_PERCENT': 64, 'HEART_RATE': 68, 'UNREAD_NOTIFICATION_COUNT': 2,
+            'BATTERY_PERCENT': 78, 'STEP_COUNT': 6400, 'STEP_GOAL': 10000, 'STEP_PERCENT': 64, 'HEART_RATE': 68, 'UNREAD_NOTIFICATION_COUNT': 2, 'BATTERY_CHARGING_STATUS': 0, 'BATTERY_IS_LOW': 0,
             'ACCELEROMETER_ANGLE_X': tilt, 'ACCELEROMETER_ANGLE_Y': tilty, 'ACCELEROMETER_ANGLE_XY': tilt,
             'WEATHER.IS_AVAILABLE': 1, 'WEATHER.TEMPERATURE': 21, 'WEATHER.CONDITION': 1, 'WEATHER.IS_DAY': int(6 <= d.hour < 18), 'WEATHER.TEMPERATURE_UNIT': 1,
             'WEATHER.CONDITION_NAME': 'Clear', 'WEATHER.CHANCE_OF_PRECIPITATION': 20, 'WEATHER.UV_INDEX': 4,
@@ -165,6 +175,8 @@ class Env:
             return {'TRUE': 1, 'FALSE': 0}.get(v, int(v) if str(v).isdigit() else v)  # the watch reads settings as numbers too
         if k.startswith('COMPLICATION.'):
             return (self.comp or {}).get(k[13:], '')
+        if k.startswith('REFERENCE.'):  # a leader (lab/soft.py): a film gives the hand softly already, so it is where its walk ends
+            return self.ev(self.refs[k[10:]])
         if k not in self.v:
             raise KeyError(k)
         return self.v[k]
@@ -241,6 +253,7 @@ class Look:
         self.conf = c
         self.env = env or Env(datetime.datetime(2026, 6, 17, 10, 8, 36), conf=c, **kw)
         self.env.conf = c
+        self.env.refs = {r.get('name'): next(t.get('value') for t in p.findall('Transform') if t.get('target') == r.get('source')) for p in self.root.iter() for r in p.findall('Reference')}
         self.img = np.zeros((size, size, 4), np.float32)
 
     def draw(self):
@@ -262,19 +275,32 @@ class Look:
                 fn(ch, m, dst)
 
     def walk(self, t):
-        """A Transform with an Animation is on its way from the second before."""
+        """A Transform with an Animation is on its way: it left when its value changed last, and it needs its full time, also when that is many seconds."""
         now, an = self.env.ev(t.get('value')), t.find('Animation')
         if an is None or isinstance(now, str):
             return now
-        s = self.env.v['SECOND_MILLISECOND']
-        old = copy.copy(self.env)
-        old.v = {**self.env.v, 'SECOND': (int(s) - 1) % 60, 'SECOND_MILLISECOND': (int(s) - 0.001) % 60}
-        if s < 1:  # the second before was in the minute before
-            old.v.update({k: v for k, v in Env(self.env.when - datetime.timedelta(seconds=1)).v.items() if k.split('_')[0] in ('HOUR', 'MINUTE', 'AMPM', 'DAY', 'MONTH', 'UTC', 'SECONDS')})
-        a, k = old.ev(t.get('value')), min(1, s % 1 / float(an.get('duration')))
-        way = an.get('angleDirection')
-        now += 360 if way == 'CLOCKWISE' and now < a else -360 if way == 'COUNTER_CLOCKWISE' and now > a else 0
-        return a + (now - a) * k
+        s, long, way = self.env.v['SECOND_MILLISECOND'], max(1e-3, float(an.get('duration'))), an.get('angleDirection')
+        frac, back = s % 1, 2 * math.ceil(long)
+        v = [self.before(j).ev(t.get('value')) for j in range(back, 0, -1)] + [now]
+        a, b, left = v[0], v[0], -1e9          # from, to, and the second it left (0 = the second that runs now)
+        for i in range(1, len(v)):
+            if v[i] == v[i - 1]:
+                continue
+            at = i - back
+            a = a + (b - a) * ease(an.get('interpolation'), (at - left) / long)
+            b, left = v[i], at
+            a += -360 if way == 'CLOCKWISE' and b < a else 360 if way == 'COUNTER_CLOCKWISE' and b > a else 0
+        return a + (b - a) * ease(an.get('interpolation'), (frac - left) / long)
+
+    def before(self, j):
+        """What the face could read when the second j seconds ago began. The body, the weather and the hand are as now."""
+        d = self.__dict__.setdefault('_before', {})
+        if j not in d:
+            when = self.env.when.replace(microsecond=0) - datetime.timedelta(seconds=j)
+            d[j] = copy.copy(self.env)
+            d[j].v = {**self.env.v, **{k: x for k, x in Env(when).v.items() if k.split('_')[0] in ('HOUR', 'MINUTE', 'SECOND', 'MILLISECOND', 'AMPM', 'DAY', 'MONTH', 'UTC', 'SECONDS')}}
+        d[j].comp = self.env.comp             # each small field has values of its own
+        return d[j]
 
     # attributes after transforms and the ambient variant
     def attrs(self, n):
