@@ -1,6 +1,6 @@
 {
  "name": "touchnot",
- "title": "Do not touch",
+ "title": "Jewels keep secrets",
  "length": 24,
  "still": 22.0,
  "clock": "22:08:20",
@@ -416,47 +416,9 @@
    "light": "lamp"
   }
  ],
- "words": [
-  {
-   "from": 1.2,
-   "to": 4.8,
-   "lines": [
-    [
-     0,
-     "Do not touch."
-    ]
-   ]
-  },
-  {
-   "from": 9.4,
-   "to": 11.8,
-   "lines": [
-    [
-     0,
-     "...All right."
-    ]
-   ]
-  },
-  {
-   "from": 13.4,
-   "to": 17.6,
-   "lines": [
-    [
-     0,
-     "Touch."
-    ]
-   ],
-   "size": 118,
-   "slow": 0.07
-  }
- ],
+ "words": [{"from": 1.2, "to": 4.8, "lines": [[0, "Jewels keep secrets."]]}, {"from": 9.4, "to": 11.8, "lines": [[0, "These..."]], "size": 108}, {"from": 13.4, "to": 17.6, "lines": [[0, "tell the time."]], "size": 104}],
  "end": {
   "at": 19.4
  },
- "cover": {
-  "at": 15.4,
-  "lines": [
-   "Do not touch."
-  ]
- }
+ "cover": {"at": 15.4, "lines": ["Jewels", "keep secrets."]}
 }
