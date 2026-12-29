@@ -126,6 +126,16 @@ def argb(c):
     return np.array([r, g, b, a], np.float32)
 
 
+def ease(kind, k):
+    """How far a move is, 0 to 1, after the part k of its time: the curves of the real watch."""
+    k = min(1.0, max(0.0, k))
+    if kind == 'EASE_IN': return k * k
+    if kind == 'EASE_OUT': return 1 - (1 - k) ** 2
+    if kind == 'EASE_IN_OUT': return .5 - .5 * math.cos(math.pi * k)
+    if kind == 'OVERSHOOT': return (k - 1) ** 2 * (3 * (k - 1) + 2) + 1
+    return k
+
+
 class Env:
     """Everything a face may read: the clock, the body, the weather, the settings."""
 
@@ -165,6 +175,8 @@ class Env:
             return {'TRUE': 1, 'FALSE': 0}.get(v, int(v) if str(v).isdigit() else v)  # the watch reads settings as numbers too
         if k.startswith('COMPLICATION.'):
             return (self.comp or {}).get(k[13:], '')
+        if k.startswith('REFERENCE.'):  # a leader (lab/soft.py): a film gives the hand softly already, so it is where its walk ends
+            return self.ev(self.refs[k[10:]])
         if k not in self.v:
             raise KeyError(k)
         return self.v[k]
@@ -241,6 +253,7 @@ class Look:
         self.conf = c
         self.env = env or Env(datetime.datetime(2026, 6, 17, 10, 8, 36), conf=c, **kw)
         self.env.conf = c
+        self.env.refs = {r.get('name'): next(t.get('value') for t in p.findall('Transform') if t.get('target') == r.get('source')) for p in self.root.iter() for r in p.findall('Reference')}
         self.img = np.zeros((size, size, 4), np.float32)
 
     def draw(self):
@@ -262,19 +275,32 @@ class Look:
                 fn(ch, m, dst)
 
     def walk(self, t):
-        """A Transform with an Animation is on its way from the second before."""
+        """A Transform with an Animation is on its way: it left when its value changed last, and it needs its full time, also when that is many seconds."""
         now, an = self.env.ev(t.get('value')), t.find('Animation')
         if an is None or isinstance(now, str):
             return now
-        s = self.env.v['SECOND_MILLISECOND']
-        old = copy.copy(self.env)
-        old.v = {**self.env.v, 'SECOND': (int(s) - 1) % 60, 'SECOND_MILLISECOND': (int(s) - 0.001) % 60}
-        if s < 1:  # the second before was in the minute before
-            old.v.update({k: v for k, v in Env(self.env.when - datetime.timedelta(seconds=1)).v.items() if k.split('_')[0] in ('HOUR', 'MINUTE', 'AMPM', 'DAY', 'MONTH', 'UTC', 'SECONDS')})
-        a, k = old.ev(t.get('value')), min(1, s % 1 / float(an.get('duration')))
-        way = an.get('angleDirection')
-        now += 360 if way == 'CLOCKWISE' and now < a else -360 if way == 'COUNTER_CLOCKWISE' and now > a else 0
-        return a + (now - a) * k
+        s, long, way = self.env.v['SECOND_MILLISECOND'], max(1e-3, float(an.get('duration'))), an.get('angleDirection')
+        frac, back = s % 1, 2 * math.ceil(long)
+        v = [self.before(j).ev(t.get('value')) for j in range(back, 0, -1)] + [now]
+        a, b, left = v[0], v[0], -1e9          # from, to, and the second it left (0 = the second that runs now)
+        for i in range(1, len(v)):
+            if v[i] == v[i - 1]:
+                continue
+            at = i - back
+            a = a + (b - a) * ease(an.get('interpolation'), (at - left) / long)
+            b, left = v[i], at
+            a += -360 if way == 'CLOCKWISE' and b < a else 360 if way == 'COUNTER_CLOCKWISE' and b > a else 0
+        return a + (b - a) * ease(an.get('interpolation'), (frac - left) / long)
+
+    def before(self, j):
+        """What the face could read when the second j seconds ago began. The body, the weather and the hand are as now."""
+        d = self.__dict__.setdefault('_before', {})
+        if j not in d:
+            when = self.env.when.replace(microsecond=0) - datetime.timedelta(seconds=j)
+            d[j] = copy.copy(self.env)
+            d[j].v = {**self.env.v, **{k: x for k, x in Env(when).v.items() if k.split('_')[0] in ('HOUR', 'MINUTE', 'SECOND', 'MILLISECOND', 'AMPM', 'DAY', 'MONTH', 'UTC', 'SECONDS')}}
+        d[j].comp = self.env.comp             # each small field has values of its own
+        return d[j]
 
     # attributes after transforms and the ambient variant
     def attrs(self, n):
@@ -615,7 +641,7 @@ class Look:
     def do_ComplicationSlot(self, n, m, dst):
         pol = n.find('DefaultProviderPolicy')
         kind, typ = pol.get('defaultSystemProvider', 'EMPTY'), pol.get('defaultSystemProviderType')
-        data = self.comps.get(n.get('slotId'), dated(kind, self.env.when))
+        data = self.comps.get(n.get('slotId'), COMPS.get(kind))
         typ = (data or {}).get('KIND', typ)  # to try another kind of data
 
         def body(m2, d, w, h, at):
@@ -670,15 +696,6 @@ def blend(dst, src, mode):
     else:
         dst[..., :3] = src[..., :3] + dst[..., :3] * (1 - sa)
     dst[..., 3:4] = sa + dst[..., 3:4] * (1 - sa)
-
-
-def dated(kind, when):
-    """The date slots follow the date of the picture."""
-    c = COMPS.get(kind)
-    if kind == 'DAY_AND_DATE': return dict(c, TEXT=f'{when:%b} {when.day}', TITLE=f'{when:%a}')
-    if kind == 'DATE': return dict(c, TEXT=str(when.day), TITLE=f'{when:%a}')
-    if kind == 'DAY_OF_WEEK': return dict(c, TEXT=f'{when:%a}', TITLE=str(when.day))
-    return c
 
 
 def look(face, time='10:08:36', date='2026-06-17', tilt=0, size=454, ambient=False, conf=None, comps=None, **over):
