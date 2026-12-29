@@ -1,30 +1,33 @@
-# name | FaceDir | overrides | options
-warm-a0 | Zz-Probe | | aod=0
-warm-a1 | Zz-Probe | | aod=0
-warm-a2 | Zz-Probe | | aod=0
-warm-a3 | Zz-Probe | | aod=0
-warm-a4 | Zz-Probe | | aod=0
-warm-a5 | Zz-Probe | | aod=0
-warm-a6 | Zz-Probe | | aod=0
-warm-a7 | Zz-Probe | | aod=0
-warm-a8 | Zz-Probe | | aod=0
-warm-a9 | Zz-Probe | | aod=0
-warm-b0 | Zz-Probe | | aod=0
-warm-b1 | Zz-Probe | | aod=0
-warm-b2 | Zz-Probe | | aod=0
-warm-b3 | Zz-Probe | | aod=0
-warm-b4 | Zz-Probe | | aod=0
-warm-b5 | Zz-Probe | | aod=0
-warm-b6 | Zz-Probe | | aod=0
-warm-b7 | Zz-Probe | | aod=0
-warm-b8 | Zz-Probe | | aod=0
-warm-b9 | Zz-Probe | | aod=0
-Lucent-Pleat | Lucent-Pleat | | wait=11
-Lucent-NightDrive | Lucent-NightDrive | | wait=11
-Lucent-Groove | Lucent-Groove | | wait=11
-Lucent-FirstSnow | Lucent-FirstSnow | | wait=11
-pleat-full | Lucent-Pleat | look=3 | batt=100 wait=11
-groove-w | Lucent-Groove | look=2 | batt=70 wait=11 wake=1
-snow-00 | Lucent-FirstSnow | look=1 | time=11:00:10 wait=11 wake=1
-snow-04 | Lucent-FirstSnow | look=0 | time=11:04:10 wait=11
-night-ch | Lucent-NightDrive | look=2 | batt=55 wait=11 time=23:59:52 film=23:59:55:8
+# new photos after "one hand for all faces" (29 Dec 2026)
+warm-a | Zz-Probe | | aod=0
+warm-b | Zz-Probe | | aod=0
+warm-c | Zz-Probe | | aod=0
+warm-d | Zz-Probe | | aod=0
+warm-e | Zz-Probe | | aod=0
+warm-f | Zz-Probe | | aod=0
+warm-g | Zz-Probe | | aod=0
+warm-h | Zz-Probe | | aod=0
+warm-i | Zz-Probe | | aod=0
+warm-j | Zz-Probe | | aod=0
+warm-k | Zz-Probe | | aod=0
+warm-l | Zz-Probe | | aod=0
+warm-m | Zz-Probe | | aod=0
+warm-n | Zz-Probe | | aod=0
+warm-o | Zz-Probe | | aod=0
+warm-p | Zz-Probe | | aod=0
+soleil-5 | Lucent-Soleil | tone=5 | time=19:22:48 tilt=4:2:8 wait=9
+abyss-1 | Lucent-Abyss | tone=1 lume=1 | time=21:40:17 tilt=4:2:8 wait=9
+canyon-0 | Lucent-Canyon |  | tilt=0:7:7 wait=9
+canyon-1 | Lucent-Canyon | look=1 | time=22:47:20 tilt=4:6:6 wait=9 aod=0
+whale-1 | Lucent-Whale | look=1 | time=22:47:20 tilt=4:6:6 wait=9 aod=0
+harbor-2 | Lucent-Harbor | look=2 | time=07:36:50 tilt=-4:6:6 wait=9 aod=0
+flurry-0 | Lucent-Flurry |  | tilt=0:7:7 wait=9
+fluff-1 | Lucent-Fluff | look=1 | time=22:47:20 tilt=4:6:6 wait=9 aod=0
+kaleido-0 | Lucent-Kaleido |  | tilt=0:7:7 wait=9
+kaleido-1 | Lucent-Kaleido | look=1 | time=22:47:20 tilt=4:6:6 wait=9 aod=0
+Lucent-Serpent | Lucent-Serpent | | wait=9
+tourbillon-1 | Lucent-Tourbillon | tone=2 | time=07:22:10 wait=9 aod=0
+eye-tweed | Lucent-Tweed | | tilt=0:7.5:6 wait=9 aod=0
+eye-regatta | Lucent-Regatta | | tilt=0:7.5:6 wait=9 aod=0
+eye-runway | Lucent-Runway | | tilt=0:3:9 wait=9 aod=0
+eye-selene | Lucent-Selene | | tilt=0:6:7.7 wait=9 aod=0

@@ -227,6 +227,23 @@ class FaceTest {
         }
     }
 
+    /** His wrist, 29 Dec 2026: most faces heard only the arm. In front of the eyes a turn of the wrist must change the dial about as much as a move of the arm. lab/turn.txt names the faces. */
+    @Test fun aTurnOfTheWristIsSeen() {
+        val quiet = ArrayList<String>()
+        for (name in File(root, "lab/turn.txt").readText().trim().split(',')) {
+            val p = player("Lucent-$name")
+            assertTrue("$name does not follow the hand", p.followsTilt)
+            val eyes = FaceState(Instant.parse("2026-06-17T10:08:36Z").toEpochMilli(), TimeZone.getTimeZone("UTC"), tiltY = 55f, locale = Locale.US)
+            val rest = IntArray(size * size).also { render(p, eyes).getPixels(it, 0, size, 0, 0, size, size) }
+            fun seen(vararg way: FaceState) = way.map { render(p, it); error(rest, p, false) }.average()
+            val turn = seen(eyes.copy(tiltY = 67f, turnY = 12f), eyes.copy(tiltY = 80f, turnY = 25f))
+            val arm = seen(eyes.copy(tiltX = 12f), eyes.copy(tiltX = 25f))
+            println("HAND %-14s turn %6.2f arm %6.2f".format(Locale.US, name, turn, arm))
+            if (turn < arm * 0.6 || turn < 0.5) quiet += "$name turn $turn arm $arm"
+        }
+        assertTrue("these do not feel the wrist: $quiet", quiet.isEmpty())
+    }
+
     /** The way the app reads a face: through Android resources, by name. The build puts Lucent-Soleil's in for this. */
     @Test fun readsFromAnApk() {
         val app = org.robolectric.RuntimeEnvironment.getApplication()

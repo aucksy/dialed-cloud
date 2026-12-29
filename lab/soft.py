@@ -8,14 +8,15 @@ Everything else reads the leader ([REFERENCE.handX]) and not the hand. One walk 
 """
 import os, re, sys
 
+REST = 1.5  # [HAND_SLOW_Y]: a second leader that comes after in one and a half seconds. The hand minus this one = the turn that is going on now.
 SECS = 0.2   # Films of the test watch (tilt.py, 29 Dec 2026), how uneven the speed is in dots a picture: bare 18, one leader 4.3, two in a row 3.
 # But the format says that a leader must not read another leader, two are later behind the hand, and more than 0.2 is not more even.
 
 
-def leader(axis):
-    n = f'hand{axis}'
+def leader(axis, n=None, secs=SECS):
+    n = n or f'hand{axis}'
     return (f'<Group name="{n}" x="239" y="239" width="2" height="2" pivotX="0.5" pivotY="0.5"><Transform target="angle" value="[ACCELEROMETER_ANGLE_{axis}]">'
-            f'<Animation duration="{SECS:g}" interpolation="LINEAR"/></Transform><Reference name="{n}" source="angle" defaultValue="0"/>'
+            f'<Animation duration="{secs:g}" interpolation="LINEAR"/></Transform><Reference name="{n}" source="angle" defaultValue="0"/>'
             f'<PartDraw x="0" y="0" width="2" height="2"><Rectangle x="0" y="0" width="2" height="2"><Fill color="#ff000000"/></Rectangle></PartDraw></Group>')
 
 
@@ -25,9 +26,11 @@ def soft(xml):
         return xml
     for a in axes:
         xml = xml.replace(f'[ACCELEROMETER_ANGLE_{a}]', f'[REFERENCE.hand{a}]')
-    if '[ACCELEROMETER' in xml:
+    slow = [leader('Y', 'restY', REST)] if '[HAND_SLOW_Y]' in xml else []
+    xml = xml.replace('[HAND_SLOW_Y]', '[REFERENCE.restY]')
+    if '[ACCELEROMETER' in xml or '[HAND_' in xml:
         raise SystemExit('a face reads the hand in a way that soft.py does not know')
-    return re.sub(r'<Scene\b[^>]*>', lambda m: m[0] + ''.join(map(leader, axes)), xml, count=1)
+    return re.sub(r'<Scene\b[^>]*>', lambda m: m[0] + ''.join([leader(a) for a in axes] + slow), xml, count=1)
 
 
 if __name__ == '__main__':

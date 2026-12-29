@@ -11,6 +11,8 @@ data class FaceState(
     /** Degrees, what the watch calls ACCELEROMETER_ANGLE_X and _Y. See [tiltAngleX]. */
     val tiltX: Float = 0f,
     val tiltY: Float = 0f,
+    /** How much of [tiltY] is a turn that is going on now. A watch finds this itself, from where the hand was a moment ago (lab/soft.py, restY). */
+    val turnY: Float = 0f,
     /** Setting id to option id, for example "tone" to "3" or "seconds" to "FALSE". Missing ones use the default. */
     val choices: Map<String, String> = emptyMap(),
     /** 0 = awake, 1 = always-on. Values between play the face's own transition. */
