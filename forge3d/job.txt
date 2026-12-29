@@ -1,2 +1,3 @@
 hero fox 1400 128
-hero fox.0 1400 128 macro,-150,-70,215
+hero marbles 1400 128
+hero marbles.1 1400 128
