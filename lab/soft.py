@@ -8,16 +8,15 @@ Everything else reads the leader ([REFERENCE.handX]) and not the hand. One walk 
 """
 import os, re, sys
 
-SECS = 0.15  # chosen with films of the test watch, see tilt.py
+SECS = 0.2   # Films of the test watch (tilt.py, 29 Dec 2026), how uneven the speed is in dots a picture: bare 18, one leader 4.3, two in a row 3.
+# But the format says that a leader must not read another leader, two are later behind the hand, and more than 0.2 is not more even.
 
 
 def leader(axis):
-    """Two in a row: the first walks to the hand, the second walks after the first. That takes the corners out of the move."""
-    def one(name, value):
-        return (f'<Group name="{name}" x="239" y="239" width="2" height="2" pivotX="0.5" pivotY="0.5"><Transform target="angle" value="{value}">'
-                f'<Animation duration="{SECS:g}" interpolation="LINEAR"/></Transform><Reference name="{name}" source="angle" defaultValue="0"/>'
-                f'<PartDraw x="0" y="0" width="2" height="2"><Rectangle x="0" y="0" width="2" height="2"><Fill color="#ff000000"/></Rectangle></PartDraw></Group>')
-    return one(f'near{axis}', f'[ACCELEROMETER_ANGLE_{axis}]') + one(f'hand{axis}', f'[REFERENCE.near{axis}]')
+    n = f'hand{axis}'
+    return (f'<Group name="{n}" x="239" y="239" width="2" height="2" pivotX="0.5" pivotY="0.5"><Transform target="angle" value="[ACCELEROMETER_ANGLE_{axis}]">'
+            f'<Animation duration="{SECS:g}" interpolation="LINEAR"/></Transform><Reference name="{n}" source="angle" defaultValue="0"/>'
+            f'<PartDraw x="0" y="0" width="2" height="2"><Rectangle x="0" y="0" width="2" height="2"><Fill color="#ff000000"/></Rectangle></PartDraw></Group>')
 
 
 def soft(xml):

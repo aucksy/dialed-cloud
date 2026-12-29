@@ -36,8 +36,8 @@ S = {
     'ref15-lin15': lead('hx', T45 + ' * 45', .15) + box(0, '<Transform target="x" value="225 + [REFERENCE.hx] * 4.2222"><Animation duration="0.15" interpolation="LINEAR"/></Transform>'),
     'gref': glead + follow('ga'), 'gref-lin15': glead + lead('hb', '[REFERENCE.ga]', .15) + follow('hb'),
 }
-jobs = [(k, 'Zz-Probe', v) for k, v in S.items()] * 2 + [(f, f'Lucent-{f}', b) for f in ('Kaleido', 'Canyon', 'NightWatch', 'Eclipse', 'Soleil', 'Tweed') for b in ('', 'soft')]
-jobs = [(k + ('~soft' if b == 'soft' else ''), f, b) for k, f, b in jobs]
+jobs = [(f, f'Lucent-{f}', b) for f in ('Canyon', 'Soleil', 'Eclipse', 'Poise', 'Flurry', 'Iris', 'Selene', 'Tourbillon', 'Harbor', 'Overprint', 'Marble', 'Bubble') for b in ('hard', '')]
+jobs = [(k + ('' if b else '~soft'), f, b) for k, f, b in jobs]      # hard: as it was before 29 Dec 2026, the bare hand on each part
 random.Random(11).shuffle(jobs); jobs = [(f'{k}@{shard}{n}', f, b) for n, (k, f, b) in enumerate(jobs[shard::shards])]; shards, shard = 1, 0
 
 
@@ -78,7 +78,6 @@ class Hand(threading.Thread):
 
 
 setup(); first = True; make_keeper(); keep(20000)
-sys.path.insert(0, "lab"); from soft import soft
 from PIL import Image
 for i, (name, face, body) in list(enumerate(jobs))[shard::shards]:
     shutil.rmtree('tmpface', ignore_errors=True); shutil.copytree(face, 'tmpface'); res = 'tmpface/app/src/main/res'
@@ -89,8 +88,7 @@ for i, (name, face, body) in list(enumerate(jobs))[shard::shards]:
         fr[0].save(f'{res}/drawable-nodpi/mv{n}.webp', save_all=True, append_images=fr[1:], duration=round(1000 / n), loop=0, lossless=True)
     wf = f'{res}/raw/watchface.xml'; x = open(wf, encoding='utf-8').read()
     if face == 'Zz-Probe': x = re.sub(r'(<Scene[^>]*>).*(</Scene>)', lambda m: m[1] + body + m[2], x, flags=re.S)
-    elif body == 'soft':
-        x = soft(x)
+    elif body == 'hard': x = re.sub(r'<Group name="hand[XY]".*?</Group>', '', re.sub(r'\[REFERENCE\.hand([XY])\]', r'[ACCELEROMETER_ANGLE_\1]', x), flags=re.S)
     open(wf, 'w', encoding='utf-8').write(x)
     pkg = f'lab.t{i}'
     r = subprocess.run([sys.executable, 'lab/pack.py', 'tmpface', 'f.apk', pkg], capture_output=True, text=True)

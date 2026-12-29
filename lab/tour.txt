@@ -15,91 +15,85 @@ warm-12 | Zz-Probe | | aod=0
 warm-13 | Zz-Probe | | aod=0
 warm-14 | Zz-Probe | | aod=0
 warm-15 | Zz-Probe | | aod=0
-nightwatch-own0 | Lucent-NightWatch | look=0 | time=10:10:32 batt=84 wait=12
-nightwatch-own2 | Lucent-NightWatch | look=2 | time=08:20:48 batt=30 wait=12
-nightwatch-text | Lucent-NightWatch | look=1 slots=ABC | time=03:52:10 wait=12
-doctor-own0 | Lucent-Doctor | look=0 | time=10:10:32 batt=84 wait=12
-doctor-own2 | Lucent-Doctor | look=2 | time=08:20:48 batt=30 wait=12
-doctor-text | Lucent-Doctor | look=1 slots=ABCD | time=03:52:10 wait=12
-openwork-own0 | Lucent-Openwork | look=0 | time=10:10:32 batt=84 wait=12
-openwork-own2 | Lucent-Openwork | look=2 | time=08:20:48 batt=30 wait=12
-openwork-text | Lucent-Openwork | look=1 slots=ABCD | time=03:52:10 wait=12
-regatta-own0 | Lucent-Regatta | look=0 | time=10:10:32 batt=84 wait=12
-regatta-own2 | Lucent-Regatta | look=2 | time=08:20:48 batt=30 wait=12
-regatta-text | Lucent-Regatta | look=1 slots=ABCD | time=03:52:10 wait=12
-runway-own0 | Lucent-Runway | look=0 | time=10:10:32 batt=84 wait=12
-runway-own2 | Lucent-Runway | look=2 | time=08:20:48 batt=30 wait=12
-runway-text | Lucent-Runway | look=1 slots=ABCD | time=03:52:10 wait=12
-spiral-own0 | Lucent-Spiral | look=0 | time=10:10:32 batt=84 wait=12
-spiral-own2 | Lucent-Spiral | look=2 | time=08:20:48 batt=30 wait=12
-spiral-text | Lucent-Spiral | look=1 slots=ABCD | time=03:52:10 wait=12
-rally-own0 | Lucent-Rally | look=0 | time=10:10:32 batt=84 wait=12
-rally-own2 | Lucent-Rally | look=2 | time=08:20:48 batt=30 wait=12
-rally-text | Lucent-Rally | look=1 slots=ABCD | time=03:52:10 wait=12
-sunray-own0 | Lucent-Sunray | look=0 | time=10:10:32 batt=84 wait=12
-sunray-own2 | Lucent-Sunray | look=2 | time=08:20:48 batt=30 wait=12
-sunray-text | Lucent-Sunray | look=1 slots=ABCD | time=03:52:10 wait=12
-glencheck-own0 | Lucent-GlenCheck | look=0 | time=10:08:32 batt=84 wait=12
-glencheck-own1 | Lucent-GlenCheck | look=1 | time=23:59:10 batt=30 wait=12
-glencheck-own2 | Lucent-GlenCheck | look=2 | time=04:37:48 batt=62 wait=12
-glencheck-own3 | Lucent-GlenCheck | look=3 | time=16:25:20 batt=100 wait=12
-glencheck-text | Lucent-GlenCheck | look=0 slots=A | time=03:52:10 wait=12
-glencheck-text2 | Lucent-GlenCheck | look=2 slots=C | time=12:40:26 wait=12
-glencheck-range | Lucent-GlenCheck | look=1 slots=E* | time=22:16:32 wait=12
-glencheck-wake | Lucent-GlenCheck | | time=10:08:32 wait=12 wake=1 aod=0
-chalkstripe-own0 | Lucent-ChalkStripe | look=0 | time=10:08:32 batt=84 wait=12
-chalkstripe-own1 | Lucent-ChalkStripe | look=1 | time=23:59:10 batt=30 wait=12
-chalkstripe-own2 | Lucent-ChalkStripe | look=2 | time=04:37:48 batt=62 wait=12
-chalkstripe-own3 | Lucent-ChalkStripe | look=3 | time=16:25:20 batt=100 wait=12
-chalkstripe-text | Lucent-ChalkStripe | look=0 slots=A | time=03:52:10 wait=12
-chalkstripe-text2 | Lucent-ChalkStripe | look=2 slots=C | time=12:40:26 wait=12
-chalkstripe-range | Lucent-ChalkStripe | look=1 slots=E* | time=22:16:32 wait=12
-chalkstripe-wake | Lucent-ChalkStripe | | time=10:08:32 wait=12 wake=1 aod=0
-blacktie-own0 | Lucent-BlackTie | look=0 | time=10:08:32 batt=84 wait=12
-blacktie-own1 | Lucent-BlackTie | look=1 | time=23:59:10 batt=30 wait=12
-blacktie-own2 | Lucent-BlackTie | look=2 | time=04:37:48 batt=62 wait=12
-blacktie-own3 | Lucent-BlackTie | look=3 | time=16:25:20 batt=100 wait=12
-blacktie-text | Lucent-BlackTie | look=0 slots=A | time=03:52:10 wait=12
-blacktie-text2 | Lucent-BlackTie | look=2 slots=C | time=12:40:26 wait=12
-blacktie-range | Lucent-BlackTie | look=1 slots=E* | time=22:16:32 wait=12
-blacktie-wake | Lucent-BlackTie | | time=10:08:32 wait=12 wake=1 aod=0
-birdseye-own0 | Lucent-Birdseye | look=0 | time=10:08:32 batt=84 wait=12
-birdseye-own1 | Lucent-Birdseye | look=1 | time=23:59:10 batt=30 wait=12
-birdseye-own2 | Lucent-Birdseye | look=2 | time=04:37:48 batt=62 wait=12
-birdseye-own3 | Lucent-Birdseye | look=3 | time=16:25:20 batt=100 wait=12
-birdseye-text | Lucent-Birdseye | look=0 slots=A | time=03:52:10 wait=12
-birdseye-text2 | Lucent-Birdseye | look=2 slots=C | time=12:40:26 wait=12
-birdseye-range | Lucent-Birdseye | look=1 slots=E* | time=22:16:32 wait=12
-birdseye-wake | Lucent-Birdseye | | time=10:08:32 wait=12 wake=1 aod=0
-herringbone-own0 | Lucent-Herringbone | look=0 | time=10:08:32 batt=84 wait=12
-herringbone-own1 | Lucent-Herringbone | look=1 | time=23:59:10 batt=30 wait=12
-herringbone-own2 | Lucent-Herringbone | look=2 | time=04:37:48 batt=62 wait=12
-herringbone-own3 | Lucent-Herringbone | look=3 | time=16:25:20 batt=100 wait=12
-herringbone-text | Lucent-Herringbone | look=0 slots=A | time=03:52:10 wait=12
-herringbone-text2 | Lucent-Herringbone | look=2 slots=C | time=12:40:26 wait=12
-herringbone-range | Lucent-Herringbone | look=1 slots=E* | time=22:16:32 wait=12
-herringbone-wake | Lucent-Herringbone | | time=10:08:32 wait=12 wake=1 aod=0
-tweed-own0 | Lucent-Tweed | look=0 | time=10:08:32 batt=84 wait=12
-tweed-own1 | Lucent-Tweed | look=1 | time=23:59:10 batt=30 wait=12
-tweed-own2 | Lucent-Tweed | look=2 | time=04:37:48 batt=62 wait=12
-tweed-own3 | Lucent-Tweed | look=3 | time=16:25:20 batt=100 wait=12
-tweed-text | Lucent-Tweed | look=0 slots=A | time=03:52:10 wait=12
-tweed-text2 | Lucent-Tweed | look=2 slots=C | time=12:40:26 wait=12
-tweed-range | Lucent-Tweed | look=1 slots=E* | time=22:16:32 wait=12
-tweed-wake | Lucent-Tweed | | time=10:08:32 wait=12 wake=1 aod=0
-houndstooth-own0 | Lucent-Houndstooth | look=0 | time=10:08:32 batt=84 wait=12
-houndstooth-own1 | Lucent-Houndstooth | look=1 | time=23:59:10 batt=30 wait=12
-houndstooth-own2 | Lucent-Houndstooth | look=2 | time=04:37:48 batt=62 wait=12
-houndstooth-own3 | Lucent-Houndstooth | look=3 | time=16:25:20 batt=100 wait=12
-houndstooth-text | Lucent-Houndstooth | look=0 slots=A | time=03:52:10 wait=12
-houndstooth-text2 | Lucent-Houndstooth | look=2 slots=C | time=12:40:26 wait=12
-houndstooth-range | Lucent-Houndstooth | look=1 slots=E* | time=22:16:32 wait=12
-houndstooth-wake | Lucent-Houndstooth | | time=10:08:32 wait=12 wake=1 aod=0
-windowpane-own0 | Lucent-Windowpane | look=0 | time=10:08:32 batt=84 wait=12
-windowpane-own1 | Lucent-Windowpane | look=1 | time=23:59:10 batt=30 wait=12
-windowpane-own2 | Lucent-Windowpane | look=2 | time=04:37:48 batt=62 wait=12
-windowpane-own3 | Lucent-Windowpane | look=3 | time=16:25:20 batt=100 wait=12
-windowpane-text | Lucent-Windowpane | look=0 slots=ABCDABC | time=03:52:10 wait=12
-windowpane-text2 | Lucent-Windowpane | look=2 slots=BCDADCB | time=12:40:26 wait=12
-windowpane-range | Lucent-Windowpane | look=1 slots=EFHGEFH* | time=22:16:32 wait=12
-windowpane-wake | Lucent-Windowpane | | time=10:08:32 wait=12 wake=1 aod=0
+Soleil-left | Lucent-Soleil | | tilt=-4:2:8 aod=0
+Abyss-left | Lucent-Abyss | | tilt=-4:2:8 aod=0
+GT-left | Lucent-GT | | tilt=-4:2:8 aod=0
+Tourbillon-left | Lucent-Tourbillon | | tilt=-4:2:8 aod=0
+Selene-left | Lucent-Selene | | tilt=-4:2:8 aod=0
+NightWatch-left | Lucent-NightWatch | | tilt=-4:2:8 aod=0
+Spiral-left | Lucent-Spiral | | tilt=-4:2:8 aod=0
+Doctor-left | Lucent-Doctor | | tilt=-4:2:8 aod=0
+Regatta-left | Lucent-Regatta | | tilt=-4:2:8 aod=0
+Openwork-left | Lucent-Openwork | | tilt=-4:2:8 aod=0
+Runway-left | Lucent-Runway | | tilt=-4:2:8 aod=0
+Rally-left | Lucent-Rally | | tilt=-4:2:8 aod=0
+Sunray-left | Lucent-Sunray | | tilt=-4:2:8 aod=0
+Houndstooth-left | Lucent-Houndstooth | | tilt=-4:2:8 aod=0
+BlackTie-left | Lucent-BlackTie | | tilt=-4:2:8 aod=0
+GlenCheck-left | Lucent-GlenCheck | | tilt=-4:2:8 aod=0
+ChalkStripe-left | Lucent-ChalkStripe | | tilt=-4:2:8 aod=0
+Herringbone-left | Lucent-Herringbone | | tilt=-4:2:8 aod=0
+Birdseye-left | Lucent-Birdseye | | tilt=-4:2:8 aod=0
+Tweed-left | Lucent-Tweed | | tilt=-4:2:8 aod=0
+Windowpane-left | Lucent-Windowpane | | tilt=-4:2:8 aod=0
+Canyon-left | Lucent-Canyon | | tilt=-4:2:8 aod=0
+Whale-left | Lucent-Whale | | tilt=-4:2:8 aod=0
+Holo-left | Lucent-Holo | | tilt=-4:2:8 aod=0
+Harbor-left | Lucent-Harbor | | tilt=-4:2:8 aod=0
+Flurry-left | Lucent-Flurry | | tilt=-4:2:8 aod=0
+Fluff-left | Lucent-Fluff | | tilt=-4:2:8 aod=0
+Kaleido-left | Lucent-Kaleido | | tilt=-4:2:8 aod=0
+Duck-left | Lucent-Duck | | tilt=-4:2:8 aod=0
+Bubble-left | Lucent-Bubble | | tilt=-4:2:8 aod=0
+Eclipse-left | Lucent-Eclipse | | tilt=-4:2:8 aod=0
+Iris-left | Lucent-Iris | | tilt=-4:2:8 aod=0
+Giant-left | Lucent-Giant | | tilt=-4:2:8 aod=0
+Plasma-left | Lucent-Plasma | | tilt=-4:2:8 aod=0
+Medusa-left | Lucent-Medusa | | tilt=-4:2:8 aod=0
+Marble-left | Lucent-Marble | | tilt=-4:2:8 aod=0
+Disco-left | Lucent-Disco | | tilt=-4:2:8 aod=0
+Horizon-left | Lucent-Horizon | | tilt=-4:2:8 aod=0
+Pulse-left | Lucent-Pulse | | tilt=-4:2:8 aod=0
+Overprint-left | Lucent-Overprint | | tilt=-4:2:8 aod=0
+Poise-left | Lucent-Poise | | tilt=-4:2:8 aod=0
+Soleil-right | Lucent-Soleil | | tilt=5:4:7 aod=0
+Abyss-right | Lucent-Abyss | | tilt=5:4:7 aod=0
+GT-right | Lucent-GT | | tilt=5:4:7 aod=0
+Tourbillon-right | Lucent-Tourbillon | | tilt=5:4:7 aod=0
+Selene-right | Lucent-Selene | | tilt=5:4:7 aod=0
+NightWatch-right | Lucent-NightWatch | | tilt=5:4:7 aod=0
+Spiral-right | Lucent-Spiral | | tilt=5:4:7 aod=0
+Doctor-right | Lucent-Doctor | | tilt=5:4:7 aod=0
+Regatta-right | Lucent-Regatta | | tilt=5:4:7 aod=0
+Openwork-right | Lucent-Openwork | | tilt=5:4:7 aod=0
+Runway-right | Lucent-Runway | | tilt=5:4:7 aod=0
+Rally-right | Lucent-Rally | | tilt=5:4:7 aod=0
+Sunray-right | Lucent-Sunray | | tilt=5:4:7 aod=0
+Houndstooth-right | Lucent-Houndstooth | | tilt=5:4:7 aod=0
+BlackTie-right | Lucent-BlackTie | | tilt=5:4:7 aod=0
+GlenCheck-right | Lucent-GlenCheck | | tilt=5:4:7 aod=0
+ChalkStripe-right | Lucent-ChalkStripe | | tilt=5:4:7 aod=0
+Herringbone-right | Lucent-Herringbone | | tilt=5:4:7 aod=0
+Birdseye-right | Lucent-Birdseye | | tilt=5:4:7 aod=0
+Tweed-right | Lucent-Tweed | | tilt=5:4:7 aod=0
+Windowpane-right | Lucent-Windowpane | | tilt=5:4:7 aod=0
+Canyon-right | Lucent-Canyon | | tilt=5:4:7 aod=0
+Whale-right | Lucent-Whale | | tilt=5:4:7 aod=0
+Holo-right | Lucent-Holo | | tilt=5:4:7 aod=0
+Harbor-right | Lucent-Harbor | | tilt=5:4:7 aod=0
+Flurry-right | Lucent-Flurry | | tilt=5:4:7 aod=0
+Fluff-right | Lucent-Fluff | | tilt=5:4:7 aod=0
+Kaleido-right | Lucent-Kaleido | | tilt=5:4:7 aod=0
+Duck-right | Lucent-Duck | | tilt=5:4:7 aod=0
+Bubble-right | Lucent-Bubble | | tilt=5:4:7 aod=0
+Eclipse-right | Lucent-Eclipse | | tilt=5:4:7 aod=0
+Iris-right | Lucent-Iris | | tilt=5:4:7 aod=0
+Giant-right | Lucent-Giant | | tilt=5:4:7 aod=0
+Plasma-right | Lucent-Plasma | | tilt=5:4:7 aod=0
+Medusa-right | Lucent-Medusa | | tilt=5:4:7 aod=0
+Marble-right | Lucent-Marble | | tilt=5:4:7 aod=0
+Disco-right | Lucent-Disco | | tilt=5:4:7 aod=0
+Horizon-right | Lucent-Horizon | | tilt=5:4:7 aod=0
+Pulse-right | Lucent-Pulse | | tilt=5:4:7 aod=0
+Overprint-right | Lucent-Overprint | | tilt=5:4:7 aod=0
+Poise-right | Lucent-Poise | | tilt=5:4:7 aod=0
