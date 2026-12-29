@@ -1,1 +1,1 @@
-{"machines": 10, "samples": 48, "percent": 50, "stories": [{"name": "wearing", "frames": [40, 110, 135, 175, 215, 250, 290, 322, 345, 378, 412, 450, 486, 525, 612]}, {"name": "midnight", "frames": [24, 60, 96]}, {"name": "heart", "frames": [28, 62, 80, 94]}, {"name": "road", "frames": [300, 360]}, {"name": "fire", "frames": [248, 340]}, {"name": "sidea", "frames": [150, 225]}, {"name": "same", "frames": [330, 362, 380, 412]}]}
+{"machines":10,"samples":40,"percent":50,"stories":[{"name":"wearing","frames":[340,352,376,398,430,466,500,528,560,610]}]}
