@@ -14,7 +14,7 @@
     <BooleanConfiguration id="weather" displayName="@string/cfg_weather" defaultValue="TRUE"/>
     <BooleanConfiguration id="parallax" displayName="@string/cfg_parallax" defaultValue="TRUE"/>
   </UserConfigurations>
-  <Scene backgroundColor="#ff000000">
+  <Scene backgroundColor="#ff000000"><Group name="handX" x="239" y="239" width="2" height="2" pivotX="0.5" pivotY="0.5"><Transform target="angle" value="[ACCELEROMETER_ANGLE_X]"><Animation duration="0.2" interpolation="LINEAR"/></Transform><Reference name="handX" source="angle" defaultValue="0"/><PartDraw x="0" y="0" width="2" height="2"><Rectangle x="0" y="0" width="2" height="2"><Fill color="#ff000000"/></Rectangle></PartDraw></Group><Group name="handY" x="239" y="239" width="2" height="2" pivotX="0.5" pivotY="0.5"><Transform target="angle" value="[ACCELEROMETER_ANGLE_Y]"><Animation duration="0.2" interpolation="LINEAR"/></Transform><Reference name="handY" source="angle" defaultValue="0"/><PartDraw x="0" y="0" width="2" height="2"><Rectangle x="0" y="0" width="2" height="2"><Fill color="#ff000000"/></Rectangle></PartDraw></Group>
     <Group name="sky" x="0" y="0" width="480" height="480">
       <Variant mode="AMBIENT" target="alpha" value="0" duration="1.0" startOffset="0.0" interpolation="EASE_IN_OUT"/>
       <PartImage x="0" y="0" width="480" height="480">
@@ -403,13 +403,13 @@
         </Group>
       </Group>
       <PartImage x="-120" y="70" width="720" height="151">
-        <Transform target="x" value="-120 + 60 * sin(rad([MINUTE_SECOND] * 6)) + (clamp([ACCELEROMETER_ANGLE_X], -50, 50) + clamp([ACCELEROMETER_ANGLE_Y], -50, 50)) * 0.12"/>
+        <Transform target="x" value="-120 + 60 * sin(rad([MINUTE_SECOND] * 6)) + (clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 0.12"/>
         <Transform target="alpha" value="([WEATHER.IS_AVAILABLE] &amp;&amp; ([WEATHER.CONDITION] == 2 || [WEATHER.CONDITION] == 3 || [WEATHER.CONDITION] == 4 || [WEATHER.CONDITION] == 5 || [WEATHER.CONDITION] == 6 || [WEATHER.CONDITION] == 7 || [WEATHER.CONDITION] == 9 || [WEATHER.CONDITION] == 10 || [WEATHER.CONDITION] == 11 || [WEATHER.CONDITION] == 12 || [WEATHER.CONDITION] == 13)) ? 235 : 120"/>
         <Transform target="tintColor" value="extractColorFromColors(#ff111a32 #ff111a32 #ff121c35 #ff151f38 #ff242c4d #ff744d68 #ffffbd9c #ffffe9c5 #ffedfcff #ffe1f9ff #ffd9f6ff #ffd6f5ff #ffd5f4ff #ffd9f5ff #ffe1f6ff #fff2f8f8 #fffff0d0 #ffffd9a5 #ffffa985 #ffa04967 #ff4a3462 #ff24264d #ff171f3d #ff131b34 #ff111a32, true, [SECONDS_IN_DAY] / 86400)"/>
         <Image resource="cloud_0"/>
       </PartImage>
       <PartImage x="-120" y="150" width="720" height="151">
-        <Transform target="x" value="-120 + -46 * sin(rad([MINUTE_SECOND] * 6)) + (clamp([ACCELEROMETER_ANGLE_X], -50, 50) + clamp([ACCELEROMETER_ANGLE_Y], -50, 50)) * 0.22"/>
+        <Transform target="x" value="-120 + -46 * sin(rad([MINUTE_SECOND] * 6)) + (clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 0.22"/>
         <Transform target="alpha" value="([WEATHER.IS_AVAILABLE] &amp;&amp; ([WEATHER.CONDITION] == 2 || [WEATHER.CONDITION] == 3 || [WEATHER.CONDITION] == 4 || [WEATHER.CONDITION] == 5 || [WEATHER.CONDITION] == 6 || [WEATHER.CONDITION] == 7 || [WEATHER.CONDITION] == 9 || [WEATHER.CONDITION] == 10 || [WEATHER.CONDITION] == 11 || [WEATHER.CONDITION] == 12 || [WEATHER.CONDITION] == 13)) ? 255 : 150"/>
         <Transform target="tintColor" value="extractColorFromColors(#ff111a32 #ff111a32 #ff121c35 #ff151f38 #ff242c4d #ff744d68 #ffffbd9c #ffffe9c5 #ffedfcff #ffe1f9ff #ffd9f6ff #ffd6f5ff #ffd5f4ff #ffd9f5ff #ffe1f6ff #fff2f8f8 #fffff0d0 #ffffd9a5 #ffffa985 #ffa04967 #ff4a3462 #ff24264d #ff171f3d #ff131b34 #ff111a32, true, [SECONDS_IN_DAY] / 86400)"/>
         <Image resource="cloud_1"/>
@@ -417,7 +417,7 @@
       <BooleanConfiguration id="parallax">
         <BooleanOption id="TRUE">
           <PartImage x="-60" y="40" width="600" height="460">
-            <Transform target="x" value="-60 + clamp((clamp([ACCELEROMETER_ANGLE_X], -50, 50) + clamp([ACCELEROMETER_ANGLE_Y], -50, 50)) * 0.1, -56, 56)"/>
+            <Transform target="x" value="-60 + clamp((clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 0.1, -56, 56)"/>
             <Transform target="tintColor" value="extractColorFromColors(#ff0a1229 #ff0a122a #ff0b142e #ff0e1732 #ff1c2447 #ff5d4467 #ffac786f #ffb0a39c #ff98b8d5 #ff8db6db #ff85b3db #ff81b0da #ff80aeda #ff83afd9 #ff8bb1d6 #ff9bb2c8 #ffadaaa5 #ffb3927d #ffaf635a #ff834065 #ff3b2c5b #ff1b1f46 #ff101736 #ff0c142d #ff0a1229, true, [SECONDS_IN_DAY] / 86400)"/>
             <Image resource="hill_0"/>
           </PartImage>
@@ -432,7 +432,7 @@
       <BooleanConfiguration id="parallax">
         <BooleanOption id="TRUE">
           <PartImage x="-60" y="40" width="600" height="460">
-            <Transform target="x" value="-60 + clamp((clamp([ACCELEROMETER_ANGLE_X], -50, 50) + clamp([ACCELEROMETER_ANGLE_Y], -50, 50)) * 0.22, -56, 56)"/>
+            <Transform target="x" value="-60 + clamp((clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 0.22, -56, 56)"/>
             <Transform target="tintColor" value="extractColorFromColors(#ff070c1c #ff070c1e #ff080e20 #ff0a1025 #ff131935 #ff3c304e #ff6d555d #ff727680 #ff6686a6 #ff5d85ac #ff5782ab #ff547fab #ff527eaa #ff557ea9 #ff5b80a7 #ff66819d #ff737a85 #ff776869 #ff71474d #ff532e4d #ff261f42 #ff121632 #ff0a1027 #ff080d20 #ff070c1c, true, [SECONDS_IN_DAY] / 86400)"/>
             <Image resource="hill_1"/>
           </PartImage>
@@ -447,7 +447,7 @@
       <BooleanConfiguration id="parallax">
         <BooleanOption id="TRUE">
           <PartImage x="-60" y="40" width="600" height="460">
-            <Transform target="x" value="-60 + clamp((clamp([ACCELEROMETER_ANGLE_X], -50, 50) + clamp([ACCELEROMETER_ANGLE_Y], -50, 50)) * 0.4, -56, 56)"/>
+            <Transform target="x" value="-60 + clamp((clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 0.4, -56, 56)"/>
             <Transform target="tintColor" value="extractColorFromColors(#ff040710 #ff040711 #ff040713 #ff050916 #ff0a0e1f #ff1e1b2f #ff38313d #ff3c4553 #ff364f68 #ff324e6c #ff2e4d6c #ff2b4b6b #ff2b496a #ff2c4a6a #ff304b68 #ff364b63 #ff3e4756 #ff403c46 #ff3b2834 #ff2a1a2f #ff141227 #ff090d1d #ff060917 #ff040712 #ff040710, true, [SECONDS_IN_DAY] / 86400)"/>
             <Image resource="hill_2"/>
           </PartImage>
@@ -534,7 +534,7 @@
       <BooleanConfiguration id="parallax">
         <BooleanOption id="TRUE">
           <PartImage x="-60" y="40" width="600" height="460">
-            <Transform target="x" value="-60 + clamp((clamp([ACCELEROMETER_ANGLE_X], -50, 50) + clamp([ACCELEROMETER_ANGLE_Y], -50, 50)) * 0.72, -56, 56)"/>
+            <Transform target="x" value="-60 + clamp((clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 0.72, -56, 56)"/>
             <Transform target="tintColor" value="extractColorFromColors(#ff010206 #ff010206 #ff010307 #ff020308 #ff03050b #ff0a0a12 #ff121118 #ff141920 #ff121c27 #ff111c29 #ff0f1c28 #ff0e1b28 #ff0e1a28 #ff0e1a28 #ff101b27 #ff121b25 #ff151921 #ff15151b #ff130e14 #ff0e0911 #ff06060e #ff03040b #ff020308 #ff010306 #ff010206, true, [SECONDS_IN_DAY] / 86400)"/>
             <Image resource="hill_3"/>
           </PartImage>

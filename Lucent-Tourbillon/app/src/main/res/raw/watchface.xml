@@ -14,7 +14,7 @@
     </ColorConfiguration>
     <BooleanConfiguration id="beat" displayName="@string/cfg_beat" defaultValue="TRUE"/>
   </UserConfigurations>
-  <Scene backgroundColor="#ff000000">
+  <Scene backgroundColor="#ff000000"><Group name="handX" x="239" y="239" width="2" height="2" pivotX="0.5" pivotY="0.5"><Transform target="angle" value="[ACCELEROMETER_ANGLE_X]"><Animation duration="0.2" interpolation="LINEAR"/></Transform><Reference name="handX" source="angle" defaultValue="0"/><PartDraw x="0" y="0" width="2" height="2"><Rectangle x="0" y="0" width="2" height="2"><Fill color="#ff000000"/></Rectangle></PartDraw></Group><Group name="handY" x="239" y="239" width="2" height="2" pivotX="0.5" pivotY="0.5"><Transform target="angle" value="[ACCELEROMETER_ANGLE_Y]"><Animation duration="0.2" interpolation="LINEAR"/></Transform><Reference name="handY" source="angle" defaultValue="0"/><PartDraw x="0" y="0" width="2" height="2"><Rectangle x="0" y="0" width="2" height="2"><Fill color="#ff000000"/></Rectangle></PartDraw></Group>
     <Group name="dialG" x="0" y="0" width="480" height="480">
       <Variant mode="AMBIENT" target="alpha" value="0" duration="1.0" startOffset="0.0" interpolation="EASE_IN_OUT"/>
       <PartImage x="51" y="51" width="378" height="378" tintColor="[CONFIGURATION.tone.0]">
@@ -24,7 +24,7 @@
         <Image resource="dial"/>
       </PartImage>
       <Group name="glintTurn" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
-        <Transform target="angle" value="(clamp([ACCELEROMETER_ANGLE_X], -50, 50) + clamp([ACCELEROMETER_ANGLE_Y], -50, 50)) * 0.7"/>
+        <Transform target="angle" value="(clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 0.7"/>
         <PartImage x="81" y="55" width="333" height="226" tintColor="[CONFIGURATION.tone.0]" blendMode="SCREEN">
           <Image resource="glint"/>
         </PartImage>
@@ -179,19 +179,19 @@
             <Image resource="escape"/>
           </PartImage>
           <PartImage x="227" y="227" width="27" height="27" tintColor="#ffffdfa0" blendMode="PLUS">
-            <Transform target="alpha" value="clamp(255 * cos(rad([SECOND] * 24 + 36 - (clamp([ACCELEROMETER_ANGLE_X], -50, 50) + clamp([ACCELEROMETER_ANGLE_Y], -50, 50)) * 1.2)), 0, 255)"/>
+            <Transform target="alpha" value="clamp(255 * cos(rad([SECOND] * 24 + 36 - (clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 1.2)), 0, 255)"/>
             <Image resource="escape_l0"/>
           </PartImage>
           <PartImage x="227" y="227" width="27" height="27" tintColor="#ffffdfa0" blendMode="PLUS">
-            <Transform target="alpha" value="clamp(255 * cos(rad([SECOND] * 24 + 126 - (clamp([ACCELEROMETER_ANGLE_X], -50, 50) + clamp([ACCELEROMETER_ANGLE_Y], -50, 50)) * 1.2)), 0, 255)"/>
+            <Transform target="alpha" value="clamp(255 * cos(rad([SECOND] * 24 + 126 - (clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 1.2)), 0, 255)"/>
             <Image resource="escape_l1"/>
           </PartImage>
           <PartImage x="227" y="227" width="27" height="27" tintColor="#ffffdfa0" blendMode="PLUS">
-            <Transform target="alpha" value="clamp(255 * cos(rad([SECOND] * 24 + 216 - (clamp([ACCELEROMETER_ANGLE_X], -50, 50) + clamp([ACCELEROMETER_ANGLE_Y], -50, 50)) * 1.2)), 0, 255)"/>
+            <Transform target="alpha" value="clamp(255 * cos(rad([SECOND] * 24 + 216 - (clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 1.2)), 0, 255)"/>
             <Image resource="escape_l2"/>
           </PartImage>
           <PartImage x="227" y="227" width="27" height="27" tintColor="#ffffdfa0" blendMode="PLUS">
-            <Transform target="alpha" value="clamp(255 * cos(rad([SECOND] * 24 + 306 - (clamp([ACCELEROMETER_ANGLE_X], -50, 50) + clamp([ACCELEROMETER_ANGLE_Y], -50, 50)) * 1.2)), 0, 255)"/>
+            <Transform target="alpha" value="clamp(255 * cos(rad([SECOND] * 24 + 306 - (clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 1.2)), 0, 255)"/>
             <Image resource="escape_l3"/>
           </PartImage>
         </Group>
@@ -204,25 +204,25 @@
           <Image resource="cage"/>
         </PartImage>
         <PartImage x="176" y="174" width="129" height="131" tintColor="#fff4f6fa" blendMode="PLUS">
-          <Transform target="alpha" value="clamp(255 * cos(rad(([SECOND] + 1) * 6 + 36 - (clamp([ACCELEROMETER_ANGLE_X], -50, 50) + clamp([ACCELEROMETER_ANGLE_Y], -50, 50)) * 1.2)), 0, 255)">
+          <Transform target="alpha" value="clamp(255 * cos(rad(([SECOND] + 1) * 6 + 36 - (clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 1.2)), 0, 255)">
             <Animation duration="1" interpolation="LINEAR"/>
           </Transform>
           <Image resource="cage_l0"/>
         </PartImage>
         <PartImage x="176" y="176" width="131" height="129" tintColor="#fff4f6fa" blendMode="PLUS">
-          <Transform target="alpha" value="clamp(255 * cos(rad(([SECOND] + 1) * 6 + 126 - (clamp([ACCELEROMETER_ANGLE_X], -50, 50) + clamp([ACCELEROMETER_ANGLE_Y], -50, 50)) * 1.2)), 0, 255)">
+          <Transform target="alpha" value="clamp(255 * cos(rad(([SECOND] + 1) * 6 + 126 - (clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 1.2)), 0, 255)">
             <Animation duration="1" interpolation="LINEAR"/>
           </Transform>
           <Image resource="cage_l1"/>
         </PartImage>
         <PartImage x="176" y="176" width="129" height="131" tintColor="#fff4f6fa" blendMode="PLUS">
-          <Transform target="alpha" value="clamp(255 * cos(rad(([SECOND] + 1) * 6 + 216 - (clamp([ACCELEROMETER_ANGLE_X], -50, 50) + clamp([ACCELEROMETER_ANGLE_Y], -50, 50)) * 1.2)), 0, 255)">
+          <Transform target="alpha" value="clamp(255 * cos(rad(([SECOND] + 1) * 6 + 216 - (clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 1.2)), 0, 255)">
             <Animation duration="1" interpolation="LINEAR"/>
           </Transform>
           <Image resource="cage_l2"/>
         </PartImage>
         <PartImage x="174" y="176" width="131" height="129" tintColor="#fff4f6fa" blendMode="PLUS">
-          <Transform target="alpha" value="clamp(255 * cos(rad(([SECOND] + 1) * 6 + 306 - (clamp([ACCELEROMETER_ANGLE_X], -50, 50) + clamp([ACCELEROMETER_ANGLE_Y], -50, 50)) * 1.2)), 0, 255)">
+          <Transform target="alpha" value="clamp(255 * cos(rad(([SECOND] + 1) * 6 + 306 - (clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 1.2)), 0, 255)">
             <Animation duration="1" interpolation="LINEAR"/>
           </Transform>
           <Image resource="cage_l3"/>
@@ -276,11 +276,11 @@
           <Image resource="hour_base"/>
         </PartImage>
         <PartImage x="231" y="121" width="9" height="146">
-          <Transform target="alpha" value="clamp(127 + 150 * cos(rad([HOUR_0_11_MINUTE] * 30 + -54 + (clamp([ACCELEROMETER_ANGLE_X], -50, 50) + clamp([ACCELEROMETER_ANGLE_Y], -50, 50)) * 1.2)), 0, 255)"/>
+          <Transform target="alpha" value="clamp(127 + 150 * cos(rad([HOUR_0_11_MINUTE] * 30 + -54 + (clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 1.2)), 0, 255)"/>
           <Image resource="hour_left"/>
         </PartImage>
         <PartImage x="239" y="121" width="9" height="146">
-          <Transform target="alpha" value="clamp(127 + 150 * cos(rad([HOUR_0_11_MINUTE] * 30 + 126 + (clamp([ACCELEROMETER_ANGLE_X], -50, 50) + clamp([ACCELEROMETER_ANGLE_Y], -50, 50)) * 1.2)), 0, 255)"/>
+          <Transform target="alpha" value="clamp(127 + 150 * cos(rad([HOUR_0_11_MINUTE] * 30 + 126 + (clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 1.2)), 0, 255)"/>
           <Image resource="hour_right"/>
         </PartImage>
       </Group>
@@ -290,11 +290,11 @@
           <Image resource="minute_base"/>
         </PartImage>
         <PartImage x="232" y="53" width="8" height="217">
-          <Transform target="alpha" value="clamp(127 + 150 * cos(rad([MINUTE_SECOND] * 6 + -54 + (clamp([ACCELEROMETER_ANGLE_X], -50, 50) + clamp([ACCELEROMETER_ANGLE_Y], -50, 50)) * 1.2)), 0, 255)"/>
+          <Transform target="alpha" value="clamp(127 + 150 * cos(rad([MINUTE_SECOND] * 6 + -54 + (clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 1.2)), 0, 255)"/>
           <Image resource="minute_left"/>
         </PartImage>
         <PartImage x="240" y="53" width="8" height="217">
-          <Transform target="alpha" value="clamp(127 + 150 * cos(rad([MINUTE_SECOND] * 6 + 126 + (clamp([ACCELEROMETER_ANGLE_X], -50, 50) + clamp([ACCELEROMETER_ANGLE_Y], -50, 50)) * 1.2)), 0, 255)"/>
+          <Transform target="alpha" value="clamp(127 + 150 * cos(rad([MINUTE_SECOND] * 6 + 126 + (clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 1.2)), 0, 255)"/>
           <Image resource="minute_right"/>
         </PartImage>
       </Group>

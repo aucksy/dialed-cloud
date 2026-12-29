@@ -25,6 +25,9 @@ TESTS = {
     't-tilt': rect('<Transform target="x" value="[ACCELEROMETER_ANGLE_X]"/>'),
 }
 jobs = [(k, 'Zz-Probe', v) for k, v in TESTS.items() if k in sys.argv[3:]] + [(os.path.basename(f)[7:], f, None) for f in sorted(glob.glob('Lucent-*'))]
+if os.path.exists('lab/speed.txt'):  # only these faces
+    few = open('lab/speed.txt', encoding='utf-8').read().split()
+    jobs = [j for j in jobs if j[0] in few or j[2]]
 
 
 def cpu():

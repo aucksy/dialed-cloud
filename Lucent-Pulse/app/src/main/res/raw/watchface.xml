@@ -13,7 +13,7 @@
       <ColorOption id="4" displayName="@string/look_4" colors="#ff20242b #ffa89f92 #ff71829a #ffe4e6ea #fff1f2f4"/>
     </ColorConfiguration>
   </UserConfigurations>
-  <Scene backgroundColor="#ff000000">
+  <Scene backgroundColor="#ff000000"><Group name="handX" x="239" y="239" width="2" height="2" pivotX="0.5" pivotY="0.5"><Transform target="angle" value="[ACCELEROMETER_ANGLE_X]"><Animation duration="0.2" interpolation="LINEAR"/></Transform><Reference name="handX" source="angle" defaultValue="0"/><PartDraw x="0" y="0" width="2" height="2"><Rectangle x="0" y="0" width="2" height="2"><Fill color="#ff000000"/></Rectangle></PartDraw></Group><Group name="handY" x="239" y="239" width="2" height="2" pivotX="0.5" pivotY="0.5"><Transform target="angle" value="[ACCELEROMETER_ANGLE_Y]"><Animation duration="0.2" interpolation="LINEAR"/></Transform><Reference name="handY" source="angle" defaultValue="0"/><PartDraw x="0" y="0" width="2" height="2"><Rectangle x="0" y="0" width="2" height="2"><Fill color="#ff000000"/></Rectangle></PartDraw></Group>
     <BooleanConfiguration id="effort">
       <BooleanOption id="TRUE">
         <Group name="orb" x="0" y="0" width="480" height="480">
@@ -76,7 +76,7 @@
             </PartImage>
           </Group>
           <Group name="glossTurn" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
-            <Transform target="angle" value="(clamp([ACCELEROMETER_ANGLE_X], -50, 50) + clamp([ACCELEROMETER_ANGLE_Y], -50, 50)) * 0.35"/>
+            <Transform target="angle" value="(clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 0.35"/>
             <PartImage x="128" y="94" width="216" height="279" alpha="210">
               <Image resource="gloss"/>
             </PartImage>
@@ -139,7 +139,7 @@
             </PartImage>
           </Group>
           <Group name="glossTurn" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
-            <Transform target="angle" value="(clamp([ACCELEROMETER_ANGLE_X], -50, 50) + clamp([ACCELEROMETER_ANGLE_Y], -50, 50)) * 0.35"/>
+            <Transform target="angle" value="(clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 0.35"/>
             <PartImage x="128" y="94" width="216" height="279" alpha="210">
               <Image resource="gloss"/>
             </PartImage>
@@ -220,6 +220,12 @@
         <PartDraw x="0" y="0" width="480" height="480">
           <Arc centerX="240" centerY="240" width="444" height="444" startAngle="226" endAngle="314" direction="CLOCKWISE">
             <Stroke color="#ff1b1f28" thickness="7" cap="ROUND"/>
+          </Arc>
+        </PartDraw>
+        <PartDraw x="0" y="0" width="480" height="480">
+          <Arc centerX="240" centerY="240" width="444" height="444" startAngle="226" endAngle="226.5" direction="CLOCKWISE">
+            <Transform target="endAngle" value="226 + 88 * clamp([STEP_COUNT] / 10000, 0, 1)"/>
+            <Stroke color="[CONFIGURATION.look.1]" thickness="7" cap="ROUND"/>
           </Arc>
         </PartDraw>
         <Condition>
@@ -316,6 +322,12 @@
         <PartDraw x="0" y="0" width="480" height="480">
           <Arc centerX="240" centerY="240" width="444" height="444" startAngle="46" endAngle="134" direction="CLOCKWISE">
             <Stroke color="#ff1b1f28" thickness="7" cap="ROUND"/>
+          </Arc>
+        </PartDraw>
+        <PartDraw x="0" y="0" width="480" height="480">
+          <Arc centerX="240" centerY="240" width="444" height="444" startAngle="133.5" endAngle="134" direction="CLOCKWISE">
+        <Transform target="startAngle" value="134 - 88 * [BATTERY_PERCENT] / 100"/>
+            <Stroke color="[CONFIGURATION.look.2]" thickness="7" cap="ROUND"/>
           </Arc>
         </PartDraw>
         <Condition>

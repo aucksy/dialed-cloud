@@ -17,6 +17,7 @@ internal class Loader(private val source: FaceSource, private val pics: Pics, pr
     private val refs = HashMap<String, RefSrc>()
     private var smooth = false
     private var tilts = false
+    private var ticks = false  // the expression reads something that changes by itself, not only the hand
 
     fun load(): Face {
         val root = source.xml().use { readXml(it) }
@@ -65,7 +66,7 @@ internal class Loader(private val source: FaceSource, private val pics: Pics, pr
 
     private fun source(name: String): Ex {
         if (name in SMOOTH) smooth = true
-        if (name.startsWith("ACCELEROMETER")) tilts = true
+        if (name.startsWith("ACCELEROMETER")) tilts = true else if (!name.startsWith("REFERENCE.") && !name.startsWith("CONFIGURATION.")) ticks = true
         if (name.startsWith("CONFIGURATION.")) {
             val p = name.split('.')
             val i = settings.indexOfFirst { it.id == p[1] }
@@ -117,10 +118,13 @@ internal class Loader(private val source: FaceSource, private val pics: Pics, pr
         private fun walk(k: String): Pair<Ex, Walk>? {
             val an = tx[k]?.kid("Animation") ?: return null
             val was = smooth
+            val ticked = ticks
             smooth = false
+            ticks = false
             val x = live(k)
             val fine = smooth
-            smooth = was || x != null
+            smooth = was || x != null && ticks  // a walk to the hand needs no pictures while the phone lies still
+            ticks = ticks || ticked
             if (x == null) return null
             return x to Walk(x, an["duration"]?.toFloatOrNull() ?: 0f, Ease.of(an["interpolation"], an["controls"]), when (an["angleDirection"]) { "CLOCKWISE" -> 1; "COUNTER_CLOCKWISE" -> -1; else -> 0 }, fine)
         }
