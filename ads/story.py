@@ -61,7 +61,7 @@ def load(name):
     old = {}
     for i, s in enumerate(S['shots']):
         go = s.get('cam') == 'go on'
-        keep = {k: v for k, v in old.items() if k not in ('from', 'to', 'in', 'in_time', 'face', 'conf', 'paint', 'aura', 'clock', 'dial', 'halo', 'pool') and (go or k in ('case', 'strap', 'date'))}
+        keep = {k: v for k, v in old.items() if k not in ('from', 'to', 'in', 'in_time', 'face', 'conf', 'paint', 'aura', 'clock', 'dial', 'halo', 'pool', 'mix') and (go or k in ('case', 'strap', 'date'))}
         for k, v in keep.items(): s.setdefault(k, v)
         if go: s['cam'] = old['cam']
         s.setdefault('to', S['shots'][i + 1]['from'] if i + 1 < len(S['shots']) else S['length'])
@@ -101,6 +101,14 @@ def biggest(name, i):
     c = {**CAM, **s.get('cam', {})}
     k = max(val(c['lens'], t, *s['path']) / val(c['dist'], t, *s['path']) for t in (s['from'] + (s['to'] - s['from']) * j / 8 for j in range(9)))
     return int(min(2560, max(1200, 2 * k / 36 * 1080 * 1.08)) // 80 * 80)
+
+
+def how(name, f):
+    """How a dissolve is mixed (cut_story.mix): 'melt', 'dip', or 'words' (the same view, other words on the dial)."""
+    S = load(name)
+    s = S['shots'][shot(S, f / FPS)]
+    return s.get('mix', 'melt')
+
 
 
 def scene(name, f, before=False, wide=False):

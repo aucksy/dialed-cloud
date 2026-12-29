@@ -25,8 +25,26 @@ def picture(name, f, src):
     im = read(name)
     if story.melting(name.removesuffix('.wide'), f):
         k = story.melt(name.removesuffix('.wide'), f)
-        im = 255 * (lin(im) * k + lin(read(name + '.b')) * (1 - k)) ** (1 / 2.2)
+        im = 255 * mix(lin(read(name + '.b')), lin(im), k, story.how(name.removesuffix('.wide'), f)) ** (1 / 2.2)
     return im
+
+
+def mix(a, b, k, how):
+    """a goes, b comes (light, 0 to 1). 'melt': both at the same time. 'dip': a goes dark, then b comes. 'words': the same view with other
+    words and numbers on the dial: what is broad (the light of the moon) melts, what is thin (letters) goes first and comes after, never both."""
+    out, first, last = a * (1 - k) + b * k, max(0, 1 - 2 * k), max(0, 2 * k - 1)
+    if how == 'dip': return a * first + b * last
+    if how != 'words': return out
+    A, B = a ** .4545, b ** .4545
+    z = 2 * round(a.shape[0] / 128) + 1
+    ring = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
+    bare = lambda im: cv2.morphologyEx(im, cv2.MORPH_OPEN, ring(z))      # the dial without its thin letters
+    w = np.clip(cv2.GaussianBlur(cv2.dilate(np.maximum(A.max(2) - bare(A.max(2)), B.max(2) - bare(B.max(2))), ring(9)), (0, 0), 3) / .05 - .4, 0, 1)
+    same = cv2.dilate(np.abs(A - B).max(2), ring(2 * z + 1)) < .06      # nothing changes near here
+    lit = cv2.dilate((np.maximum(bare(A.min(2)), bare(B.min(2))) > .13).astype(np.float32), ring(4 * z + 1))      # the moon (grey) and the ring beside it
+    w = (w * (1 - cv2.GaussianBlur(np.maximum(lit, same.astype(np.float32)), (0, 0), 5)))[..., None]
+    low = cv2.GaussianBlur(bare(np.minimum(A, B)), (0, 0), 4) ** 2.2
+    return out * (1 - w) + (low + (a - low) * first + (b - low) * last) * w
 
 
 def lens(im, dark):
