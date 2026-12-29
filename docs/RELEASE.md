@@ -1,3 +1,15 @@
+# Dialed 1.11.1
+
+Every face that follows your hand now feels a small turn of the wrist.
+
+- **A turn of the wrist is enough.** Before, most faces moved only when the whole arm moved. Now 45 faces answer a turn of the wrist as strongly as a move of the arm.
+- **Duck, Harbor, Flurry and the others that go from side to side** swing when you turn your wrist, and then come to rest, as real water does.
+- **Kaleido, Bubble, Eclipse and Disco turn round and round** with your wrist. They have no end stop any more.
+- **The light on cloth and metal dials** now goes clearly from one side to the other: all of Tailor and Chronographs, Pleat, Groove, Night Drive and First Snow.
+- **Selene:** the whole sky turns behind the moon. **Tourbillon:** the glint on the blue waves is stronger.
+- **Serpent has a new head.** It grows out of the body, with a neck and the same scales.
+- **To get it, send the face to your watch again** from the phone. A face that is already on your watch stays the old one.
+
 # Dialed 1.11.0
 
 Four new faces. Each one stands second in its group.
