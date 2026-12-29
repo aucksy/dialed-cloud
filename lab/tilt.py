@@ -24,11 +24,41 @@ to = lambda v, d=None, k='LINEAR', r=0, t='Transform': box(r, f'<Transform targe
 part = lambda n: f'<PartAnimatedImage x="60" y="400" width="360" height="40"><AnimationController play="ON_VISIBLE" repeat="TRUE" loopCount="0"/><AnimatedImage resource="mv{n}" format="WEBP"/></PartAnimatedImage>'
 tick = '<Group name="d" x="0" y="0" width="480" height="480"><Transform target="angle" value="[SECOND] * 6"><Animation duration="1" interpolation="LINEAR" angleDirection="CLOCKWISE"/></Transform><PartDraw x="235" y="300" width="10" height="150"><Rectangle x="0" y="0" width="10" height="150"><Fill color="#ffffffff"/></Rectangle></PartDraw></Group>'
 run = '<Group name="d" x="0" y="0" width="480" height="480"><Transform target="angle" value="[SECOND_MILLISECOND] * 6"/><PartDraw x="235" y="300" width="10" height="150"><Rectangle x="0" y="0" width="10" height="150"><Fill color="#ffffffff"/></Rectangle></PartDraw></Group>'
+T45 = 'clamp([ACCELEROMETER_ANGLE_X] / 45, -1, 1)'
+dot = '<PartDraw x="230" y="230" width="4" height="4"><Rectangle x="0" y="0" width="4" height="4"><Fill color="#ff333333"/></Rectangle></PartDraw>'
+lead = lambda name, v, d: f'<Group name="{name}" x="0" y="0" width="480" height="480"><Transform target="angle" value="{v}"><Animation duration="{d}" interpolation="LINEAR"/></Transform><Reference name="{name}" source="angle" defaultValue="0"/>{dot}</Group>'
+follow = lambda name: box(0, f'<Transform target="x" value="225 + [REFERENCE.{name}] * 4.2222"/>')
+REF = lambda d, extra='': lead('hx', T45 + ' * 45' + extra, d) + follow('hx')
+REF2 = lead('ha', T45 + ' * 45', .15) + lead('hb', '[REFERENCE.ha]', .15) + follow('hb')
 S = {
-    'raw': to(V), 'ms': to(V + MS), 'acc-ms': to(A + MS), 'ms-lin20': to(V + MS, .2), 'acc-ms-lin20': to(A + MS, .2), 'ms-lin20+webp60': to(V + MS, .2) + part(60),
+    'raw': to(V), 'ms': to(V + MS), 'raw-hand': hand + to(V), 'gyro': gyro(),
+    'lin10': to(V, .1), 'lin15': to(V, .15), 'lin20': to(V, .2), 'lin30': to(V, .3), 'out30': to(V, .3, 'EASE_OUT'),
+    'ms-lin15': to(V + MS, .15), 'ms-lin20': to(V + MS, .2), 'ms-lin30': to(V + MS, .3),
+    'ref20': REF(.2), 'ref20-ms': REF(.2, MS), 'ref2': REF2,
 }
-jobs = [(f'{k}@{shard}', 'Zz-Probe', v) for k, v in S.items()]
-jobs = jobs[2 * shard:] + jobs[:2 * shard]; shards, shard = 1, 0         # each machine does all of them, each in another order
+jobs = [(k, 'Zz-Probe', v) for k, v in S.items()] + [(f, f'Lucent-{f}', b) for b in ('', 'soft') for f in ('Kaleido', 'Canyon', 'NightWatch')]
+jobs = [(k + ('~soft' if b == 'soft' else ''), f, b) for k, f, b in jobs]
+random.Random(7).shuffle(jobs); jobs = jobs[7 * shard:] + jobs[:7 * shard]
+jobs = [(f'{k}@{shard}', f, b) for k, f, b in jobs[:14]]                    # each way on two machines, in another order
+jobs = [(f'asleep-raw@{shard}', 'Zz-Probe', to(V))] + jobs; shards, shard = 1, 0
+
+
+def keep(us):
+    """The test watch lets its hand sensor sleep (one reading a second or so) until a program asks for it often. A real watch does not."""
+    global keeper, heard
+    heard = []
+    keeper = subprocess.Popen(['adb', 'shell', f'CLASSPATH=/data/local/tmp/keep.jar app_process / Keep {us}'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    threading.Thread(target=lambda: [heard.append(x.strip()) for x in keeper.stdout], daemon=True).start()
+
+
+def make_keeper():
+    sdk = os.environ['ANDROID_HOME']; k = lambda p: [int(n) for n in re.findall(r'\d+', p)]
+    import glob
+    jar = sorted(glob.glob(sdk + '/platforms/android-3[0-9]/android.jar'), key=k)[-1]; d8 = sorted(glob.glob(sdk + '/build-tools/3*/d8'), key=k)[-1]
+    os.makedirs('kp', exist_ok=True)
+    for c in (['javac', '-source', '11', '-target', '11', '-cp', jar, '-d', 'kp', 'lab/Keep.java'], [d8, '--lib', jar, '--output', 'keep.jar', *['kp/Keep.class', 'kp/Keep$1.class']]):
+        r = subprocess.run(c, capture_output=True, text=True); print(c[0][-5:], r.returncode, r.stderr[-300:])
+    adb('push', 'keep.jar', '/data/local/tmp/keep.jar')
 
 
 class Hand(threading.Thread):
@@ -49,7 +79,7 @@ class Hand(threading.Thread):
         self.rate = n / (time.time() - t0); s.close()
 
 
-setup(); first = True
+setup(); first = True; make_keeper(); keep(66667)
 from PIL import Image
 for i, (name, face, body) in list(enumerate(jobs))[shard::shards]:
     shutil.rmtree('tmpface', ignore_errors=True); shutil.copytree(face, 'tmpface'); res = 'tmpface/app/src/main/res'
@@ -61,7 +91,7 @@ for i, (name, face, body) in list(enumerate(jobs))[shard::shards]:
     wf = f'{res}/raw/watchface.xml'; x = open(wf, encoding='utf-8').read()
     if face == 'Zz-Probe': x = re.sub(r'(<Scene[^>]*>).*(</Scene>)', lambda m: m[1] + body + m[2], x, flags=re.S)
     elif body == 'soft':
-        x, n = re.subn(r'<Transform ([^>]*ACCELEROMETER[^>]*)/>', r'<Transform \1><Animation duration="0.3" interpolation="EASE_OUT" fps="30"/></Transform>', x); print(name, n, 'moves made soft')
+        x, n = re.subn(r'<Transform ([^>]*ACCELEROMETER[^>]*)/>', r'<Transform \1><Animation duration="0.2" interpolation="LINEAR"/></Transform>', x); print(name, n, 'moves made soft')
     open(wf, 'w', encoding='utf-8').write(x)
     pkg = f'lab.t{i}'
     r = subprocess.run([sys.executable, 'lab/pack.py', 'tmpface', 'f.apk', pkg], capture_output=True, text=True)
@@ -72,6 +102,7 @@ for i, (name, face, body) in list(enumerate(jobs))[shard::shards]:
         first = False
         for k in ('SLEEP', 'WAKEUP'): sh(f'input keyevent KEYCODE_{k}'); time.sleep(2)
     time.sleep(6); sh('input keyevent KEYCODE_WAKEUP'); home(); time.sleep(1)
+    if i == 1: keeper.kill(); sh('pkill app_process'); keep(20000); time.sleep(3)
     h = Hand(); h.long = 9; h.start(); time.sleep(.6)
     sh('dumpsys SurfaceFlinger --timestats -clear -enable'); t0 = time.time()
     adb('shell', 'screenrecord', '--time-limit', '7', '--bit-rate', '16000000', '/sdcard/w.mp4', t=20); dt = time.time() - t0
@@ -79,4 +110,4 @@ for i, (name, face, body) in list(enumerate(jobs))[shard::shards]:
     sens = sh('dumpsys sensorservice')
     h.join(); adb('pull', '/sdcard/w.mp4', f'shots/{name}.mp4')
     print(f'TILT {name:16} {"ok" if "result=1" in ok else "NOT SET"} pictures a second {n / dt:5.1f} (hand {h.rate:.0f} a second, {h.said})', flush=True)
-    print('SENS', name, ' | '.join(' '.join(x.split()) for x in sens.splitlines() if re.search(r'watchface|dwf|sampl.*batch|selected =|Goldfish 3-axis Accel', x, re.I))[:1500], flush=True)
+    print('SENS', name, 'readings each second (all, new):', heard[-9:], flush=True)
