@@ -296,6 +296,7 @@ class Look:
             when = self.env.when.replace(microsecond=0) - datetime.timedelta(seconds=j)
             d[j] = copy.copy(self.env)
             d[j].v = {**self.env.v, **{k: x for k, x in Env(when).v.items() if k.split('_')[0] in ('HOUR', 'MINUTE', 'SECOND', 'MILLISECOND', 'AMPM', 'DAY', 'MONTH', 'UTC', 'SECONDS')}}
+        d[j].comp = self.env.comp             # each small field has values of its own
         return d[j]
 
     # attributes after transforms and the ambient variant
