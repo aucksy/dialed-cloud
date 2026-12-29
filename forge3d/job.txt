@@ -1,0 +1,4 @@
+kit hero pleat 0 960 96
+kit hero drive 0 960 96
+kit hero marbles 0 960 96
+kit hero fox 0 960 96
