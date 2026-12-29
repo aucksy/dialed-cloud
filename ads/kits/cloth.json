@@ -1,0 +1,4 @@
+{"name": "cloth", "clock": "20:08:36", "pictures": [
+ {"n": "road-3e", "size": "post", "face": "Tweed", "conf": {"look": 1}, "tilt": 0, "strap": "tan", "case": "gold", "light": "lamp", "clock": "16:20:36", "cam": {"dist": 4.5, "lens": 90, "x": 0, "y": 0.03, "sy": -0.01, "az": 18, "el": 14, "roll": -3}},
+ {"n": "fire-3d", "size": "post", "face": "Herringbone", "conf": {"look": 1}, "tilt": 0, "strap": "tan", "case": "gold", "light": "candle", "clock": "21:40:36", "cam": {"dist": 4.5, "lens": 90, "x": 0, "y": 0.03, "sy": -0.01, "az": -17, "el": 18, "roll": 5}}
+]}
