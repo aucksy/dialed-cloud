@@ -108,7 +108,7 @@
    "light": "moon",
    "case": "graphite",
    "strap": "navy",
-   "in": "dissolve",
+   "in": "dissolve", "mix": "dip",
    "in_time": 0.8,
    "tilt": [
     -26,

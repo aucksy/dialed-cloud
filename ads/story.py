@@ -103,6 +103,12 @@ def biggest(name, i):
     return int(min(2560, max(1200, 2 * k / 36 * 1080 * 1.08)) // 80 * 80)
 
 
+def how(name, f):
+    """How a dissolve is mixed (cut_story.mix): 'melt', 'dip', or 'words' (the same view, other words on the dial)."""
+    S = load(name)
+    return S['shots'][shot(S, f / FPS)].get('mix', 'melt')
+
+
 def scene(name, f, before=False, wide=False):
     """before: the picture that goes away in a dissolve."""
     import shots
