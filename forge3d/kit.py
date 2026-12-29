@@ -84,4 +84,6 @@ def build(kind, name, look, out):
     return sc, K
 
 
-if __name__ == '__main__': build(sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4])
+if __name__ == '__main__':
+    if sys.argv[1] == 'hero': import hero_kit; hero_kit.build(sys.argv[2], int(sys.argv[3]), sys.argv[4]); sys.exit()
+    build(sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4])

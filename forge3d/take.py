@@ -96,7 +96,7 @@ def take(key, folders, q=88, side=82, glow=()):
                 put(n, im.crop(box[0]), box[1], box[2], 90)
             first = next(iter(ims.values()))
             if part in ('hour', 'minute', 'second') or part.startswith(('needle', 'wheel', 'digit')) or part == 'balance':
-                sh = shadow(first, *at, *dict(hour=(3.4, .55), minute=(4.2, .50), second=(3.0, .42), **{f'digit{d}': (2.6, .62) for d in range(10)}).get(part, (1.6, .5))); put(part + 'shade', sh[0], sh[1], sh[2], 60)
+                sh = shadow(first, *at, *dict(hour=(3.4, .55), minute=(4.2, .50), second=(3.0, .42), **{f'digit{d}': (2.6, .62) for d in '0123456789c'}).get(part, (1.6, .5))); put(part + 'shade', sh[0], sh[1], sh[2], 60)
             if part.startswith('needle'): put(part + 'rest', flood(first.crop(box[0]), light(K['wells'][int(part[6:])]['ink'])), box[1], box[2], 80)
             if part.startswith('digit'): put(part + 'night', outline(first, ink, 1.3), at[0], at[1], 85)
             if part in ('hour', 'minute'): im = half(P(part + '-night')) if lume else outline(first, ink); im = im.crop(box[0]); put(part + 'night', im, box[1], box[2], 90)
