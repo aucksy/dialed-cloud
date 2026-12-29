@@ -45,7 +45,7 @@ jobs:
     timeout-minutes: 26
     strategy:
       fail-fast: false
-      max-parallel: 8  # we share the machines with others
+      max-parallel: 7  # we share the machines with others
       matrix:
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     env:
@@ -82,7 +82,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJson((contains(github.ref, 'tilt') || contains(github.ref, 'turn')) && '[0,1,2]' || '[0,1,2,3,4,5]') }}
+        shard: ${{ fromJson((contains(github.ref, 'tilt') || contains(github.ref, 'turn') || contains(github.ref, 'wake')) && '[0,1,2]' || '[0,1,2,3,4,5]') }}
     env:
       ANDROID_USER_HOME: /home/runner/.android
       ANDROID_AVD_HOME: /home/runner/.android/avd
@@ -104,6 +104,7 @@ jobs:
         run: |
           pip install -q numpy pillow
           case "$GITHUB_REF" in
+            *wake*) sudo apt-get install -yq ffmpeg >/dev/null; python3 lab/wake.py ${{ matrix.shard }} 3 "$(cat lab/wake.txt)" ;;
             *turn*) sudo apt-get install -yq ffmpeg >/dev/null; python3 lab/turn.py ${{ matrix.shard }} 3 "$(cat lab/turn.txt)" ;;
             *tilt*) python3 lab/tilt.py ${{ matrix.shard }} 3 ;;
             *) python3 lab/speed.py ${{ matrix.shard }} 6 ;;
