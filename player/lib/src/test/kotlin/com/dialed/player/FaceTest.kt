@@ -33,10 +33,7 @@ class FaceTest {
     private val LATE = (0..66).map { it / 2f }
     private val size = 454
 
-    private class Shot(val name: String, val face: String, val choices: Map<String, String>, val time: String, val tilt: List<Float>, val lean: List<Float>? = null, val date: String = "2026-06-17") {
-        /** The heart of the emulator: another number in each photo. Read from the photo. */
-        val heart = HEART[name]
-    }
+    private class Shot(val name: String, val face: String, val choices: Map<String, String>, val time: String, val tilt: List<Float>, val lean: List<Float>? = null, val date: String = "2026-06-17")
 
     private fun faces() = root.listFiles()!!.filter { File(it, "app/src/main/res/raw/watchface.xml").exists() }.map { it.name }.sorted()
     private fun player(face: String) = FacePlayer(FolderFaceSource(File(root, "$face/app/src/main/res")))
@@ -51,8 +48,8 @@ class FaceTest {
         return faces().filter { File(photos, "$it.png").exists() }.map { Shot(it, it, emptyMap(), "10:08:36", listOf(0f, 0f, 9.81f)) } + extra
     }
 
-    /** What the lab's emulator had to show: no account, no location. Its steps and its heart come without a sign. */
-    private fun labSlots(p: FacePlayer, steps: Int, heart: Int?): Map<String, SlotData> = p.slots.associate { s ->
+    /** What the lab's emulator had to show: no account, no location. Its steps come without a sign. The heart is the face's own number, and it has no reading there. */
+    private fun labSlots(p: FacePlayer, steps: Int): Map<String, SlotData> = p.slots.associate { s ->
         s.id to when (s.defaultProvider) {
             "DATE" -> SlotData(text = "17", title = "Wed", icon = SlotIcon.CALENDAR)
             "DAY_OF_WEEK" -> SlotData(text = "Wed", icon = SlotIcon.CALENDAR)
@@ -62,7 +59,6 @@ class FaceTest {
             "SUNRISE_SUNSET" -> SlotData(text = "--", icon = SlotIcon.SUN)
             "NEXT_EVENT" -> SlotData(type = "EMPTY")
             "UNREAD_NOTIFICATION_COUNT" -> SlotData(text = "0", icon = SlotIcon.BELL)
-            "HEART_RATE" -> if (heart == null) SlotData(type = "EMPTY") else SlotData(text = "$heart", value = heart.toFloat(), max = 200f)
             "WORLD_CLOCK" -> SlotData(text = "6:08AM")
             else -> SlotData(type = "EMPTY")
         }
@@ -71,7 +67,7 @@ class FaceTest {
     private fun state(p: FacePlayer, s: Shot, late: Float, steps: Int, ambient: Float): FaceState {
         val (x, y, z) = s.tilt
         return FaceState(Instant.parse("${s.date}T${s.time}Z").toEpochMilli() + (late * 1000).toLong(), TimeZone.getTimeZone("UTC"), s.lean?.get(0) ?: tiltAngleX(x), s.lean?.get(1) ?: tiltAngleY(y),
-            s.choices, ambient, battery = 78, steps = steps, notifications = 0, heartRate = 0, weather = null, slots = labSlots(p, steps, s.heart), locale = Locale.US)
+            s.choices, ambient, battery = 78, steps = steps, notifications = 0, heartRate = 0, weather = null, slots = labSlots(p, steps), locale = Locale.US)
     }
 
     private val shot = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
@@ -293,7 +289,6 @@ class FaceTest {
 
     private companion object {
         // Mean difference per channel, 0..255. Edges of text and lines alone give 0.5 to 1.8 between two font renderers.
-        val HEART = mapOf("Lucent-Aloft" to 88, "Lucent-Columns" to 60, "Lucent-Elixir" to 75, "Lucent-Facet" to 81, "Lucent-Loop" to 70, "Lucent-Pebbles" to 105, "Lucent-Weave" to 96)
         val FIRST = setOf("soleil-5")
         const val LIMIT_AWAKE = 2.1f
         const val LIMIT_AMBIENT = 1f
