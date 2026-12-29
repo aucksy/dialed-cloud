@@ -16,6 +16,7 @@ if a is None:
     print('shards=' + json.dumps(list(range(N))))
     print('film=' + ('1' if J.get('stories') or (J.get('reels') and not any('frames' in r for r in J['reels'])) else '0'))
     print('again=' + str(J.get('again', '')))
+    print('also=' + str(J.get('also', '')))
     print('takes=' + str(J.get('takes', '')))
 elif a == 'names': print(' '.join([r['name'] for r in J.get('reels', [])] + [j['name'] + ('.wide' if j.get('wide') else '') for j in J.get('stories', [])]))
 elif a == 'quality': print(J.get('samples', 64), J.get('percent', 100))
