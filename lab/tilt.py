@@ -25,12 +25,10 @@ part = lambda n: f'<PartAnimatedImage x="60" y="400" width="360" height="40"><An
 tick = '<Group name="d" x="0" y="0" width="480" height="480"><Transform target="angle" value="[SECOND] * 6"><Animation duration="1" interpolation="LINEAR" angleDirection="CLOCKWISE"/></Transform><PartDraw x="235" y="300" width="10" height="150"><Rectangle x="0" y="0" width="10" height="150"><Fill color="#ffffffff"/></Rectangle></PartDraw></Group>'
 run = '<Group name="d" x="0" y="0" width="480" height="480"><Transform target="angle" value="[SECOND_MILLISECOND] * 6"/><PartDraw x="235" y="300" width="10" height="150"><Rectangle x="0" y="0" width="10" height="150"><Fill color="#ffffffff"/></Rectangle></PartDraw></Group>'
 S = {
-    'ms': to(V + MS), 'ms-lin10': to(V + MS, .1), 'ms-lin20': to(V + MS, .2), 'ms-out20': to(V + MS, .2, 'EASE_OUT'), 'ms-out40': to(V + MS, .4, 'EASE_OUT'), 'ms-lin40': to(V + MS, .4),
-    'ms-lin20-hand': to(V + MS, .2) + hand, 'ms-hand': to(V + MS) + hand, 'raw+tick': to(V) + tick, 'raw+run': to(V) + run, 'lin20+run': to(V, .2) + run,
-    'raw+webp30': to(V) + part(30), 'raw+webp60': to(V) + part(60), 'gyro-ms': box(0, f'<Gyro x="{V + MS}"/>'), 'gyro-hand': gyro() + hand,
-    'acc-hand': to(A) + hand, 'acc-ms': to(A + MS), 'ms-lin20+webp60': to(V + MS, .2) + part(60),
+    'raw': to(V), 'ms': to(V + MS), 'acc-ms': to(A + MS), 'ms-lin20': to(V + MS, .2), 'acc-ms-lin20': to(A + MS, .2), 'ms-lin20+webp60': to(V + MS, .2) + part(60),
 }
-jobs = [(k, 'Zz-Probe', v) for k, v in S.items()]
+jobs = [(f'{k}@{shard}', 'Zz-Probe', v) for k, v in S.items()]
+jobs = jobs[2 * shard:] + jobs[:2 * shard]; shards, shard = 1, 0         # each machine does all of them, each in another order
 
 
 class Hand(threading.Thread):
@@ -78,5 +76,7 @@ for i, (name, face, body) in list(enumerate(jobs))[shard::shards]:
     sh('dumpsys SurfaceFlinger --timestats -clear -enable'); t0 = time.time()
     adb('shell', 'screenrecord', '--time-limit', '7', '--bit-rate', '16000000', '/sdcard/w.mp4', t=20); dt = time.time() - t0
     n = max([int(v) for v in re.findall(r'totalFrames = (\d+)', sh('dumpsys SurfaceFlinger --timestats -dump'))], default=0)
+    sens = sh('dumpsys sensorservice')
     h.join(); adb('pull', '/sdcard/w.mp4', f'shots/{name}.mp4')
     print(f'TILT {name:16} {"ok" if "result=1" in ok else "NOT SET"} pictures a second {n / dt:5.1f} (hand {h.rate:.0f} a second, {h.said})', flush=True)
+    print('SENS', name, ' | '.join(' '.join(x.split()) for x in sens.splitlines() if re.search(r'watchface|dwf|sampl.*batch|selected =|Goldfish 3-axis Accel', x, re.I))[:1500], flush=True)
