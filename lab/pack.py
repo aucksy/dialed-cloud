@@ -4,7 +4,8 @@
   pack.py <FaceDir> <out.apk> <package> [key=value ...]
 
 key=value overrides the defaultValue of a user configuration, so any theme can be photographed.
-slots=ABC gives the slots data of the test app in lab/source (slot 1 = source A, slot 2 = B, slot 3 = C, slot 4 = A ...); slots=ABC* asks for RANGED_VALUE.
+slots=ABC gives the slots data of the test app in lab/source (slot 1 = source A, slot 2 = B, slot 3 = C, slot 4 = A ...); slots=ABC* asks for RANGED_VALUE;
+slots=ABC:GOAL_PROGRESS,SMALL_IMAGE gives the kinds one after another (a slot that does not know its kind gets SHORT_TEXT).
 slot2=STEP_COUNT:SHORT_TEXT gives slot 2 a source of the system.
 Runs in the cloud lab only.
 """
@@ -35,8 +36,10 @@ with tempfile.TemporaryDirectory() as t:
                 if k != 'slots' and k != 'slot' + id:
                     return m[0]
                 if k == 'slots':
-                    kind = 'RANGED_VALUE' if '*' in v and 'RANGED_VALUE' in m[1] else 'SHORT_TEXT'
-                    names = v.rstrip('*')
+                    names, _, kinds = v.replace('*', ':RANGED_VALUE').partition(':')
+                    kinds = (kinds or 'SHORT_TEXT').split(',')
+                    kind = kinds[(n[0] - 1) % len(kinds)]
+                    kind = kind if kind in re.search(r'supportedTypes="([^"]*)"', m[1])[1].split() else 'SHORT_TEXT'
                     app = f'com.dialed.probe/com.dialed.probe.{names[(n[0] - 1) % len(names)]}'
                     return f'{m[1]}<DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" primaryProvider="{app}" primaryProviderType="{kind}"/>'
                 who, kind = v.split(':')

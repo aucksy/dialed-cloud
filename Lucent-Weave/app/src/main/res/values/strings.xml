@@ -6,9 +6,9 @@
     <string name="look_1">Linen</string>
     <string name="look_2">Lagoon</string>
     <string name="look_3">Rose</string>
-    <string name="slot_1">Battery</string>
+    <string name="slot_5">Messages</string>
     <string name="slot_2">Heart rate</string>
+    <string name="slot_1">Battery</string>
     <string name="slot_3">Steps</string>
     <string name="slot_4">Date</string>
-    <string name="slot_5">Messages</string>
 </resources>
