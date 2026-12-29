@@ -1,7 +1,7 @@
 {
- "name": "serpent", "title": "She does not hurry", "length": 24, "still": 21.5, "clock": "21:48:00",
+ "name": "serpent", "title": "She does not hurry", "length": 24, "still": 21.5, "clock": "23:48:00",
  "shots": [
-  {"from": 0, "face": "Serpent", "case": "gold", "strap": "forest", "light": "moon", "speed": 60, "room": 0.014, "in": "dark", "in_time": 1.2, "aura": "#a8f0cf",
+  {"from": 0, "face": "Serpent", "case": "gold", "strap": "forest", "light": "moon", "speed": 60, "flow": true, "room": 0.014, "in": "dark", "in_time": 1.2, "aura": "#a8f0cf",
    "lamp": [[0, 0.65], [18.4, 0.7], [19.8, 0.12]], "day": [[0, 1], [18.4, 1], [19.5, 0]], "edge": [[0, 0.9], [14, 1.2], [18.4, 1.2], [20.5, 0.8]], "edge_at": [[0, -0.5], [21, 0.5]],
    "pool": {"x": [[0, -0.62], [3.4, -0.72], [5.2, -0.55], [8.5, -0.28], [11.5, -0.38], [14.8, -0.45], [18.2, 0.35]], "y": [[0, -0.52], [3.4, 0.30], [5.2, 0.56], [8.5, 0.66], [11.5, 0.26], [14.8, 0.40]],
             "size": [[0, 0.55], [11.5, 0.62], [14.8, 1.05]], "dark": [[0, 0.06], [11.5, 0.08], [14.8, 0.24]], "graze": 1.1, "round": 1.2, "from": [[0, 165], [9, 110], [18.2, 55]]},

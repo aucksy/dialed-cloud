@@ -57,11 +57,21 @@ def bare(face, time, tilt, size, conf, date, dark):
 _fine = [0]
 
 
+def flowing(d, size):
+    import snake
+    from look import look
+    if size > 900 and _fine[0] != size: finer(size); _fine[0] = size
+    h, m, s = map(float, d['time'].split(':'))
+    draw = lambda: np.asarray(look('Lucent-' + d['face'], time=d['time'], size=size, conf={k: str(v) for k, v in d['conf'].items()}, date=d['date']).convert('RGB'), np.float32) / 255
+    return lin(snake.dial(h * 3600 + m * 60 + s, d['flow'], size, draw))
+
+
 def glowing(d, size):
     """The dial of a story, as light (linear): the picture of the day in the light of the lamp, and the paint that glows by itself.
     What glows, and its colour, is the always-on picture of the face. The glow also lies softly on the dial round it, as with real paint."""
     import cv2
     raw = lambda dark: bare(d['face'], d['time'], d['tilt'], size, tuple(sorted((k, str(v)) for k, v in d['conf'].items())), d['date'], dark)
+    if d.get('flow') is not None: raw = lambda dark: flowing(d, size)      # the time runs fast: the snake as one long skin
     out = np.zeros((size, size, 3), np.float32)
     day = raw(False) if d['day'] > 0 or (d['lume'] > 0 and d['near'] > 0) else None
     if d['day'] > 0:

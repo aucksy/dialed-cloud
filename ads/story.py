@@ -179,13 +179,14 @@ def scene(name, f, before=False, wide=False):
             boxes['run'] = (tuple(r[m] * 4.2 + X[m] * w + Y[m] * w * .32 for m in range(3)), (0, 0, 0), run.get('size', (1.1, 7.5)), tuple(run.get('color', (1.0, .96, .90))), run.get('power', 2.0) * math.sin(math.pi * u) ** .5 * (k if s.get('night') else lamp), tuple(X[m] * -.42 + Y[m] for m in range(3)))
 
     # the dial
-    day, lume = v('day', None) if 'day' in s else min(1, lamp), v('lume', 1 if s.get('night') else 0) * k
+    day, lume = v('day', None) * k if 'day' in s else min(1, lamp), v('lume', 1 if s.get('night') else 0) * k
     H0, M0, S0 = map(float, (s.get('clock') or S.get('clock', '10:08:36')).split(':'))
     sec = H0 * 3600 + M0 * 60 + S0 + (0 if s.get('clock') else s['from'])
     moves = s.get('seconds', not s.get('night'))      # in the dark the picture of a real watch rests
     if moves: sec += math.floor((t - s['from']) * 30) / 30 * s.get('speed', 1)      # speed 60: one minute of the watch in one second of the film
     dial = dict(face=s['face'], conf=s.get('conf', {}), time=shots.clock(0, 0, sec), date=s.get('date', S.get('date', '2026-06-17')), tilt=round(v('tilt', 0 if s.get('night') else [-q['az'] * 1.2] * 2), 1),
                 day=round(day, 3), lume=round(lume, 3), rest=round(v('rest', .30), 3), near=v('near', .5), halo=v('haze', 1.0), tint=L['tint'], paint=s.get('paint') or PAINT.get(s['face']), spread=s.get('spread', .55))
+    if s.get('flow'): dial['flow'] = round(t, 4)      # ads/snake.py
     if s.get('pool'):             # one low lamp whose light lies and grazes on the dial
         w = {'x': 0, 'y': 0, 'size': .9, 'dark': .16, 'graze': 1.0, 'from': 150, 'threads': 0, 'round': 0, **s['pool']}
         dial['pool'] = {n: round(val(x, t, a, b, way), 3) for n, x in w.items()}
