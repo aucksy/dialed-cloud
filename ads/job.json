@@ -1,1 +1,1 @@
-{"machines":10,"samples":80,"percent":100,"stories":[{"name":"wearing"}]}
+{"machines": 6, "samples": 96, "percent": 100, "kits": ["wearing"]}
