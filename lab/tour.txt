@@ -1,0 +1,40 @@
+# name | FaceDir | overrides | options
+warm-a0 | Zz-Probe | | aod=0
+warm-a1 | Zz-Probe | | aod=0
+warm-a2 | Zz-Probe | | aod=0
+warm-a3 | Zz-Probe | | aod=0
+warm-a4 | Zz-Probe | | aod=0
+warm-a5 | Zz-Probe | | aod=0
+warm-a6 | Zz-Probe | | aod=0
+warm-a7 | Zz-Probe | | aod=0
+warm-a8 | Zz-Probe | | aod=0
+warm-a9 | Zz-Probe | | aod=0
+warm-b0 | Zz-Probe | | aod=0
+warm-b1 | Zz-Probe | | aod=0
+warm-b2 | Zz-Probe | | aod=0
+warm-b3 | Zz-Probe | | aod=0
+warm-b4 | Zz-Probe | | aod=0
+warm-b5 | Zz-Probe | | aod=0
+warm-b6 | Zz-Probe | | aod=0
+warm-b7 | Zz-Probe | | aod=0
+warm-b8 | Zz-Probe | | aod=0
+warm-b9 | Zz-Probe | | aod=0
+pleat-0 | Lucent-Pleat | | tilt=0:7:7 batt=100 wait=11
+nightdrive-0 | Lucent-NightDrive | | tilt=0:7:7 batt=100 wait=11
+groove-0 | Lucent-Groove | | tilt=0:7:7 batt=100 wait=11
+firstsnow-0 | Lucent-FirstSnow | | tilt=0:7:7 batt=100 wait=11
+pleat-1 | Lucent-Pleat | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=11 aod=0
+nightdrive-1 | Lucent-NightDrive | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=11 aod=0
+groove-1 | Lucent-Groove | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=11 aod=0
+firstsnow-1 | Lucent-FirstSnow | look=1 | tilt=4:6:6 time=22:47:20 batt=30 wait=11 aod=0
+pleat-2 | Lucent-Pleat | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=11 aod=0
+nightdrive-2 | Lucent-NightDrive | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=11 aod=0
+groove-2 | Lucent-Groove | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=11 aod=0
+firstsnow-2 | Lucent-FirstSnow | look=2 | tilt=-4:6:6 time=07:36:50 batt=64 wait=11 aod=0
+pleat-3 | Lucent-Pleat | look=3 | tilt=0:9:3 time=12:51:30 batt=64 wait=11 aod=0
+nightdrive-3 | Lucent-NightDrive | look=3 | tilt=0:9:3 time=12:51:30 batt=64 wait=11 aod=0
+groove-3 | Lucent-Groove | look=3 | tilt=0:9:3 time=12:51:30 batt=64 wait=11 aod=0
+pleat-w | Lucent-Pleat | look=3 | batt=80 wait=11 wake=1 film=10:08:18:5
+nightdrive-w | Lucent-NightDrive | look=1 | batt=80 wait=11 wake=1 film=10:08:54:9,09:59:55:8
+groove-w | Lucent-Groove | look=1 | batt=80 wait=11 wake=1 film=10:08:56:7 time=10:47:20
+firstsnow-w | Lucent-FirstSnow | look=2 | batt=80 wait=11 wake=1 film=10:20:55:8,10:59:50:16 time=21:25:40
