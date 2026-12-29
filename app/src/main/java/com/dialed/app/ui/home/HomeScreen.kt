@@ -4,8 +4,9 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -89,12 +91,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.times
@@ -104,10 +105,10 @@ import com.dialed.app.catalog.Face
 import com.dialed.app.catalog.FaceCatalog
 import com.dialed.app.catalog.Group
 import com.dialed.app.model.WatchConnection
-import com.dialed.app.shop.ALL
 import com.dialed.app.ui.live.Lean
 import com.dialed.app.ui.live.LocalStill
 import com.dialed.app.ui.parts.BigButton
+import com.dialed.app.ui.parts.Dial
 import com.dialed.app.ui.parts.HeartButton
 import com.dialed.app.ui.parts.Hearts
 import com.dialed.app.ui.parts.Icons
@@ -137,6 +138,9 @@ import kotlin.math.abs
 /** The id of the tray with the faces that have a heart. It is no group of the shop. */
 private const val LOVED = "loved"
 
+/** So many faces a person puts on the wrist before the first page shows a price. Soleil does not count: the setup puts it there. */
+private const val TRY = 3
+
 /** The trays of the first page: the faces with a heart come first, then the groups. */
 internal fun traysOf(hearts: Hearts): List<Group> {
     val loved = hearts.ids.mapNotNull { id -> FaceCatalog.faces.firstOrNull { it.id == id } }
@@ -156,6 +160,7 @@ fun HomeScreen(
     spots: MutableMap<String, Int> = remember { HashMap() }, onWall: () -> Unit = {},
     hearts: Hearts = Hearts(), /** A face was opened from the tray of favourites. */ onHeartFace: (Face) -> Unit = onFace,
     knock: Knock = Knock.NONE, onUpdate: () -> Unit = {},
+    /** The card with the offer was not closed yet. */ offer: Boolean = true, onOfferClosed: () -> Unit = {},
 ) {
     val safe = WindowInsets.safeDrawing.asPaddingValues()
     val way = LocalLayoutDirection.current
@@ -166,11 +171,14 @@ fun HomeScreen(
     val groups = remember(hearts) { traysOf(hearts) }
     // The favourite in the middle. The same watch can also be in the middle of its group: only one of the two may fly.
     val loved = remember { mutableStateOf<String?>(null) }
-    // All faces in one purchase stand at the foot of the page, wherever one is. Not for a watch that cannot wear them.
-    val sale = !locks.rights.full && !wrist.status.isUnsupported
+    // First try, then buy: until some faces were on the wrist, a group says "1 free" and not what it costs. A tap on a locked face still
+    // opens the shop, with every price. A person who bought something before sees the prices at once.
+    val tried = (wrist.ever - FaceCatalog.faces[0].id).size
+    val priced = tried >= TRY || locks.rights.owned.isNotEmpty()
+    // Not for a watch that cannot wear them.
+    val offered = offer && tried >= TRY && !locks.rights.full && !wrist.status.isUnsupported
     val foot = safe.calculateBottomPadding()
     val lead = if (unfinished || wrist.status.old) 1 else 0
-    val wide = LocalWide.current
     val scope = rememberCoroutineScope()
     val hand = rememberTouch()
     val still = LocalStill.current
@@ -195,23 +203,22 @@ fun HomeScreen(
         if (LocalWide.current) Row(Modifier.padding(start = left, end = right), verticalAlignment = Alignment.CenterVertically) { rail(Modifier.weight(1f)); top(Modifier.width(280.dp)) }
         else { top(Modifier.padding(start = left, end = right)); rail(Modifier.padding(start = left, end = right)) }
         Box(Modifier.weight(1f)) {
-            LazyColumn(Modifier.fillMaxSize().clicks(), list, contentPadding = PaddingValues(top = 6.dp, bottom = foot + if (sale && !wide) 104.dp else 28.dp)) {
+            LazyColumn(Modifier.fillMaxSize().clicks(), list, contentPadding = PaddingValues(top = 6.dp, bottom = foot + 28.dp)) {
                 if (unfinished) item("setup") { Unfinished(wrist, since, onSetup, Modifier.padding(start = start - 8.dp, end = end - 8.dp, top = 8.dp, bottom = 8.dp)) }
                 else if (wrist.status.old) item("update") { Older(wrist, knock, onUpdate, Modifier.padding(start = start - 8.dp, end = end - 8.dp, top = 8.dp, bottom = 8.dp)) }
-                items(groups, key = { it.id }) { Tray(it, looks, wrist, locks, lean, start, end, spots, if (it.id == LOVED) onHeartFace else onFace, onGroup, hearts, loved) }
-                if (locks.rights.full) item("all") { AllYours(Modifier.padding(start = start - 8.dp, end = end - 8.dp, top = 20.dp)) }
+                items(groups, key = { it.id }) {
+                    // The card is a part of the first group and no item of its own: so the names of the groups still count the items.
+                    Column {
+                        Tray(it, looks, wrist, locks, priced, lean, start, end, spots, if (it.id == LOVED) onHeartFace else onFace, onGroup, hearts, loved)
+                        if (it.id == FaceCatalog.groups[0].id) AnimatedVisibility(offered, exit = shrinkVertically(tween(if (still) 0 else 320, easing = Motion.Out)) + fadeOut(tween(if (still) 0 else 200))) {
+                            OfferCard(tried, locks, onEverything, onOfferClosed, Modifier.padding(start = start - 8.dp, end = end - 8.dp, top = 6.dp, bottom = 14.dp))
+                        }
+                    }
+                }
+                if (locks.rights.full) item("all") { AllOpen(Modifier.padding(start = start - 8.dp, end = end - 8.dp, top = 20.dp)) }
             }
             // What scrolls goes softly under the names of the groups.
             Box(Modifier.fillMaxWidth().height(16.dp).drawBehind { drawRect(Brush.verticalGradient(listOf(Room.Black, Color.Transparent))) })
-            // On a page that lies on its side the bar stands in the corner that is empty, not over the name of the watch.
-            val slide = if (still) tween<IntOffset>(0) else tween(520, 300, Motion.Out)
-            androidx.compose.animation.AnimatedVisibility(rememberShown(sale), Modifier.align(if (wide) Alignment.BottomStart else Alignment.BottomCenter), slideInVertically(slide) { it }, slideOutVertically(tween(320)) { it }) {
-                Everything(
-                    locks, onEverything,
-                    (if (wide) Modifier.width(360.dp + left + right) else Modifier.fillMaxWidth()).drawBehind { if (!wide) drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.38f to Room.Black.copy(alpha = 0.88f), 0.7f to Room.Black)) }
-                        .padding(start = 14.dp + left, end = 14.dp + right, top = 22.dp, bottom = foot + 12.dp),
-                )
-            }
         }
     }
 }
@@ -257,7 +264,7 @@ private fun Rail(names: List<String>, at: Int, onWall: () -> Unit, modifier: Mod
 
 @Composable
 private fun Tray(
-    group: Group, looks: Map<String, Map<String, String>>, wrist: Wrist, locks: Locks, lean: Lean?, start: Dp, end: Dp,
+    group: Group, looks: Map<String, Map<String, String>>, wrist: Wrist, locks: Locks, priced: Boolean, lean: Lean?, start: Dp, end: Dp,
     spots: MutableMap<String, Int>, onFace: (Face) -> Unit, onGroup: (Group) -> Unit, hearts: Hearts, loved: MutableState<String?>,
 ) {
     val faces = group.faces
@@ -291,10 +298,16 @@ private fun Tray(
     ) {
         Row(Modifier.fillMaxWidth().padding(start = start, end = end), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(group.name, Modifier.semantics { heading() }, style = Voice.Group, color = Room.Ink)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) { // on a small phone with a long price the sign goes below the name, and the name stays whole
+                    Text(group.name, Modifier.semantics { heading() }, style = Voice.Group, color = Room.Ink)
+                    if (group.fresh) Text("New", Modifier.align(Alignment.CenterVertically).background(Room.Gold.copy(alpha = 0.18f), CircleShape).padding(horizontal = 9.dp, vertical = 2.dp), style = Voice.Small, color = Room.Gold)
+                }
                 Text(group.line, style = Voice.Small, color = Room.Soft)
             }
-            if (group.id != LOVED) Price(locks.rights.has(group), locks.counter[group.id], group) { onGroup(group) }
+            if (group.id != LOVED) {
+                if (priced || locks.rights.has(group)) Price(locks.rights.has(group), locks.counter[group.id], group) { onGroup(group) }
+                else OneFree(group) { onFace(faces[0]) }
+            }
         }
         Spacer(Modifier.height(10.dp))
         Watches(faces, pager, looks, wrist, locks, lean, onFace) { group.id == LOVED || it.id != loved.value }
@@ -396,12 +409,26 @@ internal fun FaceNews(face: Face, worn: Boolean, locked: Boolean) {
     }
 }
 
-/** What the group costs, or that it is theirs. */
+/** Before the prices: the first face of each group is free, and a tap opens it. */
 @Composable
-private fun Price(yours: Boolean, price: String?, group: Group, onClick: () -> Unit) {
-    if (yours) Row(Modifier.defaultMinSize(minHeight = 48.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
+private fun OneFree(group: Group, onClick: () -> Unit) {
+    val touch = remember { MutableInteractionSource() }
+    val hand = rememberTouch()
+    Box(
+        Modifier.gives(touch, 0.92f).clip(CircleShape).clickable(touch, ripple(color = Room.Ink), role = Role.Button) { hand.press(); onClick() }.defaultMinSize(minHeight = 48.dp)
+            .semantics { contentDescription = "1 face of ${group.name} is free: ${group.faces[0].name}" },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text("1 free", Modifier.border(1.dp, Room.Gold.copy(alpha = 0.6f), CircleShape).padding(horizontal = 16.dp, vertical = 8.dp).clearAndSetSemantics { }, style = Voice.Button, color = Room.Gold, maxLines = 1)
+    }
+}
+
+/** What the group costs, or that it is open. */
+@Composable
+private fun Price(open: Boolean, price: String?, group: Group, onClick: () -> Unit) {
+    if (open) Row(Modifier.defaultMinSize(minHeight = 48.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
         Icon(Icons.Check, null, Modifier.size(18.dp), tint = Room.Gold)
-        Text("Yours", style = Voice.Label, color = Room.Ink)
+        Text("Unlocked", style = Voice.Label, color = Room.Ink)
     } else {
         val touch = remember { MutableInteractionSource() }
         val hand = rememberTouch()
@@ -457,42 +484,31 @@ internal fun olderSays(name: String, knock: Knock) = when (knock) {
     else -> "Your phone has the new Dialed, but $name still has an older one. One tap opens the update there."
 }
 
-/** False in the first moment, so that the bar comes in after the page. */
+/**
+ * The offer for all faces: one card below the first group, and only for a person who has tried [TRY] faces. It has no price: that
+ * stands in the shop, one tap away. (Until 1.9.0 a bar with the price stood over the foot of the page all the time: "too much in the face".)
+ */
 @Composable
-private fun rememberShown(on: Boolean): Boolean {
-    var here by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { here = true }
-    return on && here
-}
-
-/** The bar at the foot of the page: everything in one purchase, what it costs, one tap. */
-@Composable
-private fun Everything(locks: Locks, onAll: () -> Unit, modifier: Modifier) = Box(modifier, contentAlignment = Alignment.Center) {
-    val touch = remember { MutableInteractionSource() }
-    val hand = rememberTouch()
-    val shape = RoundedCornerShape(30.dp)
-    val price = locks.counter[ALL]
-    Row(
-        Modifier.gives(touch, 0.98f).widthIn(max = 480.dp).fillMaxWidth().clip(shape).background(Room.Sheet).background(Room.Gold.copy(alpha = 0.10f)).border(1.dp, Room.Gold.copy(alpha = 0.55f), shape)
-            .clickable(touch, ripple(color = Room.Gold), role = Role.Button) { hand.press(); onAll() }.heightIn(min = 60.dp).padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
-            .clearAndSetSemantics { contentDescription = "Unlock everything, ${FaceCatalog.faces.size} faces and each new group" + (price?.let { ", $it" } ?: ""); role = Role.Button; onClick { onAll(); true } },
-        Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text("Unlock everything", style = Voice.Button, color = Room.Ink, maxLines = 1)
-            Text("${FaceCatalog.faces.size} faces, and each new group", style = Voice.Small, color = Room.Soft)
+private fun OfferCard(tried: Int, locks: Locks, onAll: () -> Unit, onClosed: () -> Unit, modifier: Modifier) = Box(
+    modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Room.Sheet).border(1.dp, Room.Line, RoundedCornerShape(28.dp)),
+) {
+    val shut = FaceCatalog.groups.filter { !locks.rights.has(it) }
+    Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(horizontalArrangement = Arrangement.spacedBy((-10).dp)) {
+            shut.take(6).forEach { g -> Dial(g.paid.first(), Modifier.size(54.dp).border(3.dp, Room.Sheet, CircleShape).padding(3.dp)) }
         }
-        Box(Modifier.clip(CircleShape).background(Room.Gold).padding(horizontal = 18.dp, vertical = 12.dp)) {
-            Text(price ?: "See it", style = Voice.Button, color = Room.OnGold, maxLines = 1)
-        }
+        Text("You tried $tried faces", Modifier.padding(top = 14.dp).semantics { heading() }, style = Voice.Group, color = Room.Ink, textAlign = TextAlign.Center)
+        Text("${shut.sumOf { it.paid.size }} more wait for you. Unlock one group, or all of them.", Modifier.widthIn(max = 320.dp).padding(top = 6.dp), style = Voice.Say, color = Room.Soft)
+        BigButton("See the offer", onAll, Modifier.padding(top = 18.dp))
     }
+    RoundButton(Icons.Close, "Close the offer", onClosed, Modifier.align(Alignment.TopEnd).padding(4.dp))
 }
 
 @Composable
-private fun AllYours(modifier: Modifier) = Column(
+private fun AllOpen(modifier: Modifier) = Column(
     modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Room.Fill).border(1.dp, Room.Line, RoundedCornerShape(28.dp)).padding(20.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
 ) {
-    Text("All ${FaceCatalog.faces.size} faces are yours", Modifier.semantics { heading() }, style = Voice.Group, color = Room.Ink)
+    Text("All ${FaceCatalog.faces.size} faces are unlocked", Modifier.semantics { heading() }, style = Voice.Group, color = Room.Ink)
     Text("Thank you. Wear a new one each day.", Modifier.padding(top = 6.dp), style = Voice.Say, color = Room.Soft)
 }

@@ -1,24 +1,37 @@
 package com.dialed.app.ui.parts
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import com.dialed.app.catalog.Face
 import com.dialed.app.ui.live.Lean
 import com.dialed.app.ui.live.LiveFace
+import com.dialed.app.ui.live.LocalShelf
+import com.dialed.app.ui.theme.Room
 import kotlin.math.PI
 import kotlin.math.cos
 
@@ -48,6 +61,18 @@ fun LiveWatch(
     wind: () -> Float = { 0f },
 ) = WatchCase(modifier, lean, crown, wind) {
     LiveFace(face, choices, Modifier.fillMaxSize(), lean, asleep, shift, running, everyFrames)
+}
+
+/** A small picture of a face, round, without a watch around it. The words beside it say the same, so nobody has to read it aloud. */
+@Composable
+fun Dial(face: Face, modifier: Modifier = Modifier) {
+    val shelf = LocalShelf.current
+    val from = LocalContext.current.resources
+    val picture by produceState<ImageBitmap?>(null, face.id) { value = shelf.still(face, from) }
+    Box(modifier.clip(CircleShape).background(Room.Black)) {
+        picture?.let { Image(it, null, Modifier.fillMaxSize(), filterQuality = FilterQuality.Medium) }
+        Box(Modifier.fillMaxSize().border(1.dp, Room.Ink.copy(alpha = 0.20f), CircleShape))
+    }
 }
 
 private val METAL = listOf(0f to 0xFF2A2A2D, 0.10f to 0xFF7E7E84, 0.17f to 0xFF38383C, 0.33f to 0xFF1B1B1D, 0.45f to 0xFF4C4C51,

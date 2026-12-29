@@ -2,6 +2,9 @@ package com.dialed.app.catalog
 
 import com.dialed.app.R
 
+/** The groups of the last month: they carry the word "New" on the first page. */
+private val FRESH = setOf("group_chrono", "group_tailor")
+
 /** The groups in store order. All their faces, in this order, must match tools/line.json (LineTest checks it). */
 object FaceCatalog {
     val groups: List<Group> = listOf(
@@ -14,6 +17,26 @@ object FaceCatalog {
             face("sextant", "Sextant", "Ship's instrument", "The small needle on top is your battery. It leans left as the power runs out.", R.drawable.preview_lucent_sextant),
             face("sector", "Sector", "Fine rings", "Walk, and the left ring grows, up to 10,000 steps. The right ring is your battery.", R.drawable.preview_lucent_sector),
             face("dome", "Dome", "Round stone", "A soft light drifts over the stone. The arc below grows with your steps.", R.drawable.preview_lucent_dome),
+        ),
+        group("group_chrono", "Chronographs", "Metal, glass and small dials that know your day",
+            face("nightwatch", "Night Watch", "Pilot’s watch", "Let your hand rest, and the paint glows. Three needles show your heart, steps and battery.", R.drawable.preview_lucent_nightwatch),
+            face("spiral", "Spiral", "Speed spiral", "Start at the top and drive one kilometre. The thin hand points at your speed.", R.drawable.preview_lucent_spiral),
+            face("doctor", "Doctor", "Pulse scale", "Start when the thin hand is on top. Count 15 heartbeats, and it points at the pulse.", R.drawable.preview_lucent_doctor),
+            face("regatta", "Regatta", "Sailing watch", "Five lamps at the top are your battery. As the power runs out, they go dark one by one.", R.drawable.preview_lucent_regatta),
+            face("openwork", "Openwork", "Open machine", "There is no dial, only the machine. The wheel on top swings, and the small ones turn.", R.drawable.preview_lucent_openwork),
+            face("runway", "Runway", "Big glowing numbers", "Read it in one look. The large eye counts your steps, the small eye your heart.", R.drawable.preview_lucent_runway),
+            face("rally", "Rally", "Racing dashboard", "Your battery is the fuel, and your heart is the engine. When the left needle falls, fill up.", R.drawable.preview_lucent_rally),
+            face("sunray", "Sunray", "Rays of light", "Tip your wrist, and the rays run round the dial. The lowest needle is your battery.", R.drawable.preview_lucent_sunray),
+        ),
+        group("group_tailor", "The Tailor", "Fine suit cloth, with hands of metal",
+            face("houndstooth", "Houndstooth", "Classic check", "A small stone never rests. It runs round the time, once a minute.", R.drawable.preview_lucent_houndstooth),
+            face("blacktie", "Black Tie", "Dinner jacket", "Always dressed for the evening. Turn your wrist, and light slides over the satin.", R.drawable.preview_lucent_blacktie),
+            face("glencheck", "Glen Check", "Country suit", "It has no hand for the seconds. The button turns instead, once a minute.", R.drawable.preview_lucent_glencheck),
+            face("chalkstripe", "Chalk Stripe", "Banker’s suit", "The time is sewn onto the stripes. One pearl keeps the hour from the minutes.", R.drawable.preview_lucent_chalkstripe),
+            face("herringbone", "Herringbone", "Winter coat", "The threads lean left and right. Turn your wrist, and light and dark change places.", R.drawable.preview_lucent_herringbone),
+            face("birdseye", "Birdseye", "Fine dots", "The cloth is full of tiny eyes. Turn your wrist, and they catch the light.", R.drawable.preview_lucent_birdseye),
+            face("tweed", "Tweed", "Country wool", "Look close, and you find drops of colour in the wool. Four leather buttons hold the day.", R.drawable.preview_lucent_tweed),
+            face("windowpane", "Windowpane", "Window check", "The time stands in four windows. The small ones hold your day, and one counts the seconds.", R.drawable.preview_lucent_windowpane),
         ),
         group("group_wrist", "Turn Your Wrist", "They move when your hand moves",
             face("canyon", "Canyon", "Cut paper", "Paper hills, one behind the other. Turn your wrist, and look deep into the valley.", R.drawable.preview_lucent_canyon),
@@ -110,14 +133,14 @@ object FaceCatalog {
     val faces: List<Face> = groups.flatMap { it.faces }
 
     /** These read the pulse. The first one that a watch wears makes it ask "Allow Wear Watch Face Format Runtime to access heart rate?" (LineTest checks the list). */
-    private val pulse = setOf("aloft", "circuit", "columns", "elixir", "facet", "loop", "meter", "orbit", "pace", "pebbles", "pulse", "summit", "swirl", "turbine", "weave", "woofer")
+    private val pulse = setOf("aloft", "circuit", "columns", "doctor", "elixir", "facet", "loop", "meter", "nightwatch", "openwork", "orbit", "pace", "pebbles", "pulse", "rally", "regatta", "runway", "spiral", "summit", "sunray", "swirl", "turbine", "weave", "windowpane", "woofer")
 
     fun readsPulse(face: Face) = face.id.removePrefix("lucent_") in pulse
 
     fun groupOf(face: Face): Group = groups.first { g -> g.faces.any { it.id == face.id } }
 
     private fun group(id: String, name: String, line: String, vararg faces: Face) =
-        Group(id, name, line, faces.mapIndexed { i, f -> if (i == 0) f.copy(free = true) else f })
+        Group(id, name, line, faces.mapIndexed { i, f -> if (i == 0) f.copy(free = true) else f }, fresh = id in FRESH)
 
     private fun face(key: String, name: String, kind: String, line: String, preview: Int) = Face(
         id = "lucent_$key",

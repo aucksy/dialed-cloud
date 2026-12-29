@@ -35,6 +35,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -63,6 +65,7 @@ import kotlinx.coroutines.withContext
 /** The face that the watch app brings along. It is there when no other is. */
 private const val HOME = "Soleil"
 private const val PRIVACY = "Privacy"
+private const val TERMS = "Terms"
 private const val LICENCES = "Licences"
 
 /** The few things that are not a watch face. */
@@ -73,7 +76,7 @@ fun MoreScreen(
     test: TestMode = TestMode(), onCode: suspend (String) -> Boolean = { false }, onTest: (TestMode) -> Unit = {}, onAgain: () -> Unit = {},
     opened: Boolean = false, onEnter: suspend (String) -> Boolean = { false }, onEnd: () -> Unit = {},
     feels: Boolean = true, onFeels: (Boolean) -> Unit = {},
-    share: Boolean = false, onShare: (Boolean) -> Unit = {},
+    /** May the counting be offered to this person? */ counts: Boolean = true, share: Boolean = false, onShare: (Boolean) -> Unit = {},
     knock: Knock = Knock.NONE, onUpdate: () -> Unit = {},
 ) {
     var taps by rememberSaveable { mutableIntStateOf(0) }
@@ -92,7 +95,7 @@ fun MoreScreen(
                 Text(reading ?: "More", Modifier.padding(start = 8.dp), style = Voice.Title, color = Room.Ink)
             }
             Spacer(Modifier.height(12.dp))
-            reading?.let { Pages(if (it == PRIVACY) "privacy.txt" else "licences.txt"); return@Column }
+            reading?.let { Pages(when (it) { PRIVACY -> "privacy.txt"; TERMS -> "terms.txt"; else -> "licences.txt" }); return@Column }
             val s = wrist.status
             Line(s.deviceName ?: "Your watch", when (s.connection) {
                 WatchConnection.CONNECTED -> "Connected and ready"
@@ -105,8 +108,8 @@ fun MoreScreen(
             if (s.old) Line("Update Dialed on your watch", olderSays(s.deviceName ?: "your watch", knock), onUpdate)
             if (wornName != null && wornName != HOME) Line(if (removing) "Taking $wornName off" else "Take $wornName off my watch", problem ?: "$HOME comes back in its place.", if (removing) null else onRemove, bad = problem != null)
             if (opened) Line("All faces are open with a code", "This is for people who test Dialed. Tap to end it.", { typing = false; onEnd() })
-            else if (rights.everything) Line("Everything is yours", "All ${FaceCatalog.faces.size} faces, and each new group. Thank you.", null)
-            else if (rights.full) Line("All ${FaceCatalog.faces.size} faces are yours", "Thank you.", null)
+            else if (rights.everything) Line("Everything is unlocked", "All ${FaceCatalog.faces.size} faces, and each new group. Thank you.", null)
+            else if (rights.full) Line("All ${FaceCatalog.faces.size} faces are unlocked", "Thank you.", null)
             else Line("Unlock everything", "All ${FaceCatalog.faces.size} faces, and each new group. You pay one time.", onShop)
             Line("Get back what I bought", restored ?: "For a new phone, with the same Google account.", onRestore)
             if (!rights.full) {
@@ -115,9 +118,10 @@ fun MoreScreen(
             }
             Flip("Small vibrations", if (feels) "On. You feel each watch that passes, like the crown of a real one." else "Off. The app does not vibrate.", feels, onFeels)
             // The words say what is sent before the finger can say yes (Google's rule for a consent).
-            Flip("Count my faces", if (share) "On. Dialed tells us the names of the faces you wear and of the faces with your heart, so that we make more like them. Nothing about you or your phone."
+            if (counts) Flip("Count my faces", if (share) "On. Dialed tells us the names of the faces you wear and of the faces with your heart, so that we make more like them. Nothing about you or your phone."
                 else "Off. If you turn it on, Dialed tells us the names of the faces you wear and of the faces with your heart, so that we make more like them. Nothing about you or your phone.", share, onShare)
             Line("Your privacy", "No account and no ads. Google Play takes the payment, so Dialed never sees your card. Tap to read more.", { reading = PRIVACY })
+            Line("Terms", "What you buy, money back, and who to write to.", { reading = TERMS })
             Line("Letters and licences", "The typefaces that Dialed uses, and thanks to the people who drew them.", { reading = LICENCES })
             Line("Dialed", "Version ${BuildConfig.VERSION_NAME}", { taps++ })
             if (test.on) {
@@ -163,6 +167,10 @@ private fun Flip(title: String, text: String, on: Boolean, onChange: (Boolean) -
 @Composable
 fun Privacy() = Pages("privacy.txt")
 
+/** The terms, for the shop. */
+@Composable
+fun Terms() = Pages("terms.txt")
+
 /** A field for a code. Without the right one it does nothing. */
 @Composable
 private fun Code(label: String, onCode: suspend (String) -> Boolean) {
@@ -184,5 +192,16 @@ private fun Code(label: String, onCode: suspend (String) -> Boolean) {
 private fun Pages(file: String) {
     val context = LocalContext.current
     val text by produceState("", file) { value = withContext(Dispatchers.IO) { runCatching { context.assets.open(file).bufferedReader().readText() }.getOrDefault("") } }
-    Text(text, Modifier.padding(horizontal = 24.dp), style = Voice.Small, color = Room.Soft)
+    // Part by part, with real headings: a tool that reads aloud can go from one heading to the next.
+    Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), Arrangement.spacedBy(18.dp)) {
+        if (text.isNotEmpty()) text.replace("\r", "").trim().split("\n\n").forEach { part ->
+            val first = part.substringBefore('\n')
+            val head = first.takeIf { it == it.uppercase() && it.any(Char::isLetter) }
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                if (head != null) Text(head, Modifier.semantics { heading() }, style = Voice.Small, color = Room.Ink)
+                val rest = if (head != null) part.substringAfter('\n', "") else part
+                if (rest.isNotEmpty()) Text(rest, style = Voice.Small, color = Room.Soft)
+            }
+        }
+    }
 }

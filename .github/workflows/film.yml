@@ -1,0 +1,31 @@
+# The real app as a film for the promo reels (app/src/test/.../FilmTest.kt). Only this one test, only on the branch "film".
+name: film
+on:
+  push:
+    branches: [film]
+permissions: { contents: read }
+concurrency: { group: film, cancel-in-progress: true }
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.4.1', cache-read-only: true }
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+      - name: Film
+        env: { FILM: '1' }
+        run: |
+          gradle :app:testDebugUnitTest --tests '*FilmTest*' --stacktrace -i > film.log 2>&1 || bad=1
+          grep -E "TAKE |MARK |PRINT |The wall|FAILED|Exception|error:|^e: |BUILD" film.log | head -80
+          ls app/build/screens/takes | wc -l; du -sh app/build/screens/takes
+          test -z "$bad"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: takes, path: app/build/screens/takes, compression-level: 0, retention-days: 14 }

@@ -231,7 +231,7 @@ jobs:
         include:
           - { phone: new, img: 'system-images;android-35;google_apis;x86_64' }
           - { phone: old, img: 'system-images;android-26;google_apis;x86_64' } # the oldest phone we allow: a short walk
-    timeout-minutes: 48
+    timeout-minutes: 62
     env:
       ANDROID_USER_HOME: /home/runner/.android
       ANDROID_AVD_HOME: /home/runner/.android/avd
@@ -258,7 +258,7 @@ jobs:
         timeout-minutes: 9
         run: bash faces/lab/boot.sh "$IMG" pixel_7
       - name: Use the app
-        timeout-minutes: 37
+        timeout-minutes: 50
         run: bash tools/proof/phone.sh $(find apks -name '*-phone.apk')
       - uses: actions/upload-artifact@v4
         if: always()

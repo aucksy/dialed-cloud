@@ -1,3 +1,34 @@
+# Dialed 1.10.1
+
+The faces follow your hand softly.
+
+- **No more small jumps when you turn your wrist.** 41 faces move or shine with your hand. Before, they jumped to a new place about 7 times a second. Now they glide, with 15 pictures a second, the most that Google gives a watch face. It costs the watch less work than before.
+- **To get it, send the face to your watch again** from the phone. A face that is already on your watch stays the old one.
+- **Always-on pictures** of Night Watch, Openwork, Regatta and Runway show only the glowing paint.
+- **A page opens at once in its full size**, not from one corner.
+- One colour of GT has a new name: Sky.
+
+# Dialed 1.10.0
+
+First try, then buy. And the pages that the law wants from a shop.
+
+- **The bar at the foot of the first page is gone.** The first page shows no price until three faces were on your wrist. Each group says "1 free", and a tap opens its free face.
+- **One card, one time.** After three faces, a card below the first group says "You tried 3 faces" and shows the way to the offer. The X closes it for ever. "More" still has "Unlock everything".
+- **It is a licence, and the shop says so.** Right above "Buy" stands one line: "You buy a licence to use these faces", with the terms one tap away.
+- **Terms.** A new page in "More" and on the web: who sells, what you get, money back, and who to write to.
+- **New words.** "It stays yours" is now "You pay one time. No subscription." Bought faces are "unlocked".
+- **Age, only where a law asks.** In some states of the USA, Dialed asks Google Play for your age group when it starts. If you are under 18 there, Dialed does not count your faces and does not ask about it. It keeps nothing.
+
+# Dialed 1.9.0
+
+Two new groups, 16 new faces. Dialed now has 96 faces in 12 groups.
+
+- **Chronographs.** Eight watches of metal and glass: Night Watch, Spiral, Doctor, Regatta, Openwork, Runway, Rally and Sunray. The small dials are not decoration: they show your heart, your steps and your battery with a needle and a number, and a tap opens them. You can put any other small number of your watch in each of them.
+- **The Tailor.** Eight faces of fine suit cloth: Houndstooth, Black Tie, Glen Check, Chalk Stripe, Herringbone, Birdseye, Tweed and Windowpane. Turn your wrist, and the light moves over the threads.
+- Each face has 3 or 4 colours, and its secret line below the name.
+- The first face of each new group is free: Night Watch and Houndstooth.
+- The two groups stand right below the first one, with the word "New".
+
 # Dialed 1.8.1
 
 - **The heart rate lives.** On 15 faces the heart rate stood still at a stand-in number until you set it by hand. Now these faces read your heart themselves, from the first second. The watch asks one time if it may: tap Allow. A tap on the number opens the heart rate of your watch.

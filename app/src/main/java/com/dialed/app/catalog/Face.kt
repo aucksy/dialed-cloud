@@ -21,6 +21,8 @@ data class Group(
     val name: String,
     val line: String,
     val faces: List<Face>,
+    /** It is new this month. */
+    val fresh: Boolean = false,
 ) {
     val paid: List<Face> get() = faces.filter { !it.free }
 }

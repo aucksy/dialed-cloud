@@ -13,8 +13,8 @@ android {
         applicationId = "com.dialedfaces.app"
         minSdk = 26 // Android 8: some testers have such phones. (A watch with Wear OS 6 wants a phone with Android 11 or newer.)
         targetSdk = 36
-        versionCode = 1810 // the watch app has 1811: in the Play Store each file needs its own number
-        versionName = "1.8.1"
+        versionCode = 2010 // the watch app has 2011: in the Play Store each file needs its own number
+        versionName = "1.10.1"
         vectorDrawables { useSupportLibrary = true }
     }
 
@@ -105,6 +105,7 @@ dependencies {
     implementation(libs.datastore.preferences)
 
     implementation(libs.billing) // Google Play takes the payment
+    implementation(libs.age.signals) // the age group, only where a law asks for it (AgeCheck)
 
     // phone -> watch, over the Data Layer
     implementation(libs.play.services.wearable)
@@ -114,6 +115,8 @@ dependencies {
     // already uses to open the phone app). Dormant until Dialed is actually published — see
     // WatchAppInstaller.PLAY_LISTING_LIVE.
     implementation(libs.wear.remote.interactions)
+    // A Google library brings a Fragment library of 2019 (1.1.0). Google Play calls it outdated (28 Dec 2026). The watch app has the same line.
+    constraints { implementation("androidx.fragment:fragment:1.8.9") }
 
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)

@@ -1,5 +1,5 @@
 This page is about Dialed, a phone app and a watch app by the developer MettleUp on Google Play.
-Last change: 27 December 2026.
+Last change: 28 December 2026.
 
 THE SHORT VERSION
 Dialed has no account and no ads. We do not know who you are. The app asks you one time if it may count which watch faces are worn and loved. If you do not say yes, it sends us nothing.
@@ -11,7 +11,7 @@ The message goes over a safe connection (HTTPS) to our counter. The counter runs
 You can change your answer at any time: open "More" in the app and use the switch "Count my faces". After that, the app sends nothing more.
 
 WHAT DIALED KEEPS ON YOUR PHONE AND WATCH
-The colours you chose, the faces you gave a heart, the faces you have worn, the face you looked at last, that you have seen the welcome page, your answer about the counting, and what you bought. The watch also keeps which face it wears. This stays on your devices. If the backup of your phone is on, Google can keep a copy of it in your own Google account.
+The colours you chose, the faces you gave a heart, the faces you have worn, the face you looked at last, that you have seen the welcome page, if you closed the card with the offer, your answer about the counting, and what you bought. The watch also keeps which face it wears. This stays on your devices. If the backup of your phone is on, Google can keep a copy of it in your own Google account.
 
 HEART RATE, STEPS, BATTERY AND WEATHER
 Some faces show your heart rate, your steps, your battery or the weather. Your watch puts these numbers on the face. Our apps do not read them, keep them or send them. Your watch can ask you for permission first. If you say no, the face still tells the time.
@@ -27,6 +27,9 @@ Google Play takes the payment. We never see your card or your bank. Google Play 
 
 WHAT GOOGLE SHOWS US
 Google Play gives developers a list of orders and reports about crashes and installs. We use them only to help with an order and to repair faults.
+
+YOUR AGE GROUP, ONLY WHERE A LAW ASKS FOR IT
+Some places, for example some states of the USA, have a law about apps and age. There, an app must ask the app store for the age group of the person. Only in these places, Google Play tells the app your age group, such as "13 to 15" or "18 or older". It does not tell the app your birthday. The app uses the answer only to follow that law: if you are under 18, or if Google does not know, the app does not count your faces and does not ask you about it. The app forgets the answer when it closes. It does not send it to us or to other companies.
 
 CHILDREN
 Dialed is not made for children.
