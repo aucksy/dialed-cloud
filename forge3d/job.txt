@@ -1,0 +1,15 @@
+kit hero fox 0 960 96
+kit hero fox 1 960 96
+kit hero fox 2 960 96
+kit hero marbles 0 960 96
+kit hero marbles 1 960 96
+kit hero marbles 2 960 96
+kit hero marbles 3 960 96
+kit hero pleat 0 960 96
+kit hero pleat 1 960 96
+kit hero pleat 2 960 96
+kit hero pleat 3 960 96
+kit hero drive 0 960 96
+kit hero drive 1 960 96
+kit hero drive 2 960 96
+kit hero drive 3 960 96
