@@ -29,18 +29,16 @@ dot = '<PartDraw x="230" y="230" width="4" height="4"><Rectangle x="0" y="0" wid
 lead = lambda name, v, d: f'<Group name="{name}" x="0" y="0" width="480" height="480"><Transform target="angle" value="{v}"><Animation duration="{d}" interpolation="LINEAR"/></Transform><Reference name="{name}" source="angle" defaultValue="0"/>{dot}</Group>'
 follow = lambda name: box(0, f'<Transform target="x" value="225 + [REFERENCE.{name}] * 4.2222"/>')
 REF = lambda d, extra='': lead('hx', T45 + ' * 45' + extra, d) + follow('hx')
-REF2 = lead('ha', T45 + ' * 45', .15) + lead('hb', '[REFERENCE.ha]', .15) + follow('hb')
+two = lambda d1, d2: lead('ha', T45 + ' * 45', d1) + lead('hb', '[REFERENCE.ha]', d2) + follow('hb')
+glead = f'<Group name="ga" x="0" y="0" width="480" height="480"><Gyro angle="{T45} * 45"/><Reference name="ga" source="angle" defaultValue="0"/>{dot}</Group>'
 S = {
-    'raw': to(V), 'ms': to(V + MS), 'raw-hand': hand + to(V), 'gyro': gyro(),
-    'lin10': to(V, .1), 'lin15': to(V, .15), 'lin20': to(V, .2), 'lin30': to(V, .3), 'out30': to(V, .3, 'EASE_OUT'),
-    'ms-lin15': to(V + MS, .15), 'ms-lin20': to(V + MS, .2), 'ms-lin30': to(V + MS, .3),
-    'ref20': REF(.2), 'ref20-ms': REF(.2, MS), 'ref2': REF2,
+    'raw-hand': hand + to(V), 'gyro': gyro(), 'lin30': to(V, .3), 'ref20': REF(.2), 'two15': two(.15, .15), 'two20': two(.2, .2),
+    'ref15-lin15': lead('hx', T45 + ' * 45', .15) + box(0, '<Transform target="x" value="225 + [REFERENCE.hx] * 4.2222"><Animation duration="0.15" interpolation="LINEAR"/></Transform>'),
+    'gref': glead + follow('ga'), 'gref-lin15': glead + lead('hb', '[REFERENCE.ga]', .15) + follow('hb'),
 }
-jobs = [(k, 'Zz-Probe', v) for k, v in S.items()] + [(f, f'Lucent-{f}', b) for b in ('', 'soft') for f in ('Kaleido', 'Canyon', 'NightWatch')]
+jobs = [(k, 'Zz-Probe', v) for k, v in S.items()] * 2 + [(f, f'Lucent-{f}', b) for f in ('Kaleido', 'Canyon', 'NightWatch', 'Eclipse', 'Soleil', 'Tweed') for b in ('', 'soft')]
 jobs = [(k + ('~soft' if b == 'soft' else ''), f, b) for k, f, b in jobs]
-random.Random(7).shuffle(jobs); jobs = jobs[7 * shard:] + jobs[:7 * shard]
-jobs = [(f'{k}@{shard}', f, b) for k, f, b in jobs[:14]]                    # each way on two machines, in another order
-jobs = [(f'asleep-raw@{shard}', 'Zz-Probe', to(V))] + jobs; shards, shard = 1, 0
+random.Random(11).shuffle(jobs); jobs = [(f'{k}@{shard}{n}', f, b) for n, (k, f, b) in enumerate(jobs[shard::shards])]; shards, shard = 1, 0
 
 
 def keep(us):
@@ -79,7 +77,8 @@ class Hand(threading.Thread):
         self.rate = n / (time.time() - t0); s.close()
 
 
-setup(); first = True; make_keeper(); keep(66667)
+setup(); first = True; make_keeper(); keep(20000)
+sys.path.insert(0, "lab"); from soft import soft
 from PIL import Image
 for i, (name, face, body) in list(enumerate(jobs))[shard::shards]:
     shutil.rmtree('tmpface', ignore_errors=True); shutil.copytree(face, 'tmpface'); res = 'tmpface/app/src/main/res'
@@ -91,7 +90,7 @@ for i, (name, face, body) in list(enumerate(jobs))[shard::shards]:
     wf = f'{res}/raw/watchface.xml'; x = open(wf, encoding='utf-8').read()
     if face == 'Zz-Probe': x = re.sub(r'(<Scene[^>]*>).*(</Scene>)', lambda m: m[1] + body + m[2], x, flags=re.S)
     elif body == 'soft':
-        x, n = re.subn(r'<Transform ([^>]*ACCELEROMETER[^>]*)/>', r'<Transform \1><Animation duration="0.2" interpolation="LINEAR"/></Transform>', x); print(name, n, 'moves made soft')
+        x = soft(x)
     open(wf, 'w', encoding='utf-8').write(x)
     pkg = f'lab.t{i}'
     r = subprocess.run([sys.executable, 'lab/pack.py', 'tmpface', 'f.apk', pkg], capture_output=True, text=True)
@@ -102,12 +101,12 @@ for i, (name, face, body) in list(enumerate(jobs))[shard::shards]:
         first = False
         for k in ('SLEEP', 'WAKEUP'): sh(f'input keyevent KEYCODE_{k}'); time.sleep(2)
     time.sleep(6); sh('input keyevent KEYCODE_WAKEUP'); home(); time.sleep(1)
-    if i == 1: keeper.kill(); sh('pkill app_process'); keep(20000); time.sleep(3)
     h = Hand(); h.long = 9; h.start(); time.sleep(.6)
-    sh('dumpsys SurfaceFlinger --timestats -clear -enable'); t0 = time.time()
+    cpu = lambda: [int(v) for v in sh('head -1 /proc/stat').split()[1:8]]
+    c0 = cpu(); sh('dumpsys SurfaceFlinger --timestats -clear -enable'); t0 = time.time()
     adb('shell', 'screenrecord', '--time-limit', '7', '--bit-rate', '16000000', '/sdcard/w.mp4', t=20); dt = time.time() - t0
     n = max([int(v) for v in re.findall(r'totalFrames = (\d+)', sh('dumpsys SurfaceFlinger --timestats -dump'))], default=0)
-    sens = sh('dumpsys sensorservice')
+    c1 = cpu(); work = [b - a for a, b in zip(c0, c1)]
     h.join(); adb('pull', '/sdcard/w.mp4', f'shots/{name}.mp4')
-    print(f'TILT {name:16} {"ok" if "result=1" in ok else "NOT SET"} pictures a second {n / dt:5.1f} (hand {h.rate:.0f} a second, {h.said})', flush=True)
+    print(f'TILT {name:16} {"ok" if "result=1" in ok else "NOT SET"} pictures a second {n / dt:5.1f} processor {100 - 100 * work[3] / sum(work):.0f}%', flush=True)
     print('SENS', name, 'readings each second (all, new):', heard[-9:], flush=True)

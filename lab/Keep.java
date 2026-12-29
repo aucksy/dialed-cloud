@@ -12,11 +12,12 @@ public class Keep implements SensorEventListener {
         Object t = Class.forName("android.app.ActivityThread").getMethod("systemMain").invoke(null);
         Context c = (Context) t.getClass().getMethod("getSystemContext").invoke(t);
         try { c = c.createPackageContext("com.android.shell", 0); } catch (Exception e) { System.out.println("no shell context " + e); }
-        SensorManager m = (SensorManager) c.getSystemService("sensor");
-        Sensor s = m.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
-        System.out.println("KEEP " + m.registerListener(new Keep(), s, Integer.parseInt(a[0])) + " " + s);
+        final SensorManager m = (SensorManager) c.getSystemService("sensor");
+        final Sensor s = m.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+        final int us = Integer.parseInt(a[0]); final Keep me = new Keep();
+        System.out.println("KEEP " + m.registerListener(me, s, us) + " " + s);
         final Handler h = new Handler();
-        h.postDelayed(new Runnable() { public void run() { System.out.println("KEEP " + n + " " + fresh); n = fresh = 0; h.postDelayed(this, 1000); } }, 1000);
+        h.postDelayed(new Runnable() { public void run() { System.out.println("KEEP " + n + " " + fresh); if (fresh < 12) { m.unregisterListener(me); m.registerListener(me, s, us); } n = fresh = 0; h.postDelayed(this, 1000); } }, 1000);
         Looper.loop();
     }
 }
