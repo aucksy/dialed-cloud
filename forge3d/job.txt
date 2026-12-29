@@ -5,3 +5,4 @@ hero pleat 1400 128
 hero pleat.2 1400 128
 hero drive 1400 128
 hero drive.1 1400 128
+hero fox 1200 128 macro,-184,-32,150
