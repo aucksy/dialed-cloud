@@ -1,0 +1,21 @@
+# Keeps one copy of Blender in the cache of the default branch. Each ads/** branch can read a cache from here, so 20 machines
+# do not ask blender.org at the same moment (29 Dec 2026: it answered 403 and three films had a broken part).
+name: blender
+on:
+  push:
+    branches: [studio]
+    paths: ['.github/workflows/blender.yml']
+  schedule: [{ cron: '17 3 */3 * *' }]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  keep:
+    if: ${{ github.repository == 'aucksy/dialed-cloud' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/cache@v4
+        with: { path: ~/blender, key: blender-4.5.18 }
+      - run: |
+          for n in 1 2 3 4 5 6 7 8; do [ -x ~/blender/blender ] && break; mkdir -p ~/blender; curl -fsSL https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz -o /tmp/b.tar.xz && tar xJf /tmp/b.tar.xz -C ~/blender --strip-components=1 || sleep $((RANDOM % 120 + 60)); done
+          ls -la ~/blender/blender
