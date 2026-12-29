@@ -18,12 +18,19 @@ raw = lambda r=0: box(r, f'<Transform target="x" value="{V}"/>')
 gyro = lambda r=0: box(r, f'<Gyro x="{V}"/>')
 an = lambda d, k, f=None, r=0: box(r, f'<Transform target="x" value="{V}"><Animation duration="{d}" interpolation="{k}"' + (f' fps="{f}"' if f else '') + '/></Transform>')
 hand = '<AnalogClock x="0" y="0" width="480" height="480"><SecondHand resource="wand" x="235" y="270" width="10" height="200" pivotX="0.5" pivotY="-0.15"><Sweep frequency="SYNC_TO_DEVICE"/></SecondHand></AnalogClock>'
+MS = ' + [SECOND_MILLISECOND] * 0.0001'          # changes nothing you see, but the value now changes all the time
+A = '225 + clamp([ACCELEROMETER_X] / 6.9, -1, 1) * 190'
+to = lambda v, d=None, k='LINEAR', r=0, t='Transform': box(r, f'<Transform target="x" value="{v}"' + (f'><Animation duration="{d}" interpolation="{k}"/></Transform>' if d else '/>'))
+part = lambda n: f'<PartAnimatedImage x="60" y="400" width="360" height="40"><AnimationController play="ON_VISIBLE" repeat="TRUE" loopCount="0"/><AnimatedImage resource="mv{n}" format="WEBP"/></PartAnimatedImage>'
+tick = '<Group name="d" x="0" y="0" width="480" height="480"><Transform target="angle" value="[SECOND] * 6"><Animation duration="1" interpolation="LINEAR" angleDirection="CLOCKWISE"/></Transform><PartDraw x="235" y="300" width="10" height="150"><Rectangle x="0" y="0" width="10" height="150"><Fill color="#ffffffff"/></Rectangle></PartDraw></Group>'
+run = '<Group name="d" x="0" y="0" width="480" height="480"><Transform target="angle" value="[SECOND_MILLISECOND] * 6"/><PartDraw x="235" y="300" width="10" height="150"><Rectangle x="0" y="0" width="10" height="150"><Fill color="#ffffffff"/></Rectangle></PartDraw></Group>'
 S = {
-    'raw': raw(), 'gyro': gyro(), 'lin15': an(.15, 'LINEAR'), 'lin30': an(.3, 'LINEAR'), 'out30': an(.3, 'EASE_OUT'), 'out60': an(.6, 'EASE_OUT'),
-    'out30f30': an(.3, 'EASE_OUT', 30), 'out30f60': an(.3, 'EASE_OUT', 60), 'three': raw(0) + an(.3, 'EASE_OUT', 30, 1) + an(.6, 'EASE_OUT', 30, 2),
-    'raw-hand': raw() + hand, 'out30f30-hand': an(.3, 'EASE_OUT', 30) + hand, 'lin15f60': an(.15, 'LINEAR', 60),
+    'ms': to(V + MS), 'ms-lin10': to(V + MS, .1), 'ms-lin20': to(V + MS, .2), 'ms-out20': to(V + MS, .2, 'EASE_OUT'), 'ms-out40': to(V + MS, .4, 'EASE_OUT'), 'ms-lin40': to(V + MS, .4),
+    'ms-lin20-hand': to(V + MS, .2) + hand, 'ms-hand': to(V + MS) + hand, 'raw+tick': to(V) + tick, 'raw+run': to(V) + run, 'lin20+run': to(V, .2) + run,
+    'raw+webp30': to(V) + part(30), 'raw+webp60': to(V) + part(60), 'gyro-ms': box(0, f'<Gyro x="{V + MS}"/>'), 'gyro-hand': gyro() + hand,
+    'acc-hand': to(A) + hand, 'acc-ms': to(A + MS), 'ms-lin20+webp60': to(V + MS, .2) + part(60),
 }
-jobs = [(k, 'Zz-Probe', v) for k, v in S.items()] + [(f'{f}-{w}', 'Lucent-' + f, w) for f in ('Kaleido', 'Canyon', 'Soleil') for w in ('now', 'soft')]
+jobs = [(k, 'Zz-Probe', v) for k, v in S.items()]
 
 
 class Hand(threading.Thread):
@@ -49,6 +56,10 @@ from PIL import Image
 for i, (name, face, body) in list(enumerate(jobs))[shard::shards]:
     shutil.rmtree('tmpface', ignore_errors=True); shutil.copytree(face, 'tmpface'); res = 'tmpface/app/src/main/res'
     Image.new('RGB', (10, 200), 'white').save(f'{res}/drawable-nodpi/wand.png')
+    for n in (30, 60):
+        fr = [Image.new('RGB', (360, 40)) for _ in range(n)]
+        for q, im in enumerate(fr): im.paste('white', (int(330 * q / n), 0, int(330 * q / n) + 30, 40))
+        fr[0].save(f'{res}/drawable-nodpi/mv{n}.webp', save_all=True, append_images=fr[1:], duration=round(1000 / n), loop=0, lossless=True)
     wf = f'{res}/raw/watchface.xml'; x = open(wf, encoding='utf-8').read()
     if face == 'Zz-Probe': x = re.sub(r'(<Scene[^>]*>).*(</Scene>)', lambda m: m[1] + body + m[2], x, flags=re.S)
     elif body == 'soft':
