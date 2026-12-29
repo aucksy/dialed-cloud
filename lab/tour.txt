@@ -1,0 +1,33 @@
+# new photos after "one hand for all faces" (29 Dec 2026)
+warm-a | Zz-Probe | | aod=0
+warm-b | Zz-Probe | | aod=0
+warm-c | Zz-Probe | | aod=0
+warm-d | Zz-Probe | | aod=0
+warm-e | Zz-Probe | | aod=0
+warm-f | Zz-Probe | | aod=0
+warm-g | Zz-Probe | | aod=0
+warm-h | Zz-Probe | | aod=0
+warm-i | Zz-Probe | | aod=0
+warm-j | Zz-Probe | | aod=0
+warm-k | Zz-Probe | | aod=0
+warm-l | Zz-Probe | | aod=0
+warm-m | Zz-Probe | | aod=0
+warm-n | Zz-Probe | | aod=0
+warm-o | Zz-Probe | | aod=0
+warm-p | Zz-Probe | | aod=0
+soleil-5 | Lucent-Soleil | tone=5 | time=19:22:48 tilt=4:2:8 wait=9
+abyss-1 | Lucent-Abyss | tone=1 lume=1 | time=21:40:17 tilt=4:2:8 wait=9
+canyon-0 | Lucent-Canyon |  | tilt=0:7:7 wait=9
+canyon-1 | Lucent-Canyon | look=1 | time=22:47:20 tilt=4:6:6 wait=9 aod=0
+whale-1 | Lucent-Whale | look=1 | time=22:47:20 tilt=4:6:6 wait=9 aod=0
+harbor-2 | Lucent-Harbor | look=2 | time=07:36:50 tilt=-4:6:6 wait=9 aod=0
+flurry-0 | Lucent-Flurry |  | tilt=0:7:7 wait=9
+fluff-1 | Lucent-Fluff | look=1 | time=22:47:20 tilt=4:6:6 wait=9 aod=0
+kaleido-0 | Lucent-Kaleido |  | tilt=0:7:7 wait=9
+kaleido-1 | Lucent-Kaleido | look=1 | time=22:47:20 tilt=4:6:6 wait=9 aod=0
+Lucent-Serpent | Lucent-Serpent | | wait=9
+tourbillon-1 | Lucent-Tourbillon | tone=2 | time=07:22:10 wait=9 aod=0
+eye-tweed | Lucent-Tweed | | tilt=0:7.5:6 wait=9 aod=0
+eye-regatta | Lucent-Regatta | | tilt=0:7.5:6 wait=9 aod=0
+eye-runway | Lucent-Runway | | tilt=0:3:9 wait=9 aod=0
+eye-selene | Lucent-Selene | | tilt=0:6:7.7 wait=9 aod=0
