@@ -22,8 +22,8 @@ def marble(sc, name, dark, mid, vein, seed=3, n=None, **kw):
     """a polished stone: clouds of colour, wide soft veins and fine white cracks"""
     n = n or (960 if ROUGH else 2400); s = n / 480; v, u = np.mgrid[0:n, 0:n].astype(np.float32); w1, w2 = fbm(n, 2.2, seed), fbm(n, 2.2, seed + 1); a, b = u + 62 * s * w1, v + 62 * s * w2
     c = look_up(fbm(n, 3., seed + 2, 7, .6), a, b); t = np.clip(.5 + .55 * c, 0, 1)[..., None]; col = rgb(dark) * (1 - t) + rgb(mid) * t
-    for cells, width, much, sd in ((2.4, .040, .85, 11), (4.6, .024, .60, 12), (9., .018, .34, 13)):
-        f = look_up(fbm(n, cells, seed + sd, 5, .52), u + 40 * s * w2 + 14 * s * w1, v + 40 * s * w1); keep = np.clip(fbm(n, 2., seed + sd + 20, 3) * 1.3 + .25, 0, 1); q = (np.exp(-np.abs(f) / width) * keep * much + .20 * much * np.exp(-np.abs(f) / (width * 7)) * keep)[..., None]; col = col * (1 - q) + rgb(vein) * q
+    for cells, width, much, sd in ((2.4, .034, .80, 11), (4.6, .020, .55, 12), (9., .014, .34, 13)):
+        f = look_up(fbm(n, cells, seed + sd, 5, .52), u + 40 * s * w2 + 14 * s * w1, v + 40 * s * w1); keep = np.clip(fbm(n, 2., seed + sd + 20, 3) * 1.3 + .25, 0, 1); q = (np.exp(-np.abs(f) / width) * keep * much + .12 * much * np.exp(-np.abs(f) / (width * 9)) * keep)[..., None]; col = col * (1 - q) + rgb(vein) * q
     col += 5 * fbm(n, 60, seed + 9, 3, .8)[..., None] * (col / 90 + .2); im = np.empty((n, n, 4), np.uint8); im[..., :3] = np.clip(col, 0, 255); im[..., 3] = 0; sc.a['P' + name] = im; sc.mats.setdefault('stuff', {})[name] = dict(base=mid, print='P' + name, r=240, **{**dict(metal=0., rough=.28, coat=.9), **kw})
 
 
@@ -41,40 +41,40 @@ def rim(sc, c, edge='steel', r0=229., z=1., h=8., m=.8): stuff(sc, 'rehaut', c, 
 # ================================================================ 1: the whole day in one look
 def marbles(sc, k=0):
     """Marbles: a block of green marble with three grooves. A gold ball, a pearl and a red stone lie in them: steps, battery, heart. The time is brass in the stone."""
-    L = [dict(d='#06170f', m='#1c4d39', v='#dfeadb', metal='gold', reh='#0a1a13', a='gold', b='pearl', c='#b3150f'), dict(d='#cfc9c0', m='#f1eee8', v='#7f7a78', metal='gold', reh='#d8d2c8', a='gold', b='#0c2a4a', c='#b3150f')][k]; M = L['metal']
-    marble(sc, 'stone', L['d'], L['m'], L['v'], seed=5); G = (207., 178., 149.); rg = 10.6; prof = [(.01, 0.)]
+    L = [dict(d='#0b2a1d', m='#2f7557', v='#e4eee2', metal='gold', reh='#0d2219', a='gold', b='pearl', c='#c01a12', num='gold'), dict(d='#cfc9c0', m='#f1eee8', v='#7f7a78', metal='gold', reh='#d8d2c8', a='gold', b='#0c2a4a', c='#b3150f', num='blue')][k]; M = L['metal']
+    marble(sc, 'stone', L['d'], L['m'], L['v'], seed=5); G = (206., 174., 142.); rg = 12.4; prof = [(.01, 0.)]
     for g in G[::-1]:
-        q = np.linspace(-90, 90, 41); prof += [(g - rg - 1.6, 0.)] + [(g + (rg + .0) * math.sin(math.radians(a)), -1.0 - (rg * .82) * math.cos(math.radians(a))) for a in q] + [(g + rg + 1.6, 0.)]
+        q = np.linspace(-90, 90, 41); prof += [(g - rg - 1.6, 0.)] + [(g + (rg + .0) * math.sin(math.radians(a)), -1.0 - (rg * .62) * math.cos(math.radians(a))) for a in q] + [(g + rg + 1.6, 0.)]
     turned(sc, 'stone', prof + [(228.5, 0.), (229.6, -1.2), (229.7, -6)], 720 if ROUGH else 2880)
     for g in G: turned(sc, M, [(g + rg + 1.5, -.6), (g + rg + 1.6, .30), (g + rg + 2.6, .30), (g + rg + 2.7, -.6)], 1440); turned(sc, M, [(g - rg - 2.7, -.6), (g - rg - 2.6, .30), (g - rg - 1.6, .30), (g - rg - 1.5, -.6)], 1440)
-    for g, f, m in zip(G, (.64, .84, .30), (L['a'], L['b'], L['c'])): ball2(sc, m, rg - .9, *at(360 * f, g), -1.0 - rg * .82 + rg - .9)
+    for g, f, m in zip(G, (.64, .84, .30), (L['a'], L['b'], L['c'])): ball2(sc, m, rg - .9, *at(360 * f, g), -1.0 - rg * .62 + rg - .9)
     for g in G[:2]:                                                                # small brass pins between the grooves: each tenth
-        for q in range(10): i = len(sc.items); turned(sc, M, [(.01, .9), (.9 if q else 1.6, .7), (1.35 if q else 2.3, .0), (1.4 if q else 2.4, -1)], 40); put(sc, i, *at(q * 36, g - 14.5))
-    inlay(sc, '10:08', O3, 98, 0, 8, M, track=.5, fat=1.0, h=1.5); inlay(sc, 'SAT 27', O6, 17, 0, 66, M, track=2.6, h=.7)
+        for q in range(10): i = len(sc.items); turned(sc, M, [(.01, .9), (.9 if q else 1.6, .7), (1.35 if q else 2.3, .0), (1.4 if q else 2.4, -1)], 40); put(sc, i, *at(q * 36, g - 16.))
+    inlay(sc, '10:08', O3, 91, 0, 6, L['num'], track=.4, fat=1.3, h=1.6); inlay(sc, 'SAT 27', O6, 16.5, 0, 61, L['num'], track=2.6, h=.7)
     for x, t, m in ((-62, '6.4K', L['a']), (6, '84', L['b']), (56, '72', L['c'])):
-        w = Print(8).d and ImageFont.truetype(os.path.join(HERE, 'fonts', O6 + '.ttf'), 200).getlength(t) * 19 / 200; ball2(sc, m, 5.0, x - 9, -54, 1.0); inlay(sc, t, O6, 19, x + w / 2, -54, M, track=.4, h=.7)
+        w = Print(8).d and ImageFont.truetype(os.path.join(HERE, 'fonts', O6 + '.ttf'), 200).getlength(t) * 19 / 200; ball2(sc, m, 5.2, x - 9, -52, 1.0); inlay(sc, t, O6, 18.5, x + w / 2, -52, L['num'], track=.4, h=.7)
     rim(sc, L['reh'], M, 229.8, .6)
 
 
 # ================================================================ 2: hands and a window
 def pleat(sc, k=0):
     """Pleat: the dial is a skirt of silk in fine pleats, and all pleats run to one brooch. In the brooch: the date, the steps, the battery."""
-    L = [dict(c='#7d1230', lo=.30, metal='gold', glass='#22040d', ink='#f6dcae', soft='#c79a72', reh='#2c0610', hands='gold'), dict(c='#e3b7a2', lo=.62, metal='rose', glass='#3a1a20', ink='#fbe6dc', soft='#d8a796', reh='#c48f7c', hands='#2a0d18'),
+    L = [dict(c='#8a1535', lo=.30, metal='gold', glass='#22040d', ink='#f6dcae', soft='#c79a72', reh='#2c0610', hands='gold'), dict(c='#e3b7a2', lo=.62, metal='rose', glass='#3a1a20', ink='#fbe6dc', soft='#d8a796', reh='#c48f7c', hands='#2a0d18'),
          dict(c='#0f5a63', lo=.30, metal='gold', glass='#04181c', ink='#f3e2bd', soft='#8fb0a8', reh='#062a30', hands='gold')][k]; M = L['metal']; ox, oy = 0., -96.; R = 229.5; N = 84; r0 = 47.
     na, nr = N * (12 if ROUGH else 36), 90 if ROUGH else 300; a = np.arange(na) * 2 * np.pi / na; s = np.linspace(0, 1, nr)
     P = np.repeat((r0 + (332. - r0) * s ** .95)[None], na, 0); TH = np.repeat(a[:, None], nr, 1); g = np.random.default_rng(4); jit = g.uniform(-.10, .10, N + 1); jit[-1] = jit[0]; ph = TH / (2 * np.pi) * N; i0 = np.floor(ph).astype(int) % N; fr = ph - np.floor(ph); cut = .74 + jit[i0]; hi = np.where(fr < cut, fr / cut, (1 - fr) / (1 - cut)); hi = np.sin(np.clip(hi, 0, 1) * math.pi / 2) ** 1.25   # one long side, one short side: a fold of cloth
     wide = P * 2 * np.pi / N; amp = np.minimum(.62 * wide, 8.2) * (1 + .18 * g.standard_normal(N)[i0]); z = -7 + amp * hi; swirl = .62 * (1 - np.exp(-(P - r0) / 150.)) + .05 * np.sin(P / 46.); T2 = TH + swirl; X, Y = ox + P * np.sin(T2), oy + P * np.cos(T2)
     q = np.hypot(X, Y); far2 = q > R; X, Y = np.where(far2, X * R / q, X), np.where(far2, Y * R / q, Y); V = np.stack([X, Y, z], -1).reshape(-1, 3).astype(np.float32); i, j = np.meshgrid(np.arange(na), np.arange(nr - 1), indexing='ij'); i, j = i.ravel(), j.ravel(); e = (i + 1) % na; o = far2.ravel(); w = ~(o[i * nr + j] & o[e * nr + j] & o[e * nr + j + 1] & o[i * nr + j + 1]); i, j, e = i[w], j[w], e[w]
-    stuff(sc, 'silk2', L['c'], metal=.62, rough=.36, grain=(300, .16), sheen=.25); sc.add('mesh', ['silk2'], V=V, F=np.stack([i * nr + j, e * nr + j, e * nr + j + 1, i * nr + j + 1], 1).astype(np.int32))
-    p = Print(46); p.text('SAT 27', 0, 23, 14.5, L['soft'], O6, track=1.4); p.text('6.4K', 0, 0, 27, L['ink'], O6); p.icon('power', -13, -24, 12, L['soft']); p.text('84', 4, -24, 15.5, L['soft'], O6); n0 = 48
+    stuff(sc, 'silk2', L['c'], metal=.68, rough=.33, grain=(420, .05), sheen=.3); sc.add('mesh', ['silk2'], V=V, F=np.stack([i * nr + j, e * nr + j, e * nr + j + 1, i * nr + j + 1], 1).astype(np.int32))
+    p = Print(46); p.text('SAT 27', 0, 20, 12.2, L['ink'], O6, track=1.0); p.text('6.4K', 0, -1, 25, L['ink'], O6); p.icon('power', -11, -22, 11, L['ink']); p.text('84', 4, -22, 14, L['ink'], O6); n0 = 48
     p.arc(40.5, 1.6, 0, 360, '#ffffff'.replace('ffffff', L['glass'][1:])); [p.dot(*at(q * 7.5, 40.5), .8 if q > .64 * n0 else 1.35, L['ink'] if q <= .64 * n0 else L['soft']) for q in range(n0)]
     stuff(sc, 'glass', L['glass'], p, rough=.3, coat=1.); i = len(sc.items); turned(sc, 'glass', [(.01, -1.), (45.5, -1.)], 360); turned(sc, M, [(43.6, -1.4), (43.9, .4), (45.2, 2.6), (47.6, 4.0), (50., 3.4), (51.6, 1.2), (52., -3), (52., -9)], 1440)
     for q in range(48): pass
     put(sc, i, ox, oy)
     turned(sc, M, [(224.2, -8), (224.5, 1.2), (225.6, 2.4), (227.6, 2.6), (229.2, 1.6), (229.6, -6)], 1440)
     for h in range(12):
-        if h != 6: baton(sc, h * 30, 196 if h % 3 == 0 else 204, 220, 4.2 if h % 3 == 0 else 3.2, M, 3.2, .7)
-    H_ = L['hands']; hand(sc, HD, dauphine(112, 15, 20), H_, 9); hand(sc, MD, dauphine(184, 12.5, 26), H_, 14); seconds(sc, SD, 202, 44, M, 19, 1.1, 6); cap(sc, 6.4, H_ if H_ in ('gold', 'rose', 'steel') else M, 20); rim(sc, L['reh'], M, 229.8, .4, 8., .85)
+        if h != 6: baton(sc, h * 30, 196 if h % 3 == 0 else 204, 220, 5.2 if h % 3 == 0 else 3.8, M, 4.4, .7)
+    H_ = L['hands']; hand(sc, HD, dauphine(114, 20, 21), H_, 9); hand(sc, MD, dauphine(187, 16.5, 27), H_, 14); seconds(sc, SD, 202, 44, M, 19, 1.1, 6); cap(sc, 6.4, H_ if H_ in ('gold', 'rose', 'steel') else M, 20); rim(sc, L['reh'], M, 229.8, .4, 8., .85)
 
 
 # ================================================================ 3: the car
@@ -100,10 +100,10 @@ def drive(sc, k=0):
     L = [dict(b='#0e0e10', ink='#f3e7c4', glow='#f6d79a', acc='#ff5a1f', soft='#b9a878'), dict(b='#efe4c8', ink='#1d3a2c', glow='#ffe2a0', acc='#d2301a', soft='#5a6a58')][k]; I = L['ink']; p = Print(240)
     for q in range(61): a = 225 + 270 * q / 60; big, mid = q % 10 == 0, q % 5 == 0; p.tick(a, 181 if big else 190 if mid else 196, 208, 4.2 if big else 2.4 if mid else 1.2, I, 5.6 if big else None)
     for q in range(0, 61, 10): p.text(str(q), *at(225 + 270 * q / 60, 154), 38, I, J6)
-    for m0, s0, w0, w1 in ((292, 1, 'E', 'F'), (68, -1, 'C', 'H')):                  # left the fuel (battery), right the heat (heart)
-        a0 = m0 - 38; p.arc(62, 1.3, a0, a0 + 76, I); [p.tick(m0 + v, 62, 70 if abs(v) == 38 else 67, 2.2 if abs(v) == 38 else 1.3, I) for v in (-38, -19, 0, 19, 38)]; p.arc(66.2, 5.2, a0, a0 + 12, L['acc']); [p.text(ch, *at(m0 + s0 * v, 80), 14, I, J6) for ch, v in ((w0, -38), (w1, 38))]
+    for m0, s0, w0, w1 in ((286, 1, 'E', 'F'), (74, -1, 'C', 'H')):                  # left the fuel (battery), right the heat (heart)
+        a0 = m0 - 30; p.arc(62, 1.3, a0, a0 + 60, I); [p.tick(m0 + v, 62, 70 if abs(v) == 30 else 67, 2.2 if abs(v) == 30 else 1.3, I) for v in (-30, -15, 0, 15, 30)]; p.arc(66.2, 5.2, a0, a0 + 9, L['acc']); [p.text(ch, *at(m0 + s0 * v, 81), 14, I, J6) for ch, v in ((w0, -30), (w1, 30))]
     d = Print(240); d.im = p.im; d.d = ImageDraw.Draw(d.im); d.text('SAT 27', 0, -112, 18, L['soft'], J6, track=2.2)
-    X, Y = grid((-214, -214, 214, 214), .8 if ROUGH else .4); hole = rbox(X, Y, 152, 56, 0, -61, 5); stuff(sc, 'dial', L['b'], d, rough=.55, grain=(420, .22)); a = np.asarray(d.im); n = a.shape[0]; f = 4; s = a[::f, ::f, :3].astype(np.float32) * (a[::f, ::f, 3:] > 90); u = d.px / f; h = .50 * nd.gaussian_filter(s, (3 * u, 3 * u, 0)) + .55 * nd.gaussian_filter(s, (11 * u, 11 * u, 0)); v, w = np.mgrid[0:h.shape[0], 0:h.shape[1]]; r = np.hypot((w + .5) / u - 240, (v + .5) / u - 240)
+    X, Y = grid((-214, -214, 214, 214), .8 if ROUGH else .4); hole = rbox(X, Y, 152, 56, 0, -61, 5); stuff(sc, 'dial', L['b'], d, rough=.5, grain=(420, .09), coat=.12); a = np.asarray(d.im); n = a.shape[0]; f = 4; s = a[::f, ::f, :3].astype(np.float32) * (a[::f, ::f, 3:] > 90); u = d.px / f; h = .50 * nd.gaussian_filter(s, (3 * u, 3 * u, 0)) + .55 * nd.gaussian_filter(s, (11 * u, 11 * u, 0)); v, w = np.mgrid[0:h.shape[0], 0:h.shape[1]]; r = np.hypot((w + .5) / u - 240, (v + .5) / u - 240)
     E = np.empty(h.shape[:2] + (4,), np.uint8); E[..., 3] = 255; E[..., :3] = np.clip(s * .55 + h * .8 * (rgb(L['glow']) / 255) + rgb('#ffb45a') * (.16 * np.exp(-(213 - r) / 20.) * (r < 214))[..., None], 0, 255); sc.a['Edial'] = E; sc.mats['stuff']['dial'].update(lit='Edial', power=.95 if k == 0 else .25)
     relief(sc, 'dial', np.maximum(np.hypot(X, Y) - 213, -hole), X, Y, lambda q: 0 * q, 0, deep=9)
     stuff(sc, 'under', '#050505', rough=.6); i = len(sc.items); turned(sc, 'under', [(.01, -9), (100, -9)], 90); put(sc, i, 0, -61)
@@ -111,8 +111,8 @@ def drive(sc, k=0):
     for y in (-52, -70): i = len(sc.items); turned(sc, stuff(sc, 'colon', '#f6ecd2', rough=.4, emit=['#f6e2b4', .5]), [(.01, .8), (2.2, .6), (3., -.4), (3, -2)], 60, -3); put(sc, i, 0, y)
     X2, Y2 = grid((-88, -100, 88, -22), .4 if ROUGH else .22); sd = rbox(X2, Y2, 152, 56, 0, -61, 5); relief(sc, 'steel', np.maximum(sd - 6.4, -sd), X2, Y2, soft(3.2, 3.2), .2, deep=8)
     jewel(sc, -19, -147, 7.6, '#17c26a', .55, .2); jewel(sc, 19, -147, 7.6, '#1b6dff', .75, .2)
-    stuff(sc, 'mini', '#f3e7c4', rough=.35, coat=.5, emit=['#f6e2b4', .5]); [hand(sc, q, [(-.7, 60), (.7, 60), (2.2, 0), (-2.2, 0)], 'mini', 4, .4) for q in (292 - 38 + 76 * .84, 68 + 38 - 76 * .42)]
-    A = 225 + 270 * .6; stuff(sc, 'needle', L['acc'], rough=.3, coat=.8, emit=[L['acc'], 1.1]); hand(sc, A, [(-.9, 193), (.9, 193), (4.2, 0), (5.0, -25), (-5.0, -25), (-4.2, 0)], 'needle', 13, .5); turned(sc, '#0a0a0b', [(.01, 10.), (12, 9.6), (17, 8.), (19.4, 5.), (20, 0), (20, -4)], 720, 12); turned(sc, 'steel', [(.01, 11.6), (4.6, 11.4), (6.6, 10.4), (7, 8)], 360, 12)
+    stuff(sc, 'mini', '#f3e7c4' if k == 0 else '#1d3a2c', rough=.35, coat=.5, emit=['#f6e2b4', .4 if k == 0 else 0.]); [hand(sc, q, [(-.7, 60), (.7, 60), (2.2, 0), (-2.2, 0)], 'mini', 4, .4) for q in (286 - 30 + 60 * .84, 74 + 30 - 60 * .42)]
+    A = 225 + 270 * .6; stuff(sc, 'needle', L['acc'], rough=.3, coat=.8, emit=[L['acc'], .55 if k == 0 else .2]); hand(sc, A, [(-.9, 184), (.9, 184), (4.2, 0), (5.0, -25), (-5.0, -25), (-4.2, 0)], 'needle', 13, .5); turned(sc, '#0a0a0b', [(.01, 10.), (12, 9.6), (17, 8.), (19.4, 5.), (20, 0), (20, -4)], 720, 12); turned(sc, 'steel', [(.01, 11.6), (4.6, 11.4), (6.6, 10.4), (7, 8)], 360, 12)
     turned(sc, 'steel', [(211.6, -2), (212., 3.), (213.5, 7.), (217., 10.2), (222., 11.6), (228., 10.6), (233.6, 7.), (237.4, 2.), (239.7, -4)], 2880)
 
 
@@ -128,46 +128,25 @@ def stones(sc, pts, tint=('diamond', 'diamond_ice', 'diamond_fire')):
 
 
 def snowflake(sc, k=0):
-    """Snowflake: a jeweller's snowflake of cut stones on midnight blue. The time stands in its open heart."""
-    L = [dict(b='#0b1f5e', b2='#071238', reh='#060d28', ink='steel'), dict(b='#7a0f1c', b2='#2b0409', reh='#200307', ink='steel')][k]; pts = []; P = lambda a, r, da=0., l=0.: (at(a, r)[0] + at(a + da, l)[0], at(a, r)[1] + at(a + da, l)[1])
-    links = []
+    """Snowflake: a star of cut ice on deep blue. Each point has a sharp back that catches the light. The time stands in its open heart."""
+    L = [dict(b='#123a9a', reh='#081440', m='cutice'), dict(b='#123a9a', reh='#081440', m='steel'), dict(b='#8c1226', reh='#2b0409', m='pale')][k]; step = .8 if ROUGH else .28; X, Y = grid((-231, -231, 231, 231), step); sd = np.full(X.shape, 99., np.float32)
+    spear = lambda L_, w: [(-w * .28, 0), (-w * .5, L_ * .42), (-w * .30, L_ * .74), (0, L_), (w * .30, L_ * .74), (w * .5, L_ * .42), (w * .28, 0)]
+    def lay(x, y, a, L_, w):
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); q = [(x + u * c + v * s, y - u * s + v * c) for u, v in spear(L_, w)]; xs, ys = zip(*q); i0, i1 = (np.clip([int((231 - max(ys) - 9) / step), int((231 - min(ys) + 9) / step)], 0, X.shape[0])); j0, j1 = np.clip([int((min(xs) - 9 + 231) / step), int((max(xs) + 9 + 231) / step)], 0, X.shape[1]); W = np.s_[i0:i1, j0:j1]; sd[W] = np.minimum(sd[W], poly(X[W], Y[W], q))
+    gems = []
     for q in range(6):
-        a = q * 60; r = 122.
-        while r < 212: s = 6.0 - 1.9 * (r - 122) / 90; pts.append((*P(a, r), s)); r += 2 * s + .5
-        pts.append((*P(a, 219.5), 3.0)); links.append((*P(a, 114), *P(a, 219)))
-        for r0, l1, s0 in ((140, 36, 3.9), (166, 44, 4.0), (191, 24, 3.2)):
-            for sg in (-1, 1):
-                l = 9.6; s = s0
-                while l < l1: pts.append((*P(a, r0, sg * 58, l), s)); l += 2 * s + .4; s *= .93
-                links.append((*P(a, r0), *P(a, r0, sg * 58, l1 - 2)))
-        b = a + 30; r = 111.
-        while r < 152: s = 4.4 - 1. * (r - 111) / 41; pts.append((*P(b, r), s)); r += 2 * s + .5
-        links.append((*P(b, 104), *P(b, 152)))
-        for sg in (-1, 1):
-            for l, s in ((8.6, 3.), (15., 2.6)): pts.append((*P(b, 131, sg * 58, l), s))
-            links.append((*P(b, 131), *P(b, 131, sg * 58, 15)))
-        pts.append((*P(b, 160), 5.6)); pts.append((*P(b, 171), 3.4)); pts.append((*P(b, 178.5), 2.2)); links.append((*P(b, 150), *P(b, 179)))
-    Rh = 114.; c = [at(q * 60, Rh) for q in range(7)]; m = 12                       # the open heart: a frame with six sides
-    for q in range(6):
-        for j in range(m): t = j / m; pts.append((c[q][0] * (1 - t) + c[q + 1][0] * t, c[q][1] * (1 - t) + c[q + 1][1] * t, 4.5 if j else 7.4))
-        links.append((*c[q], *c[q + 1]))
-    pts = [(x * (1. if s else 1), y, s) for x, y, s in pts]; step = .8 if ROUGH else .30; X, Y = grid((-230, -230, 230, 230), step); sd = np.full(X.shape, 99., np.float32)
-    def near(x0, y0, x1, y1, f):
-        i0, i1 = np.clip([int((230 - max(y0, y1) - 12) / step), int((230 - min(y0, y1) + 12) / step)], 0, X.shape[0]); j0, j1 = np.clip([int((min(x0, x1) - 12 + 230) / step), int((max(x0, x1) + 12 + 230) / step)], 0, X.shape[1]); w = np.s_[i0:i1, j0:j1]; sd[w] = np.minimum(sd[w], f(X[w], Y[w]))
-    for x, y, s in pts: near(x, y, x, y, lambda u, v: np.hypot(u - x, v - y) - s - 1.15)
-    for x0, y0, x1, y1 in links:
-        def cap_(u, v): ex, ey = x1 - x0, y1 - y0; t = np.clip(((u - x0) * ex + (v - y0) * ey) / (ex * ex + ey * ey), 0, 1); return np.hypot(u - x0 - ex * t, v - y0 - ey * t) - 2.0
-        near(x0, y0, x1, y1, cap_)
-    relief(sc, 'steel', sd, X, Y, soft(1.5, 1.4), 1.2, deep=3.2); stones(sc, [(x, y, 2.4, s) for x, y, s in pts])
-    g = np.random.default_rng(21); free = []                                       # loose snow on the blue
-    for _ in range(4000):
-        a, r = g.uniform(0, 360), 226 * math.sqrt(g.uniform(.24, 1)); x, y = at(a, r)
-        if r > 118 and sd[int((230 - y) / step), int((x + 230) / step)] > 7 and all((x - u) ** 2 + (y - v) ** 2 > 130 for u, v, *_ in free): free.append((x, y, .1, g.choice([.8, 1.1, 1.7], p=(.5, .35, .15))))
-        if len(free) > 95: break
-    stones(sc, free)
-    stuff(sc, 'ice', '#a9d2ff', rough=.3, coat=.4, emit=['#8fc4ff', .35]); stuff(sc, 'blue2', L['b'], None, metal=.95, rough=.30, aniso=.85, brush='sun', coat=.8); p = Print(240, 4); im = p.on(L['b'], fume(70, 236, .22)); im[..., 3] = 0; sc.a['Pblue2'] = im; sc.mats['stuff']['blue2'].update(print='Pblue2', r=240)
-    polar(sc, 'blue2', .01, 229.6, lambda A, R_: .55 * np.sin(A * 72 + 2.2 * np.sin(R_ * 20)) * np.clip(R_ * 3, 0, 1) * np.clip((.985 - R_) * 40, 0, 1), 0., 120 if ROUGH else 400, 1440 if ROUGH else 5760)
-    stuff(sc, 'white', '#f3f7ff', metal=.25, rough=.28, coat=.6, emit=['#dfeaff', .32]); inlay(sc, '10:08', O3, 73, 0, 3, 'white', 2.2, track=.4, fat=1.2, h=1.6); inlay(sc, 'SAT 27', O6, 15, 0, 48, 'ice', 1.6, track=2.6, h=.6); inlay(sc, '6.4K', O6, 17, -21, -44, 'ice', 1.6, h=.5); inlay(sc, '84', O6, 17, 26, -44, 'ice', 1.6, h=.5); rim(sc, L['reh'], 'steel', 229.8, .6)
+        a = q * 60; lay(*at(a, 112), a, 113, 15)
+        for r0, l, w in ((136, 38, 11), (160, 47, 12.5), (186, 27, 9)): [lay(*at(a, r0), a + s * 60, l, w) for s in (-1, 1)]
+        b = a + 30; lay(*at(b, 98), b, 84, 13); [lay(*at(b, 124), b + s * 60, 24, 9) for s in (-1, 1)]; gems += [(*at(b, 192), 0, 4.6), (*at(b, 204), 0, 2.6), (*at(b, 211.5), 0, 1.6), (*at(a, 118), 5.6, 5.2)]
+    hx = np.maximum.reduce([np.abs(X * math.cos(math.radians(q)) + Y * math.sin(math.radians(q))) for q in (0, 60, 120)]); sd = np.minimum(sd, np.maximum(hx - 104, 93.5 - hx))
+    top = L['m'] + '_satin' if L['m'] in ('steel', 'pale') else None; relief(sc, L['m'], sd, X, Y, roof(1.05, 99, .5), 1.6, deep=3.); stones(sc, [(x, y, z + .4, r) for x, y, z, r in gems])
+    g = np.random.default_rng(21); free = []
+    for _ in range(6000):
+        a, r = g.uniform(0, 360), 226 * math.sqrt(g.uniform(.26, 1)); x, y = at(a, r)
+        if r > 116 and sd[int((231 - y) / step), int((x + 231) / step)] > 6 and all((x - u) ** 2 + (y - v) ** 2 > 90 for u, v, *_ in free): free.append((x, y, .1, g.choice([.6, .9, 1.4], p=(.55, .33, .12))))
+        if len(free) > 130: break
+    stones(sc, free); stuff(sc, 'ice', '#cfe4ff', rough=.3, coat=.4, emit=['#a9d0ff', .30]); p = Print(240, 4); im = p.on(L['b'], fume(60, 238, .16)); im[..., 3] = 0; sc.a['Pblue2'] = im; stuff(sc, 'blue2', L['b'], metal=.95, rough=.34, aniso=.85, brush='sun', coat=.5); sc.mats['stuff']['blue2'].update(print='Pblue2', r=240); turned(sc, 'blue2', [(.01, 0), (229.6, 0)], 720)
+    stuff(sc, 'white', '#f3f7ff', metal=.2, rough=.28, coat=.6, emit=['#dfeaff', .34]); inlay(sc, '10:08', O3, 71, 0, 2, 'white', 1.2, track=.4, fat=1.25, h=1.6); inlay(sc, 'SAT 27', O6, 14.5, 0, 45, 'ice', .8, track=2.6, h=.6); inlay(sc, '6.4K', O6, 16, -20, -43, 'ice', .8, h=.5); inlay(sc, '84', O6, 16, 25, -43, 'ice', .8, h=.5); rim(sc, L['reh'], 'steel', 229.8, .6)
 
 
 HERO = dict(marbles=marbles, pleat=pleat, drive=drive, snowflake=snowflake)

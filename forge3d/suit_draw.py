@@ -64,6 +64,7 @@ def make(name):
     if name == 'back': return bsdf(name, Base_Color=hexc(meta.get('back', '#050506')), Roughness=.9, Specular_IOR_Level=.05)[0]
     if name == 'pearl': return bsdf(name, Base_Color=hexc('#efe6da'), Roughness=.16, Specular_IOR_Level=.7, Coat_Weight=.6, Coat_Roughness=.03, Thin_Film_Thickness=420., Thin_Film_IOR=1.45)[0]
     if name == 'cloth_black': return bsdf(name, Base_Color=hexc('#1e1f25'), Roughness=.8, Specular_IOR_Level=.2, Sheen_Weight=.2)[0]
+    if name == 'cutice': return bsdf(name, Base_Color=(.80, .91, 1, 1), Roughness=.10, IOR=1.42, Transmission_Weight=.62, Specular_IOR_Level=.9, Coat_Weight=1., Coat_Roughness=.03, Emission_Color=hexc('#9cc8ff'), Emission_Strength=.10)[0]
     if name in ('diamond_ice', 'diamond_fire'): return bsdf(name, Base_Color=(.62, .80, 1, 1) if name[8:] == 'ice' else (1, .80, .62, 1), Metallic=1., Roughness=.02)[0]
     if name == 'diamond': return bsdf(name, Base_Color=(.93, .96, 1, 1), Metallic=1., Roughness=.02)[0]
     if name == 'cotton': return bsdf(name, Base_Color=hexc('#f1f0ec'), Roughness=.8, Specular_IOR_Level=.2, Sheen_Weight=.1)[0]
