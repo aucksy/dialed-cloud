@@ -1,1 +1,1 @@
-{"machines":10,"samples":80,"percent":100,"stories":[{"name":"wearing"}]}
+{"machines": 3, "samples": 80, "percent": 100, "again": "52499470410", "stories": [{"name": "wearing", "frames": [480, 481, 482, 483, 484, 485, 516, 517, 518, 519, 520, 521]}]}

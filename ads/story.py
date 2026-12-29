@@ -191,7 +191,7 @@ def scene(name, f, before=False, wide=False):
         dial['pool'] = {n: round(val(x, t, a, b, way), 3) for n, x in w.items()}
     if s.get('in') == 'iris' and i and not before:
         n, o = round((t - s['from']) * FPS), S['shots'][i - 1]
-        if n < 6: dial['from'], dial['open'] = dict(face=o['face'], conf=o.get('conf', {}), paint=o.get('paint') or PAINT.get(o['face'])), (n + 1) / 7
+        if n < 6: dial['from'], dial['open'] = dict(face=o['face'], conf=o.get('conf', {}), paint=o.get('paint') or PAINT.get(o['face']), date=o.get('date', S.get('date', '2026-06-17'))), (n + 1) / 7
     wall = s.get('halo') or L['wall'][0] or s.get('aura') or AURA.get(s['face'], '#3a4660')
     hk = v('halo_k', L['wall'][1]) * lamp + v('night_halo', .07) * lume * max(0, 1 - lamp)
     col = mix(hexc(AURA.get(s['face'], '#cfd8ff')), hexc(wall), min(1, lamp / (lamp + .15 * lume + 1e-4)))
