@@ -210,7 +210,7 @@ private fun Beads(
     faces: List<Face>, wall: Wall, lens: Lens, bead: Dp, cell: Float, eye: Offset, wrist: Wrist, locks: Locks, bloom: () -> Float, onFace: (Face) -> Unit, onGlide: (Int) -> Unit,
 ) = faces.forEachIndexed { i, f ->
     key(f.id) {
-        val news = when { f.id == wrist.worn?.faceId -> ", on your wrist"; f.free -> ", free"; locks.on(f) -> ", locked"; else -> "" }
+        val news = when { f.id == wrist.worn?.faceId -> ", on your wrist"; f.free -> ", free"; locks.on(f) -> ", locked"; else -> "" } + if (f.fresh) ", new" else ""
         Bead(
             f, f.id in wrist.ever,
             Modifier.offset { IntOffset((eye.x - bead.toPx() / 2).toInt(), (eye.y - bead.toPx() / 2).toInt()) }.size(bead)

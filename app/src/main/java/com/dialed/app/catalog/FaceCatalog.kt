@@ -5,6 +5,9 @@ import com.dialed.app.R
 /** The groups of the last month: they carry the word "New" on the first page. */
 private val FRESH = setOf("group_chrono", "group_tailor")
 
+/** The faces of the last month that went into an older group: the line below them says "new". */
+private val NEW = setOf("groove", "pleat", "firstsnow", "nightdrive")
+
 /** The groups in store order. All their faces, in this order, must match tools/line.json (LineTest checks it). */
 object FaceCatalog {
     val groups: List<Group> = listOf(
@@ -70,6 +73,7 @@ object FaceCatalog {
         ),
         group("group_glance", "At a Glance", "Your day in colour, many numbers at a time",
             face("swirl", "Swirl", "Glass blades", "Each blade opens wider as its number grows. The small dot counts the seconds.", R.drawable.preview_lucent_swirl),
+            face("groove", "Groove", "Balls in stone", "Three balls roll in the stone: gold for your steps, a pearl for the battery, red for your heart.", R.drawable.preview_lucent_groove),
             face("columns", "Columns", "Small towers", "Walk, and one tower grows. The tower of your battery slowly sinks.", R.drawable.preview_lucent_columns),
             face("pebbles", "Pebbles", "Filled stones", "Water rises in the stones. One fills with your steps, one with the days of the week.", R.drawable.preview_lucent_pebbles),
             face("loop", "Loop", "Endless line", "A small light visits all four rings. When it is home again, a minute is gone.", R.drawable.preview_lucent_loop),
@@ -80,6 +84,7 @@ object FaceCatalog {
         ),
         group("group_flowers", "Flowers and Jewels", "Petals, pearls, silk and gold",
             face("magnolia", "Magnolia", "Opening flower", "Each hour gives one more petal its colour. The small leaf on the edge walks the minutes.", R.drawable.preview_lucent_magnolia),
+            face("pleat", "Pleat", "Folds of silk", "Turn your wrist, and light runs over the silk. The dots in the brooch are your battery.", R.drawable.preview_lucent_pleat),
             face("garden", "Garden", "Growing vine", "The dew sits on the petal of this hour. The petals on the ground still wait for theirs.", R.drawable.preview_lucent_garden),
             face("butterfly", "Butterfly", "Living wings", "The hour is on one wing, the minute on the other. Each minute lights one more dot.", R.drawable.preview_lucent_butterfly),
             face("necklace", "Necklace", "Cut stone", "Twelve drops hang on the edge. The big one shows the hour.", R.drawable.preview_lucent_necklace),
@@ -90,6 +95,7 @@ object FaceCatalog {
         ),
         group("group_worlds", "Little Worlds", "Small places where something happens",
             face("horizon", "Horizon", "Living sky", "The sky lives your day with you, hour by hour. When it rains outside, it rains here too.", R.drawable.preview_lucent_horizon),
+            face("firstsnow", "First Snow", "Fox in the snow", "The fox takes one step each minute. At the full hour, new snow covers its tracks.", R.drawable.preview_lucent_firstsnow),
             face("beach", "Beach", "Time in the sand", "Each minute, a wave takes the time and writes it again. The sun crosses with your day.", R.drawable.preview_lucent_beach),
             face("city", "City", "Lit windows", "Each minute lights one more window. The taxi takes one minute to cross the town.", R.drawable.preview_lucent_city),
             face("theatre", "Theatre", "Time on stage", "When a minute ends, its number walks off the stage. The next one walks on.", R.drawable.preview_lucent_theatre),
@@ -100,6 +106,7 @@ object FaceCatalog {
         ),
         group("group_machines", "Old Machines", "Reels, needles, sand and glass",
             face("filament", "Filament", "Glow tubes", "The time burns in thin wire. A spark runs round the edge, one step each second.", R.drawable.preview_lucent_filament),
+            face("nightdrive", "Night Drive", "Old car dial", "The needle climbs for a minute, then it falls back. The fuel is your battery, the heat your heart.", R.drawable.preview_lucent_nightdrive),
             face("tape", "Tape", "Turning reels", "The tape runs from the right reel to the left. When the left one is full, the hour is over.", R.drawable.preview_lucent_tape),
             face("record", "Record", "Spinning vinyl", "Each hour is one side of the record. The arm moves in with the minutes.", R.drawable.preview_lucent_record),
             face("wheels", "Wheels", "Number wheels", "Watch the small tooth. It gives a push, and the next wheel rolls.", R.drawable.preview_lucent_wheels),
@@ -133,7 +140,7 @@ object FaceCatalog {
     val faces: List<Face> = groups.flatMap { it.faces }
 
     /** These read the pulse. The first one that a watch wears makes it ask "Allow Wear Watch Face Format Runtime to access heart rate?" (LineTest checks the list). */
-    private val pulse = setOf("aloft", "circuit", "columns", "doctor", "elixir", "facet", "loop", "meter", "nightwatch", "openwork", "orbit", "pace", "pebbles", "pulse", "rally", "regatta", "runway", "spiral", "summit", "sunray", "swirl", "turbine", "weave", "windowpane", "woofer")
+    private val pulse = setOf("aloft", "circuit", "columns", "doctor", "elixir", "facet", "groove", "loop", "meter", "nightdrive", "nightwatch", "openwork", "orbit", "pace", "pebbles", "pulse", "rally", "regatta", "runway", "spiral", "summit", "sunray", "swirl", "turbine", "weave", "windowpane", "woofer")
 
     fun readsPulse(face: Face) = face.id.removePrefix("lucent_") in pulse
 
@@ -150,5 +157,6 @@ object FaceCatalog {
         previewRes = preview,
         packageName = "com.dialedfaces.app.watchfacepush.lucent.$key",
         apkAsset = "faces/lucent_$key.apk",
+        fresh = key in NEW,
     )
 }

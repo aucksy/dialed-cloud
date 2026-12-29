@@ -426,7 +426,7 @@ class ScreensTest {
     @Composable private fun Wall(key: String, wrist: Wrist = pixel, onRest: (Face) -> Unit = {}, onFace: (Face) -> Unit = {}, random: kotlin.random.Random = kotlin.random.Random(7)) =
         WallScreen(faces, looks, wrist, shut, null, the(key), onRest, onFace, {}, random)
 
-    @Test fun wall() = shots(listOf("wall-soleil", "wall-new", "wall-edge")) { when (it) { 0 -> Wall("soleil"); 1 -> Wall("zip", Wrist()); else -> Wall(faces.last().id.substringAfter('_')) } }
+    @Test fun wall() = shots(listOf("wall-soleil", "wall-new", "wall-fresh", "wall-edge")) { when (it) { 0 -> Wall("soleil"); 1 -> Wall("zip", Wrist()); 2 -> Wall("pleat"); else -> Wall(faces.last().id.substringAfter('_')) } }
 
     /** On the wall: a watch at the side comes to the middle, one in the middle opens, a push ends on a watch, and a throw lands on another one. */
     @Test fun touchOnTheWall() {
