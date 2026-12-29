@@ -128,6 +128,14 @@ for i, (name, face, conf, opts) in enumerate(rows):
     if o.get('log'):
         for ln in sh("logcat -d | grep -E 'WearComplicationProvider|WearHealthProvider|default provider|NO_PERMISSION|ComplicationSlotFactory'").splitlines()[:40]:
             print('     ', ln[31:230])
+    if o.get('film'):  # film=10:59:54:8 = eight seconds from that time on, awake (also 2 or 3 of them, with commas between)
+        for k, f_ in enumerate(o['film'].split(',')):
+            hms, secs = f_.rsplit(':', 1)
+            sh('input keyevent KEYCODE_WAKEUP')
+            clock(o.get('date', '2026-06-17'), hms)
+            time.sleep(1.2)
+            adb('shell', 'screenrecord', '--time-limit', secs, '--bit-rate', '16000000', '/sdcard/f.mp4', t=int(secs) + 20)
+            adb('pull', '/sdcard/f.mp4', f'shots/{name}~film{k}.mp4')
     if o.get('aod', '1') == '1':
         sh('input keyevent KEYCODE_SLEEP')
         time.sleep(3.2)
