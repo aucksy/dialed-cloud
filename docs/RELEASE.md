@@ -1,3 +1,23 @@
+# Dialed 1.11.0
+
+Four new faces. Each one stands second in its group.
+
+- **Pleat** (Flowers and Jewels). A dial of silk in fine folds. Turn your wrist, and light runs over the silk. One brooch holds the date, your steps and your battery.
+- **Night Drive** (Old Machines). The big dial of an old car at night. The time rolls on small drums. The needle climbs for one minute and falls back. Your battery is the fuel, your heart is the heat. A blue lamp shines when you have messages, a green one when the watch charges.
+- **Groove** (At a Glance). A disc of polished stone with three grooves. A gold ball shows your steps, a pearl your battery, a red ball your heart. They roll to their places when you look.
+- **First Snow** (Little Worlds). A small red fox walks round the time, one step each minute. At the full hour it snows, and its tracks are gone.
+- Pleat, Night Drive and Groove have four colours. First Snow has three: morning, sunset and moonlight.
+
+# Dialed 1.10.1
+
+The faces follow your hand softly.
+
+- **No more small jumps when you turn your wrist.** 41 faces move or shine with your hand. Before, they jumped to a new place about 7 times a second. Now they glide, with 15 pictures a second, the most that Google gives a watch face. It costs the watch less work than before.
+- **To get it, send the face to your watch again** from the phone. A face that is already on your watch stays the old one.
+- **Always-on pictures** of Night Watch, Openwork, Regatta and Runway show only the glowing paint.
+- **A page opens at once in its full size**, not from one corner.
+- One colour of GT has a new name: Sky.
+
 # Dialed 1.10.0
 
 First try, then buy. And the pages that the law wants from a shop.
