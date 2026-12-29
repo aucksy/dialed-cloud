@@ -359,8 +359,8 @@ DAILY = {
     'Map': ('Map', 'Walk, and the small light climbs.', '#4c4a1e', '10:08:36', GOLD, FOREST, -1, dict(look=(.1, .0)), {}),
     'Pleat': ('Pleat', 'Light runs over the silk.', '#6a1428', '10:08:36', GOLD, WINE, 1, dict(look=(.06, -.2), dist=3.8), {}),
     'NightDrive': ('Night Drive', 'The needle climbs, and falls back.', '#4c5260', '10:08:36', STEEL, NIGHT, -1, dict(look=(0, -.08), dist=3.75), {}),
-    'Groove': ('Groove', 'Three balls roll in the stone.', '#0f5a3c', '10:08:36', GOLD, FOREST, 1, dict(look=(.3, .12), dist=3.75, conf={'look': 1}), {}),
-    'FirstSnow': ('First Snow', 'One step each minute.', '#3a5a9a', '10:08:36', STEEL, NAVY, -1, dict(look=(.34, .28), dist=3.75), {}),
+    'Groove': ('Groove', 'Three balls roll in the stone.', '#0f5a3c', '10:08:36', GOLD, FOREST, 1, dict(look=(.17, .06), dist=3.95, conf={'look': 1}), {}),
+    'FirstSnow': ('First Snow', 'One step each minute.', '#3a5a9a', '10:08:36', STEEL, NAVY, -1, dict(look=(.18, .2), dist=3.95), {}),
 }
 for _f, (_n, _l, _h, _t, _c, _s, _d, _b, _k) in DAILY.items():
     _dt = _b.get('date', '2026-06-17')

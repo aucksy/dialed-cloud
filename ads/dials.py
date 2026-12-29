@@ -8,6 +8,9 @@ from PIL import Image
 import shots
 
 
+WHOLE = ('Pleat', 'NightDrive', 'Groove', 'FirstSnow')      # faces with no metal ring in the dark: all they draw there is meant
+
+
 def state(kind, name, f):
     return shots.REELS[name][0](f) if kind == 'reel' else shots.STILLS[name][0]
 
@@ -18,7 +21,7 @@ def one(a):
     raw = lambda face, conf, dark=False: look('Lucent-' + face, time=d['time'], tilt=d['tilt'], size=size, conf={k: str(v) for k, v in conf.items()}, date=d.get('date', '2026-06-17'), ambient=dark or bool(d.get('ambient')))
     def draw(face, conf, dark=False):
         im = raw(face, conf, dark)
-        if not dark: return im
+        if not dark or face in WHOLE: return im
         a = np.asarray(im.convert('RGB'), np.float32); y, x = np.mgrid[:size, :size]      # in the dark only the paint shines at the edge, not a bit of the metal ring
         edge = np.clip((np.hypot(x - size / 2, y - size / 2) / (size / 2) - .74) / .02, 0, 1); green = np.clip((a[..., 1] - np.maximum(a[..., 0], a[..., 2]) * 1.02 - 2) / 6, 0, 1)
         return Image.fromarray(np.uint8(a * (1 - edge * (1 - green))[..., None] + .5))
