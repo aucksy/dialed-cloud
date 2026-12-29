@@ -153,13 +153,13 @@ def snowflake(sc, k=0):
     stuff(sc, 'white', '#f3f7ff', metal=.2, rough=.28, coat=.6, emit=['#dfeaff', .34]); inlay(sc, '10:08', O3, 71, 0, 2, 'white', 1.2, track=.4, fat=1.25, h=1.6); inlay(sc, 'SAT 27', O6, 14.5, 0, 45, 'ice', .8, track=2.6, h=.6); inlay(sc, '6.4K', O6, 16, -20, -43, 'ice', .8, h=.5); inlay(sc, '84', O6, 16, 25, -43, 'ice', .8, h=.5); rim(sc, L['reh'], 'steel', 229.8, .6)
 
 
-def furry(sc, x0, y0, course, ground, S=1.5):
+def furry(sc, x0, y0, course, ground, S=1.62):
     """a small red fox with real hair, seen from above. x0, y0 = its middle, course = where it walks (clock angle)."""
     g = np.random.default_rng(31)
     def smooth(pts, n=60): p = np.array(pts, float); s = np.r_[0, np.cumsum(np.hypot(*np.diff(p[:, :2], axis=0).T))]; q = np.stack([np.interp(np.linspace(0, s[-1], n), s, p[:, j]) for j in range(3)], 1); f = nd.gaussian_filter1d(q, 5, axis=0, mode='nearest'); f[0], f[-1] = q[0], q[-1]; return f
     BODY = smooth([(.4, -12.5, 4.2), (.5, -9, 6.3), (.4, -4, 6.7), (.0, 2, 5.9), (-.4, 8, 5.9), (-.9, 12.5, 5.0)]); TAIL = smooth([(.4, -11.5, 2.6), (1.5, -16, 4.2), (4.0, -21.5, 6.1), (7.4, -27, 6.6), (11.0, -32, 5.4), (13.9, -36, 3.0), (15.6, -38.6, .7)])
     ca, sa = math.cos(math.radians(-10)), math.sin(math.radians(-10)); HX, HY = -1.5, 16.6; to_h = lambda u, v: ((u - HX) * ca - (v - HY) * sa, (u - HX) * sa + (v - HY) * ca)
-    SK, CH = smooth([(0, -3., 5.6), (0, 0, 6.2), (0, 3., 5.0), (0, 6., 3.0), (0, 9.2, 1.7)]), [np.array([(s * 2.5, -.5, 4.4), (s * 6.4, -1.6, 2.0)]) for s in (-1, 1)]; EAR = [np.array([(s * 4.4, -2.2, 3.2), (s * 6.8, -5.4, 2.7), (s * 9.2, -9.4, .4)]) for s in (-1, 1)]
+    SK, CH = smooth([(0, -3., 5.6), (0, 0, 6.2), (0, 3., 5.3), (0, 6., 3.6), (0, 9.2, 2.2)]), [np.array([(s * 2.5, -.5, 4.4), (s * 6.4, -1.6, 2.0)]) for s in (-1, 1)]; EAR = [np.array([(s * 4.4, -2.2, 3.2), (s * 6.8, -5.4, 2.7), (s * 9.2, -9.4, .4)]) for s in (-1, 1)]
     LEG = [np.array(q, float) for q in ([(-4.4, 7, 2.2), (-7.2, 11.6, 1.7), (-7.6, 13.6, 1.8)], [(4.6, 6.5, 2.2), (7.6, 3.6, 1.7), (8.0, 1.9, 1.8)], [(-4.8, -8, 2.4), (-7.8, -12.6, 1.7), (-8.0, -14.6, 1.8)], [(5.0, -8, 2.4), (8.0, -5.0, 1.7), (8.5, -3.0, 1.8)])]
     def dome(u, v, pts, flat=1.):                                                  # height, how far along, side
         out, along, side = np.zeros_like(u), np.zeros_like(u), np.zeros_like(u); n = len(pts) - 1
@@ -173,17 +173,17 @@ def furry(sc, x0, y0, course, ground, S=1.5):
     def paint(k, al, sd, hu, hv):
         n = len(k); c = np.repeat(c0['red'][None], n, 0); B, T, H, C, E, G = k == 0, k == 1, k == 2, (k == 3) | (k == 4), (k == 5) | (k == 6), k > 6
         c = np.where(B[:, None], mix(mix(c, c0['deep'], np.exp(-(sd / .30) ** 2) * .75), c0['gold'], (np.abs(sd) - .5) / .45 * .85), c); c = np.where(T[:, None], mix(mix(mix(c, c0['deep'], np.exp(-(sd / .4) ** 2) * .55), c0['gold'], (np.abs(sd) - .45) / .5 * .7), c0['white'], (al - .74 + .03 * g.standard_normal(n)) / .05), c)
-        c = np.where(H[:, None], mix(mix(c, c0['gold'], (1.5 - np.abs(hu)) / 2 * .35), c0['white'], np.minimum((np.abs(hu) - 1.5) / .9, (hv - .8) / 1.6)), c); c = np.where(C[:, None], mix(c, c0['white'], (al - .30 + .05 * g.standard_normal(n)) / .2), c); c = np.where(E[:, None], mix(c, c0['black'], (al - .34) / .15), c); c = np.where(G[:, None], mix(c, c0['black'], (al - .12) / .2), c); return c
+        c = np.where(H[:, None], mix(mix(c, c0['gold'], (1.5 - np.abs(hu)) / 2 * .35), c0['white'], np.minimum((np.abs(hu) - 1.35) / .7, (hv + .4) / 1.6)), c); c = np.where(C[:, None], mix(c, c0['white'], (al - .16 + .05 * g.standard_normal(n)) / .2), c); c = np.where(E[:, None], mix(c, c0['black'], (al - .52) / .12), c); c = np.where(G[:, None], mix(c, c0['black'], (al - .12) / .2), c); return c
     h = math.radians(course); out = lambda u, v: (x0 + S * (u * math.cos(h) + v * math.sin(h)), y0 + S * (-u * math.sin(h) + v * math.cos(h)))
     st = .24 if ROUGH else .10; U_, V_ = grid((-14, -42, 20, 31), st); Z, k, al, sd, hu, hv = shape(U_, V_); skin = nd.gaussian_filter(Z, .45 / st); gy, gx = np.gradient(skin, st); gy = -gy; bot = float(np.median(ground(*out(U_[Z > 0], V_[Z > 0])))) - .4   # it stands a little in the snow
     zf = lambda z: bot + z * S; lin = lambda c: np.where(c / 255 <= .04045, c / 255 / 12.92, ((c / 255 + .055) / 1.055) ** 2.4)
     # the skin under the hair
-    q = Z > .25; q = q[:-1, :-1] & q[1:, :-1] & q[:-1, 1:] & q[1:, 1:]; idx = np.arange(Z.size).reshape(Z.shape); F = np.stack([idx[1:, :-1][q], idx[1:, 1:][q], idx[:-1, 1:][q], idx[:-1, :-1][q]], 1); use = np.unique(F); new = np.full(Z.size, -1); new[use] = np.arange(len(use)); X_, Y_ = out(U_.ravel()[use], V_.ravel()[use]); ks = k.ravel()[use]; dark = (al.ravel()[use] > .4) & (ks > 4)
+    q = Z > .25; q = q[:-1, :-1] & q[1:, :-1] & q[:-1, 1:] & q[1:, 1:]; idx = np.arange(Z.size).reshape(Z.shape); F = np.stack([idx[1:, :-1][q], idx[1:, 1:][q], idx[:-1, 1:][q], idx[:-1, :-1][q]], 1); use = np.unique(F); new = np.full(Z.size, -1); new[use] = np.arange(len(use)); X_, Y_ = out(U_.ravel()[use], V_.ravel()[use]); ks = k.ravel()[use]; dark = (al.ravel()[use] > .55) & (ks > 4)
     VV, FF = np.stack([X_, Y_, zf(skin.ravel()[use]) - .25], 1).astype(np.float32), new[F].astype(np.int32); sc.add('mesh', ['#7a2a0e', '#140b08', '#cdb9a6'], V=VV, F=FF, K=np.where(dark, 1, np.where((ks == 1) & (al.ravel()[use] > .76), 2, 0))[FF].max(1).astype(np.int32))
     # the hair
     n = 9000 if ROUGH else 80000; w = (Z * (Z > .5)).ravel() > 0; pr = np.sqrt(1 + (gx ** 2 + gy ** 2).clip(0, 9)).ravel() * w; at_ = g.choice(Z.size, n, p=pr / pr.sum()); u, v = U_.ravel()[at_] + g.uniform(-.5, .5, n) * st, V_.ravel()[at_] + g.uniform(-.5, .5, n) * st; _, k, al, sd, hu, hv = shape(u, v); at2 = lambda f: nd.map_coordinates(f, [(V_[0, 0] - v) / st, (u - U_[0, 0]) / st], order=1, mode='nearest')
-    eyes = [(s * 2.35, 2.5) for s in (-1, 1)]; ok = np.hypot(hu, hv - 10.4) > 1.5
-    for ex, ey in eyes: ok &= np.hypot(hu - ex, hv - ey) > 1.0
+    eyes = [(s * 2.5, 3.1) for s in (-1, 1)]; ok = np.hypot(hu, hv - 10.4) > 1.5
+    for ex, ey in eyes: ok &= np.hypot(hu - ex, hv - ey) > 1.15
     u, v, k, al, sd, hu, hv = (q[ok] for q in (u, v, k, al, sd, hu, hv)); n = len(u); z, nx, ny = at2(skin), -at2(gx), -at2(gy); N_ = np.stack([nx, ny, np.ones(n)], 1); N_ /= np.linalg.norm(N_, axis=1)[:, None]
     def flow(pts): d = np.gradient(pts[:, :2], axis=0); d /= np.linalg.norm(d, axis=1)[:, None]; s = np.linspace(0, 1, len(pts)); return np.stack([np.interp(al, s, d[:, j]) for j in (0, 1)], 1), lambda q: np.stack([q[:, 1], -q[:, 0]], 1)
     D = np.zeros((n, 2)); LEN = np.zeros(n)
@@ -197,7 +197,7 @@ def furry(sc, x0, y0, course, ground, S=1.5):
     LEN *= g.uniform(.65, 1.2, n); K = 5; t = np.linspace(0, 1, K); P = np.stack([u, v, z], 1)[:, None] + D3[:, None] * (LEN[:, None] * t)[..., None] + N_[:, None] * (LEN[:, None] * .40 * t * (1 - .55 * t))[..., None]; P[..., 2] -= (LEN[:, None] * .10 * t ** 2) * (k == 1)[:, None]
     X_, Y_ = out(P[..., 0], P[..., 1]); P = np.stack([X_, Y_, zf(P[..., 2])], -1); P[..., 2] = np.maximum(P[..., 2], bot + .5); col = paint(k, al, sd, hu, hv) * g.normal(1, .13, n)[:, None]; col = lin(np.clip(col, 0, 255))[:, None] * (.50 + .72 * t)[None, :, None]
     R = (.075 if not ROUGH else .2) * S * (1 - .82 * t); sc.add('curves', ['fuzz'], n=np.full(n, K, np.int32), P=P.reshape(-1, 3).astype(np.float32), r=np.tile(R, n).astype(np.float32), c=np.concatenate([col, np.ones((n, K, 1))], -1).reshape(-1, 4).astype(np.float32))
-    for (a, b), r, up in [(e, .78, .35) for e in eyes] + [((0, 10.5), 1.15, .1)]:
+    for (a, b), r, up in [(e, .92, .45) for e in eyes] + [((0, 10.7), 1.35, .1)]:
         uu, vv = HX + a * ca + b * sa, HY - a * sa + b * ca; zz = float(nd.map_coordinates(skin, [[(V_[0, 0] - vv) / st], [(uu - U_[0, 0]) / st]], order=1)[0]); ball2(sc, '#0b0706', r * S, *[float(q) for q in out(uu, vv)], zf(zz) + up * S)
 
 
@@ -217,12 +217,8 @@ def fox(sc, k=0):
     ink = np.clip(.5 - big / 1.6, 0, 1)[..., None]; t_ = np.clip((Y + 40) / 90, 0, 1)[..., None]; col = col * (1 - ink) + (rgb('#1f4f9c') * t_ + rgb('#4a86cf') * (1 - t_)) * ink; ink = np.clip(.5 - small / .7, 0, 1)[..., None] * .92; col = col * (1 - ink) + rgb('#2c5ca6') * ink
     px = 4 if ROUGH else 8; N = int(2 * E_ * px); im = Image.fromarray(np.clip(col, 0, 255).astype(np.uint8)).resize((N, N), Image.BICUBIC); A = np.empty((N, N, 4), np.uint8); A[..., :3] = np.asarray(im); A[..., 3] = 0; sc.a['Psnow'] = A; sc.mats.setdefault('stuff', {})['snow'] = dict(base='#f4f8ff', print='Psnow', r=E_, rough=.55, grain=(620, .16), sheen=.15)
     relief(sc, 'snow', r - 235.2, X, Y, lambda d: 0 * d, 0, deep=12, H=H_)
-    # light on the snow: small flat crystals, each one looks another way
-    gg = np.random.default_rng(12); nc = 900 if ROUGH else 5200; ra, an = 232 * np.sqrt(gg.uniform(0, 1, nc)), gg.uniform(0, 2 * np.pi, nc); cx, cy = ra * np.cos(an), ra * np.sin(an); jx, jy = ((cx + E_) / step).astype(int), ((E_ - cy) / step).astype(int); keep = big[jy, jx] > 4; cx, cy, jx, jy = (v[keep] for v in (cx, cy, jx, jy)); rr = gg.uniform(.28, .62, len(cx))
-    tilt = gg.normal(0, .42, (len(cx), 2)); q = np.arange(6) * np.pi / 3 + gg.uniform(0, 1, len(cx))[:, None]; vx, vy = rr[:, None] * np.cos(q), rr[:, None] * np.sin(q); vz = H_[jy, jx][:, None] + .32 + vx * tilt[:, :1] + vy * tilt[:, 1:]; V = np.stack([cx[:, None] + vx, cy[:, None] + vy, vz], -1).reshape(-1, 3).astype(np.float32); o = np.arange(len(cx))[:, None] * 6
-    stuff(sc, 'crystal', '#f7faff', rough=.04, coat=1.); sc.add('mesh', ['crystal'], V=V, F=np.concatenate([o + [[0, 1, 2, 3]], o + [[0, 3, 4, 5]]]).astype(np.int32))
     a = n_ * 6. + 9.; x, y = at(a, r0); furry(sc, x, y, a + 90, lambda x, y: H0[np.clip(((E_ - y) / step).astype(int), 0, m - 1), np.clip(((x + E_) / step).astype(int), 0, m - 1)])
-    stuff(sc, 'rehaut', '#16356f', metal=.9, rough=.24, coat=.8); flange(sc, 'rehaut', 6.4, 234.6, 239.8, 3.4, 'steel')
+    stuff(sc, 'rehaut', '#2a56a8', metal=.25, rough=.35, coat=.6); flange(sc, 'rehaut', 6.4, 234.6, 239.8, 3.4, 'steel')
 
 
 HERO = dict(marbles=marbles, pleat=pleat, drive=drive, snowflake=snowflake, fox=fox)
