@@ -236,8 +236,8 @@ class FaceTest {
             val eyes = FaceState(Instant.parse("2026-06-17T10:08:36Z").toEpochMilli(), TimeZone.getTimeZone("UTC"), tiltY = 55f, locale = Locale.US)
             val rest = IntArray(size * size).also { render(p, eyes).getPixels(it, 0, size, 0, 0, size, size) }
             fun seen(vararg way: FaceState) = way.map { render(p, it); error(rest, p, false) }.average()
-            val turn = seen(eyes.copy(tiltY = 67f, turnY = 12f), eyes.copy(tiltY = 80f, turnY = 25f))
-            val arm = seen(eyes.copy(tiltX = 12f), eyes.copy(tiltX = 25f))
+            val turn = seen(eyes.copy(tiltY = 80f, turnY = 25f), eyes.copy(tiltY = 30f, turnY = -25f)) // to both sides: Harbor answers one of them
+            val arm = seen(eyes.copy(tiltX = 25f), eyes.copy(tiltX = -25f))
             println("HAND %-14s turn %6.2f arm %6.2f".format(Locale.US, name, turn, arm))
             if (turn < arm * 0.6 || turn < 0.5) quiet += "$name turn $turn arm $arm"
         }
@@ -319,8 +319,8 @@ class FaceTest {
            
             // The new faces, held tighter. What is left is the second hand.
             "soleil-0" to 1.3f, "soleil-5" to 1.3f, "soleil-9" to 1.3f, "abyss-1" to 1.7f,
-            // Looked at, 26 Dec 2026: the same pictures. The snow falls and the jewels turn. Fluff: another battery number.
-            "flurry-0" to 4f, "kaleido-0" to 6f, "kaleido-1" to 7f, "fluff-1" to 2.6f,
+            // Looked at, 26 Dec 2026: the same pictures. The snow falls and the jewels turn. Fluff: another battery number. Kaleido again on 29 Dec, new photos: it now turns with every move, and the test watch holds its hand half a degree off.
+            "flurry-0" to 4f, "kaleido-0" to 7f, "kaleido-1" to 10f, "fluff-1" to 2.6f,
             // Looked at, 27 Dec 2026: the same pictures. Bloc: the lab watch put its "no Bluetooth" sign on the photo. Facet: only the edges of its letters.
             "bloc-0" to 2.8f, "bloc-0~aod" to 1.3f, "Lucent-Facet~aod" to 1.2f,
             "soleil-0~aod" to 0.4f, "soleil-5~aod" to 0.4f, "abyss-1~aod" to 0.4f,
