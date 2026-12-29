@@ -18,21 +18,22 @@ def fbm(n, cells, seed, octave=6, fall=.5):
 def look_up(f, x, y): return nd.map_coordinates(f, [y, x], order=1, mode='reflect')
 
 
-def marble(sc, name, dark, mid, vein, seed=3, n=None, **kw):
+def marble(sc, name, dark, mid, vein, gold=None, seed=3, n=None, **kw):
     """a polished stone: clouds of colour, wide soft veins and fine white cracks"""
     n = n or (960 if ROUGH else 2400); s = n / 480; v, u = np.mgrid[0:n, 0:n].astype(np.float32); w1, w2 = fbm(n, 2.2, seed), fbm(n, 2.2, seed + 1); a, b = u + 62 * s * w1, v + 62 * s * w2
     c = look_up(fbm(n, 3., seed + 2, 7, .6), a, b); t = np.clip(.5 + .55 * c, 0, 1)[..., None]; col = rgb(dark) * (1 - t) + rgb(mid) * t
-    for cells, width, much, sd in ((2.4, .034, .80, 11), (4.6, .020, .55, 12), (9., .014, .34, 13)):
-        f = look_up(fbm(n, cells, seed + sd, 5, .52), u + 40 * s * w2 + 14 * s * w1, v + 40 * s * w1); keep = np.clip(fbm(n, 2., seed + sd + 20, 3) * 1.3 + .25, 0, 1); q = (np.exp(-np.abs(f) / width) * keep * much + .12 * much * np.exp(-np.abs(f) / (width * 9)) * keep)[..., None]; col = col * (1 - q) + rgb(vein) * q
+    c2 = look_up(fbm(n, 9., seed + 5, 5, .6), a, b); col *= (1 + .16 * c2[..., None]); rag = fbm(n, 26., seed + 6, 4, .7)
+    for cells, width, much, sd, vein in ((4.4, .050, .20, 12, vein), (8., .030, .26, 13, vein), (17., .022, .20, 15, vein), (2.3, .0135, .95, 11, gold or vein), (3.6, .008, .70, 14, gold or vein)):
+        f = look_up(fbm(n, cells, seed + sd, 5, .52), u + 40 * s * w2 + 14 * s * w1, v + 40 * s * w1); keep = np.clip(fbm(n, 2., seed + sd + 20, 3) * 1.5 + .30, 0, 1) * np.clip(.75 + .6 * rag, .15, 1); q = (np.exp(-(np.abs(f) / width) ** 1.4) * keep * much)[..., None]; col = col * (1 - q) + rgb(vein) * q
     col += 5 * fbm(n, 60, seed + 9, 3, .8)[..., None] * (col / 90 + .2); im = np.empty((n, n, 4), np.uint8); im[..., :3] = np.clip(col, 0, 255); im[..., 3] = 0; sc.a['P' + name] = im; sc.mats.setdefault('stuff', {})[name] = dict(base=mid, print='P' + name, r=240, **{**dict(metal=0., rough=.28, coat=.9), **kw})
 
 
-def ball2(sc, mat, r, x, y, z): i = len(sc.items); ball(sc, mat, r, 0, 0, z, 40 if ROUGH else 96); put(sc, i, x, y)
+def ball2(sc, mat, r, x, y, z): i = len(sc.items); ball(sc, mat, r, 0, 0, z, 40 if ROUGH else 96); put(sc, i, x, y); sc.items[-1]['quiet'] = 1
 
 
 def inlay(sc, s, font, size, x, y, mat='gold', z=.0, track=0., fat=0., h=1.1, slope=.9, step=.22):
     """metal letters let into the stone"""
-    f = ImageFont.truetype(os.path.join(HERE, 'fonts', font + '.ttf'), 200); w = sum(f.getlength(q) * size / 200 + track for q in s) - track; step = .4 if ROUGH else step; X, Y = grid((x - w / 2 - 4, y - size * .62, x + w / 2 + 4, y + size * .62), step); relief(sc, mat, text(X, Y, s, font, size, x, y, track, fat), X, Y, roof(slope, h, .35), z, deep=2.5, top=mat + '_satin' if mat in ('gold', 'steel', 'rose', 'pale', 'blue', 'bronze') else None); return w
+    f = ImageFont.truetype(os.path.join(HERE, 'fonts', font + '.ttf'), 200); w = sum(f.getlength(q) * size / 200 + track for q in s) - track; step = .4 if ROUGH else step; X, Y = grid((x - w / 2 - 4, y - size * .62, x + w / 2 + 4, y + size * .62), step); relief(sc, mat, text(X, Y, s, font, size, x, y, track, fat), X, Y, roof(slope, h, .35), z, deep=2.5, top=mat + '_satin' if h < 50 and mat in ('gold', 'steel', 'rose', 'pale', 'blue', 'bronze') else None); return w
 
 
 def rim(sc, c, edge='steel', r0=229., z=1., h=8., m=.8): stuff(sc, 'rehaut', c, metal=m, rough=.3); flange(sc, 'rehaut', z, r0, 239.8, h, edge)
@@ -41,8 +42,8 @@ def rim(sc, c, edge='steel', r0=229., z=1., h=8., m=.8): stuff(sc, 'rehaut', c, 
 # ================================================================ 1: the whole day in one look
 def marbles(sc, k=0):
     """Marbles: a block of green marble with three grooves. A gold ball, a pearl and a red stone lie in them: steps, battery, heart. The time is brass in the stone."""
-    L = [dict(d='#0b2a1d', m='#2f7557', v='#e4eee2', metal='gold', reh='#0d2219', a='gold', b='pearl', c='#c01a12', num='gold'), dict(d='#cfc9c0', m='#f1eee8', v='#7f7a78', metal='gold', reh='#d8d2c8', a='gold', b='#0c2a4a', c='#b3150f', num='blue')][k]; M = L['metal']
-    marble(sc, 'stone', L['d'], L['m'], L['v'], seed=5); G = (206., 174., 142.); rg = 12.4; prof = [(.01, 0.)]
+    L = [dict(d='#08241a', m='#2a6a4f', v='#a9c9b2', g='#d9b35c', metal='gold', reh='#0d2219', a='gold', b='pearl2', c='#c01a12', num='gold'), dict(d='#cfc9c0', m='#f1eee8', v='#8d8a8a', g='#b98f45', metal='gold', reh='#d8d2c8', a='gold', b='#0c2a4a', c='#b3150f', num='#14213a')][k]; M = L['metal']
+    marble(sc, 'stone', L['d'], L['m'], L['v'], L['g'], seed=5, rough=.34, coat=.35); G = (206., 174., 142.); rg = 12.4; prof = [(.01, 0.)]
     for g in G[::-1]:
         q = np.linspace(-90, 90, 41); prof += [(g - rg - 1.6, 0.)] + [(g + (rg + .0) * math.sin(math.radians(a)), -1.0 - (rg * .62) * math.cos(math.radians(a))) for a in q] + [(g + rg + 1.6, 0.)]
     turned(sc, 'stone', prof + [(228.5, 0.), (229.6, -1.2), (229.7, -6)], 720 if ROUGH else 2880)
@@ -50,9 +51,9 @@ def marbles(sc, k=0):
     for g, f, m in zip(G, (.64, .84, .30), (L['a'], L['b'], L['c'])): ball2(sc, m, rg - .9, *at(360 * f, g), -1.0 - rg * .62 + rg - .9)
     for g in G[:2]:                                                                # small brass pins between the grooves: each tenth
         for q in range(10): i = len(sc.items); turned(sc, M, [(.01, .9), (.9 if q else 1.6, .7), (1.35 if q else 2.3, .0), (1.4 if q else 2.4, -1)], 40); put(sc, i, *at(q * 36, g - 16.))
-    inlay(sc, '10:08', O3, 91, 0, 6, L['num'], track=.4, fat=1.3, h=1.6); inlay(sc, 'SAT 27', O6, 16.5, 0, 61, L['num'], track=2.6, h=.7)
+    inlay(sc, '10:08', O3, 91, 0, 6, L['num'], track=.4, fat=1.5, h=99, slope=.62); inlay(sc, 'SAT 27', O6, 17, 0, 61, L['num'], track=2.6, h=99, slope=.7)
     for x, t, m in ((-62, '6.4K', L['a']), (6, '84', L['b']), (56, '72', L['c'])):
-        w = Print(8).d and ImageFont.truetype(os.path.join(HERE, 'fonts', O6 + '.ttf'), 200).getlength(t) * 19 / 200; ball2(sc, m, 5.2, x - 9, -52, 1.0); inlay(sc, t, O6, 18.5, x + w / 2, -52, L['num'], track=.4, h=.7)
+        w = Print(8).d and ImageFont.truetype(os.path.join(HERE, 'fonts', O6 + '.ttf'), 200).getlength(t) * 19 / 200; ball2(sc, m, 5.2, x - 9, -52, 1.0); inlay(sc, t, O6, 18.5, x + w / 2, -52, L['num'], track=.4, h=99, slope=.7)
     rim(sc, L['reh'], M, 229.8, .6)
 
 
@@ -63,7 +64,7 @@ def pleat(sc, k=0):
          dict(c='#0f5a63', lo=.30, metal='gold', glass='#04181c', ink='#f3e2bd', soft='#8fb0a8', reh='#062a30', hands='gold')][k]; M = L['metal']; ox, oy = 0., -96.; R = 229.5; N = 84; r0 = 47.
     na, nr = N * (12 if ROUGH else 36), 90 if ROUGH else 300; a = np.arange(na) * 2 * np.pi / na; s = np.linspace(0, 1, nr)
     P = np.repeat((r0 + (332. - r0) * s ** .95)[None], na, 0); TH = np.repeat(a[:, None], nr, 1); g = np.random.default_rng(4); jit = g.uniform(-.10, .10, N + 1); jit[-1] = jit[0]; ph = TH / (2 * np.pi) * N; i0 = np.floor(ph).astype(int) % N; fr = ph - np.floor(ph); cut = .74 + jit[i0]; hi = np.where(fr < cut, fr / cut, (1 - fr) / (1 - cut)); hi = np.sin(np.clip(hi, 0, 1) * math.pi / 2) ** 1.25   # one long side, one short side: a fold of cloth
-    wide = P * 2 * np.pi / N; amp = np.minimum(.62 * wide, 8.2) * (1 + .18 * g.standard_normal(N)[i0]); z = -7 + amp * hi; swirl = .62 * (1 - np.exp(-(P - r0) / 150.)) + .05 * np.sin(P / 46.); T2 = TH + swirl; X, Y = ox + P * np.sin(T2), oy + P * np.cos(T2)
+    wide = P * 2 * np.pi / N; amp = np.minimum(.62 * wide, 8.2) * (1 + .18 * g.standard_normal(N)[i0]); swirl = .62 * (1 - np.exp(-(P - r0) / 150.)) + .05 * np.sin(P / 46.); T2 = TH + swirl; X, Y = ox + P * np.sin(T2), oy + P * np.cos(T2); amp = amp * (.30 + .70 * np.clip((R - 3 - np.hypot(X, Y)) / 14, 0, 1)); z = -7 + amp * hi
     q = np.hypot(X, Y); far2 = q > R; X, Y = np.where(far2, X * R / q, X), np.where(far2, Y * R / q, Y); V = np.stack([X, Y, z], -1).reshape(-1, 3).astype(np.float32); i, j = np.meshgrid(np.arange(na), np.arange(nr - 1), indexing='ij'); i, j = i.ravel(), j.ravel(); e = (i + 1) % na; o = far2.ravel(); w = ~(o[i * nr + j] & o[e * nr + j] & o[e * nr + j + 1] & o[i * nr + j + 1]); i, j, e = i[w], j[w], e[w]
     stuff(sc, 'silk2', L['c'], metal=.68, rough=.33, grain=(420, .05), sheen=.3); sc.add('mesh', ['silk2'], V=V, F=np.stack([i * nr + j, e * nr + j, e * nr + j + 1, i * nr + j + 1], 1).astype(np.int32))
     p = Print(46); p.text('SAT 27', 0, 20, 12.2, L['ink'], O6, track=1.0); p.text('6.4K', 0, -1, 25, L['ink'], O6); p.icon('power', -11, -22, 11, L['ink']); p.text('84', 4, -22, 14, L['ink'], O6); n0 = 48
@@ -74,7 +75,7 @@ def pleat(sc, k=0):
     turned(sc, M, [(224.2, -8), (224.5, 1.2), (225.6, 2.4), (227.6, 2.6), (229.2, 1.6), (229.6, -6)], 1440)
     for h in range(12):
         if h != 6: baton(sc, h * 30, 196 if h % 3 == 0 else 204, 220, 5.2 if h % 3 == 0 else 3.8, M, 4.4, .7)
-    H_ = L['hands']; hand(sc, HD, dauphine(114, 20, 21), H_, 9); hand(sc, MD, dauphine(187, 16.5, 27), H_, 14); seconds(sc, SD, 202, 44, M, 19, 1.1, 6); cap(sc, 6.4, H_ if H_ in ('gold', 'rose', 'steel') else M, 20); rim(sc, L['reh'], M, 229.8, .4, 8., .85)
+    H_ = L['hands']; hand(sc, HD, dauphine(114, 20, 21), H_, 9, step=.4 if ROUGH else .11); hand(sc, MD, dauphine(187, 16.5, 27), H_, 14, step=.4 if ROUGH else .11); seconds(sc, SD, 202, 44, M, 19, 1.1, 6); cap(sc, 6.4, H_ if H_ in ('gold', 'rose', 'steel') else M, 20); rim(sc, L['reh'], M, 229.8, .4, 8., .85)
 
 
 # ================================================================ 3: the car
@@ -112,7 +113,7 @@ def drive(sc, k=0):
     X2, Y2 = grid((-88, -100, 88, -22), .4 if ROUGH else .22); sd = rbox(X2, Y2, 152, 56, 0, -61, 5); relief(sc, 'steel', np.maximum(sd - 6.4, -sd), X2, Y2, soft(3.2, 3.2), .2, deep=8)
     jewel(sc, -19, -147, 7.6, '#17c26a', .55, .2); jewel(sc, 19, -147, 7.6, '#1b6dff', .75, .2)
     stuff(sc, 'mini', '#f3e7c4' if k == 0 else '#1d3a2c', rough=.35, coat=.5, emit=['#f6e2b4', .4 if k == 0 else 0.]); [hand(sc, q, [(-.7, 60), (.7, 60), (2.2, 0), (-2.2, 0)], 'mini', 4, .4) for q in (286 - 30 + 60 * .84, 74 + 30 - 60 * .42)]
-    A = 225 + 270 * .6; stuff(sc, 'needle', L['acc'], rough=.3, coat=.8, emit=[L['acc'], .55 if k == 0 else .2]); hand(sc, A, [(-.9, 184), (.9, 184), (4.2, 0), (5.0, -25), (-5.0, -25), (-4.2, 0)], 'needle', 13, .5); turned(sc, '#0a0a0b', [(.01, 10.), (12, 9.6), (17, 8.), (19.4, 5.), (20, 0), (20, -4)], 720, 12); turned(sc, 'steel', [(.01, 11.6), (4.6, 11.4), (6.6, 10.4), (7, 8)], 360, 12)
+    A = 225 + 270 * .6; stuff(sc, 'needle', L['acc'], rough=.3, coat=.8, emit=[L['acc'], .55 if k == 0 else .2]); hand(sc, A, [(-.9, 184), (.9, 184), (4.2, 0), (5.0, -25), (-5.0, -25), (-4.2, 0)], 'needle', 13, .5, step=.4 if ROUGH else .12); sc.items[-1]['quiet'] = 1; turned(sc, '#0a0a0b', [(.01, 10.), (12, 9.6), (17, 8.), (19.4, 5.), (20, 0), (20, -4)], 720, 12); turned(sc, 'steel', [(.01, 11.6), (4.6, 11.4), (6.6, 10.4), (7, 8)], 360, 12)
     turned(sc, 'steel', [(211.6, -2), (212., 3.), (213.5, 7.), (217., 10.2), (222., 11.6), (228., 10.6), (233.6, 7.), (237.4, 2.), (239.7, -4)], 2880)
 
 
@@ -149,7 +150,45 @@ def snowflake(sc, k=0):
     stuff(sc, 'white', '#f3f7ff', metal=.2, rough=.28, coat=.6, emit=['#dfeaff', .34]); inlay(sc, '10:08', O3, 71, 0, 2, 'white', 1.2, track=.4, fat=1.25, h=1.6); inlay(sc, 'SAT 27', O6, 14.5, 0, 45, 'ice', .8, track=2.6, h=.6); inlay(sc, '6.4K', O6, 16, -20, -43, 'ice', .8, h=.5); inlay(sc, '84', O6, 16, 25, -43, 'ice', .8, h=.5); rim(sc, L['reh'], 'steel', 229.8, .6)
 
 
-HERO = dict(marbles=marbles, pleat=pleat, drive=drive, snowflake=snowflake)
+def fox(sc, k=0):
+    """First Snow: fresh snow in the evening. A small red fox walks round the dial, one paw print each minute. At the full hour new snow covers them."""
+    n_, r0 = 42, 189.; step = .8 if ROUGH else .30; X, Y = grid((-231, -231, 231, 231), step); r = np.hypot(X, Y); g = np.random.default_rng(3); m = X.shape[0]
+    d1 = nd.zoom(fbm(300, 1.6, 41, 2, .35), m / 300, order=1)[:m, :m]; d2 = nd.zoom(fbm(600, 7., 42, 3, .5), m / 600, order=1)[:m, :m]; H0 = 7.5 * d1 + .55 * d2 + 7 * np.clip((r - 205) / 26, 0, 1) ** 2; H_ = H0.copy()
+    deep = np.zeros_like(X); press = lambda sd, d, w: d * (lambda q: q * q * (3 - 2 * q))(np.clip(.5 - sd / w, 0, 1))
+    for q in range(n_):                                                             # the prints: the old ones are softer
+        a, sg = q * 6., 1 if q % 2 else -1; x, y = at(a, r0 + 4.2 * sg); w = (np.abs(X - x) < 11) & (np.abs(Y - y) < 11); u0, v0 = X[w] - x, Y[w] - y; h = math.radians(a + 90 + 5 * sg); u, v = u0 * math.cos(h) - v0 * math.sin(h), u0 * math.sin(h) + v0 * math.cos(h); z = 1.32
+        sd = np.minimum.reduce([(np.hypot(u / 3.0, (v + 1.7) / 2.5) - 1) * 2.6 * z / 1.0 if False else (np.hypot(u / (3.0 * z), (v + 1.9 * z) / (2.4 * z)) - 1) * 2.6 * z] + [np.hypot(u - tx * z, (v - ty * z) / 1.25) - 1.08 * z for tx, ty in ((-2.9, 1.3), (-1.05, 3.2), (1.05, 3.2), (2.9, 1.3))]); new = q / n_; deep[w] = np.maximum(deep[w], press(sd, 1.7 + 1.9 * new, 2.6 - 1.1 * new))
+    big = text(X, Y, '10:42', O3, 108, 0, 4, .5, 1.7); s1 = text(X, Y, 'SAT 27', O6, 17.5, 0, 70, 2.6, .1); s2 = np.minimum(text(X, Y, '6.4K', O6, 20, -33, -62, .4, .1), text(X, Y, '84', O6, 20, 45, -62, .4, .1)); q = Print(240, 8); q.icon('power', 24, -62, 17, '#ffffff'); P2 = lambda x, y, z: [q.dot(x + a * z, y + b * z, c * z, '#ffffff') for a, b, c in ((0, -1.6, 2.5), (-1.3, -2.2, 1.5), (1.3, -2.2, 1.5), (-3., 1.2, 1.15), (-1.1, 3., 1.2), (1.1, 3., 1.2), (3., 1.2, 1.15))]; P2(-71, -62, 1.75)
+    al = np.asarray(q.im)[..., 3]; nn = al.shape[0]; s3 = from_mask(al[np.clip(((240 - Y) / 480 * nn).astype(int), 0, nn - 1), np.clip(((X + 240) / 480 * nn).astype(int), 0, nn - 1)] / 255., step, .6); small = np.minimum(s1, np.minimum(s2, s3))
+    flat = np.clip(np.exp(-np.maximum(big, 0) / 26.), 0, 1); H_ = H_ * (1 - .55 * flat); edge = 1.1 * np.exp(-((big - 2.2) / 2.) ** 2); H_ = H_ + edge - press(big, 6.2, 2.6) - deep - press(small, 1.1, 1.0)
+    gy, gx = np.gradient(nd.gaussian_filter(H_, 1.2 / step), step); gy = -gy; lit = (-gx * -.62 + -gy * .62); lit = nd.gaussian_filter(lit, 1.); hollow = np.clip((nd.gaussian_filter(H_, 7 / step) - H_) / 4.5, 0, 1); shade = np.clip(.10 - lit * 1.7 + .75 * hollow, 0, 1)[..., None]
+    col = rgb('#fbfbfd') * (1 - shade) + rgb('#86aee6') * shade; dusk = np.clip((-(X * .5 - Y * .6) + 120) / 520, 0, 1)[..., None]; col = col * (1 - .16 * dusk) + rgb('#9db9ea') * .16 * dusk
+    ink = np.clip(.5 - big / 1.6, 0, 1)[..., None]; t_ = np.clip((Y + 40) / 90, 0, 1)[..., None]; col = col * (1 - ink) + (rgb('#1f4f9c') * t_ + rgb('#4a86cf') * (1 - t_)) * ink; ink = np.clip(.5 - small / .7, 0, 1)[..., None] * .92; col = col * (1 - ink) + rgb('#2c5ca6') * ink
+    px = 4 if ROUGH else 8; N = int(462 * px); im = Image.fromarray(np.clip(col, 0, 255).astype(np.uint8)).resize((N, N), Image.BICUBIC); A = np.empty((N, N, 4), np.uint8); A[..., :3] = np.asarray(im); A[..., 3] = 0; sc.a['Psnow'] = A; sc.mats.setdefault('stuff', {})['snow'] = dict(base='#f4f8ff', print='Psnow', r=231., rough=.62, grain=(520, .30), sheen=.15)
+    relief(sc, 'snow', r - 229.6, X, Y, lambda d: 0 * d, 0, deep=12, H=H_)
+    # the fox, seen from above
+    a = n_ * 6. + 1.5; h = math.radians(a + 90); fr = (lambda u0, v0: (u0 * math.cos(h) - v0 * math.sin(h), u0 * math.sin(h) + v0 * math.cos(h))); S_ = 1.42
+    tail = [(0, -12, 2.2), (.6, -16, 3.2), (2.2, -20.5, 4.3), (4.4, -25, 4.7), (6.6, -29, 3.9), (8.2, -32.4, 2.2), (8.9, -34.4, .8)]; spine = [(0, -11.5, 5.0), (.2, -7, 5.9), (.1, -1, 5.0), (-.2, 5, 5.5), (-.5, 9.5, 4.7), (-1.1, 13.4, 3.9)]
+    def dome(u, v, pts, flat_=1.):
+        out = np.zeros_like(u)
+        for (x0, y0, a0), (x1, y1, a1) in zip(pts, pts[1:]): ex, ey = x1 - x0, y1 - y0; t = np.clip(((u - x0) * ex + (v - y0) * ey) / (ex * ex + ey * ey), 0, 1); R_ = a0 + (a1 - a0) * t; out = np.maximum(out, np.sqrt(np.maximum(R_ ** 2 - (u - x0 - ex * t) ** 2 - (v - y0 - ey * t) ** 2, 0)) * flat_)
+        return out
+    tri = lambda u, v, p_: poly(u, v, p_)
+    def parts(u, v):
+        hu, hv = u + 1.6, v - 17.2; c, s = math.cos(math.radians(-9)), math.sin(math.radians(-9)); hu, hv = hu * c - hv * s, hu * s + hv * c; body = dome(u, v, spine); tl = dome(u, v, tail, .85); head = np.maximum(dome(hu, hv, [(0, -1.2, 5.2), (0, 1.2, 4.9), (0, 5., 2.6), (0, 8.8, 1.25)]), dome(hu, hv, [(-3., -.4, 2.9), (3., -.4, 2.9)]) * .9); ears = np.minimum(tri(hu, hv, [(-6.6, -4.6), (-1.6, -3.4), (-5.2, 1.0)]), tri(hu, hv, [(6.6, -4.6), (1.6, -3.4), (5.2, 1.0)])) - .4
+        legs = np.minimum.reduce([capsule2(u, v, *q) for q in ((-3.6, 7.5, -6.4, 12.5, 1.5), (3.6, 7, 6.0, 4.6, 1.5), (-4.2, -8, -6.8, -11.6, 1.6), (4.2, -8, 6.8, -4.6, 1.6))]); return hu, hv, body, tl, head, ears, legs
+    capsule2 = lambda X_, Y_, x0, y0, x1, y1, r_: (lambda ex, ey: (lambda t: np.hypot(X_ - x0 - ex * t, Y_ - y0 - ey * t) - r_)(np.clip(((X_ - x0) * ex + (Y_ - y0) * ey) / (ex * ex + ey * ey), 0, 1)))(x1 - x0, y1 - y0)
+    st = .4 if ROUGH else .12; Xf, Yf = grid((-56, -56, 56, 56), st); u, v = fr(Xf / S_, Yf / S_); hu, hv, body, tl, head, ears, legs = parts(u, v); hz = np.maximum.reduce([body, tl * .95, np.where(head > 0, head + 1.6, 0), np.where(ears < 0, 5.0 + np.minimum(-ears * 1.2, 1.6), 0), np.where(legs < 0, np.minimum(-legs * 1.6, 1.6) + .3, 0)]); sd = from_mask((hz > .02).astype(float), st, 1.2)
+    fur = nd.gaussian_filter(np.random.default_rng(5).standard_normal(Xf.shape), (2.2, 1.0)) * 1.6; hz = nd.gaussian_filter(hz, .55 / st) * S_
+    np_ = int(114 * (6 if ROUGH else 14)); w_, z_ = np.meshgrid((np.arange(np_) + .5) / np_ * 114 - 57, 57 - (np.arange(np_) + .5) / np_ * 114); u, v = fr(w_ / S_, z_ / S_); hu, hv, body, tl, head, ears, legs = parts(u, v); base = rgb('#d2571f'); c = np.repeat((base * np.ones(3))[None, None], np_, 0).repeat(np_, 1).astype(np.float32); mixc = lambda c, m, h_: c * (1 - np.clip(m, 0, 1)[..., None]) + rgb(h_) * np.clip(m, 0, 1)[..., None]
+    c = mixc(c, np.exp(-(u / 1.9) ** 2) * (body > 0) * .55, '#8f3310'); c = mixc(c, (np.abs(u) - 3.6) / 2.2 * (body > 0) * .8, '#eb8a4c'); c = mixc(c, np.clip((-v - 29.2 + .5 * np.sin(u * 3)) / 1.6, 0, 1) * (tl > 0), '#fbf4ea'); c = mixc(c, np.clip((-v - 14) / 8, 0, 1) * np.clip((-v - 14) / 8, 0, 1) * (v > -29) * (tl > 0) * .35, '#a83f14'); c = mixc(c, (legs < .3) & (body <= .3) & (tl <= 0) & (head <= 0), '#2b1510')
+    hm = head > 0; c = np.where(hm[..., None], base * 1.06, c); c = mixc(c, np.clip((np.abs(hu) - 2.3) / 1.2, 0, 1) * hm * (hv > -1.6) * (hv < 4.4), '#fdf3e6'); c = mixc(c, (np.hypot(hu, hv - 9.6) < 1.15) & hm, '#17100e'); c = mixc(c, (np.minimum(np.hypot(hu - 1.75, hv - 2.7), np.hypot(hu + 1.75, hv - 2.7)) < .72) & hm, '#17100e'); em = ears < .2; c = mixc(c, em, '#c34e1a'); c = mixc(c, (ears < -.9), '#2b1510')
+    c = c * (1 + .10 * nd.gaussian_filter(np.random.default_rng(6).standard_normal(u.shape), (3.0, 1.2)) * 2.)[..., None]; A = np.empty((np_, np_, 4), np.uint8); A[..., :3] = np.clip(c, 0, 255); A[..., 3] = 0; sc.a['Pfox'] = A; sc.mats['stuff']['fox'] = dict(base='#d2571f', print='Pfox', r=57., rough=.62, sheen=.4)
+    x, y = at(a, r0); zz = float(H0[int((231 - y) / step), int((x + 231) / step)]); i = len(sc.items); relief(sc, 'fox', sd, Xf, Yf, lambda d: 0 * d, zz + .1, deep=2.5, H=hz); put(sc, i, x, y)
+    stuff(sc, 'rehaut', '#dfe9f7', metal=.2, rough=.25, coat=.6); flange(sc, 'rehaut', 6., 229.8, 239.8, 5., 'steel')
+
+
+HERO = dict(marbles=marbles, pleat=pleat, drive=drive, snowflake=snowflake, fox=fox)
 if __name__ == '__main__':
     name, out = sys.argv[1:3]; name, _, k = name.partition('.'); sc = Scene(); HERO[name](sc, int(k or 0)); st = sc.mats.get('stuff', {}); [s.pop('fume', None) for s in st.values()]
-    sc.save(out, back='#050506', stuff=st, exposure=dict(marbles=.25, drive=.25, snowflake=.35).get(name, .15)); print(name, len(sc.items), 'parts,', sum(v.nbytes for v in sc.a.values()) // 2 ** 20, 'MB', flush=True)
+    sc.save(out, back='#050506', stuff=st, exposure=dict(marbles=.25, drive=.25, snowflake=.35, fox=-.10).get(name, .15)); print(name, len(sc.items), 'parts,', sum(v.nbytes for v in sc.a.values()) // 2 ** 20, 'MB', flush=True)

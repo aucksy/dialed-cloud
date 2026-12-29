@@ -63,6 +63,7 @@ def make(name):
     if name == 'lurex': return yarn(name, Metallic=1., Roughness=.30)
     if name == 'back': return bsdf(name, Base_Color=hexc(meta.get('back', '#050506')), Roughness=.9, Specular_IOR_Level=.05)[0]
     if name == 'pearl': return bsdf(name, Base_Color=hexc('#efe6da'), Roughness=.16, Specular_IOR_Level=.7, Coat_Weight=.6, Coat_Roughness=.03, Thin_Film_Thickness=420., Thin_Film_IOR=1.45)[0]
+    if name == 'pearl2': return bsdf(name, Base_Color=hexc('#f6ece2'), Metallic=.35, Roughness=.17, Specular_IOR_Level=.8, Coat_Weight=1., Coat_Roughness=.03, Thin_Film_Thickness=430., Thin_Film_IOR=1.45)[0]
     if name == 'cloth_black': return bsdf(name, Base_Color=hexc('#1e1f25'), Roughness=.8, Specular_IOR_Level=.2, Sheen_Weight=.2)[0]
     if name == 'cutice': return bsdf(name, Base_Color=(.80, .91, 1, 1), Roughness=.10, IOR=1.42, Transmission_Weight=.62, Specular_IOR_Level=.9, Coat_Weight=1., Coat_Roughness=.03, Emission_Color=hexc('#9cc8ff'), Emission_Strength=.10)[0]
     if name in ('diamond_ice', 'diamond_fire'): return bsdf(name, Base_Color=(.62, .80, 1, 1) if name[8:] == 'ice' else (1, .80, .62, 1), Metallic=1., Roughness=.02)[0]
@@ -105,6 +106,7 @@ for it in meta['items']:
         n, P, r, c = (D[k + s] for s in 'nPrc'); cu = bpy.data.hair_curves.new(k); cu.add_curves(n.tolist()); cu.attributes['position'].data.foreach_set('vector', (P * U).ravel()); a = cu.attributes.get('radius') or cu.attributes.new('radius', 'FLOAT', 'POINT'); a.data.foreach_set('value', r * U)
         a = cu.attributes.new('col', 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', c.ravel()); cu.materials.append(mat(it['mat'][0])); o = bpy.data.objects.new(k, cu)
     if 'org' in it: o.location = (it['org'][0] * U, it['org'][1] * U, 0)
+    if it.get('quiet'): o.visible_glossy = False                                   # other metal does not show it
     o['part'] = it.get('part') or 'base'; o['mark'] = it.get('mark', 0)
     sc.collection.objects.link(o)
 print(f'## {len(meta["items"])} parts in {time.time() - t0:.0f}s', flush=True)
