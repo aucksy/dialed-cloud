@@ -57,7 +57,9 @@
     ],
     "sy": -0.03,
     "blur": 0.05
-   }
+   },
+   "out": "dark",
+   "out_time": 0.4
   },
   {
    "from": 4.8,
@@ -65,8 +67,8 @@
    "light": "moon",
    "case": "steel",
    "strap": "navy",
-   "in": "dissolve",
-   "in_time": 1.0,
+   "in": "dark",
+   "in_time": 0.55,
    "tilt": [
     -24,
     20
