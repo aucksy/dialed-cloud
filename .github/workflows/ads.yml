@@ -8,7 +8,7 @@ concurrency: { group: '${{ github.ref }}', cancel-in-progress: true }
 jobs:
   plan:
     runs-on: ubuntu-latest
-    outputs: { shards: '${{ steps.p.outputs.shards }}', film: '${{ steps.p.outputs.film }}', again: '${{ steps.p.outputs.again }}', takes: '${{ steps.p.outputs.takes }}' }
+    outputs: { shards: '${{ steps.p.outputs.shards }}', film: '${{ steps.p.outputs.film }}', again: '${{ steps.p.outputs.again }}', also: '${{ steps.p.outputs.also }}', takes: '${{ steps.p.outputs.takes }}' }
     steps:
       - uses: actions/checkout@v4
       - id: p
@@ -52,6 +52,9 @@ jobs:
         with: { python-version: '3.12' }
       - uses: actions/download-artifact@v4
         with: { pattern: 'frames-*', path: frames, merge-multiple: true, run-id: '${{ needs.plan.outputs.again || github.run_id }}', github-token: '${{ github.token }}' }
+      - if: ${{ needs.plan.outputs.also != '' }}
+        uses: actions/download-artifact@v4
+        with: { pattern: 'frames-*', path: frames, merge-multiple: true, run-id: '${{ needs.plan.outputs.also }}', github-token: '${{ github.token }}' }
       - if: ${{ needs.plan.outputs.again != '' && needs.draw.result == 'success' }}
         uses: actions/download-artifact@v4
         with: { pattern: 'frames-*', path: frames, merge-multiple: true }
