@@ -10,7 +10,7 @@ T = '10:08:36'
 WARMGOLD = dict(color=(.95, .70, .38), rough=.08, side=.20)
 
 
-def room(face, conf, wall, strap, metal, size=1600, tilt=12, watch=None, cam=None, tint=.35, sun=1.9, air=.52, **kw):
+def room(face, conf, wall, strap, metal, size=1600, tilt=12, watch=None, cam=None, tint=.14, sun=1.9, air=.52, **kw):
     """A bright room of one colour with a hard sun (ads/pop.py). cam: dist, shift, az, el, roll, at."""
     st = P.scene([(0, face, conf, wall, strap, metal)], 20, size)
     w = dict(at=(0, 0, 0), yaw=0, pitch=-2, roll=0, about=(0, 0, -.2)); w.update(watch or {})
