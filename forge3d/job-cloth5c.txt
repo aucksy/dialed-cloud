@@ -1,0 +1,17 @@
+# max 20
+cloth5 c 1200 110 flannel
+cloth5 c 1200 110 flannel.1008s
+cloth5 c 1200 110 denim
+cloth5 c 600 110 denim.0010 denim.2350
+cloth5 c 560 44 denim.f00 denim.f01 denim.f02 denim.f03 denim.f04 denim.f05 denim.f06 denim.f07
+cloth5 c 560 44 denim.f08 denim.f09 denim.f10 denim.f11 denim.f12 denim.f13 denim.f14 denim.f15
+cloth5 c 560 44 denim.f16 denim.f17 denim.f18 denim.f19 denim.f20 denim.f21 denim.f22 denim.f23
+cloth5 c 560 44 denim.f24 denim.f25 denim.f26 denim.f27 denim.f28 denim.f29 denim.f30 denim.f31
+cloth5 c 560 44 denim.f32 denim.f33 denim.f34 denim.f35 denim.f36 denim.f37 denim.f38 denim.f39
+cloth5 c 560 44 denim.f40 denim.f41 denim.f42 denim.f43 denim.f44 denim.f45 denim.f46 denim.f47
+cloth5 c 560 44 denim.f48 denim.f49 denim.f50 denim.f51 denim.f52 denim.f53 denim.f54 denim.f55
+cloth5 c 560 44 denim.f56 denim.f57 denim.f58 denim.f59 denim.f60 denim.f61 denim.f62 denim.f63
+cloth5 c 560 44 denim.f64 denim.f65 denim.f66 denim.f67 denim.f68 denim.f69 denim.f70 denim.f71
+cloth5 c 560 44 denim.f72 denim.f73 denim.f74 denim.f75 denim.f76 denim.f77 denim.f78 denim.f79
+cloth5 c 560 44 denim.f80 denim.f81 denim.f82 denim.f83 denim.f84 denim.f85 denim.f86 denim.f87
+cloth5 c 560 44 denim.f88 denim.f89 denim.f90 denim.f91 denim.f92 denim.f93 denim.f94 denim.f95
