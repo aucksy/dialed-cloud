@@ -1,0 +1,5 @@
+# max 8
+info 600 40 monobloc.0 s w1
+info 600 40 sliderule.0 s w1
+info 600 40 paddock.0 s w1
+info 600 40 topplate.0 s w1

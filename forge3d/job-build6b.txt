@@ -1,0 +1,12 @@
+# max 4
+kit6b camel 0 1440 90
+kit6b camel 1 1440 90
+kit6b camel 2 960 24
+kit6b camel 3 960 24
+kit6b tartan 0 960 24
+kit6b tartan 1 960 24
+kit6b tartan 2 960 24
+kit6b tartan 3 960 24
+kit6b silk 1 960 24
+kit6b silk 2 960 24
+kit6b silk 3 960 24
