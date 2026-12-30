@@ -82,7 +82,7 @@ def pose(n):
     move('leaf', -38 + 16 * late(n, .25) + 1.2 * math.sin(t * 1.12), *(lambda p: (p[0] + 9 * late(n, .25), p[1] - 2.5 * late(n, .25)))(at(247, 212)), 4.2); q = 2 * math.pi * (i if i is not None else 0) / 112; move('branch', 1.4 * math.sin(q), 4 * math.sin(q + .6), 3 * math.sin(2 * q), 92, about=(-330, 40))
     # the new minute: a fresh wave runs out through the raked lines
     k = n.new if i is not None else -1
-    if 0 <= k < 1.7: V = GH.copy(); R = 10 + 150 * ease(k / 1.7) ** .9; V[:, 2] += 4.2 * (1 - k / 1.7) ** .6 * np.exp(-((GR - R) / 8.) ** 2) * (GR < 150); wr(V); FRESH = True
+    if 0 <= k < 1.7: V = GH.copy(); R = 10 + 150 * ease(k / 1.7) ** .9; V[:, 2] += 6. * (1 - k / 1.7) ** .6 * np.exp(-((GR - R) / 8.) ** 2) * (GR < 150); wr(V); FRESH = True
     elif FRESH: wr(GH); FRESH = False
 
 
