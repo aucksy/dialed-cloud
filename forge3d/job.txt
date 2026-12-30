@@ -1,0 +1,7 @@
+wow prism 0 720 64
+wow melt 0 720 64
+wow sequin 0 720 64
+wow orrery 0 720 64
+wow knot 0 720 64
+wow lock 0 720 64
+wow acryl 0 720 64
