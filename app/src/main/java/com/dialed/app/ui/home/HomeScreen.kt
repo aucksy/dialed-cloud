@@ -85,6 +85,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
@@ -495,7 +496,7 @@ private fun OfferCard(tried: Int, locks: Locks, onAll: () -> Unit, onClosed: () 
     val shut = FaceCatalog.groups.filter { !locks.rights.has(it) }
     Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(horizontalArrangement = Arrangement.spacedBy((-10).dp)) {
-            shut.take(6).forEach { g -> Dial(g.paid.first(), Modifier.size(54.dp).border(3.dp, Room.Sheet, CircleShape).padding(3.dp)) }
+            shut.take(if (LocalConfiguration.current.screenWidthDp < 390) 5 else 6).forEach { g -> Dial(g.paid.first(), Modifier.size(54.dp).border(3.dp, Room.Sheet, CircleShape).padding(3.dp)) }
         }
         Text("You tried $tried faces", Modifier.padding(top = 14.dp).semantics { heading() }, style = Voice.Group, color = Room.Ink, textAlign = TextAlign.Center)
         Text("${shut.sumOf { it.paid.size }} more wait for you. Unlock one group, or all of them.", Modifier.widthIn(max = 320.dp).padding(top = 6.dp), style = Voice.Say, color = Room.Soft)

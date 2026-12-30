@@ -847,8 +847,8 @@ class ScreensTest {
         CompositionLocalProvider(LocalShelf provides shelf, LocalStill provides true, LocalNow provides { noon }, LocalWide provides wide) { RoomTheme { page() } }
     }
 
-    @Test @Config(qualifiers = LAND) fun landscape() = shots(listOf("land-stage", "land-studio", "land-hand", "land-home", "land-shop", "land-wall", "land-wait")) {
-        when (it) { 5 -> Wall("soleil"); 6 -> SetupScreen(faces[0], WatchSetup(WatchSetupState.WATCH_APP_MISSING, "Pixel Watch 4"), false, null, {}, {}, {}, Knock.OPENED, since = SystemClock.elapsedRealtime() - 12_000)
+    @Test @Config(qualifiers = LAND) fun landscape() = shots(listOf("land-stage", "land-studio", "land-hand", "land-home", "land-shop", "land-wall", "land-wait", "land-wall-setup")) {
+        when (it) { 5 -> Wall("soleil"); 7 -> Wall("aperture", unfinished = true); 6 -> SetupScreen(faces[0], WatchSetup(WatchSetupState.WATCH_APP_MISSING, "Pixel Watch 4"), false, null, {}, {}, {}, Knock.OPENED, since = SystemClock.elapsedRealtime() - 12_000)
             0 -> Stage(faces.indexOf(the("aloft"))); 1 -> Studio("overprint"); 3 -> Home(shut); 4 -> Shop(Wish(groups[1], the("gt"))); else -> HandOver(the("aloft"), emptyMap(), PushStatus.Done(false), "Pixel Watch 4", false, null, {}, {}, {}) }
     }
 }

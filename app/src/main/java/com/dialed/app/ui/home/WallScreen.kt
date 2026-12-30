@@ -194,25 +194,36 @@ fun WallScreen(
         // On a wide page the words stand at the right side, so the wall goes dark there.
         if (wide) Box(Modifier.align(Alignment.CenterEnd).fillMaxHeight().width((words + SIDE + 56f).dp).drawBehind { drawRect(Brush.horizontalGradient(0f to Color.Transparent, 56f / (words + SIDE + 56f) to Room.Black.copy(alpha = 0.9f), 1f to Room.Black)) })
         val worn = faces.count { it.id in wrist.ever }
-        Column(Modifier.fillMaxWidth().drawBehind { drawRect(Brush.verticalGradient(0f to Room.Black, 0.55f to Room.Black.copy(alpha = 0.95f), 0.74f to Room.Black.copy(alpha = 0.86f), 1f to Color.Transparent)) }.safeDrawingPadding().padding(bottom = 40.dp)) {
+        // What the watch still needs. The collections have a card for it; here it is one line, so the wall stays free.
+        val loads = since != null && wrist.status.connection == WatchConnection.APP_MISSING
+        val need: (@Composable ColumnScope.() -> Unit)? = when {
+            unfinished -> { { Need(if (loads) "Your watch gets Dialed" else "Finish the setup", onSetup) } }
+            wrist.status.old -> { { Need(if (knock == Knock.KNOCKING) "Opening it on your watch" else "Update Dialed on your watch", onUpdate) } }
+            else -> null
+        }
+        // On a wide page the title stands with the other words, so there the top of the wall may stay light.
+        val top = if (wide) Brush.verticalGradient(0f to Room.Black.copy(alpha = 0.9f), 0.45f to Room.Black.copy(alpha = 0.45f), 1f to Color.Transparent)
+        else Brush.verticalGradient(0f to Room.Black, 0.55f to Room.Black.copy(alpha = 0.95f), 0.74f to Room.Black.copy(alpha = 0.86f), 1f to Color.Transparent)
+        val title: @Composable (Modifier) -> Unit = { m ->
+            Column(m.comes(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("All ${faces.size} faces", Modifier.semantics { heading() }, style = Voice.Title, color = Room.Ink)
+                if (wide && need != null) need() else Text(if (worn == 0) "Push the wall" else "You have worn $worn", style = Voice.Small, color = if (worn == 0) Room.Soft else Room.Gold)
+            }
+        }
+        Column(Modifier.fillMaxWidth().drawBehind { drawRect(top) }.safeDrawingPadding().padding(bottom = 40.dp)) {
             Top(wrist, null, onMore, onSetup)
             // The button stands where the other view has its own: one place to go to and fro.
             Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 62.dp), verticalAlignment = Alignment.CenterVertically) {
                 RoundButton(Icons.Groups, "Show the collections", onGroups, filled = true)
-                Column(Modifier.weight(1f).comes(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("All ${faces.size} faces", Modifier.semantics { heading() }, style = Voice.Title, color = Room.Ink)
-                    Text(if (worn == 0) "Push the wall" else "You have worn $worn", style = Voice.Small, color = if (worn == 0) Room.Soft else Room.Gold)
-                }
+                if (!wide) title(Modifier.weight(1f))
             }
-            // What the watch still needs. The collections have a card for it; here it is one line, so the wall stays free.
-            val loads = since != null && wrist.status.connection == WatchConnection.APP_MISSING
-            if (unfinished) Need(if (loads) "Your watch gets Dialed" else "Finish the setup", onSetup)
-            else if (wrist.status.old) Need(if (knock == Knock.KNOCKING) "Opening it on your watch" else "Update Dialed on your watch", onUpdate)
+            if (!wide && need != null) need()
         }
         Column(
             (if (wide) Modifier.align(Alignment.CenterEnd).width((words + SIDE).dp).padding(end = SIDE.dp) else Modifier.align(Alignment.BottomCenter).then(shade).padding(top = 64.dp, start = 24.dp, end = 24.dp)).safeDrawingPadding().fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            if (wide) title(Modifier.padding(bottom = 14.dp))
             Column(Modifier.graphicsLayer { alpha = awake.value; translationY = (1f - awake.value) * 10.dp.toPx() }, horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.height(48.dp * minOf(LocalDensity.current.fontScale, 1.15f)), contentAlignment = Alignment.Center) { FaceName(face, Modifier.wrapContentHeight(unbounded = true), scale = 0.78f) }
                 FaceNews(face, face.id == wrist.worn?.faceId, locks.on(face))
