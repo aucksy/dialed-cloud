@@ -1,0 +1,8 @@
+# max 7
+figkit ferro 0 960 64
+figkit ferro 1 960 64
+figkit ferro 2 960 64
+figkit ferro 3 960 64
+figkit melt 1 960 64
+figkit melt 2 960 64
+figkit melt 3 960 64
