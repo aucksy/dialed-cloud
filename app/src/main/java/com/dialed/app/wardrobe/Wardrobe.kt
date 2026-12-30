@@ -15,7 +15,7 @@ object Wardrobe {
     fun family(packageName: String): String = packageName.replace(LOOK, "")
 
     fun faceOf(packageName: String): Face? =
-        family(packageName).let { f -> FaceCatalog.every.firstOrNull { it.packageName == f } // also one that the app hides }
+        family(packageName).let { f -> FaceCatalog.every.firstOrNull { it.packageName == f } } // also one that the app hides
 
     /** Null when it is not a catalog face. A look this app no longer ships reads as the face with no choices. */
     fun lookOf(packageName: String, open: (Face) -> FacePack): WornLook? {
