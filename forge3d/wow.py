@@ -154,11 +154,11 @@ def sand():
 
 
 sys.path.insert(0, HERE); 
-for f in ('wow2.py', 'wow3.py', 'wow4.py'): exec(compile(open(os.path.join(HERE, f), encoding='utf8').read(), f, 'exec'), globals())
+for f in ('wow2.py', 'wow3.py', 'wow4.py', 'wow5.py'): exec(compile(open(os.path.join(HERE, f), encoding='utf8').read(), f, 'exec'), globals())
 globals()[name](); print(f'## built {name} in {time.time() - t0:.0f}s', flush=True)
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); col.objects.link(cam); sc.camera = cam; cam.data.type, cam.data.ortho_scale = 'ORTHO', 4.8; cam.matrix_world = Matrix.Translation((0, 0, 20)); r = sc.render
 if LENS: cam.data.type, cam.data.sensor_width, cam.data.lens = 'PERSP', 4.8, LENS[0]; cam.matrix_world = Matrix.Translation((0, 0, LENS[0] + .2))      # the plane at z = 20 fills the picture
-r.engine = 'CYCLES'; cy = sc.cycles; cy.device, cy.samples, cy.use_adaptive_sampling, cy.adaptive_threshold = 'CPU', spp, True, .015; cy.use_denoising, cy.denoiser = True, 'OPENIMAGEDENOISE'; g = name in ('sand', 'prism', 'acryl', 'lens', 'radio'); cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces, cy.transparent_max_bounces = (12, 3, 5, 10, 16) if g else (6, 3, 4, 2, 6); cy.caustics_reflective = cy.caustics_refractive = False; cy.sample_clamp_indirect = 6
+r.engine = 'CYCLES'; cy = sc.cycles; cy.device, cy.samples, cy.use_adaptive_sampling, cy.adaptive_threshold = 'CPU', spp, True, .015; cy.use_denoising, cy.denoiser = True, 'OPENIMAGEDENOISE'; g = name in ('sand', 'prism', 'acryl', 'lens', 'radio', 'logoE'); cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces, cy.transparent_max_bounces = (12, 3, 5, 10, 16) if g else (6, 3, 4, 2, 6); cy.caustics_reflective = cy.caustics_refractive = False; cy.sample_clamp_indirect = 6
 sc.view_settings.view_transform, sc.view_settings.exposure = 'Khronos PBR Neutral', EXP; im = r.image_settings; im.file_format, im.color_mode, im.color_depth = 'PNG', 'RGB', '8'; r.resolution_x = r.resolution_y = px; r.filepath = os.path.abspath(out)
 if GLOW:                                                                           # a soft light round very bright things
     sc.use_nodes = True; N, L = sc.node_tree.nodes, sc.node_tree.links; N.clear(); a, b, c = N.new('CompositorNodeRLayers'), N.new('CompositorNodeGlare'), N.new('CompositorNodeComposite'); b.glare_type, b.quality = 'BLOOM', 'HIGH'
