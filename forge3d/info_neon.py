@@ -92,4 +92,4 @@ def pose(n):
         if 0 <= k < 1.5: v = max(v, 1.2 * math.exp(-(((k * 50) - (i if i <= 30 else 60 - i)) / 5) ** 2))
         level(m, v)
     for i in range(5):
-        T = n.t * .5 + i * .37; q = T % 1.; g = np.random.default_rng(int(T) * 7 + i); x, d = g.uniform(-140, 140), g.uniform(60, 150); y = FY - .6745 * (d - 28) + 1; s = .15 + 1.1 * q; o = f'r{i}'; move(o, 0, x, y, d, k=(s, s, max(.02, 1 - q)), tip=-56., toward=0, show=q < .85)
+        T = n.t * .5 + i * .37; q = T % 1.; g = np.random.default_rng(int(T) * 7 + i); x, d = g.uniform(-140, 140), g.uniform(60, 150); y = FY - .6745 * (d - 28) + 1; s = .12 + .85 * q; o = f'r{i}'; move(o, 0, x, y, d, k=(s, s, max(.02, 1 - q)), tip=56., toward=0, show=q < .85)

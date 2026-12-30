@@ -1,7 +1,7 @@
 """JEWEL BOX: a round box of green velvet with thin gold walls. In each bed lies one jewel, and each jewel means one number. In the middle the time: hands set with diamonds over dark mother of pearl. One diamond runs round a gold rail: the seconds."""
 exec(open(os.path.join(HERE, 'info_b3kit.py'), encoding='utf8').read(), globals())
 LEAN, SWING, GLOW, EXP, GLASS = 6., 40., .3, .28, True
-VEL, GOLDC, IVORY, INKC = [('#0c4a38', (1., .75, .42), '#f8f1df', '#0b3026'), ('#5c1230', (1., .70, .54), '#fff3ea', '#4d0f28'), ('#14235c', (.95, .94, .92), '#f2f4f8', '#111c48'), ('#4a3a66', (1., .78, .48), '#fbf3ea', '#33264a')][look]
+VEL, GOLDC, IVORY, INKC = [('#0a4232', (1., .75, .42), '#f8f1df', '#0b3026'), ('#5c1230', (1., .70, .54), '#fff3ea', '#4d0f28'), ('#14235c', (.95, .94, .92), '#f2f4f8', '#111c48'), ('#4a3a66', (1., .78, .48), '#fbf3ea', '#33264a')][look]
 STONES, SPARKS, JIG = [], [], {}
 
 
@@ -28,8 +28,14 @@ def gem(n, shape, x, y, z, r, m, k=16, table=.56, high=.34, deep=.62, foil=True,
     return o
 
 
+def soft(P):
+    Q = np.array(P)
+    for _ in range(6): Q = (np.roll(Q, 1, 0) + 2 * Q + np.roll(Q, -1, 0)) / 4
+    return [tuple(q) for q in Q]
+
+
 def bezel(shape, x, y, z, r, m, w=2., c0=(0, 0)):
-    t = np.linspace(0, 2 * math.pi, 96, endpoint=False); O = lambda s: [(x + ((shape(a)[0] - c0[0]) * s + c0[0]) * r, y + ((shape(a)[1] - c0[1]) * s + c0[1]) * r) for a in t]; plate('bezel', [O(1 + w / r), O(.955)], z - r * .5, r * .5 + 1.6, m, .8, 3)
+    t = np.linspace(0, 2 * math.pi, 96, endpoint=False); O = lambda s: [(x + ((shape(a)[0] - c0[0]) * s + c0[0]) * r, y + ((shape(a)[1] - c0[1]) * s + c0[1]) * r) for a in t]; plate('bezel', [soft(O(1 + w / r)), soft(O(.955))], z - r * .5, r * .5 + 1.6, m, .8, 3)
     for a in np.linspace(0, 2 * math.pi, 6, endpoint=False) + .5: p = shape(a); ball('claw', (x + p[0] * r * .97, y + p[1] * r * .97, z + 1.6), 1.25, m, seg=12)
 
 
@@ -46,14 +52,16 @@ def card(x, y, t, w=62, size=25, t2=None):
 
 
 def build():
-    global AU, FOIL, PAPER, INK; AU = metal('gold', GOLDC, .12); aub = metal('goldb', GOLDC, .17); psh(aub).inputs['Emission Color'].default_value = hexc('#ffb84a'); psh(aub).inputs['Emission Strength'].default_value = .10; FOIL = metal('foil', (.97, .97, .97), .22); PAPER = metal('letters', GOLDC, .3); psh(PAPER).inputs['Emission Color'].default_value = hexc('#ffe2a6'); psh(PAPER).inputs['Emission Strength'].default_value = .55; psh(AU).inputs['Emission Color'].default_value = hexc('#ffb84a'); psh(AU).inputs['Emission Strength'].default_value = .07; INK = matte('ink', INKC, .5); wg = metal('white', (.94, .94, .95), .1)
-    dia, ruby, saph, cit, eme = stone('dia', '#ffffff', 2.2, .03), stone('ruby', '#ff3355', 1.77, .06), stone('saph', '#4f86ff', 1.77, .06), stone('cit', '#ffd860', 1.8, .05), stone('eme', '#3fe08e', 1.7, .06)
+    global AU, FOIL, PAPER, INK; AU = metal('gold', GOLDC, .12); aub = metal('goldb', GOLDC, .17); psh(aub).inputs['Emission Color'].default_value = hexc('#ffb84a'); psh(aub).inputs['Emission Strength'].default_value = .04; FOIL = metal('foil', (.97, .97, .97), .22); PAPER = metal('letters', GOLDC, .3); psh(PAPER).inputs['Emission Color'].default_value = hexc('#ffe2a6'); psh(PAPER).inputs['Emission Strength'].default_value = .55; psh(AU).inputs['Emission Color'].default_value = hexc('#ffb84a'); psh(AU).inputs['Emission Strength'].default_value = .07; INK = matte('ink', INKC, .5); wg = metal('white', (.94, .94, .95), .1)
+    dia, ruby, saph, cit, eme = stone('dia', '#ffffff', 2.4, .10), stone('ruby', '#ff3355', 1.77, .06), stone('saph', '#4f86ff', 1.77, .06), stone('cit', '#ffd860', 1.8, .05), stone('eme', '#3fe08e', 1.7, .06)
     v = mat('velvet', VEL, .95, 0., Sheen_Weight=1., Sheen_Roughness=.35); psh(v).inputs['Sheen Tint'].default_value = hexc(('#8fe0bd', '#ff9fb8', '#a3b8ff', '#d8c0ff')[look]); noise(v, 170., 2., (1, 1, 1), .006, .35)
     # the box: soft beds between gold walls
     part('box'); B = lambda a, g: cell(a, 22.5, 113 + g, 229 - g, 7 + 2 * g, 12, 20)
     plate('floor', [disc(231)], -40, 6, v, .2)
     for a in range(0, 360, 45): c = np.array(B(a, 0)).mean(0); loft('bed', [(B(a, -1.), -36), (B(a, 0), -15), (B(a, 3), -12.6), (B(a, 7), -14), (B(a, 12), -19), (B(a, 18), -25), (B(a, 26), -28)], v, 0., 10, 0)
     plate('walls', [disc(233, n=240), disc(108, n=200)] + [B(a, -1.6) for a in range(0, 360, 45)], -14, 12, aub, 1.4, 4); lathe('rim', [(231, -4), (231, 1.5), (233, 4), (237, 4.6), (240, 2.6), (242, -10)], aub, 360, 25)
+    B1 = [ball('bead', (*at(i * 2.25, 111.6)[:2], -1.6), 1.45, AU, seg=10) for i in range(160)] + [ball('bead', (*at(i * 1.6, 231.2)[:2], .6), 1.7, AU, seg=10) for i in range(225)]
+    for i in range(8): x, y = at(i * 45 + 22.5, 221)[:2]; gem('wall', ROUND, x, y, 1.2, 4.6, dia, 12); bezel(ROUND, x, y, 1.2, 4.6, AU, 1.3)
     # the middle: dark mother of pearl, a gold rail
     part('dial'); pe = mat('pearl', '#1f6a70', .22, .35, Coat_Weight=1., Coat_Roughness=.03); picture(pe, 'pearl.png', 200); plate('pearl', [disc(97, n=200)], -12, 5, pe, .2); lathe('rail', [(97, -10), (97, -1.6), (98.2, -.4), (99.6, -.4), (100.4, -2.6), (105.6, -2.6), (106.4, -.4), (107.8, .4), (109, -.4)], AU, 300, 25)
     for i in range(12):
@@ -72,7 +80,7 @@ def build():
         if i in (2, 9): spark('', x + q[0], y + q[1], -4, 15)
     card(113, 86, '78%', 60)
     # 90 the ruby heart = the heart
-    part('heart'); x, y = 170, 16; gem('heart', HEARTS, x, y, -8, 25, ruby, 20, .55, .34, .6, c0=(0, .05)); bezel(HEARTS, x, y, -8, 25, AU, 2., (0, .05)); spark('', x - 11, y + 10, 1, 24); spark('', x + 9, y - 3, 1, 14); card(170, -32, '68')
+    part('heart'); x, y = 170, 18; gem('heart', HEARTS, x, y, -8, 25, ruby, 20, .55, .34, .6, c0=(0, .05)); bezel(HEARTS, x, y, -8, 25, AU, 2., (0, .05)); spark('', x - 11, y + 10, 1, 24); spark('', x + 9, y - 3, 1, 14); card(170, -35, '68')
     # 135 the locket = messages
     part('mail'); x, y = 124, -106; plate('body', [rr(56, 38, 5, x, y)], -20, 10, aub, 2., 4); [plate('flap', [[(x - 26, y + s * 17), (x + 26, y + s * 17), (x + 2, y + (-1.5 if s > 0 else -4)), (x - 2, y + (-1.5 if s > 0 else -4))]], -10.6, 2. if s > 0 else 1., AU, .6, 3) for s in (-1, 1)]; gem('seal', ROUND, x, y - 2, -7, 5.4, ruby, 12); bezel(ROUND, x, y - 2, -7, 5.4, AU, 1.3); spark('', x, y - 1, -2, 14); lathe('loop', [(4.5, -14), (4.5, -12), (3, -12), (3, -14)], AU, 32, xy=(x, y + 22)); card(118, -152, '2', 46)
     # 180 the shoe = steps
@@ -82,7 +90,7 @@ def build():
     # 225 the drop earring = rain
     part('fix'); card(-118, -154, '10%', 60); part('ear'); x, y = -124, -76; gem('top', ROUND, x, y, -8, 5.6, dia, 12); bezel(ROUND, x, y, -8, 5.6, wg, 1.4); part('drop'); tube('hook', [(x, y - 6, -9), (x, y - 11, -9)], 1.1, wg, 8); gem('drop', PEAR, x, y - 33, -9, 19.5, saph, 20, .54, .34, .6); bezel(PEAR, x, y - 33, -9, 19.5, wg, 1.8); spark('', x - 5, y - 28, 0, 20, 'drop'); JIG['drop'] = (x, y - 6)
     # 270 the pearl moon with its cloud = the day
-    part('moon0'); card(-170, -33, 'WED 17', 82, 22); part('moon'); pr = mat('sea', '#fbf4ee', .16, 0., Coat_Weight=1., Coat_Roughness=.05, Subsurface_Weight=.2); psh(pr).inputs['Emission Color'].default_value = hexc('#ffe9e0'); psh(pr).inputs['Emission Strength'].default_value = .10; ball('moon', (-170, 20, -8), 20, pr, seg=64)
+    part('moon0'); card(-170, -33, 'WED 17', 82, 22); part('moon'); pr = mat('sea', '#fff1ea', .12, 0., Coat_Weight=1., Coat_Roughness=.05, Subsurface_Weight=.2); psh(pr).inputs['Emission Color'].default_value = hexc('#ffe9e0'); psh(pr).inputs['Emission Strength'].default_value = .22; ball('moon', (-170, 20, -8), 20, pr, seg=64)
     part('cloud'); C_ = [(-183, 4, 9), (-171, 6, 11), (-157, 3, 9), (-148, -1, 6), (-192, -1, 6)]; X = np.linspace(-198, -142, 120); top = np.max([np.where(np.abs(X - a) < r, b + np.sqrt(np.maximum(r * r - (X - a) ** 2, 0)), -9) for a, b, r in C_], 0); ok = top > -5.5; plate('cloud', [[(a, b) for a, b in zip(X[ok], top[ok])] + [(X[ok][-1], -7), (X[ok][0], -7)]], 6, 5, aub, 1.6, 4); [gem('cd', ROUND, a, b, 12.2, r, dia, 10, foil=False) for a, b, r in ((-183, 3, 3), (-171, 5, 4), (-158, 2, 3))]; spark('', -171, 6, 15, 15)
     # 315 the key = what comes next
     part('fix2'); card(-112, 91, 'Lunch', 70, 20, '12:30'); part('key'); x, y = -140, 146; a = 52; T = lambda p: shift([p], x, y, a)[0]; lathe('bow', [(12.5, -16), (12.5, -12), (11.4, -10.4), (8.6, -10.4), (7.4, -12), (7.4, -16)], AU, 64, 25, T((0, -0))); gem('kd', ROUND, *T((0, 0)), -9, 6.4, eme, 12); bezel(ROUND, *T((0, 0)), -9, 6.4, AU, 1.2)
@@ -95,7 +103,7 @@ def build():
     hd('hour', 56, 6.6, 1, 4.6, 6, 14); hd('min', 90, 5.4, 7, 3.7, 11, 18); part('hub'); gem('hub', ROUND, 0, 0, 13, 6, dia, 14); bezel(ROUND, 0, 0, 13, 6, AU, 1.6)
     part('sec'); gem('sec', ROUND, 0, 103, .6, 5.4, dia, 14, foil=True); bezel(ROUND, 0, 103, .6, 5.4, AU, 1.2); spark('sec', 0, 103, 5, 18, 'sec')
     studio(.9, 13., (1, .97, .93), 44); lamp(312, 24, (2.4, 2.4), 13., (1, .95, .86), see='matt'); lamp(130, 14, (9, 2), 1.6, (1, .9, .75), see='shine'); lamp(225, 16, (7, 2), 1.4, (1, .9, .75), see='shine')
-    for a, e in ((20, 66), (75, 58), (140, 64), (215, 60), (265, 68), (310, 76)): lamp(a, e, (.55, .55), 26., (1, .97, .92), see='shine')
+    for a, e in ((20, 66), (75, 58), (140, 64), (215, 60), (265, 68), (310, 76)): lamp(a, e, (.55, .55), 26., (1, .97, .92), see='shine'); lamp(318, 58, (7, .35), 16., (1, .97, .9), see='shine'); lamp(150, 52, (7, .3), 9., (1, .95, .88), see='shine')
 
 
 BIG = dict(sun=(0, 187, 1.16), ring=(131, 136, 1.18), heart=(170, 17, 1.2), mail=(124, -106, 1.14), shoe=(0, -147, 1.22), drop=(-124, -82, 1.07), moon=(-170, 16, 1.14), cloud=(-170, 14, 1.14), key=(-134, 144, 1.2))
