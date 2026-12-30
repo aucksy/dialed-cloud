@@ -65,7 +65,7 @@
   },
   {
    "from": 4.6,
-   "face": "Radio",
+   "face": "Groove",
    "light": "candle",
    "case": "graphite",
    "strap": "night",
@@ -116,7 +116,10 @@
     "blur": 0.055
    },
    "out": "dark",
-   "out_time": 0.4
+   "out_time": 0.4,
+   "conf": {
+    "look": 0
+   }
   },
   {
    "from": 8.2,
