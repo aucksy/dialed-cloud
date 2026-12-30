@@ -171,4 +171,4 @@ def sand(out, look):
 
 
 if __name__ == '__main__':
-    name, look, out = sys.argv[1:4]; os.makedirs(out, exist_ok=True); import wow_prep2, wow_prep3, wow_prep4, wow_prep5, wow_prep6, wow_prep7; (globals().get(name) or getattr(wow_prep2, name, None) or getattr(wow_prep3, name, None) or getattr(wow_prep4, name, None) or getattr(wow_prep5, name, None) or getattr(wow_prep6, name, None) or getattr(wow_prep7, name))(out, look); print('## prep', name, look)
+    name, look, out = sys.argv[1:4]; os.makedirs(out, exist_ok=True); import wow_prep2, wow_prep3, wow_prep4, wow_prep5, wow_prep6, wow_prep7, wow_prep8; (globals().get(name) or getattr(wow_prep2, name, None) or getattr(wow_prep3, name, None) or getattr(wow_prep4, name, None) or getattr(wow_prep5, name, None) or getattr(wow_prep6, name, None) or getattr(wow_prep7, name, None) or getattr(wow_prep8, name))(out, look); print('## prep', name, look)

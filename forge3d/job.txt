@@ -1,3 +1,9 @@
-# max 2
-wows 720 48 inlay.0 inlay.1 inlay.2 inlay.3
-wows 720 48 knot.0 knot.1 knot.2 knot.3
+# max 3
+wowkit knot 0 960 80
+wowkit knot 1 960 80
+wowkit knot 2 960 80
+wowkit knot 3 960 80
+wowkit inlay 0 960 80
+wowkit inlay 1 960 80
+wowkit inlay 2 960 80
+wowkit inlay 3 960 80
