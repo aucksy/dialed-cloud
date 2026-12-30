@@ -1,7 +1,7 @@
 """OBSERVATORY: a sun observatory from above in the morning. A great marble bowl is cut into a court of pink sandstone; the low sun fills it with a true, moving shadow. Eight marble slabs carry the facts. Trees, small domes, water, tiny people; one of them walks round the bowl once in a minute: the seconds."""
 exec(open(os.path.join(HERE, 'info_b3kit.py'), encoding='utf8').read(), globals())
 LEAN, SWING, GLOW, EXP = 8., 46., .0, 0.
-BRONZE, INKC, TREE, WATER, SUNC = [((.30, .20, .12), '#1d1512', '#4d7a3a', '#1f8f97', (1, .90, .76)), ((.16, .20, .30), '#10182a', '#3f6f63', '#2a6fae', (.82, .90, 1.)), ((.28, .18, .10), '#221a10', '#7a8a3a', '#2f9a8a', (1, .86, .66)), ((.28, .20, .30), '#191426', '#5a7a5a', '#3a6fb0', (1, .80, .78))][look]
+BRONZE, INKC, TREE, WATER, SUNC = [((.13, .085, .055), '#1d1512', '#4d7a3a', '#1f8f97', (1, .90, .76)), ((.16, .20, .30), '#10182a', '#3f6f63', '#2a6fae', (.82, .90, 1.)), ((.28, .18, .10), '#221a10', '#7a8a3a', '#2f9a8a', (1, .86, .66)), ((.28, .20, .30), '#191426', '#5a7a5a', '#3a6fb0', (1, .80, .78))][look]
 RB, DEEP = 110., 54.
 FACTS = [(0, 186, None, 'WED 17'), (137, 134, 'sun', '21°'), (190, 0, 'battery', '78%'), (137, -134, 'heart', '68'), (0, -186, 'steps', '6,432'), (-137, -134, 'mail', '2'), (-190, 0, 'event', '12:30'), (-137, 134, 'drop', '10%')]
 WALK = []
@@ -34,21 +34,21 @@ def build():
         else: plate('m', [shift(rr(4.6, 13, .5), *at(a, 120.4)[:2], a)], 1.5, .35, ink, .08)
     # stairs down into the bowl
     for k in range(15):
-        y = -(RB - 1.5) + k * 4.6; z = -DEEP + R - math.sqrt(R * R - y * y); w = 8.; plate('stair', [rr(2 * w, 4.7, .2, 0, y)], z - 5, 6.6, mb, .25, 1)
+        y = -(RB - 1.5) + k * 4.6; z = -DEEP + R - math.sqrt(R * R - y * y); w = 9.; plate('stair', [rr(2 * w, 4.7, .2, 0, y)], z - 5, 8.6, mb, .25, 1)
     # the slabs
     for x, y, s, t in FACTS:
         w, h = (88, 50) if x and y else (92, 50) if not x else (82, 56); plate('kerb', [rr(w + 7, h + 7, 5, x, y)], 0, 1.5, pk, .6); plate('slab', [rr(w, h, 3, x, y)], .5, 3.9, mb, .9, 3); z = 4.4
-        if s is None: text(t, x, y, z, 27, ink, 'cinzel_600', .12, .02)
+        if s is None: text(t, x, y, z, 29, ink, 'jost_600', .12, .02)
         elif len(t) > 4: sign(s, x - 31, y, z, 19, ink, .2, .03); text(t, x + 10, y, z, 27 if s == 'steps' else 25, ink, 'jost_600', .12, .02)
         elif s == 'event': pass
         else: sign(s, x - (22 if len(t) > 2 else 17), y, z, 23, ink, .2, .03); text(t, x + (13 if len(t) > 2 else 14), y, z, 32, ink, 'jost_600', .12, .02)
     gm = [grain(matte(f'leaf{i}', c, .8), 40, .5, .02) for i, c in enumerate((TREE, ('#5f8a3e', '#4f8074', '#8a9640', '#6a8a66')[look], ('#3e6a35', '#35605a', '#6a7a34', '#4c6c50')[look]))]
     for i, a in enumerate((22.5, 157.5, 202.5, 337.5)):
-        x, y = at(a, 208)[:2]; tree(x, y, 11.5, gm[i % 3], i); lathe('bed', [(8, 0), (8, 1.4), (7, 1.6), (6.4, .8), (0, .8)], mb, 48, 25, (x, y)); x, y = at(a + (6 if a in (22.5, 202.5) else -6), 226)[:2]; tree(x, y, 8, gm[(i + 1) % 3], i + 9)
+        x, y = at(a, 208)[:2]; tree(x, y, 13.5, gm[i % 3], i); lathe('bed', [(8, 0), (8, 1.4), (7, 1.6), (6.4, .8), (0, .8)], mb, 48, 25, (x, y)); x, y = at(a + (6 if a in (22.5, 202.5) else -6), 226)[:2]; tree(x, y, 9, gm[(i + 1) % 3], i + 9)
     for a in (67.5, 112.5, 247.5, 292.5): dome(*at(a, 212)[:2], mb, pk)
     cloth = {c: matte(c, c, .8) for c in ('#e8842a', '#f3ede0', '#c2203a', '#2f3f8f', '#d8b23a', '#1f7a6a', '#b0447a')}; C = list(cloth.values()); g = np.random.default_rng(2)
-    for i, (a, r, z) in enumerate([(31, 158, 0), (34, 163, 0), (62, 178, 0), (70, 165, 0), (118, 171, 0), (150, 160, 0), (153, 166, 0), (147, 167, 0), (206, 166, 0), (236, 171, 0), (240, 167, 0), (288, 168, 0), (331, 160, 0), (327, 164, 0), (17, 120, 1.6), (163, 119, 1.6), (257, 121, 1.6), (260, 121, 1.6), (322, 119, 1.6)]): person(*at(a, r)[:2], z, g.random() * 360, C[i % 7], 1.05)
-    part('walker'); person(0, 0, 0, 90, cloth['#c2203a'], 1.5); lathe('hat', [(2.4, 13.4), (1.6, 14.2), (1.2, 15.6), (0, 16)], cloth['#e8842a'], 24, 25)
+    for i, (a, r, z) in enumerate([(31, 158, 0), (34, 163, 0), (62, 178, 0), (70, 165, 0), (118, 171, 0), (150, 160, 0), (153, 166, 0), (147, 167, 0), (206, 166, 0), (236, 171, 0), (240, 167, 0), (288, 168, 0), (331, 160, 0), (327, 164, 0), (17, 120, 1.6), (163, 119, 1.6), (257, 121, 1.6), (260, 121, 1.6), (322, 119, 1.6)]): person(*at(a, r)[:2], z, g.random() * 360, C[i % 7], 1.55)
+    part('walker'); person(0, 0, 0, 90, cloth['#c2203a'], 2.3); lathe('hat', [(4., 20.6), (2.6, 21.8), (1.9, 24.4), (0, 25)], cloth['#e8842a'], 24, 25)
     # doves
     wing = matte('dove', '#ffffff', .6); BIRDS = []
     for i in range(16):
@@ -58,7 +58,7 @@ def build():
     # hands
     part('hour'); leaf('h', 80, 9.6, br, 3.6, 24, 5.5, 3.4, .5, brass); lathe('b', [(9.6, 5), (9.6, 9.6), (8.4, 10.6), (0, 10.6)], br, 96)
     part('min'); leaf('m', 125, 7.6, br, 3.4, 30, 10.8, 2.9, .5, brass); lathe('b', [(7.6, 10.6), (7.6, 14.6), (6.6, 15.6), (0, 15.6)], brass, 96)
-    part(''); sky(('#7f93b5', '#6d86ad', '#9a93a0', '#8a7fae')[look], ('#cfe0f5', '#cfe0f5', '#f3e6cf', '#f3d6e0')[look], .62); sun(62, 33, 4.3, SUNC, .7)
+    part(''); sky(('#7f93b5', '#6d86ad', '#9a93a0', '#8a7fae')[look], ('#cfe0f5', '#cfe0f5', '#f3e6cf', '#f3d6e0')[look], .62); sun(62, 33, 4.1, SUNC, .7)
 
 
 def pose(n):
