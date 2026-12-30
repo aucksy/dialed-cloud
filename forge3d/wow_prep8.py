@@ -21,7 +21,7 @@ def sextant(out, look):
     for k in range(len(E) - 1):
         b = (r >= E[k]) & (r < E[k + 1]); m = N[k]; off = 0 if k in (4, 5) else 180 / m; q = (a + off) / 360 * m; d = np.minimum(q % 1, 1 - q % 1) / m * 2 * math.pi * r if m > 1 else 9 + 0 * r; d = np.minimum(d, np.minimum(r - E[k] if k else 9 + 0 * r, E[k + 1] - r)); J = np.where(b, d, J); idc = np.where(b, k * 200 + np.floor(q % m), idc)
     t = g.uniform(-1, 1, 2000)[idc.astype(int)]; f1, f2, f3 = fbm(n, 5, 21, 4), fbm(n, 40, 22, 4), fbm(n, 180, 23, 2); band = ((r > 160) & (r < 172)); z = -.9 * (1 - smooth(.25, .9, J)) + .05 * f2 + .05 * f3 + .06 * t; z += 2.2 * smooth(226, 227.5, r); seal(out, nd.gaussian_filter(z, .7), h)
-    c = mix(rgb('#f3e8d4'), rgb('#e4d3b6'), np.clip(.40 + .26 * t + .20 * f1 + .10 * f2, 0, 1)[..., None]); c = mix(c, rgb('#46618a'), (band * .92 * (.85 + .1 * f2))[..., None]); c *= (1 + .025 * f3 - .30 * (1 - smooth(.2, .9, J)))[..., None]; save(out, 'stone.png', c)
+    c = mix(rgb('#faf3e6'), rgb('#ecdfc8'), np.clip(.40 + .26 * t + .20 * f1 + .10 * f2, 0, 1)[..., None]); c = mix(c, rgb('#46618a'), (band * .92 * (.85 + .1 * f2))[..., None]); c *= (1 + .025 * f3 - .30 * (1 - smooth(.2, .9, J)))[..., None]; save(out, 'stone.png', c)
 
 
 def eclipse(out, look):
@@ -46,12 +46,12 @@ def eclipse(out, look):
 
 def disco(out, look):
     """a dark wall with a few soft spots of light that the ball throws"""
-    n = int(2000 * QK); x, y = grid(n, 240.); X, Y = x, y - 74; r = np.hypot(X, Y); f = fbm(n, 5, 3, 4); base = [('#4a3444', '#1e1524'), ('#141a2c', '#0c101c'), ('#241a14', '#16100c')][min(int(look), 2)]; save(out, 'wall.png', mix(rgb(base[0]), rgb(base[1]), smooth(60, 260, r)[..., None]) * (1 + .04 * f)[..., None]); L = np.zeros((n, n, 3), np.float32); g = np.random.default_rng(6); C = [np.array(c) for c in ((1., .80, .62), (1., .62, .52), (.74, .70, 1.), (1., .90, .80))]
+    n = int(2000 * QK); x, y = grid(n, 240.); X, Y = x, y - 74; r = np.hypot(X, Y); f = fbm(n, 5, 3, 4); base = [('#4c3330', '#1c1216'), ('#141a2c', '#0c101c'), ('#241a14', '#16100c')][min(int(look), 2)]; save(out, 'wall.png', mix(rgb(base[0]), rgb(base[1]), smooth(60, 260, r)[..., None]) * (1 + .04 * f)[..., None]); L = np.zeros((n, n, 3), np.float32); g = np.random.default_rng(6); C = [np.array(c) for c in ((1., .80, .58), (1., .74, .50), (1., .88, .72), (1., .84, .66))]
     for k, R in enumerate((118, 156, 198, 244, 294)):
         m = (11, 14, 17, 20, 23)[k]
         for i in range(m):
-            if g.random() < .42: continue
-            a = math.radians(360 / m * (i + .5 * (k % 2)) + 6 + 7 * k); px, py = R * math.sin(a), R * math.cos(a); e = np.array([math.sin(a), math.cos(a)]); u, v = (x - px) * e[0] + (y - 74 - py) * e[1], (x - px) * e[1] - (y - 74 - py) * e[0]; su, sv = 7.5 + .022 * R, 5.2 + .008 * R; d = (np.abs(u / su) ** 3 + np.abs(v / sv) ** 3) ** (1 / 3); L += ((1 - smooth(.45, 1.5, d)) * g.uniform(.16, .55) * (.12 if abs(px) < 150 and -255 < py < -120 else 1))[..., None] * C[int(g.integers(0, 4))]
+            if g.random() < .60: continue
+            a = math.radians(360 / m * (i + .5 * (k % 2)) + 6 + 7 * k); px, py = R * math.sin(a), R * math.cos(a); e = np.array([math.sin(a), math.cos(a)]); u, v = (x - px) * e[0] + (y - 74 - py) * e[1], (x - px) * e[1] - (y - 74 - py) * e[0]; su, sv = 7.5 + .022 * R, 5.2 + .008 * R; d = (np.abs(u / su) ** 3 + np.abs(v / sv) ** 3) ** (1 / 3); L += ((1 - smooth(.35, 1.7, d)) * g.uniform(.30, .95) * (.12 if abs(px) < 150 and -255 < py < -120 else 1))[..., None] * C[int(g.integers(0, 4))]
     save(out, 'spots.png', np.clip(L, 0, 1) ** (1 / 2.2) * 255)
 
 
