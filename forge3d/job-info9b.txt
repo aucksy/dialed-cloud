@@ -1,3 +1,2 @@
 # max 8
-info 600 40 colourworks.0 s w1
-info 600 40 deepsix.0 s w1
+info 600 40 deepsix.0 s w1 w-1

@@ -5,11 +5,11 @@ from PIL import Image
 from scipy import ndimage as nd
 from skimage import measure
 look, out = int(sys.argv[1]), sys.argv[2]; os.makedirs(out, exist_ok=True); N, K = 1800, 1800 / 480
-y, x = np.mgrid[:N, :N].astype(np.float32); x = (x + .5) / K - 240; y = 240 - (y + .5) / K; R0 = 207.
+y, x = np.mgrid[:N, :N].astype(np.float32); x = (x + .5) / K - 240; y = 240 - (y + .5) / K; R0 = 214.
 C = lambda a, b, r: np.hypot(x - a, y - b) < r
 NAMES = ['mal', 'mar', 'car', 'tur', 'ros', 'lap', 'tig', 'ony', 'mal2']
 L = np.zeros((N, N), int); D, B = C(112, -10, 148), C(-42, -214, 152)
-L[(x > -70) & (y > 0)] = 1; L[(y < -22) & (x < -70)] = 4; L[(x > -70) & (y < 94) & (x < 40)] = 7; L[(x > 60) & (y < -10)] = 8; L[D] = 2; L[D & (y < -10)] = 3; L[B] = 5; L[B & (y < -142)] = 6
+L[(x > -70) & (y > 0)] = 1; L[(y < -8) & (x < -70)] = 4; L[(x > -70) & (y < 94) & (x < 40)] = 7; L[(x > 60) & (y < -10)] = 8; L[D] = 2; L[D & (y < -10)] = 3; L[B] = 5; L[B & (y < -142)] = 6
 S = {}
 for i, n in enumerate(NAMES):
     d = nd.distance_transform_edt((L == i) & C(0, 0, R0 + 3)) / K; lab, q = nd.label(d > .5); S[n] = []
