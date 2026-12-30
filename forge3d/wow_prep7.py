@@ -53,7 +53,7 @@ def hifi(out, look):
     # the small meter: warm paper, a scale from 0 to 100; the needle turns round a point below the middle
     n = 1400; h = 56.; x, y = grid(n, h); X, Y = x, y + 34; r = np.hypot(X, Y); a = np.degrees(np.arctan2(X, Y)); s = h * 2 / n; soft = lambda d: 1 - smooth(-s, s, d); ink = np.zeros((n, n), np.float32); red = np.zeros((n, n), np.float32)
     for i in range(21): A = -42 + i * 4.2; d = np.abs(a - A) * math.pi / 180 * r - (.85 if i % 5 == 0 else .42); t = soft(d) * soft(np.maximum(56 - r, r - (66 if i % 5 == 0 else 62))); ink = np.maximum(ink, t); red = np.maximum(red, t * (i <= 4))
-    arcb = soft(np.abs(r - 56) - .55) * soft(np.abs(a) - 42); ink = np.maximum(ink, arcb); red = np.maximum(red, soft(np.abs(r - 54) - 1.6) * soft(np.abs(a + 33.6) - 8.4)); w = words([('0', -46, 30, 8.4), ('50', 0, 42.5 - 5.5, 0.1), ('100', 46, 30, 8.4), ('84 %', 0, -26, 13)], n, 'jost_600', 9, .2, h); ink = np.maximum(ink, w * (y < 0)); lum = .62 + .46 * np.exp(-((x / 44) ** 2 + ((y + 10) / 40) ** 2)); lum *= 1 - .45 * smooth(40, 56, np.hypot(x, y))
+    arcb = soft(np.abs(r - 56) - .55) * soft(np.abs(a) - 42); ink = np.maximum(ink, arcb); red = np.maximum(red, soft(np.abs(r - 54) - 1.6) * soft(np.abs(a + 33.6) - 8.4)); w = words([('BATTERY', 0, 5, 6)], n, 'jost_600', 9, .2, h); ink = np.maximum(ink, w); lum = .62 + .46 * np.exp(-((x / 44) ** 2 + ((y + 10) / 40) ** 2)); lum *= 1 - .45 * smooth(40, 56, np.hypot(x, y))
     c = mix(rgb('#ffe2a6')[None, None], rgb('#fff6dc')[None, None], np.clip(lum - .5, 0, 1)[..., None]) * lum[..., None]; c = mix(c, rgb('#d1281c')[None, None], red[..., None]); c = mix(c, rgb('#1c120a')[None, None], (ink * (1 - red))[..., None]); save(out, 'meter.png', c)
 
 
@@ -144,7 +144,7 @@ def chateau(out, look):
     for i in range(60):
         px, py = pol(i * 6, 232.5); R = 4.6 if i % 5 else 6.4; d = np.hypot(x - px, y - py); m = soft(d - R); b = np.sqrt(np.clip(1 - (d / R) ** 2, 0, 1)); put(m, 10 + R * 1.15 * b + .8 * lump, mix(boxg, rgb('#a8cf5a')[None, None], np.full(r.shape, .32 if i % 5 else .5, np.float32)[..., None]))
     for i in range(12):
-        px, py = pol(i * 30, 198.5); big = i % 3 == 0; R = 13.4 if big else 11.6; H = 52. if big else 42.; d = np.hypot(x - px, y - py) + .35 * tone * lump; m = soft(d - R); A = np.arctan2(y - py, x - px); cone = np.clip(1 - d / R, 0, 1); gc = mix(rgb('#1f4a24'), rgb('#6da544'), np.clip(.34 + .40 * lump + .14 * tone + .10 * f2 + .15 * cone, 0, 1)[..., None]); put(m, 3 + H * cone ** .92 + 1.1 * lump, gc)
+        px, py = pol(i * 30, 198.5); big = i % 3 == 0; R = 13.4 if big else 11.6; H = 74. if big else 60.; d = np.hypot(x - px, y - py) + .35 * tone * lump; m = soft(d - R); A = np.arctan2(y - py, x - px); cone = np.clip(1 - d / R, 0, 1); gc = mix(rgb('#1f4a24'), rgb('#6da544'), np.clip(.34 + .40 * lump + .14 * tone + .10 * f2 + .15 * cone, 0, 1)[..., None]); put(m, 3 + H * cone ** .92 + 1.1 * lump, gc)
     stone = soft(np.abs(r - 33.5) - 3.4); put(stone, 5.5 + .15 * f3, rgb('#f3e9d8')[None, None] * (1 + .02 * f3 + .02 * f2)[..., None]); pool = soft(r - 30.2); put(pool, -3. + 0 * r, rgb('#2a8a98')[None, None] * np.ones((n, n, 1), np.float32))
     save(out, 'col.png', c); np.save(os.path.join(out, 'z.npy'), nd.gaussian_filter(z, .55).astype(np.float32)); np.save(os.path.join(out, 'half.npy'), np.array([h], np.float32))
 
@@ -157,7 +157,7 @@ def pave(out, look):
         lo = lambda v: int(np.clip(v, 0, n)); R = r + 13; i0, i1, j0, j1 = lo((px + h - R) * k), lo((px + h + R) * k) + 1, lo((h - py - R) * k), lo((h - py + R) * k) + 1; s = (slice(j0, j1), slice(i0, i1)); free[s] = np.minimum(free[s], np.hypot(x[s] - px, y[s] - py) - r)
     for p in P: add(p[0], p[1], p[2] + 1.6)
     gap = .45
-    for r, m in ((8.6, 46), (7.2, 80), (6.0, 150), (5.0, 230), (4.1, 400), (3.3, 700), (2.6, 900), (2.0, 900)):
+    for r, m in ((13., 16), (11., 26), (9.2, 44), (7.6, 70), (6.2, 120), (5.0, 190), (4.0, 280), (3.1, 420), (2.3, 600)):
         for _ in range(m):
             I = np.flatnonzero((free > r + gap) & (free < r + gap + .55)) if len(P) > 20 or r < 8 else np.flatnonzero(free > r + gap)
             if len(I) == 0: I = np.flatnonzero(free > r + gap)
@@ -188,7 +188,7 @@ def rosace(out, look):
     ringz = lambda c, w, t: t * np.sqrt(np.clip(1 - ((r - c) / w) ** 2, 0, 1)); z = np.where(r > 224, np.maximum(z * (r < 226), 0) + ringz(231, 5.5, 5.) + 2 * (r > 236), z); z = np.where((r > 222.6) & (r < 225.4), -3.2, z)
     hub = (r < 30); z = np.where(hub, 1.5 + ringz(26, 3.4, 4.) + 3.0 * smooth(22, 19, r), z); z = np.where((r > 63.6) & (r < 70) & (d > 3), np.maximum(z, 0) + ringz(66.8, 2.6, 3.), z)
     z += .16 * f2 * (d > 1) + .13 * f3 * (d > 1) + .25 * f1 * (d > 3); np.save(os.path.join(out, 'z.npy'), nd.gaussian_filter(z, .6).astype(np.float32)); np.save(os.path.join(out, 'half.npy'), np.array([h], np.float32))
-    st = mix(rgb('#e9dcc4'), rgb('#cdbb9c'), np.clip(.42 + .28 * f1 + .16 * f2, 0, 1)[..., None]) * (1 + .03 * f3 - .12 * np.exp(-((d - 9.2) / 1.2) ** 2))[..., None]; save(out, 'stone.png', st)
+    st = mix(rgb('#f7ecd8'), rgb('#e2d0b0'), np.clip(.42 + .28 * f1 + .16 * f2, 0, 1)[..., None]) * (1 + .03 * f3 - .12 * np.exp(-((d - 9.2) / 1.2) ** 2))[..., None]; save(out, 'stone.png', st)
     # the glass: every petal is made of small panes between lead lines
     ha = (a + 15) % 30 - 15; hr = (np.floor((a + 15) / 30) % 12).astype(int); ox, oy = r * np.sin(np.radians(ha)), r * np.cos(np.radians(ha)); t = np.clip((oy - 70) / 129, 0, 1); lead = np.full(r.shape, 9., np.float32); W = 27.5 * (T ** .95) * ((1 - T) ** .5); W = W / W.max() * 27.5; half = np.interp(oy, 70 + 129 * T, W); u = ox / np.maximum(half, 1.)
     main = (I > 0) & (I <= 12); inner_ = np.hypot(ox / 11.5, (oy - 150) / 24) ; zone = np.where(inner_ < 1, 5, 0); l1 = np.abs(inner_ - 1) * 11.5; bandc = np.interp(np.abs(u), [0, 1], [0, 1]); l2 = np.abs(np.abs(u) - .62) * half; out_zone = (np.abs(u) > .62) & (inner_ >= 1); rows = (oy - 70 + 7 * np.abs(u) ** 2) / 18.5; ri = np.floor(rows).astype(int); l3 = np.abs(rows - np.round(rows)) * 18.5; l4 = np.abs(ox); zone = np.where(inner_ < 1, 40 + (oy > 150) * 2 + (ox > 0), np.where(out_zone, 1 + ri + 12 * (ox > 0), 26 + ri % 6 + 6 * (ox > 0)))
