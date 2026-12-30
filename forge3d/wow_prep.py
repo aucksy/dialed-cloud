@@ -34,21 +34,21 @@ smooth = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - 
 
 # ---------- 1 the field of pillars ----------
 def pins(out, look):
-    n = 960; m = words([('10', 0, 82), ('08', 0, -82)], n, 'outfit_600', 196, 4); m = nd.gaussian_filter(m, 2.2); s = 6.6; dx, dy = s, s * math.sqrt(3) / 2; P = []
+    n = 960; m = words([('10', 0, 76), ('08', 0, -76)], n, 'outfit_600', 178, 5); m = nd.gaussian_filter(m, 2.2); s = 6.2; dx, dy = s, s * math.sqrt(3) / 2; P = []
     f = fbm(n, 3, 5, 3)
     for j in range(-40, 41):
         for i in range(-40, 41):
             x, y = (i + (j % 2) / 2) * dx, j * dy; r = math.hypot(x, y)
             if r > 236: continue
             a = look_up(m, [(x + 240) * n / 480], [(240 - y) * n / 480])[0]; w = look_up(f, [(x + 240) * n / 480], [(240 - y) * n / 480])[0]
-            P.append((x, y, 6 + 4.5 * w + 34 * smooth(.12, .85, a) + 10 * smooth(196, 236, r), a > .5))
+            P.append((x, y, 14 + 12 * w * (1 - .8 * min(1, a * 3)) + 46 * smooth(.10, .85, a) + 12 * smooth(196, 236, r), a > .5))
     np.save(os.path.join(out, 'pins.npy'), np.array(P, np.float32)); np.save(os.path.join(out, 'pinstep.npy'), np.array([s]))
 
 
 # ---------- 2 liquid metal ----------
 def ferro(out, look):
     from skimage import measure
-    n = 480; m = nd.gaussian_filter(words([('10', -112, 0), ('08', 112, 0)], n, 'outfit_600', 172, -4), 1.6) + nd.gaussian_filter(words([(':', 0, 0)], n, 'outfit_600', 150), 1.); d = nd.gaussian_filter(sdf(np.clip(m, 0, 1)), 1.4)
+    n = 480; m = nd.gaussian_filter(words([('10', 0, 84), ('08', 0, -84)], n, 'outfit_600', 178, 26), 1.8); d = nd.gaussian_filter(sdf(np.clip(m, 0, 1)), 1.4)
     nz = 64; z = np.arange(nz, dtype=np.float32) - 4; dd = d[None].astype(np.float32); H = 15.                      # a soft fat body: round over the edge
     q = np.sqrt(np.maximum(H - np.minimum(dd, H), 0) ** 2 + np.maximum(z[:, None, None], 0) ** 2) - H; V = np.maximum(q, -z[:, None, None] - 3.).astype(np.float32); g = np.random.default_rng(4)
     def thorn(p, a, L, rb, k=4.5):
@@ -61,7 +61,7 @@ def ferro(out, look):
         L = np.r_[0, np.cumsum(np.hypot(*np.diff(c, axis=0).T))]; k = max(4, int(round(L[-1] / 13.5)))
         for s in np.arange(k) / k * L[-1]:
             y, x = np.interp(s, L, c[:, 0]), np.interp(s, L, c[:, 1]); nx, ny = -look_up(gx, [x], [y])[0], -look_up(gy, [x], [y])[0]; u = math.hypot(nx, ny) + 1e-6; ox, oy = int(np.clip(x + nx / u * 5, 0, n - 1)), int(np.clip(y + ny / u * 5, 0, n - 1)); far = lab[oy, ox] == outer
-            thorn((x - nx / u * 5, y - ny / u * 5, 8.), (nx / u, ny / u, .34), (25 if far else 13) * beat * g.uniform(.85, 1.12), 6.2 if far else 4.6)
+            thorn((x - nx / u * 5, y - ny / u * 5, 8.), (nx / u, ny / u, .34), (24 if far else 11) * beat * g.uniform(.8, 1.12), 6.4 if far else 4.8)
     s = 14.5
     for j in range(-20, 21):
         for i in range(-20, 21):
@@ -75,7 +75,7 @@ def velo(out, look):
     n = 2400; v, u = np.mgrid[0:n, 0:n].astype(np.float32); x, y = (u + .5) / n * 480 - 240, 240 - (v + .5) / n * 480; r = np.hypot(x, y); a = np.arctan2(y, x); g = np.random.default_rng(8)
     pw = 2.6; row = np.floor(r / pw).astype(int); R = np.clip(row, 0, 99); off = g.uniform(0, 6.28, 100); cnt = np.maximum(6, (np.arange(100) * pw * 6.28 / 58).astype(int)); q = ((a + off[R]) % 6.28319) / 6.28319 * cnt[R]; pl = np.floor(q).astype(int); tone = g.normal(0, 1, (100, 60))[R, pl % 60]
     gr = fbm(n, 60, 3, 3); polar = look_up(fbm(1200, 14, 5, 5), (a + 3.2) * 170, (r * 26) % 1199)
-    wood = mix(rgb('#b97a3c')[None, None], rgb('#e9b877')[None, None], np.clip(.52 + .17 * tone + .10 * polar + .03 * gr, 0, 1)[..., None])
+    wood = mix(rgb('#c98745')[None, None], rgb('#f4c886')[None, None], np.clip(.52 + .17 * tone + .10 * polar + .03 * gr, 0, 1)[..., None])
     seam = np.minimum(np.abs((r / pw) % 1 - .5) * 2, 1); joint = np.abs(q % 1 - .5) * 2; wood *= (1 - .30 * smooth(.80, 1., seam) - .30 * smooth(.985, 1., joint) * (r > 100))[..., None]
     def band(c, r0, r1, col, k=1.): t = smooth(r0 - .3, r0 + .3, r) * (1 - smooth(r1 - .3, r1 + .3, r)) * k; return mix(c, rgb(col)[None, None], (t * (.93 + .07 * np.clip(tone, -1, 1)))[..., None])
     c = band(wood, 128, 143, '#1477d4'); c = band(c, 148, 150.2, '#17181c'); c = band(c, 162, 164.4, '#d42a2f'); c = band(c, 189, 191.4, '#1f57c8')
@@ -84,7 +84,7 @@ def velo(out, look):
     L = [dict(floor='#0f3d33', ink='#f6efe0'), dict(floor='#14213f', ink='#ffffff')][int(look) % 2]
     fl = rgb(L['floor'])[None, None] * (1 + .035 * fbm(n, 5, 9, 6)[..., None]); c = np.where((r < 128)[..., None], fl, c); c = band(c, 126.2, 128, '#f6efe0')
     ink = words([('10:08', 0, 4)], n, 'sairasemicondensed_600', 92, 1) + words([('WED 30', 0, 62, 22), ('6.4K', -36, -54, 22), ('84', 44, -54, 22)], n, 'sairasemicondensed_600', 22, 1.5)
-    c = mix(c, rgb(L['ink'])[None, None], (np.clip(ink, 0, 1) * (.95 + .05 * gr))[..., None]); save(out, 'velo.png', c)
+    c = mix(c, rgb(L['ink'])[None, None], (np.clip(ink, 0, 1) * (.985 + .03 * gr))[..., None]); save(out, 'velo.png', c * 1.04)
 
 
 # ---------- 4 stones cut like flowers ----------
@@ -148,7 +148,10 @@ def tesla(out, look):
     np.savez(os.path.join(out, 'tesla.npz'), n=len(arcs), **{f'p{i}': a[0].astype(np.float32) for i, a in enumerate(arcs)}, w=np.array([a[1] for a in arcs]), d=np.array([a[2] for a in arcs]))
 
 
-def sand(out, look): pass
+def sand(out, look):
+    from skimage import measure
+    n = 480; m = nd.gaussian_filter(words([('10', 0, 86), ('08', 0, -86)], n, 'outfit_600', 186, 20), 1.4); d = nd.gaussian_filter(sdf(np.clip(m, 0, 1)), 1.2)[None].astype(np.float32) + 2.; H = 17.; z = np.arange(-22, 23, dtype=np.float32)[:, None, None]; q = np.sqrt(np.maximum(H - np.minimum(d, H), 0) ** 2 + z ** 2) - H
+    for f, iso in (('glass', 0.), ('sand', -3.4)): v, t, _, _ = measure.marching_cubes(q, iso); v = np.stack([v[:, 2] - 240 + .5, 240 - .5 - v[:, 1], v[:, 0] - 22], 1); np.savez(os.path.join(out, f + '.npz'), V=v.astype(np.float32), F=t[:, ::-1].astype(np.int32))
 
 
 if __name__ == '__main__':
