@@ -10,7 +10,7 @@ LOOKS = dict(
     corduroy=[dict(),
               dict(swap={'#8c3a22': '#1c5a3e', '#80321c': '#175037', '#98452a': '#24674a', '#dd9258': '#a9b765', '#d2854b': '#9dac59', '#e8a56c': '#b8c578'}, stuff=dict(velvet='#04170e')),
               dict(swap={'#8c3a22': '#25407f', '#80321c': '#1f3873', '#98452a': '#2e4b8e', '#dd9258': '#93acd6', '#d2854b': '#88a2ce', '#e8a56c': '#a3bade'}, stuff=dict(velvet='#070d22', champ='#e4eaf2', hands='#e6ecf5')),
-              dict(swap={'#8c3a22': '#5c2458', '#80321c': '#521f4e', '#98452a': '#692c64', '#dd9258': '#dc94a6', '#d2854b': '#d2889b', '#e8a56c': '#e6a4b4'}, stuff=dict(velvet='#1a0718', champ='#ffc9ae', hands='#ffd0b8'))],
+              dict(swap={'#8c3a22': '#54203f', '#80321c': '#4a1b37', '#98452a': '#602849', '#dd9258': '#dc94a6', '#d2854b': '#d2889b', '#e8a56c': '#e6a4b4'}, stuff=dict(velvet='#180611', champ='#ffc9ae', hands='#ffd0b8'))],
     linen=[dict(thread='#1d3a98'),
            dict(thread='#8f2c12', steel='gold', swap={'#eae2d2': '#bf9f70', '#f3ede0': '#cdb083', '#fbf7ee': '#dcc299', '#f7f2e6': '#d4b98c', '#f5efe2': '#d8be94', '#ece3d2': '#c8aa7c', '#8d7f6a': '#5e4526', '#2348b4': '#b03a18'}, stuff=dict(ink='#6e1c0a', thread='#5a1606')),
            dict(thread='#f4f6fa', swap={'#eae2d2': '#6f9ac8', '#f3ede0': '#7ea8d3', '#fbf7ee': '#90b7de', '#f7f2e6': '#87b0d9', '#f5efe2': '#8cb3da', '#ece3d2': '#769fcb', '#8d7f6a': '#1f3c60', '#2348b4': '#f8f9fc'}, stuff=dict(ink='#f2f5fa', thread='#c3cad6')),
