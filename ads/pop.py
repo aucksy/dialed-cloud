@@ -18,15 +18,15 @@ NEAR = [(0, 'Opal', {}, PINK, '#e8459a', SILVER, (-.02, .46), -18, 12, -4, 3.6),
 W1, W2, LAND = 300, 420, 420          # the camera goes back at 10.0 s; at 14.0 s one tile fills the picture
 MOOD, UP = 450, 480
 CORAL, MINT, TEAL, LILAC, PEACH, CRIMSON, INDIGO = '#ff5a4e', '#25c79c', '#14a3b6', '#b397f3', '#ff9b76', '#c0142f', '#3a2bd0'
-WALL = {0: [(0, 'Rope', {}, CORAL, '#d23a30', DARK), (330, 'Poise', {}, '#1d63c4', '#0d3f8a', SILVER)],
+WALL = {0: [(0, 'Rope', {}, CORAL, '#d23a30', DARK), (330, 'Pendulums', {}, '#1d63c4', '#0d3f8a', SILVER)],
         1: [(0, 'Magnolia', {'look': 2}, COBALT, '#142aa6', SILVER), (360, 'Flip', {'look': 1}, CRIMSON, '#860a1d', SILVER)],
         2: [(0, 'Turbine', {'look': 3}, MINT, '#118a69', SILVER), (315, 'Garden', {'look': 1}, LILAC, '#7f5fd6', SILVER), (375, 'Words', {}, '#f7b500', '#1b1a18', DARK)],
         3: [(0, 'Straw', {'look': 3}, VIOLET, '#4516c8', SILVER), (345, 'Knot', {}, TEAL, '#0b7482', WARM)],
         4: [(0, 'Donut', {}, YELLOW, '#ff7ab8', SILVER)],
         5: [(0, 'Ribbon', {'look': 1}, PINK, '#e0468f', SILVER), (345, 'Chateau', {}, '#ffae17', '#2f7d32', WARM)],
-        6: [(0, 'Map', {'look': 1}, SKY, '#2b8fd0', SILVER), (315, 'Spiral', {}, PEACH, '#e56a40', SILVER)],
+        6: [(0, 'Tape', {'look': 1}, SKY, '#2b8fd0', SILVER), (315, 'Spiral', {}, PEACH, '#e56a40', SILVER)],
         7: [(0, 'Circuit', {'look': 3}, ORANGE, '#d9660a', SILVER), (360, 'Prism', {'look': 3}, INDIGO, '#2417a0', SILVER)],
-        8: [(0, 'Pleat', {'look': 1}, GREEN, '#05432e', WARM), (330, 'Ramen', {}, RED, '#a80f18', SILVER)]}
+        8: [(0, 'Blossom', {'look': 2}, GREEN, '#05432e', WARM), (330, 'Ramen', {}, RED, '#a80f18', SILVER)]}
 PICK = 5                               # the tile that is touched
 END = (MOOD, 'Peacock', {'look': 1}, COBALT, '#0f2196', SILVER)
 
