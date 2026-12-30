@@ -5,7 +5,8 @@ LAMPS = [dict(out=f'base{n}', lamp=d) for n, d in enumerate((0, -20, 20))]
 turned = lambda p, n=8: [dict(out=f'{p}-{k}', show=[p], lamp=-360 / n * k, clear=True) for k in range(n)]      # the part stays at 12, the lamp goes round it
 alone = lambda *p: [dict(out=q, show=[q], clear=True) for q in p]
 glow = lambda p, more=24: [dict(out=p, show=[p], more=more, box=p), dict(out=p + '-under', show=[], more=more, box=p)]      # with and without: the difference is the part and its light
-SHOTS = dict(inlay=LAMPS + turned('hour') + turned('minute') + turned('second', 4) + alone('cap'),
+SHOTS = dict(chateau=turned('hour') + turned('minute') + alone('cap') + LAMPS[:1],
+             inlay=LAMPS + turned('hour') + turned('minute') + turned('second', 4) + alone('cap'),
              lens=LAMPS + alone('mins', 'hours'),
              radio=LAMPS + glow('hour') + glow('minute') + glow('second', 8),
              shell=LAMPS + alone('pearl') + [dict(out=f'room{h}', room=h) for h in range(1, 13)],
