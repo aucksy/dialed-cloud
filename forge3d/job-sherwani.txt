@@ -1,0 +1,5 @@
+# max 4
+clothkit sherwani 0 960 16
+clothkit sherwani 1 960 16
+clothkit sherwani 2 960 16
+clothkit sherwani 3 960 16
