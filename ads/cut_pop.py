@@ -38,7 +38,7 @@ def write(img, text, x, y, size, color, move, t, k='strong', track=-.022, align=
     top, bot = int(max(0, y - size * 1.7)), int(min(img.shape[0], y + size * .9)); hh = bot - top
     if hh <= 0: return
     acc = np.zeros((hh * Q, img.shape[1] * Q), np.float32); f = T.font(k, size)
-    a, b = move(0, n, t - span), move(0, n, t + span); far = abs(a[1] - b[1]) + abs(a[2] - b[2]) + abs(a[0] - b[0]) * size + abs(a[4] - b[4]) * size / 90; many = min(25, max(3, int(far / 4)))
+    a, b = move(0, n, t - span), move(0, n, t + span); far = abs(a[1] - b[1]) + abs(a[2] - b[2]) + abs(a[0] - b[0]) * size + abs(a[4] - b[4]) * size / 90; many = min(40, max(3, int(far / 2)))
     for s in np.linspace(-1, 1, many):
         m = np.zeros_like(acc)
         for i, ch in enumerate(text):

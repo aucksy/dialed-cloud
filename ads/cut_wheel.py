@@ -21,8 +21,8 @@ def turn(t):
     """How far the wheel is, in faces. Each step takes a fifth of a second (the last ones longer), goes a little too far and falls back, like a wheel with teeth."""
     p = 0.
     for i, a in enumerate(K.STEPS):
-        long = .17 if i < len(K.STEPS) - 3 else (.32, .46, .70)[i - len(K.STEPS) + 3]; u = (t - a + long) / long          # it ARRIVES at the moment a
-        if u >= 1: p = i + 1.; v = t - a; p += .045 * math.exp(-v * 16) * math.sin(v * 46) if v < .4 else 0
+        long = .15 if i < len(K.STEPS) - 3 else (.32, .46, .70)[i - len(K.STEPS) + 3]; u = (t - a + long) / long          # it ARRIVES at the moment a
+        if u >= 1: p = i + 1.; v = t - a; p += .040 * math.exp(-v * 30) * math.sin(v * 60) if v < .15 else 0
         elif u > 0: p = i + (u * u * (3 - 2 * u) if long < .3 else 1 - (1 - u) ** 2.2 if long > .5 else ease(0, 1, u)); break
         else: break
     return p
@@ -79,9 +79,9 @@ def dial(i, t, s):
 
 def screen(t, s):
     """What is behind the glass: the face that is here, and the next one that comes from above. What is fast is soft."""
-    a, b = turn(t), turn(t - .5 / FPS); i = int(math.floor(a + 1e-6)); near = abs(a - round(a)) < .0015 and abs(a - b) < .0015
+    a, b = turn(t), turn(t - .3 / FPS); i = int(math.floor(a + 1e-6)); near = abs(a - round(a)) < .003 and abs(a - b) < .003
     if near: return dial(int(round(a)), t, s)
-    G = int(s * 1.10); ims = {j: dial(j, t, s) for j in ({i, i + 1} | ({i - 1} if min(a, b) < i else set())) if j >= 0}; o = np.zeros((s, s, 3), np.float32); many = min(24, max(1, int(abs(a - b) * G / 5)))
+    G = int(s * 1.10); ims = {j: dial(j, t, s) for j in ({i, i + 1} | ({i - 1} if min(a, b) < i else set())) if j >= 0}; o = np.zeros((s, s, 3), np.float32); many = min(48, max(1, int(abs(a - b) * G / 2)))
     for u in np.linspace(0, 1, many) if many > 1 else (0,):
         p = a + (b - a) * u
         for j, im in ims.items():
@@ -120,7 +120,7 @@ def words(im, f, form):
             d = a - j
             if j < 3 or abs(d) > .8: continue
             s = K.WISH[(K.FIRST + j) % L][0]; size = min(z, .93 * W / T.width(s, 'strong', 100, -.022) * 100); g = go(K.ASK - t, .14)
-            write(im, s, 540, y, round(size), C, lambda i, n, u: (1 - .12 * min(1, abs(turn(t + u) - j)), 0, (turn(t + u) - j) * z * 1.5 - 30 * g, max(0, 1 - 1.7 * abs(turn(t + u) - j)) * (1 - g), 0), 0)
+            write(im, s, 540, y, round(size), C, lambda i, n, u: (1 - .12 * min(1, abs(turn(t + u) - j)), 0, (turn(t + u) - j) * z * 1.5 - 30 * g, max(0, 1 - 1.7 * abs(turn(t + u) - j)) * (1 - g), 0), 0, span=1 / 220)
     say('Which one', K.ASK, K.NAME, y - z * .46, z * .92); say('did you get?', K.ASK + .12, K.NAME + .06, y + z * .50, z * .92)
     if t >= K.NAME:
         a = K.NAME; k = .74 if sq else 1; y = 112 if sq else 350; q = lambda d: ease(0, 1, (t - a - d) / .5)
