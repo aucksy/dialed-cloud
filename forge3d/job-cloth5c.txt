@@ -1,5 +1,14 @@
-# max 12
-cloth5 c 600 24 denim.0010 flannel.440
-cloth5 c 1200 40 denim
-cloth5 c 1200 40 flannel
-cloth5 c 600 24 flannel.1008s flannel.1008t
+# max 20
+cloth5 c 1200 110 flannel
+cloth5 c 600 110 flannel.1008t flannel.440
+cloth5 c 560 44 denim.f00 denim.f89 denim.f90 denim.f91 denim.f92 denim.f93 denim.f94 denim.f95
+cloth5 c 560 44 flannel.f00 flannel.f01 flannel.f02 flannel.f03 flannel.f04 flannel.f05
+cloth5 c 560 44 flannel.f06 flannel.f07 flannel.f08 flannel.f09 flannel.f10 flannel.f11
+cloth5 c 560 44 flannel.f12 flannel.f13 flannel.f14 flannel.f15 flannel.f16 flannel.f17
+cloth5 c 560 44 flannel.f18 flannel.f19 flannel.f20 flannel.f21 flannel.f22 flannel.f23
+cloth5 c 560 44 flannel.f24 flannel.f25 flannel.f26 flannel.f27 flannel.f28 flannel.f29
+cloth5 c 560 44 flannel.f30 flannel.f31 flannel.f32 flannel.f33 flannel.f34 flannel.f35
+cloth5 c 560 44 flannel.f36 flannel.f37 flannel.f38 flannel.f39 flannel.f40 flannel.f41
+cloth5 c 560 44 flannel.f42 flannel.f43 flannel.f44 flannel.f45 flannel.f46 flannel.f47
+cloth5 c 560 44 flannel.f48 flannel.f49 flannel.f50 flannel.f51 flannel.f52 flannel.f53
+cloth5 c 560 44 flannel.f54 flannel.f55 flannel.f56 flannel.f57 flannel.f58 flannel.f59

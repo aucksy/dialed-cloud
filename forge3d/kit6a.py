@@ -12,9 +12,9 @@ LOOKS = dict(
               dict(swap={'#8c3a22': '#25407f', '#80321c': '#1f3873', '#98452a': '#2e4b8e', '#dd9258': '#93acd6', '#d2854b': '#88a2ce', '#e8a56c': '#a3bade'}, stuff=dict(velvet='#070d22', champ='#e4eaf2', hands='#e6ecf5')),
               dict(swap={'#8c3a22': '#54203f', '#80321c': '#4a1b37', '#98452a': '#602849', '#dd9258': '#dc94a6', '#d2854b': '#d2889b', '#e8a56c': '#e6a4b4'}, stuff=dict(velvet='#180611', champ='#ffc9ae', hands='#ffd0b8'))],
     linen=[dict(thread='#1d3a98'),
-           dict(thread='#8f2c12', steel='gold', swap={'#eae2d2': '#bf9f70', '#f3ede0': '#cdb083', '#fbf7ee': '#dcc299', '#f7f2e6': '#d4b98c', '#f5efe2': '#d8be94', '#ece3d2': '#c8aa7c', '#8d7f6a': '#5e4526', '#2348b4': '#b03a18'}, stuff=dict(ink='#6e1c0a', thread='#5a1606')),
+           dict(thread='#8f2c12', steel='gold', swap={'#eae2d2': '#cdb692', '#f3ede0': '#dac6a5', '#fbf7ee': '#e6d5b8', '#f7f2e6': '#e0cdad', '#f5efe2': '#e3d1b2', '#ece3d2': '#d4be9b', '#8d7f6a': '#5e4526', '#2348b4': '#b03a18'}, stuff=dict(ink='#6e1c0a', thread='#5a1606')),
            dict(thread='#f4f6fa', swap={'#eae2d2': '#6f9ac8', '#f3ede0': '#7ea8d3', '#fbf7ee': '#90b7de', '#f7f2e6': '#87b0d9', '#f5efe2': '#8cb3da', '#ece3d2': '#769fcb', '#8d7f6a': '#1f3c60', '#2348b4': '#f8f9fc'}, stuff=dict(ink='#f2f5fa', thread='#c3cad6')),
-           dict(thread='#e0aa48', steel='gold', swap={'#eae2d2': '#1d1d20', '#f3ede0': '#26262a', '#fbf7ee': '#303035', '#f7f2e6': '#2a2a2f', '#f5efe2': '#303035', '#ece3d2': '#222226', '#8d7f6a': '#030303', '#2348b4': '#e2ab45'}, stuff=dict(ink='#ffd486', thread='#7a5418'))])
+           dict(thread='#e0aa48', steel='gold', swap={'#eae2d2': '#34343a', '#f3ede0': '#404047', '#fbf7ee': '#4c4c54', '#f7f2e6': '#46464d', '#f5efe2': '#4c4c54', '#ece3d2': '#3a3a40', '#8d7f6a': '#08080a', '#2348b4': '#e2ab45'}, stuff=dict(ink='#ffd486', thread='#7a5418'))])
 
 SRC = {f: inspect.getsource(getattr(c5, f)) for f in LOOKS}
 
