@@ -7,7 +7,7 @@ def field(n, f='z.npy', m=None, slot=None, keep=None):
 
 
 def caravan():
-    A, B, sun, cool = [('#e79a55', '#f3b778', (1, .80, .56), '#5a7ec0'), ('#e9d3b8', '#fff0dc', (1, .90, .78), '#7a9ad0'), ('#c4552e', '#e87a48', (1, .74, .50), '#5a5aa8'), ('#8b93b8', '#c9cfe8', (.80, .88, 1), '#26305a')][look]; m = mat('sand', A, .8, 0., Specular_IOR_Level=.25, Sheen_Weight=.25); i = photo(m, 'top.png', True); x = node(m, 'MixRGB'); link(m, i.outputs[0], x.inputs[0]); x.inputs[1].default_value, x.inputs[2].default_value = hexc(A), hexc(B); link(m, x.outputs[0], psh(m).inputs['Base Color']); noise(m, 240, 2, dist=.004, k=.5); field('dunes', m=m); Z = load('z.npy'); k = len(Z); H = float(load('half.npy')[0]); g = np.random.default_rng(3)
+    A, B, sun, cool = [('#efb277', '#fbd3a0', (1, .80, .56), '#5a7ec0'), ('#e9d3b8', '#fff0dc', (1, .90, .78), '#7a9ad0'), ('#c4552e', '#e87a48', (1, .74, .50), '#5a5aa8'), ('#8b93b8', '#c9cfe8', (.80, .88, 1), '#26305a')][look]; m = mat('sand', A, .8, 0., Specular_IOR_Level=.25, Sheen_Weight=.25); i = photo(m, 'top.png', True); x = node(m, 'MixRGB'); link(m, i.outputs[0], x.inputs[0]); x.inputs[1].default_value, x.inputs[2].default_value = hexc(A), hexc(B); link(m, x.outputs[0], psh(m).inputs['Base Color']); noise(m, 240, 2, dist=.004, k=.5); field('dunes', m=m); Z = load('z.npy'); k = len(Z); H = float(load('half.npy')[0]); g = np.random.default_rng(3)
     fur, dark = mat('fur', '#a8703c', .8), mat('dark', '#5a3818', .8); cloth = [mat(f'c{i}', c, .7, 0., Sheen_Weight=.4) for i, c in enumerate(('#d3202c', '#1568c4', '#f2f0e8', '#0f9a7a', '#f2b01e'))]
     def camel(a, r, s, c, walk):
         A = math.radians(a); p = np.array([r * math.sin(A), r * math.cos(A), 0]); p[2] = Z[int((H - p[1]) / (2 * H) * k), int((p[0] + H) / (2 * H) * k)] - .4; et, er = np.array([math.cos(A), -math.sin(A), 0]), np.array([math.sin(A), math.cos(A), 0]); R = np.stack([er, et, [0, 0, 1]], 1); M = (np.eye(3), np.zeros(3)); go = lambda q: R @ (np.array(q, float) * s) + p
@@ -18,12 +18,12 @@ def caravan():
         if c in (0, 1): b('man', (0, -.4, 22.4), (1.9, 1.6, 3.6), cloth[2]); b('face', (0, -.2, 27), (1.45, 1.45, 1.5), cloth[(c + 1) % 5])
     def man(a, r, s, c):
         A = math.radians(a); x, y = r * math.sin(A), r * math.cos(A); z = Z[int((H - y) / (2 * H) * k), int((x + H) / (2 * H) * k)] - .3; tube('robe', [(x, y, z), (x, y, z + 6 * s), (x, y, z + 11 * s)], [2.5 * s, 2.1 * s, 1.2 * s], cloth[c], 14); ball('hd', (x, y, z + 12.8 * s), 1.5 * s, cloth[(c + 2) % 5], seg=16)
-    man(54, 206, 1.15, 2); [camel(44 - i * 12.2, 205 + 2.5 * math.sin(i * 1.9), 1.12, [0, 3, 4, 1, 2, 0][i], [1, -.7, .5, -1, .8, -.4][i]) for i in range(6)]; man(44 - 6 * 12.2 + 3, 206, 1.15, 1)
-    sky('#%02x%02x%02x' % tuple(int(int(cool[i:i + 2], 16) * .55) for i in (1, 3, 5)), cool, .75); lamp(286, 15.5, (.55, .55), 2300 if look != 3 else 900, sun, see='matt', dist=24)
+    man(58, 198, 1.5, 2); [camel(44 - i * 16.5, 198 + 2.5 * math.sin(i * 1.9), 1.55, [0, 3, 4, 1, 2, 0][i], [1, -.7, .5, -1, .8, -.4][i]) for i in range(6)]; man(44 - 6 * 16.5 + 3, 199, 1.5, 1)
+    sky('#%02x%02x%02x' % tuple(int(int(cool[i:i + 2], 16) * .55) for i in (1, 3, 5)), cool, .75); lamp(286, 19, (.6, .6), 8200 if look != 3 else 3000, sun, see='matt', dist=24)
 
 
 def shell():
-    global GLOW; GLOW = .5; C = load('cell.npy'); m = mat('nacre', '#ffffff', .20, 0., Coat_Weight=1., Coat_Roughness=.05, Thin_Film_Thickness=470., Thin_Film_IOR=1.45, Specular_IOR_Level=.8); h = float(load('half.npy')[0]) * U * 2; lit = mat('lit', '#ffffff', .22, 0., Coat_Weight=1., Emission_Color=['#ffb45a', '#ff8fb0', '#7fe6ff', '#ffd27a'][look], Emission_Strength=1.6)
+    global GLOW; GLOW = .5; C = load('cell.npy'); m = mat('nacre', '#ffffff', .20, 0., Coat_Weight=1., Coat_Roughness=.05, Thin_Film_Thickness=470., Thin_Film_IOR=1.45, Specular_IOR_Level=.8); h = float(load('half.npy')[0]) * U * 2; lit = mat('lit', '#ffffff', .22, 0., Coat_Weight=1., Emission_Color=['#ff7a12', '#ff4f86', '#2fc4ff', '#ffa41e'][look], Emission_Strength=.62)
     for q in (m, lit):
         c, a, i = node(q, 'TexCoord'), node(q, 'Mapping'), node(q, 'TexImage', extension='EXTEND', interpolation='Cubic'); a.inputs['Scale'].default_value, a.inputs['Location'].default_value = (1 / h, 1 / h, 1), (.5, .5, 0); i.image = bpy.data.images.load(os.path.abspath(os.path.join(prep, 'nacre.png'))); link(q, c.outputs['Object'], a.inputs[0]); link(q, a.outputs[0], i.inputs[0]); link(q, i.outputs[0], psh(q).inputs['Base Color'])
     velvet = mat('velvet', ['#0a1f2e', '#2a0c18', '#f0ece6', '#0f2a20'][look], .6, 0., Sheen_Weight=.6, Coat_Weight=.0); M = load('mask.npy'); Z = load('z.npy'); slot = np.where(M | (Z > -50), 0, 2); slot[C == HOUR] = 1; field('shell', m=[m, lit, velvet], slot=slot.astype(np.int32), keep=236); go = mat('go', GOLD, .10, 1.); lathe('rim', [(228, -60), (228, 4), (231, 7), (240, 7), (262, 7)], go); lathe('groove', [(214, -59), (216, -57), (218, -59)], go)

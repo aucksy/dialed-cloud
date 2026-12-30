@@ -53,6 +53,17 @@ def knot():
     k = 330; T = P[k + 1] - P[k - 1]; ball('bead', P[k] + (0, 0, 16), 11, mat('bead', ['#d81e2c', '#1747d1', '#7de0ff', '#f5efe4'][look], .04, 0., Coat_Weight=1.), seg=64); studio(1.2, 13)
 
 
+def fine(me, long=.05):
+    """cuts long edges, so that a letter can lie on a round thing"""
+    import bmesh
+    b = bmesh.new(); b.from_mesh(me); bmesh.ops.triangulate(b, faces=b.faces)
+    for _ in range(4):
+        E = [e for e in b.edges if e.calc_length() > long]
+        if not E: break
+        bmesh.ops.subdivide_edges(b, edges=E, cuts=1); bmesh.ops.triangulate(b, faces=[f for f in b.faces if len(f.verts) > 3])
+    b.to_mesh(me); b.free(); me.shade_smooth(); me.set_sharp_from_angle(angle=.6)
+
+
 def lock():
     br, st, ink = mat('br', [BRASS, STEEL, ROSE, BRASS][look], .20, 1.), mat('st', ['#1a1b20', '#0d1a33', '#141416', '#0c2a22'][look], .28, 1., Coat_Weight=.5), mat('ink', ['#0c0a08', '#0b1020', '#160c0a', '#0a1210'][look], .35, 0., Coat_Weight=.6); noise(br, 6, 3, (.8, 60, 60), .006, .35); lathe('base', [(0, -100), (262, -100)], mat('bk', '#060608', .6)); R = 128.
     def drum(x0, x1, r, m, kn=0):
@@ -60,7 +71,7 @@ def lock():
     W = 84.; xs = [-1.5 * W - 7, -.5 * W - 7, .5 * W + 7, 1.5 * W + 7]; [drum(x - W / 2 + 1, x + W / 2 - 1, R, br) for x in xs]; [drum(a, b, R + 5, st, 90) for a, b in ((-250, xs[0] - W / 2 - 1), (xs[3] + W / 2 + 1, 250))]; drum(-6.5, 6.5, R + 4, st, 0)
     for x, d in zip(xs, (1, 0, 0, 8)):
         for k in range(-2, 3):
-            o = text(str((d - k) % 10), 0, 0, 0, 92, ink, 'outfit_600', .7, .25); bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); n = len(me.vertices); V = np.zeros(n * 3, np.float32); me.vertices.foreach_get('co', V); V = V.reshape(-1, 3) / U; th = V[:, 1] / R + math.radians(36 * k); r = R + V[:, 2] + .2; Q = np.stack([V[:, 0] + x, r * np.sin(th), r * np.cos(th) - R], 1) * U; me.vertices.foreach_set('co', Q.ravel().astype(np.float32)); me.update(); q = bpy.data.objects.new('dig', me); col.objects.link(q)
+            o = text(str((d - k) % 10), 0, 0, 0, 92, ink, 'outfit_600', .7, .25); bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); fine(me); n = len(me.vertices); V = np.zeros(n * 3, np.float32); me.vertices.foreach_get('co', V); V = V.reshape(-1, 3) / U; th = V[:, 1] / R + math.radians(36 * k); r = R + V[:, 2] + .2; Q = np.stack([V[:, 0] + x, r * np.sin(th), r * np.cos(th) - R], 1) * U; me.vertices.foreach_set('co', Q.ravel().astype(np.float32)); me.update(); q = bpy.data.objects.new('dig', me); col.objects.link(q)
     red = mat('red', '#d8202a', .1, 0., Coat_Weight=1.)
     for s in (-1, 1): mesh('mark', [(s * 206, 11, 9), (s * 206, -11, 9), (s * 186, 0, 9), (s * 200, 0, 14)], [(0, 3, 2), (1, 2, 3), (0, 1, 3)], red, 1)
     studio(1.1, 12); lamp(0, 62, (8, .5), 12, see='shine')
@@ -70,4 +81,4 @@ def acryl():
     A, B, w = [('#ff3d6e', '#1ea7ff', '#f7f4ef'), ('#ff9a1f', '#16c2a3', '#f7f3ea'), ('#a45bff', '#ffcf1f', '#f4f1f7'), ('#ff4a2a', '#7ad0ff', '#15161c')][look]; m = mat('wall', w, .55); lathe('wall', [(0, 0), (262, 0)], m); sky('#c8ccd6', '#ffffff', .55)
     def plastic(n, c):
         m = mat(n, c, .02, 0., IOR=1.35, Transmission_Weight=1., Specular_IOR_Level=.8); p = psh(m); o = m.node_tree.nodes['Material Output']; lp, t, x = node(m, 'LightPath'), node(m, 'BsdfTransparent'), node(m, 'MixShader'); q = np.array(hexc(c)); t.inputs[0].default_value = (*np.clip(q[:3] * 1.0 + .02, 0, 1), 1); link(m, lp.outputs['Is Shadow Ray'], x.inputs[0]); link(m, p.outputs[0], x.inputs[1]); link(m, t.outputs[0], x.inputs[2]); link(m, x.outputs[0], o.inputs[0]); return m
-    a, b = plastic('a', A), plastic('b', B); text('10', -26, 58, 42, 232, a, 'outfit_600', 11, 2.2, 0, 4); text('08', 26, -58, 84, 232, b, 'outfit_600', 11, 2.2, 0, 4); lamp(312, 44, (.9, .9), 260, (1, .97, .93), see='matt', dist=12); lamp(120, 60, (8, 8), .5, see='matt'); lamp(320, 40, (4, 3), 4, see='shine'); lamp(350, 64, (6, .5), 11, see='shine'); lamp(90, 22, (.6, 5), 7, see='shine')
+    a, b = plastic('a', A), plastic('b', B); text('10', -24, 66, 40, 252, a, 'outfit_600', 10, 5., -3, 8); text('08', 20, -58, 78, 252, b, 'outfit_600', 10, 5., -3, 8); lamp(312, 44, (.9, .9), 260, (1, .97, .93), see='matt', dist=12); lamp(120, 60, (8, 8), .5, see='matt'); lamp(320, 40, (4, 3), 9, see='shine'); lamp(345, 60, (6, .6), 24, see='shine'); lamp(90, 26, (.7, 5), 16, see='shine'); lamp(230, 34, (5, .7), 12, see='shine')

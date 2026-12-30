@@ -37,8 +37,8 @@ def aloft(out, look):
 
 def pond(out, look):
     n = 1500; h = 246.; x, y = grid(n, h); R = 132.; r = np.hypot(x, y) + 1e-3; a = np.arctan2(x, y); z = .16 * fbm(n, 7, 61, 3)
-    for A, k, L in ((48, 1., 150), (9, .42, 60), (-6, .42, 60), (-21, .42, 60), (-36, .42, 60)):
-        s = ((math.radians(A) - a + math.pi) % (2 * math.pi) - math.pi) * R + 10 * k; l = np.abs(r - R); b = s > 0; w = 3.2 * k + .085 * np.maximum(s, 0); arm = np.exp(-((l - .36 * np.maximum(s, 0) - 5 * k) / w) ** 2) * np.cos((s * .55 + l * .83) * .62 / k ** .4); mid = np.exp(-(l / (3 + .30 * np.maximum(s, 0))) ** 2) * np.cos(s * .52 / k ** .5) * .55; z += b * smooth(0, 14 * k, s) * np.exp(-np.maximum(s, 0) / L) * (arm + mid) * 1.35 * k * smooth(30, 78, r)
+    for A, k, L in ((48, 1.15, 150), (9, .5, 60), (-7, .5, 60), (-23, .5, 60), (-39, .5, 60)):
+        s = ((math.radians(A) - a + math.pi) % (2 * math.pi) - math.pi) * R + 10 * k; l = np.abs(r - R); b = s > 0; w = 3.2 * k + .085 * np.maximum(s, 0); arm = np.exp(-((l - .36 * np.maximum(s, 0) - 5 * k) / w) ** 2) * np.cos((s * .55 + l * .83) * .62 / k ** .4); mid = np.exp(-(l / (3 + .30 * np.maximum(s, 0))) ** 2) * np.cos(s * .52 / k ** .5) * .55; z += b * smooth(0, 14 * k, s) * np.exp(-np.maximum(s, 0) / L) * (arm + mid) * .72 * k * smooth(30, 78, r)
         d = np.hypot(x - R * math.sin(math.radians(A)), y - R * math.cos(math.radians(A))); z += .5 * k * np.exp(-d / (26 * k)) * np.cos(d * .7 / k ** .5)
     np.save(os.path.join(out, 'z.npy'), z.astype(np.float32)); np.save(os.path.join(out, 'half.npy'), np.array([h], np.float32))
 
