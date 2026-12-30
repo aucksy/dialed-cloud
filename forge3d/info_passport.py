@@ -1,13 +1,13 @@
 """PASSPORT: a page of the Republic of Now, full of stamps. The big dark blue one is the time; each other stamp is a fact. Sixty small wax dots at the edge count the seconds, a real rubber stamp brings the new minute, and the wrist wakes a swallow of hologram foil that flies over the page."""
 exec(compile(open(os.path.join(HERE, 'info_b5_kit.py'), encoding='utf8').read(), 'info_b5_kit.py', 'exec'), globals())
-LEAN, SWING, GLOW, EXP = 9., 40., .15, .42
-NAVY = [(.012, .022, .16), (.05, .006, .17), (.21, .006, .035), (.006, .06, .09)][look]; COVER = ['#5a1020', '#14234f', '#0f3b33', '#3b1650'][look]
+LEAN, SWING, GLOW, EXP = 9., 40., .15, .30
+NAVY = [(.005, .012, .105), (.05, .006, .17), (.21, .006, .035), (.006, .06, .09)][look]; COVER = ['#5a1020', '#14234f', '#0f3b33', '#3b1650'][look]
 
 
 def build():
     global OBJ, FLAT, HOLO, TIME, WET
     m = mat('page', '#ffffff', .55, 0., Coat_Roughness=.08, Coat_IOR=1.6); a, s, t, h, hh = print_(m, 'page.png'), print_(m, 'stamps.png'), print_(m, 'time_old.png', data=True), print_(m, 'holo_s.png'), print_(m, 'page_h.png', data=True); HOLO, TIME = h, t; p = psh(m)
-    c = mixc(m, h.outputs[1], a.outputs[0], h.outputs[0]); c = mixc(m, 1., c, s.outputs[0], 'MULTIPLY'); c = mixc(m, t.outputs[0], c, (*NAVY, 1)); k = node(m, 'Math', operation='MULTIPLY'); k.inputs[1].default_value = .36; link(m, h.outputs[1], k.inputs[0]); c = mixc(m, k.outputs[0], c, h.outputs[0]); link(m, c, p.inputs['Base Color'])
+    c = mixc(m, h.outputs[1], a.outputs[0], h.outputs[0]); c = mixc(m, 1., c, s.outputs[0], 'MULTIPLY'); c = mixc(m, t.outputs[0], c, (*NAVY, 1)); k = node(m, 'Math', operation='MULTIPLY'); k.inputs[1].default_value = .30; link(m, h.outputs[1], k.inputs[0]); c = mixc(m, k.outputs[0], c, h.outputs[0]); link(m, c, p.inputs['Base Color'])
     e = node(m, 'Math', operation='MULTIPLY'); e.inputs[1].default_value = .30; link(m, h.outputs[1], e.inputs[0]); link(m, e.outputs[0], p.inputs['Emission Strength']); link(m, h.outputs[0], p.inputs['Emission Color'])          # the foil sends light back
     WET = node(m, 'Math', operation='MULTIPLY'); WET.inputs[1].default_value = 0.; q = node(m, 'Math', operation='ADD'); link(m, t.outputs[0], WET.inputs[0]); link(m, WET.outputs[0], q.inputs[0]); link(m, h.outputs[1], q.inputs[1]); link(m, q.outputs[0], p.inputs['Coat Weight']); bump(m, hh.outputs[0], .02, .55)
     part('page'); OBJ, FLAT = sheet('page', m, 232.5, 80); r = np.hypot(FLAT[:, 0], FLAT[:, 1]); FLAT[:, 2] = 1.2 * np.sin(FLAT[:, 0] / 58 + .6) * np.sin(FLAT[:, 1] / 75 + 1.) - 2.2 * (r / 232) ** 8

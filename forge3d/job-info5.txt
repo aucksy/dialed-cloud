@@ -1,5 +1,8 @@
 # max 8
-info 600 40 paper.0 s w1 t59.8
-info 600 40 passport.0 s w1 f56
-info 600 40 blueprint.0 s w1 f62
+info 600 40 paper.0 s
+info 600 40 passport.0 s w1
 info 600 40 barograph.0 s w1
+info 300 16 paper.0 f0-3 f42 f46 f49 f52 f55 f58-63 f66 f70 f74 f78 f83 f87 f92 f96 f104
+info 300 16 passport.0 f0-3 f42 f46 f49 f52 f55 f58-63 f66 f70 f74 f78 f83 f87 f92 f96 f104
+info 300 16 blueprint.0 f0-3 f42 f46 f49 f52 f55 f58-63 f66 f70 f74 f78 f83 f87 f92 f96 f104
+info 300 16 barograph.0 f0-3 f42 f46 f49 f52 f55 f58-63 f66 f70 f74 f78 f83 f87 f92 f96 f104
