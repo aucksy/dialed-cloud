@@ -56,7 +56,7 @@ def leaf_at(u, v, R=206., foot=(0., -76.), tilt=0.):
 
 
 def ginkgo(veins=9, w=5., lean=-16.):
-    q = np.linspace(0, 1, 60); u = np.linspace(-1, 1, 500); P = list(zip(*leaf_at(-1, q))) + list(zip(*leaf_at(u, 1))) + list(zip(*leaf_at(1, q[::-1]))); s = np.linspace(0, 1, 40); M = [(1, 'poly', P), (1, 'taper', ([(30 * k ** 2, -66 - 92 * k) for k in s], 11., 7.))]
+    q = np.linspace(0, 1, 60); u = np.linspace(-1, 1, 500); P = list(zip(*leaf_at(-1, q))) + list(zip(*leaf_at(u, 1))) + list(zip(*leaf_at(1, q[::-1]))); s = np.linspace(0, 1, 40); M = [(1, 'poly', P), (1, 'taper', ([(30 * k ** 2, -66 - 92 * k) for k in s], 12., 8.5))]
     for k in range(1, veins + 1): x = -1 + 2 * k / (veins + 1); abs(x) > .02 and M.append((0, 'taper', (list(zip(*leaf_at(x, np.linspace(.36, .92, 40)))), w * .5, w)))
     return [(o, k, [(x + 8, y + 6) for x, y in turn(d, lean)] if k == 'poly' else ([(x + 8, y + 6) for x, y in turn(d[0], lean)], *d[1:])) for o, k, d in M]
 
@@ -74,7 +74,7 @@ SKY = dict(R=172., m=64., mx=49., my=-28., cy=-56., h=106., hx=93., hy=-170.); S
 def bead(P): d = np.array(at(BEAD[0], 1.)); return P[np.argmax(P @ d)]
 
 
-def one_line(w=11.5, gap=15., **k):
+def one_line(w=13., gap=15., **k):
     k = k or LINE; P, X = knot(**k); x, y = bead(P); r = BEAD[2]; return [(1, 'line', (c, w)) for c in cut_line(P, X, gap)] + [(0, 'disc', (x, y, r + 5)), (1, 'disc', (x, y, r))]
 
 
