@@ -54,11 +54,11 @@ def nightpool(out, look):
 
 
 # ---------- 5 gold dust on a drum shows its sound ----------
-def drumhead(out, look):
-    g = np.random.default_rng(12); R = 184.; k0, k1 = special.jn_zeros(0, 3)[-1] / R, special.jn_zeros(12, 1)[-1] / R; P = []; U_ = lambda x, y: special.jv(0, k0 * np.hypot(x, y)) + 2. * special.jv(12, k1 * np.hypot(x, y)) * np.cos(12 * np.arctan2(x, y))
-    while len(P) < 17000:
-        r = R * np.sqrt(g.uniform(0, 1, 80000)); a = g.uniform(0, 2 * np.pi, 80000); x, y = r * np.sin(a), r * np.cos(a); e = .5; u = U_(x, y); gr = np.hypot((U_(x + e, y) - u) / e, (U_(x, y + e) - u) / e) + 2e-4; d = np.abs(u) / gr; w = (.90 * np.exp(-(d / 1.5) ** 2) + .16 * np.exp(-d / 4.5)) * (r < 180); s = g.uniform(size=80000) < w; P += list(np.stack([x[s], y[s]], 1))
-    np.save(os.path.join(out, 'dust.npy'), np.array(P[:17000], np.float32))
+def drumhead(out, look):                                            # one pure tone of a round skin: 2 still rings and 12 still lines; the dust lies there
+    g = np.random.default_rng(12); R = 184.; m = 6; zz = special.jn_zeros(m, 3); rings = R * zz[:2] / zz[2]; P = []; N = 26000
+    while len(P) < N:
+        r = R * np.sqrt(g.uniform(0, 1, 80000)); a = g.uniform(0, 360, 80000); t = (a / 30 + .5) % 1 - .5; dl = r * np.abs(np.sin(np.radians(t * 30))); dr = np.min([np.abs(r - q) for q in rings], 0); d = np.minimum(dr, np.where(r > 42, dl, 99)); w = (np.exp(-(d / 1.2) ** 2) + .03 * np.exp(-d / 3.5)) * (r < 181); s = g.uniform(size=80000) < w; b = np.radians(a[s]); P += list(np.stack([r[s] * np.sin(b), r[s] * np.cos(b)], 1))
+    np.save(os.path.join(out, 'dust.npy'), np.array(P[:N], np.float32))
 
 
 # ---------- 8 a ball that goes from cup to cup ----------

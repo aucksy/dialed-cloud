@@ -172,7 +172,7 @@ def bars(m, r0, r1, w, z, h=3.4, skip=(), double=True, thread=None, S=None):
 def rim(m, r=234., z=0., top=9.): lathe('rim', [(r - 1.5, z - 8), (r - 1.2, top - 2.2), (r, top), (r + 2, top + 1), (r + 5, top - .6), (r + 9, top - 5), (r + 9, -12)], m, 540)
 
 
-def cap(m, z, r=6.): lathe('cap', [(0, z + 3), (r * .55, z + 2.7), (r * .9, z + 1.6), (r, z), (r, z - 10)], m, 64)
+def cap(m, z, r=6.): lathe('cap', [(0, z + 2.4), (r * .30, z + 2.4), (r * .34, z + 1.9), (r * .46, z + 1.9), (r * .50, z + 2.6), (r * .74, z + 2.6), (r, z + .6), (r, z - 10)], m, 64)
 
 
 def date(x, y, z, frame, plate, ink, t='WED 17', w=62, h=24, size=14.5, r=5., font='outfit_600'):
@@ -209,12 +209,17 @@ def leather(n, c='#8a5227', rough=.42): m = mat(n, c, rough, 0., Specular_IOR_Le
 
 def daylight(key=15., low=30, k=1., warm=(1, .955, .89), size=2.6, fill=.6):
     """low sun from the upper left over the cloth; long soft windows for the metal"""
-    sky('#0b0b0d', '#c4c9d2', fill * k); lamp(316, low, (size, size), key * k * (4.4 / size) ** 2 * 1.45, warm, see='matt', dist=12); lamp(300, 80, (5, 5), 1.5 * k, warm, see='shine'); lamp(120, 58, (8, 8), .8 * k, (.84, .91, 1), see='matt'); lamp(318, 43, (4.8, 4.4), 4.4 * k, warm, see='shine'); lamp(296, 27, (4.5, 2.6), 1.2 * k, warm, see='shine'); lamp(352, 52, (4.5, 2.2), 1.6 * k, see='shine'); lamp(325, 73, (4.4, 2.6), 1.8 * k, warm, see='shine'); lamp(330, 62, (6, .5), 11 * k, see='shine'); lamp(104, 38, (4.6, 2.4), 1.3 * k, (.86, .93, 1), see='shine'); lamp(205, 32, (6, 1.2), .9 * k, (1, .9, .78), see='shine')
+    sky('#0b0b0d', '#c4c9d2', fill * k); lamp(316, low, (size, size), key * k * (4.4 / size) ** 2 * 1.45, warm, see='matt', dist=12); METAL.append(lamp(300, 87, (7, 7), 1.5 * k, warm, see='shine')); [METAL.append(lamp(a, 40, (4.6, 3), b * k, (1, .88, .72), see='shine')) for a, b in ((255, 1.7), (156, 1.9), (22, 1.5), (90, 1.2))]; lamp(120, 58, (8, 8), .8 * k, (.84, .91, 1), see='matt'); lamp(318, 43, (4.8, 4.4), 4.4 * k, warm, see='shine'); lamp(296, 27, (4.5, 2.6), 1.2 * k, warm, see='shine'); lamp(352, 52, (4.5, 2.2), 1.6 * k, see='shine'); lamp(325, 73, (4.4, 2.6), 1.8 * k, warm, see='shine'); lamp(330, 62, (6, .5), 11 * k, see='shine'); lamp(104, 38, (4.6, 2.4), 1.3 * k, (.86, .93, 1), see='shine'); lamp(205, 32, (6, 1.2), .9 * k, (1, .9, .78), see='shine')
 
 
-EXP = 0.
+EXP, METAL = 0., []      # METAL = lamps that only metal sees, so that silk and horn keep their depth
 exec(compile(open(os.path.join(HERE, 'cloth3_faces.py'), encoding='utf8').read(), 'cloth3_faces.py', 'exec'), globals())
 globals()[name](); print(f'## built {name} in {time.time() - t0:.0f}s', flush=True)
+mc = bpy.data.collections.new('metal')
+for o in list(col.objects):
+    s = [m for m in getattr(o.data, 'materials', []) or [] if m]
+    if s and s[0].use_nodes and 'Principled BSDF' in s[0].node_tree.nodes and psh(s[0]).inputs['Metallic'].default_value > .5: mc.objects.link(o)
+for l in METAL: l.light_linking.receiver_collection = mc
 o = lathe('black', [(240.4, 90), (350, 90)], mat('black', '#000000', 1., 0., Specular_IOR_Level=0.), 720); o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); col.objects.link(cam); sc.camera = cam; cam.data.type, cam.data.ortho_scale = 'ORTHO', 4.8; cam.matrix_world = Matrix.Translation((0, 0, 20)); r = sc.render; r.engine = 'CYCLES'; cy = sc.cycles; cy.device, cy.samples, cy.use_adaptive_sampling, cy.adaptive_threshold = 'CPU', spp, True, .012; cy.use_denoising, cy.denoiser = True, 'OPENIMAGEDENOISE'; cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces = 6, 3, 4, 2; cy.caustics_reflective = cy.caustics_refractive = False; cy.sample_clamp_indirect = 6; sc.cycles_curves.shape = 'RIBBONS'
 sc.view_settings.view_transform, sc.view_settings.exposure = 'Khronos PBR Neutral', EXP; im = r.image_settings; im.file_format, im.color_mode, im.color_depth = 'PNG', 'RGB', '8'; r.resolution_x = r.resolution_y = px; r.filepath = os.path.abspath(out); bpy.ops.render.render(write_still=True); print(f'## {out} {time.time() - t0:.0f}s', flush=True)
