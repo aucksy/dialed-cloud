@@ -28,4 +28,4 @@ def pose(n):
         fan_ = a + 16 * q * (.55 + .45 * near) + lift * (1 if a > 0 else -1); move(f'card{k}', a=fan_, about=PIV)
     q = late(n, .02) if n.i is not None else n.w; f = 0. if n.i is None else ease((n.new + .3) / .6); up = 90 * math.sin(math.pi * f)
     for v, base_ in (('old', 0), ('new', -180)): g = 180 * f + base_; show = (f < .5) == (v == 'old'); [move(p, tip=g, toward=90, about=(0, 0, -4), z=up, show=show) for p in (v, v + 'back')]
-    move('slot', a=n.second, about=PIV); y = n.s / 60; move('dot', x=mix(-59, 59, y), y=-64)
+    move('slot', a=n.second, about=PIV); y = n.s / 60; move('dot', x=mix(-59, 59, y), y=-64, show=f < .004 or f > .996)
