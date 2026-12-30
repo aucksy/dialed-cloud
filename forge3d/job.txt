@@ -1,3 +1,5 @@
 # max 4
-wows 900 48 nautilus.1
-wows 900 48 hifi.0
+wows 1200 110 cipher.0 hifi.0 rosace.0
+wows 1200 110 suncatcher.0 nautilus.1
+wows 1200 110 chateau.0 pave.0
+wows 1200 110 plume.0 turbine.0

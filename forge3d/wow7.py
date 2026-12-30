@@ -118,7 +118,7 @@ def nautilus():
     go = mat('go', GOLD, .12, 1.); slot = np.where(G_, 2, np.where(K == ho, 1, 0)); field('shell', m=[*mm, go], slot=slot.astype(np.int32), keep=224.5)
     rim = mat('rim', (1., .68, .29), .2, 1.); inked(rim, 'ink.png', '#2a1606'); turned(rim, .7, .003, .3); lathe('rim', [(222, -6), (222.5, 2.4), (224, 3.4), (236.5, 3.4), (238, 4.4), (240, 5), (262, 5)], rim, 720, 25)
     M = load('mid.npy'); num = mat('num', '#2a1408', .14, 1.) if look != 1 else mat('num', (1., .80, .46), .25, .8, Emission_Color='#ffd890', Emission_Strength=.55)
-    for q in range(1, 13): a = q * 30; x, y, _ = at(a, 200 if q != 1 else 206); text(str(q), x, y, .2, 25 if q > 2 else 22, num if q != ho else mat('num2', '#2a1006', .2, .6), 'bodonimoda_600', .8, .3, .15)
+    for q in range(1, 13): a = q * 30; x, y, _ = at(a, 200 if q != 1 else 206); text(str(q), x, y, .2, 25 if q > 2 else 22, num if q != ho else mat('num2', '#140300', .5, 0.), 'bodonimoda_600', .8, .3, .15)
     pearl = mat('pearl', '#fff6ee', .10, 0., Coat_Weight=1., Coat_Roughness=.0, Thin_Film_Thickness=420., Thin_Film_IOR=1.4, Sheen_Weight=.4, Subsurface_Weight=.0); part('pearl'); ball('pearl', at(MA, 226, 9), 12, pearl, seg=96); part()
     dome(.35); studio(1.05, 14, low=42); lamp(60, 50, (3, 3), 2.0, (1, .92, .9), see='shine')
 
