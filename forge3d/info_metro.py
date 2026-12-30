@@ -52,12 +52,12 @@ def screw(x, y, steel, dark):
 
 
 def pose(n):
-    k = n.s / 5; j, f = divmod(k, 1.); a = 30 * (j + mix(f, ease(f), .8)); hour = n.H % 12
+    k = n.s / 5; j, f = divmod(k, 1.); a = 30 * (j + mix(f, ease(f), .45)); hour = n.H % 12
     for c in range(3): move(f'car{c}', a - c * 8.7)
     for i in range(12):
         q = n.new - .05 - i * .055 if n.i is not None else -1; on = i == hour or 0 <= q < .16 or .75 <= q < .9; move(f'halt{i}', show=on)
     shine(LAMPS, 1.25 + .25 * n.pulse)
     for i, (l, P, (x0, x1)) in enumerate(LINES):
-        r = (x1 - x0) / 2 - (21 if x1 - x0 > 80 else 10); v = late(n, .06 + .05 * i); move('t_' + l, x=r * math.sin(math.pi / 2 * v))
+        r = (x1 - x0) / 2 - (21 if x1 - x0 > 80 else 10); v = late(n, .06 + .05 * i); v = min(1., max(-1., .85 * math.sin(2 * math.pi * n.t / 9 + i * 1.9 + .6) * (1 - .8 * abs(v)) + v)); move('t_' + l, x=r * v)
     u = n.new; t = 0. if n.i is None else 90 * ease((u + .32) / .32) if u < 0 else -90 * (1 - ease(u / .3)) + 16 * spring(u - .3, 2.2, 5.)
     for v in ('old', 'new'): move('fig' + v, about=(129, 0, 4), tip=t, toward=90, z=34 * math.sin(math.radians(min(90, abs(t)))), show=(v == 'new') == (u >= 0))
