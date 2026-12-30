@@ -1,5 +1,8 @@
 # max 4
-cloth5 a 600 24 linen
-cloth5 a 600 24 corduroy
-cloth5 a 600 24 denim
-cloth5 a 600 24 flannel
+cloth5 a 1200 110 linen
+cloth5 a 1200 110 corduroy
+cloth5 a 1200 110 denim
+cloth5 a 1200 110 flannel
+cloth5 a 600 110 linen.12 linen.58
+cloth5 a 600 110 corduroy.30 corduroy.52
+cloth5 a 600 110 denim.left denim.mid denim.right
