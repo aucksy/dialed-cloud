@@ -96,25 +96,25 @@ def tartan():
 
 
 def sherwani():
-    global EXP; EXP = .3
+    global EXP; EXP = .5
     """ivory silk woven with gold thread, fabric buttons down the middle, a band collar"""
     p = 1.25; n = 408; g = (np.arange(n) + .5) * p; X, Y = np.meshgrid(g, g); gx, gy = 85., 127.5; M = np.zeros((n, n), bool)
     mango = curve([(0, -19), (-9, -16), (-13, -7), (-11.5, 3), (-4, 11), (5, 16), (12, 22), (17.5, 20), (17.5, 13.5), (13, 12.5), (12.5, 5), (12.8, -6), (9, -15.5)], 8, True)      # the mango shape of Indian silk
     def bud(X, Y):
-        d = np.where(far(X, Y, mango)[1], 1, -1) * far(X, Y, mango)[0]; q = (d > 0) & (d < 2.1); r_, a = np.hypot(X, Y + 5), np.arctan2(X, Y + 5); q |= (r_ < 7.6 * (.62 + .38 * np.cos(3 * a) ** 2)) & (r_ > 1.6); q |= (d < -2.4) & (d > -5.2) & (np.cos(np.arctan2(X, Y + 3) * 15) > .1) & (Y < 9)
+        d = np.where(far(X, Y, mango)[1], 1, -1) * far(X, Y, mango)[0]; q = (d > 0) & (d < 2.9); r_, a = np.hypot(X, Y + 5), np.arctan2(X, Y + 5); q |= (r_ < 7.4 * (.42 + .58 * np.abs(np.cos(2.5 * a)) ** .8)) & (r_ > 1.5); q |= (d < -2.4) & (d > -5.2) & (np.cos(np.arctan2(X, Y + 3) * 15) > .1) & (Y < 9)
         return q
     for ox, oy, sg in ((0, 0, 1), (gx / 2, gy / 2, -1)):
         lx, ly = (X - ox + gx / 2) % gx - gx / 2, (Y - oy + gy / 2) % gy - gy / 2; cx, cy = (X - lx) % 510 - 255, (Y - ly - 60 + 255) % 510 - 255; ok = np.min([np.hypot(cx - q[0], cy - q[1]) for q in [at(k * 30, 206) for k in range(1, 12)]], 0) > 33; M |= bud(lx * sg, ly) & ok
     og = gx / 4 + gx / 4 * np.cos(2 * pi * Y / gy) * 1.; 
     for s in (0, gx / 2): d = np.abs((X - s + gx / 4) % gx - gx / 2 - 0); M |= False
     A_ = gx / 4 * (1 + .0) ; w1 = (X - gx / 4 - gx / 4 * np.sin(2 * pi * Y / gy + pi / 2) * .92) % gx; w2 = (X + gx / 4 + gx / 4 * np.sin(2 * pi * Y / gy + pi / 2) * .92) % gx
-    for w in (w1, w2): e = np.minimum(w, gx - w); M |= (e < 1.25) | (np.hypot(e - 5., (Y + 2.65) % 5.3125 - 2.65) < 1.35)
-    j, i = IJ(n, n); T = np.where(M, (i * 3 + j) % 8 == 0, (i * 2 + j) % 5 != 0); W = Weave(T, np.zeros(n, int), np.where(True, 1, 1) * np.ones(n, int), ['#f7eed9', '#e2ad52'], p, 8, 4, slub=.05, mel=.07, twist=.05, thin=.06, wob=.06, gold=(1,)); W.metal *= np.repeat(np.repeat(M, 8, 0), 8, 1); H = W.c; k = (np.repeat(np.repeat(M, 8, 0), 8, 1) == 0) & (W.c[..., 2] < .35 * W.c[..., 0]); W.c[k] = W.c[k] * 0 + C3('#e6d9bb') ; W.h += .55 * W.metal
+    for w in (w1, w2): e = np.minimum(w, gx - w); M |= (e < 1.6) | (np.hypot(e - 5., (Y + 2.65) % 5.3125 - 2.65) < 1.35)
+    j, i = IJ(n, n); T = np.where(M, (i * 5 + j) % 13 == 0, (i * 2 + j) % 5 != 0); W = Weave(T, np.zeros(n, int), np.where(True, 1, 1) * np.ones(n, int), ['#f7eed9', '#e2ad52'], p, 8, 4, slub=.05, mel=.07, twist=.05, thin=.06, wob=.06, gold=(1,)); W.metal *= np.repeat(np.repeat(M, 8, 0), 8, 1); H = W.c; k = (np.repeat(np.repeat(M, 8, 0), 8, 1) == 0) & (W.c[..., 2] < .35 * W.c[..., 0]); W.c[k] = W.c[k] * 0 + C3('#e6d9bb') ; W.h += .55 * W.metal
     m = woolmat('jac', W, .46, .3, spec=.5, bumpk=.45, metal_rough=.30); pn = 200; Wp = Weave((IJ(pn, pn)[1] * 2 + IJ(pn, pn)[0]) % 5 != 0, np.zeros(pn, int), np.ones(pn, int), ['#f8f0dd', '#efe3c9'], 1.7, 9, 6, slub=.05, mel=.06, twist=.04, thin=.05); mp = woolmat('sat', Wp, .42, .3, spec=.5)
     U_ = Cloth('left', W, m, None, lambda X, Y: 1.5 * np.sin(X / 55) * np.cos(Y / 90), amp=.6, shift=(255, 60)); G, th = mat('gold', GOLD, .13, 1.), mat('zari', (.95, .68, .30), .30, 1.)
     P = Cloth('placket', Wp, mp, rbox(40, 520, 1, 4, 0), lambda X, Y: 6 + 2.2 * np.sqrt(np.clip(1 - ((X - 4) / 21) ** 2, 0, 1)), (3, 6), .5, box=(-18, -244, 26, 244), pits=[(0, y, 13, 2) for y in (168, 112, 56, -56, -112 + 400, -168)])
     for x in (-15.5, 23.5): rope([(x, y, 8.2) for y in np.linspace(-244, 196, 200)], 1.7, th, 3.4, 3)
-    c = lambda X, Y: Y - 188 - X * X / 260.; C = Cloth('band', Wp, mp, lambda X, Y: np.minimum(c(X, Y), 243 - np.hypot(X, Y)), lambda X, Y: 11 + 4 * np.exp(-c(X, Y) / 14), (4, 8), .5, box=(-140, 170, 140, 244)); q = np.linspace(-96, 96, 160); [rope(np.column_stack([q, 188 + q * q / 260 + o, 0 * q + 15.4]), 1.5, th, 3.4, 3) for o in (4, 8.5)]
+    c = lambda X, Y: Y - 188 - X * X / 260.; C = Cloth('band', Wp, mp, lambda X, Y: np.minimum(c(X, Y), 243 - np.hypot(X, Y)), lambda X, Y: 11 + 4 * np.exp(-c(X, Y) / 14), (4, 8), .5, box=(-140, 170, 140, 244)); q = np.linspace(-73, 73, 140); [rope(np.column_stack([q, 188 + q * q / 260 + o, 0 * q + 15.4]), 1.5, th, 3.4, 3) for o in (4, 8.5)]
     k = 40; Wb = Weave(plain(k, k), np.zeros(k, int), np.ones(k, int), ['#e2b45c', '#f0e2c2'], 1.5, 12, 9, gold=(0,)); mb = woolmat('btn', Wb, .5, .3, metal_rough=.3)
     for y in (168, 112, 56, -56): Cloth('knob', Wb, mb, disc(10.5, 0, y), lambda X, Y: 9 + 8.5 * np.sqrt(np.clip(1 - (X ** 2 + (Y - y) ** 2) / 112, 0, 1)), (1.5, 1.5), .45, box=(-12, y - 12, 12, y + 12), step=.3); rope(np.column_stack([ring(11.2, 90, 0, y), np.full(90, 9.4)]), 1.2, th, 3, 2)
     for k in range(12):                                                                # leaves sewn with gold thread mark the hours

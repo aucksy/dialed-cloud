@@ -12,9 +12,9 @@ rad = math.radians
 TOP = []; DARK = ('ground', 'deep', 'onyx', 'front', 'night', 'dial', 'ink')
 
 
-def table(k=1.):
+def table(k=1., top=1.):
     """the light of night(), and more of the room: the dark half of a cut hand stays warm gold and never goes black"""
-    night(k); sc.world.node_tree.nodes['Background'].inputs[1].default_value = .75; lamp(140, 50, (8, 6), 1.05 * k, (1, .90, .76), see='shine'); TOP.append(lamp(318, 80, (8, 8), 1.05 * k, (1, .95, .87), dist=13, see='shine')); lamp(225, 45, (5, 5), .6 * k, (1, .92, .82), see='shine')
+    night(k); sc.world.node_tree.nodes['Background'].inputs[1].default_value = .75; lamp(140, 50, (8, 6), 1.05 * k, (1, .90, .76), see='shine'); TOP.append(lamp(318, 80, (8, 8), 1.05 * k * top, (1, .95, .87), dist=13, see='shine')); lamp(225, 45, (5, 5), .6 * k, (1, .92, .82), see='shine')
 
 
 def brushed(n, c=FINE, rough=.28, x=0., y=0., aniso=.88, coat=.35):
@@ -55,13 +55,13 @@ def knob(n, x, w, r, m, z=6., teeth=30, stem=8., rs=11., a=90., dep=1.7):
     c, d = math.cos(rad(90 - a)), math.sin(rad(90 - a)); T = lambda A: np.column_stack([A[:, 0] * c - A[:, 1] * d, A[:, 0] * d + A[:, 1] * c, A[:, 2] + z]); mesh(n, T(V), F, m, 40); mesh(n + ' stem', T(V2), F2, m, 40)
 
 
-def hub(z, r, m, hole=0., dark=None, x=0., y=0., h=5.):
-    q = np.linspace(0, math.pi / 2, 9); lathe('hub', ([(1e-3, z + h)] if not hole else [(hole, z + h - 3.5), (hole + 1.2, z + h - .3), (hole + 2, z + h)]) + [(r - 2.5 + 2.5 * math.sin(s), z + h - 2.5 + 2.5 * math.cos(s)) for s in q] + [(r, z - 3)], m, 256, 34, (x, y)); hole and dark and dial('pin', hole + .5, z + h - 3, dark, x, y)
+def hub(z, r, m, hole=0., dark=None, x=0., y=0., h=5., low=3.):
+    q = np.linspace(0, math.pi / 2, 9); lathe('hub', ([(1e-3, z + h)] if not hole else [(hole, z + h - 3.5), (hole + 1.2, z + h - .3), (hole + 2, z + h)]) + [(r - 2.5 + 2.5 * math.sin(s), z + h - 2.5 + 2.5 * math.cos(s)) for s in q] + [(r, z - low)], m, 256, 34, (x, y)); hole and dark and dial('pin', hole + .5, z + h - 3, dark, x, y)
 
 
 def piano(c='#060607', rough=.32): return ground(c, rough, 1., .045)
-def ivory(n='ivory', c='#f3ebdb'): return mat(n, c, .3, 0., Coat_Weight=.7, Coat_Roughness=.04, Subsurface_Weight=.08, Subsurface_Scale=.04)
-def onyx(n='onyx', c='#08080a'): return mat(n, c, .3, 0., Coat_Weight=1., Coat_Roughness=.03)
+def ivory(n='ivory', c='#fbf3e3'): return mat(n, c, .3, 0., Coat_Weight=.7, Coat_Roughness=.04, Subsurface_Weight=.08, Subsurface_Scale=.04)
+def onyx(n='onyx', c='#050507'): return mat(n, c, .3, 0., Specular_IOR_Level=.25, Coat_Weight=.6, Coat_Roughness=.03)
 
 
 STL = (.86, .87, .88)
@@ -73,12 +73,12 @@ def ten():
     """only what a watch needs: two strong hands, three marks, and the crown where three o'clock is"""
     g = gold(rough=.13); t = 158.; k = gold('mark', .15)
     for x0, y0, x1, y1 in ((-29, t - 42, -5, t), (5, t - 42, 29, t), (-13, -t, 13, -t + 60), (-t, -13, -t + 42, 13)): block('mark', x0, y0, x1, y1, 0, 12, k, 5.)
-    facet('hour', HR, pen(106, 26, 40, 12), 7, 7, g); facet('minute', MN, pen(154, 22, 34, 12), 13, 7, g); hub(19, 27, gold('hub', .14), 9.5, onyx()); knob('crown', t - 30, 30, 36, g, 2, 34, 14, 15); floor(piano()); table(1.2)
+    facet('hour', HR, pen(106, 26, 40, 12), 7, 7, g); facet('minute', MN, pen(154, 22, 34, 12), 13, 7, g); hub(19, 27, gold('hub', .14), 9.5, onyx(), low=19.); knob('crown', t - 30, 30, 36, g, 2, 34, 14, 15); floor(piano()); table(1.2)
 
 
 def case():
     """a gold watch case; the two hands open the night like a door and the day comes in"""
-    g = satin('case', FINE, 300., (DX, 0)); plate('case', P('case'), 0, 9, 2.6, g, 6); e = gold('edge', .10); rim('bezel', 107, 121, 8, 30, e, 5, dome=2.); knob('crown', 131, 20, 23, e, 12, 28)
+    g = satin('case', FINE, 620., (DX, 0)); plate('case', P('case'), 0, 9, 2.6, g, 6); e = gold('edge', .10); rim('bezel', 107, 121, 8, 30, e, 5, dome=2.); knob('crown', 131, 20, 23, e, 12, 28)
     n = brushed('night', (.006, .014, .05), .30, coat=1.); dial('night', 108.4, 9, n); d = mat('day', '#ffe9c0', .35, 0., Coat_Weight=.8, Coat_Roughness=.05, Emission_Color='#ffd58c', Emission_Strength=.30); plate('day', P('day'), 9, .8, .35, d, 3)
     facet('hour', HR, bat(76, 8, 11, -1), 13, 3, e); facet('minute', MN, bat(105, 7, 10, -1), 16, 3, e); hub(19, 10.5, e); floor(ground('#0a1838', .36, .8, .08)); table(1.2)
 
@@ -94,7 +94,7 @@ def new():
 
 def cut():
     """one disc of gold; the time is cut out of it"""
-    g = brushed('disc', rough=.30, aniso=.9, coat=.25); plate('disc', P('disc'), 0, 8, 1.8, g, 6); knob('crown', 152, 17, 24, gold('k', .13), 8, 28); floor(mat('deep', '#040405', .5, 0., Coat_Weight=.6, Coat_Roughness=.12)); table(1.2)
+    g = brushed('disc', rough=.30, aniso=.9, coat=.25); plate('disc', P('disc'), 0, 8, 1.8, g, 6); knob('crown', 152, 17, 24, gold('k', .13), 8, 28); floor(mat('deep', '#040405', .5, 0., Coat_Weight=.6, Coat_Roughness=.12)); table(1.25, .42)
 
 
 def cloth(n, polys, z, c0, c1):
@@ -102,7 +102,7 @@ def cloth(n, polys, z, c0, c1):
     N = 3072; k = N / 480; y, x = np.meshgrid((np.arange(N) + .5) / k - 240, (np.arange(N) + .5) / k - 240, indexing='ij'); p = 2.4; u, v = x / p, y / p; iu, iv = np.floor(u), np.floor(v); over = (iu - iv) % 4 < 2; fu, fv = u - iu - .5, v - iv - .5; rng = np.random.default_rng(3); a, b = (iu - iv) % 4, (iv - iu) % 4
     pos = np.where(over, (iv - iu + fv + .5) % 4, (iu - iv + fu + .5) % 4); arch = np.clip(np.sin(np.pi * np.clip(np.where(over, ((v - iu) % 4) - 2 + 0, ((u - iv) % 4)), 0, 2) / 2), 0, 1); rd = np.sqrt(np.clip(1 - (2 * np.where(over, fu, fv)) ** 2 * .92, 0, 1)); ht = rd * (.62 + .38 * arch)
     tw = np.sin(2 * np.pi * (np.where(over, v * 1.7 + fu * 1.3, u * 1.7 + fv * 1.3))); tone = rng.normal(0, 1, (600, 600)); t1 = tone[iu.astype(int) % 600, 1], tone[2, iv.astype(int) % 600]; var = np.where(over, t1[0], t1[1]); st = ((y - x * .7) + 1e4) % 25; line_ = np.clip((3.6 - np.abs(st - 12.5)) / 1.2, 0, 1)
-    A, B = np.array(hexc(c0)[:3]), np.array(hexc(c1)[:3]); A = np.where(over[..., None], A, np.array(hexc('#7d5638')[:3])); C = A * (1 - line_[..., None]) + B * line_[..., None]; C = C * (1 + .09 * var + .10 * tw + .05 * rng.normal(0, 1, C.shape[:2]))[..., None] * (.66 + .40 * ht[..., None]); m = mat(n, '#808080', .85, 0., Sheen_Weight=.35, Sheen_Roughness=.4)
+    A, B = np.array(hexc(c0)[:3]), np.array(hexc(c1)[:3]); A = np.where(over[..., None], A, np.array(hexc('#8f6442')[:3])); C = A * (1 - line_[..., None]) + B * line_[..., None]; C = C * (1 + .09 * var + .10 * tw + .05 * rng.normal(0, 1, C.shape[:2]))[..., None] * (.66 + .40 * ht[..., None]); m = mat(n, '#808080', .85, 0., Sheen_Weight=.35, Sheen_Roughness=.4)
     for key, arr in (('col', C), ('hgt', np.repeat((ht + .08 * tw)[..., None], 3, 2))):
         im = bpy.data.images.new(key, N, N, float_buffer=True); im.colorspace_settings.name = 'Non-Color'; im.pixels.foreach_set(np.concatenate([np.clip(arr, 0, 1), np.ones((N, N, 1))], 2).astype(np.float32).ravel()); im.pack(); c, q, i = node(m, 'NewGeometry'), node(m, 'Mapping'), node(m, 'TexImage', extension='EXTEND', interpolation='Cubic'); q.inputs['Scale'].default_value, q.inputs['Location'].default_value = (1 / 4.8, 1 / 4.8, 1), (.5 - DX / 480, .5, 0); i.image = im; link(m, c.outputs['Position'], q.inputs[0]); link(m, q.outputs[0], i.inputs[0]); bump(m, i.outputs[0], .022, .9) if key == 'hgt' else link(m, i.outputs[0], psh(m).inputs['Base Color'])
     return plate(n, polys, z, 3, 2.6, m, 6)
@@ -110,7 +110,7 @@ def cloth(n, polys, z, c0, c1):
 
 def strap():
     """a watch that is dressed: a strap of striped cloth, a gold case, a light dial"""
-    cloth('strap', P('strap'), 0, '#c9a27a', '#120d0b'); g = gold(rough=.12); rim('case', 93, 103, 0, 26, g, 4.6, dome=1.5); dial('dial', 94, 15, ivory()); knob('crown', 107, 18, 22, g, 10, 26); k = mat('ink', '#0a0a0c', .2, .3, Coat_Weight=1., Coat_Roughness=.04); facet('hour', HR, bat(54, 11, 20, -1), 18, 4, k); facet('minute', MN, bat(78, 10, 18, -1), 21, 4, k); hub(24, 11, k)
+    cloth('strap', P('strap'), 0, '#d8b189', '#120d0b'); g = gold(rough=.12); rim('case', 93, 103, 0, 26, g, 4.6, dome=1.5); dial('dial', 94, 15, ivory()); knob('crown', 107, 18, 22, g, 10, 26); k = mat('ink', '#0a0a0c', .2, .3, Coat_Weight=1., Coat_Roughness=.04); facet('hour', HR, bat(54, 11, 20, -1), 18, 4, k); facet('minute', MN, bat(78, 10, 18, -1), 21, 4, k); hub(24, 11, k)
     for y in (-1, 1): tube('bar', [(-49, y * 107, 9), (49, y * 107, 9)], 5.5, g, 32); [ball('end', (x * 49, y * 107, 9), 5.5, g, seg=48) for x in (-1, 1)]
     for a in range(0, 360, 30): facet('bar', a, [(76, 3.4), (90, 3.4)] if a % 90 else [(68, 5), (90, 5)], 15, 1.6, g, side=1.)
     floor(ground('#070708', .42, .6, .12)); table(1.2)
@@ -131,7 +131,7 @@ def many():
     """one watch and more faces behind it, like cards in a hand"""
     e = gold('edge', .11); k = onyx('ink'); C = [(41, 30, onyx('front')), (-9, 15, ivory()), (-59, 0, brushed('gold', rough=.3, x=-59))]
     for i, (x, z, m) in enumerate(C): rim('rim', 106, 112, z - (0 if i == 2 else 3), z + 13, e, 3, x, 0); dial('dial', 107, z + 9, m, x)
-    for a in (0, 90, 180, 270): facet('bar', a, [(82, 9.5), (101, 9.5)], 39, 2., e, 41, side=1.2)
+    for a in (0, 90, 180, 270): facet('bar', a, [(82, 9.5), (101, 9.5)], 39, .8, e, 41, side=1.6)
     for a in (225, 247.5, 270, 292.5, 315): x, y = marks.at(a, 90); lathe('dot', [(1e-3, 28.)] + [(7 * q, 24.5 + 3.5 * math.sqrt(1 - q ** 2.4)) for q in np.linspace(.05, 1, 24)] + [(7, 23)], k, 96, 40, (x - 9, y)); facet('bar2', a, [(78, 8.5), (100, 8.5)], 9, 2., k, -59, side=1.2)
     facet('hour', HR, bat(60, 12, 24, -1), 43, 4, e, 41); facet('minute', MN, bat(88, 11, 21, -1), 47, 4, e, 41); hub(50, 12, e, 0, None, 41); knob('crown', 157, 18, 22, e, 36, 28); floor(ground('#5c0b14', .36, .8, .09)); table(1.2)
 
@@ -141,7 +141,7 @@ def bezel():
     s = brushed('ring', STL, .30, aniso=.8, coat=.2); p = mat('steel', STL, .12, 1., Coat_Weight=.2, Coat_Roughness=.05); O = P('bezel'); plate('ring', O, 3, 9, 2.2, s, 5); rim('in', 90, 97, 0, 28, p, 3); rim('out', 128, 131, 10, 28.2, p, 1.2)
     b = brushed('dial', (.010, .040, .030), .3, coat=1.); dial('dial', 92, 8, b); L = mat('lume', '#dffbe6', .35, 0., Emission_Color='#a9ffd0', Emission_Strength=1.5, Coat_Weight=1., Coat_Roughness=.03); x, y = marks.at(MN, 117); rim('cup', 15.5, 21, 18, 30, p, 2., x, y); lathe('lume', [(1e-3, 34)] + [(15.8 * q, 26 + 8 * math.sqrt(1 - q ** 2.2)) for q in np.linspace(.04, 1, 40)] + [(15.8, 20)], L, 160, 0, (x, y))
     ink = onyx('cut'); [facet('mark', MN + 30 * i, [(107, 5.5), (125, 5.5)], 27.2, .5, ink, side=.3) for i in range(1, 12)]
-    facet('hour', HR, bat(58, 12, 25, -1), 13, 4, p); facet('minute', MN, bat(85, 11, 22, -1), 16, 4, p); hub(19, 14, p); knob('crown', 150, 18, 24, p, 12, 28); floor(ground('#06352b', .36, .8, .09)); G['GLOW'] = 1.; table(1.2)
+    facet('hour', HR, bat(58, 12, 25, -1), 13, 4, p); facet('minute', MN, bat(85, 11, 22, -1), 16, 4, p); hub(19, 14, p); knob('crown', 150, 18, 24, p, 12, 28); floor(ground('#06352b', .36, .8, .09)); G['GLOW'] = 1.; table(1.2, .5)
 
 
 globals()[name](); print(f'## built {name} in {time.time() - t0:.0f}s', flush=True); GLASS = False
