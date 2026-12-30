@@ -22,7 +22,7 @@ def noise(seed, sy, sx, n=1000):
 
 # ---------------------------------------------------------------- tartan
 # a sett of our own; it does not mirror. 0 slate, 1 heather, 2 plum, 3 gold
-SETT = np.array([0] * 34 + [2] * 4 + [0] * 7 + [1] * 31 + [3] * 2 + [1] * 6 + [2] * 24); YARN = ['#4f6c92', '#86688f', '#351d3e', '#e2c68c']
+SETT = np.array([0] * 34 + [2] * 4 + [0] * 7 + [1] * 31 + [3] * 2 + [1] * 6 + [2] * 24); YARN = ['#5e7389', '#887389', '#3b2a42', '#d8c49a']
 RC = 148
 
 
@@ -31,12 +31,12 @@ def tartan(sc, k):
     draft = lambda i, j: ((i + j) % 4 < 2) & (b(j) != 3) | (a(i) == 3) & ((i + j) % 4 > 0) | (b(j) == 3) & ((i + j) % 4 == 0) & (a(i) != 3)
     cloth = lambda hole, tilt: weave(sc, draft, a, b, YARN, p=1.9, fibres=6, twist=4, melange=.13, slub=.08, seed=25, fuzz=16000, fuzz_len=(3, 8), fuzz_r=.065, dome=5, tone=fume(150, 250, .50), hole=hole, tilt=tilt, back='#120b18', wins=[(0, -190, 74, 23)])
     top = cloth(lambda x, y: np.hypot(x, y) < RC + 1.4, 0); cloth(lambda x, y: np.hypot(x, y) > RC - 1.4, -m * 6)
-    rim(sc, 'old', top); z = top - 5 * (RC / 240) ** 2; turned(sc, 'old', [(RC - 1.5, z - 5), (RC - 1.4, z + .5), (RC - .5, z + 1.5), (RC + .5, z + 1.5), (RC + 1.4, z + .5), (RC + 1.5, z - 5)])
-    i = len(sc.items); X, Y = grid((-9, RC - 9, 9, RC + 9), .15); relief(sc, 'old', poly(X, Y, [(0, RC + 6.5), (4.2, RC), (0, RC - 6.5), (-4.2, RC)]), X, Y, roof(.75, 99, 1), z + 1.2, deep=4); spin(sc, i, m * 6)
+    rim(sc, 'old', top); z = top - 5 * (RC / 240) ** 2; turned(sc, 'old', [(RC - 1.7, z - 5), (RC - 1.6, z + .8), (RC - .9, z + 1.9), (RC + .9, z + 1.9), (RC + 1.6, z + .8), (RC + 1.7, z - 5)])
+    i = len(sc.items); X, Y = grid((-9, RC - 11, 9, RC + 11), .15); relief(sc, 'old', poly(X, Y, [(0, RC + 9), (5.4, RC), (0, RC - 9), (-5.4, RC)]), X, Y, roof(.75, 99, 1), z + 1.2, deep=4); spin(sc, i, m * 6)
     for q in range(12):
         if q != 6: baton(sc, q * 30, 184 if q % 3 == 0 else 194, 218, 5.2 if q % 3 == 0 else 4.2, 'old', top + .4, .62)
     window(sc, DAY, 0, -190, 74, 23, top - 1.6, 'old', '#1c1024', '#f6e2b8', 16.5, b=1.7)
-    hand(sc, (h + m / 60) * 30, lance(98, 10.5, 24), 'old', top + 7, step=.13); hand(sc, m * 6, lance(134, 8.4, 28), 'old', top + 12, step=.13); cap(sc, 5.8, 'old', top + 14)
+    hand(sc, (h + m / 60) * 30, lance(94, 13, 24), 'old', top + 7, step=.13); hand(sc, m * 6, lance(132, 10.5, 28), 'old', top + 12, step=.13); cap(sc, 5.8, 'old', top + 14)
 
 
 # ---------------------------------------------------------------- silk
@@ -44,12 +44,12 @@ def water(shift):
     """watered silk: two sheets of ribs, one a little bent. Where the ribs lie on each other the silk is bright. 0..1"""
     n1, n2, n3, w = noise(5, 36, 130), noise(8, 13, 70), noise(12, 50, 60), noise(3, 40, 80)
     def f(x, y):
-        x = x + 34 * shift; y2 = y + 7 * w(x, y); d = .95 * n1(x, y2) + .34 * n2(x, y2) + .011 * y2; r = np.round(y / 2.3).astype(int); jig = np.random.default_rng(1).normal(0, .045, 600)[r % 600]
+        x = x + 34 * shift; y2 = y + 7 * w(x, y); d = .95 * n1(x, y2) + .34 * n2(x, y2) + .011 * y2; r = np.round(y / 2.1).astype(int); jig = np.random.default_rng(1).normal(0, .045, 600)[r % 600]
         c = .5 + .5 * np.cos(2 * np.pi * (d + shift + jig)); amp = .72 + .28 * np.tanh(n3(x, y)); return np.clip(c ** 1.7 * amp + .10 * (.5 + .5 * np.cos(6 * np.pi * (d + shift))), 0, 1)
     return f
 
 
-SILK = ['#04352c', '#0b8367', '#8fe0bd']
+SILK = ['#04382f', '#0c8a6e', '#a4ecca']
 
 
 def silk_colour(m, x, y):
@@ -57,7 +57,7 @@ def silk_colour(m, x, y):
 
 
 def silk(sc, k):
-    f = water(k * .4); top = weave(sc, lambda i, j: (i % 5 == 0) & ((i // 5 + j) % 2 == 0), lambda i: 0 * i, lambda j: 0 * j + 1, ['#ffffff', '#ffffff'], p=1.15, q=2.3, fibres=6, twist=9, melange=.02, slub=.02, wander=.02, loose=.04, seed=26, dome=5, mats=('silk',), back='#021712', wins=[(176, 0, 62, 23)])
+    f = water(k * .4); top = weave(sc, lambda i, j: (i + j) * 0 > 1, lambda i: 0 * i, lambda j: 0 * j + 1, ['#ffffff', '#ffffff'], p=1.9, q=2.1, fibres=6, twist=12, melange=.02, slub=.02, wander=.02, loose=.04, seed=26, dome=5, mats=('silk',), back='#021712', wins=[(176, 0, 62, 23)])
     g = fume(130, 250, .45)
     for it in sc.items:
         if it['kind'] == 'curves': P, C = sc.a[it['key'] + 'P'], sc.a[it['key'] + 'c']; x, y = P[:, 0], P[:, 1]; C[:, :3] *= (silk_colour(f(x, y), x, y) * g(x, y)[:, None]).astype(np.float32)
@@ -65,7 +65,7 @@ def silk(sc, k):
     for q in range(12):
         if q != 3: baton(sc, q * 30, 142 if q % 3 == 0 else 200, 220, 4.6 if q % 3 == 0 else 3.6, 'fine', top + .8, .62, taper=.45 if q % 3 == 0 else 1)
     window(sc, DAY, 176, 0, 62, 23, top, 'fine', '#03201a', '#f8e4b6', 14.5, b=1.7)
-    hand(sc, sm.HD, dauphine(108, 12, 26), 'fine', top + 8, step=.13); hand(sc, sm.MD, dauphine(172, 9.5, 30), 'fine', top + 13, step=.13); seconds(sc, sm.SD, 180, 44, 'fine', top + 18, 1.0); cap(sc, 5.6, 'fine', top + 19)
+    hand(sc, sm.HD, dauphine(108, 13.5, 26), 'fine', top + 8, step=.13); hand(sc, sm.MD, dauphine(172, 11, 30), 'fine', top + 13, step=.13); seconds(sc, sm.SD, 180, 44, 'fine', top + 18, 1.0); cap(sc, 5.6, 'fine', top + 19)
 
 
 # ---------------------------------------------------------------- camel
@@ -76,9 +76,9 @@ def horn(k, n=2400, R=240, bars=True):
     """tortoiseshell: (its colours, the light inside it). Three sheets of clouds, the deep ones soft"""
     v = (np.arange(n) + .5) / n * 2 * R - R; X, Y = np.meshgrid(v, -v); r = np.hypot(X, Y); w1, w2 = noise(31, 16, 16), noise(32, 16, 16); x, y = X + 12 * w1(X, Y), Y + 12 * w2(X, Y)
     deep = ease((noise(41, 20, 20)(x, y) + 1.0) / 2.2); mid = ease((noise(42, 11, 11)(x, y) - .0) / 1.5); fine = ease((noise(43, 4.5, 4.5)(x + 5 * w2(Y, X), y) - .7) / 1.1); grain = noise(44, 1.2, 6)(X, Y)
-    dark = 1 - (1 - .82 * deep) * (1 - .84 * mid) * (1 - .5 * fine); c = [lin(h) for h in ('#c97a26', '#7a330b', '#1f0a04')]; t = dark[..., None]; col = np.where(t < .5, c[0] * (1 - 2 * t) + c[1] * 2 * t, c[1] * (2 - 2 * t) + c[2] * (2 * t - 1)) * (1 + .05 * grain[..., None])
-    u = (r - R0) / (R1 - R0); edge = .45 + .55 * ease(u / .16) * ease((1 - u) / .16); a = np.degrees(np.arctan2(X, Y)); go = (322, 72, 196)[k]; da = (a - go + 180) % 360 - 180; glow = np.exp(-(da / 30) ** 2) * np.exp(-((u - .52) / .30) ** 2) + .16 * np.exp(-(da / 70) ** 2)
-    clear = (1 - dark) ** .8 * .92 + .08; light = np.stack([lin('#ffb24a')] * 1)[0] * (glow * clear)[..., None] * 1.5 + lin('#ff7a1c') * (glow * clear ** .4 * .16)[..., None]
+    dark = 1 - (1 - .82 * deep) * (1 - .84 * mid) * (1 - .5 * fine); c = [lin(h) for h in ('#a85d1a', '#5e2508', '#1a0803')]; t = dark[..., None]; col = np.where(t < .5, c[0] * (1 - 2 * t) + c[1] * 2 * t, c[1] * (2 - 2 * t) + c[2] * (2 * t - 1)) * (1 + .05 * grain[..., None])
+    u = (r - R0) / (R1 - R0); edge = .45 + .55 * ease(u / .16) * ease((1 - u) / .16); a = np.degrees(np.arctan2(X, Y)); go = (322, 72, 196)[k]; da = (a - go + 180) % 360 - 180; glow = np.exp(-(da / 34) ** 2) * np.exp(-((u - .52) / .30) ** 2) + .10 * np.exp(-(da / 60) ** 2)
+    clear = (1 - dark) ** .8 * .92 + .08; light = np.stack([lin('#ffb24a')] * 1)[0] * (glow * clear)[..., None] * 1.9 + lin('#ff7a1c') * (glow * clear ** .4 * .16)[..., None]
     col = col * (edge * .62)[..., None]
     srgb = lambda a: (np.where(a <= .0031308, a * 12.92, 1.055 * np.clip(a, 1e-9, 1) ** (1 / 2.4) - .055).clip(0, 1) * 255).astype(np.uint8); one = np.full((n, n, 1), 255, np.uint8)
     return np.concatenate([srgb(col), one], -1), np.concatenate([srgb(light.clip(0, 1)), one], -1)
@@ -87,8 +87,8 @@ def horn(k, n=2400, R=240, bars=True):
 def camel(sc, k):
     tone = lambda x, y: fume(120, 205, .66)(x, y); sc.a['horn'], sc.a['glow'] = horn(k)
     STUFF['horn'] = dict(print='horn', lit='glow', r=240, power=1.0, rough=.35, coat=1.); STUFF['plate'] = dict(base='#2c1006', rough=.3, coat=1.)
-    top = weave(sc, twill, lambda i: 0 * i, lambda j: 0 * j + 1, ['#b98d62', '#c89e74'], p=2.3, fibres=6, twist=4, melange=.14, slub=.10, seed=23, dome=4, R=192, tone=tone, back='#3a2614', wins=[(0, -98, 82, 26)])
-    j = len(sc.items); nap(sc, 260000, ['#d2a87e', '#dcb68f', '#c2976c', '#ead0b0'], top - .9, (3, 8), .075, -.8, .5, .8, tone, drift=.10, spot=.015, share=[.4, .3, .2, .1])
+    top = weave(sc, twill, lambda i: 0 * i, lambda j: 0 * j + 1, ['#c4976a', '#dcb489'], p=2.9, fibres=6, twist=4, melange=.14, slub=.10, seed=23, dome=4, R=192, tone=tone, back='#3a2614', wins=[(0, -98, 82, 26)])
+    j = len(sc.items); nap(sc, 120000, ['#dbb288', '#e6c29b', '#cda174', '#f0d9bb'], top - .9, (4, 10), .07, -.8, .5, .8, tone, drift=.10, spot=.015, share=[.4, .3, .2, .1])
     q = np.linspace(0, 1, 40); turned(sc, 'horn', [(R0 - 1, top - 6)] + [(R0 + (R1 - R0) * u, top - 1.2 + 4.6 * (1 - abs(2 * u - 1) ** 2.6)) for u in q] + [(R1 + 1, top - 6)])
     turned(sc, 'champ', [(R0 - 2.4, top - 6), (R0 - 2.4, top + .6), (R0 - 1.2, top + 2), (R0 + .6, top + 2), (R0 + 1.6, top + .6), (R0 + 1.6, top - 6)]); rim(sc, 'champ', top)
     for a in range(12): baton(sc, a * 30, 196, 228, 5. if a % 3 == 0 else 3.4, 'champ', top + 2.8, .60)
@@ -96,5 +96,5 @@ def camel(sc, k):
     hand(sc, sm.HD, leaf(108, 14, 25), 'champ', top + 8, step=.13); hand(sc, sm.MD, leaf(170, 11, 30), 'champ', top + 13, step=.13); seconds(sc, sm.SD, 176, 44, 'champ', top + 18, 1.0); cap(sc, 5.8, 'champ', top + 19)
 
 
-EXPOSURE = dict(tartan=.35, silk=.3, camel=.2)
+EXPOSURE = dict(tartan=.35, silk=.3, camel=.35)
 if __name__ == '__main__': face, out = sys.argv[1:3]; name, _, k = face.partition('.'); sc = Scene(); globals()[name](sc, int(k or 0)); sc.save(out, back=sc.mats.get('back', '#050506'), exposure=EXPOSURE[name], stuff=STUFF); print('##', face, len(sc.items), 'parts,', sum(v.nbytes for v in sc.a.values()) // 2 ** 20, 'MB', flush=True)
