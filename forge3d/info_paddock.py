@@ -12,7 +12,7 @@ def ano(n, c, rough=.24): return spun(n, tuple(lin(int(c[i:i + 2], 16) / 255) * 
 
 
 def build():
-    cb = mat('carbon', '#ffffff', .27, .8, Coat_Weight=1., Coat_Roughness=.035, Coat_IOR=1.55); i = photo(cb, 'weave.png'); link(cb, i.outputs[0], psh(cb).inputs['Base Color']); h = photo(cb, 'weave_h.png', True); bump(cb, h.outputs[0], .02, .55)
+    cb = mat('carbon', '#ffffff', .27, .8, Coat_Weight=1., Coat_Roughness=.035, Coat_IOR=1.42); i = photo(cb, 'weave.png'); link(cb, i.outputs[0], psh(cb).inputs['Base Color']); h = photo(cb, 'weave_h.png', True); bump(cb, h.outputs[0], .02, .55)
     part('back'); plate('back', [disc(260)], -44, 6, mat('back', '#050506', .6), .4); part('')
     al = cut('alu', (.55, .56, .58), .3, .08, 'blast', 0, .16); ti = metal('ti', (.55, .52, .49), .2); dark = cut('dark', (.035, .036, .04), .36, .12); rubber = grain(matte('rubber', '#0b0b0d', .62), 60, .2); trim = cut('trim', (.72, .73, .75), .26, .06, 'blast', 0, .12); grip = mat('grip', '#1c1c1f', .85, 0., Sheen_Weight=.6, Sheen_Roughness=.4); noise(grip, 70, 4., (1, 1, 1), .012, .6); thread = matte('thread', COL['orange'], .5); white = matte('white', '#f6f6f2', .5)
     plate('plate', [S['pad_plate'], rr(346, 144, 15, 0, 54)], -14, 14, cb, 2.4, 5); c0 = [tuple(np.array(p) * 1.0) for p in S['pad_plate']]; tube('edge', [(*p, -4.5) for p in c0], 1.7, trim, 10, True)
