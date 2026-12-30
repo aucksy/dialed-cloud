@@ -58,7 +58,40 @@ def camel(s):
     line = (ring_line(188.6, 1.1) * .55 + ring_line(236.6, 1.1) * .40)[..., None] * rgb(s.metal); s.put('night', np.maximum(np.maximum(m * .92, line), 0), q=88); v = glow.max(-1, keepdims=True); s.put('ember', pic(np.dstack([nd.gaussian_filter(glow / np.maximum(v, 1e-3), (3, 3, 0)), v])).resize((240, 240), Image.LANCZOS), -120, -120, q=86, a=80); s.hands()
 
 
-FACES = dict(camel=camel)
+CHECK = (157.3, -89.3), (-36.6, 209.9)                                             # where the metal threads of the check run: x of the upright ones, y of the lying ones
+
+
+def tartan(s):
+    """base0 = the cloth outside; disc = the round middle in its brightest light, shade0..5 = what each of six lamps leaves dark on it (the same threads in all looks: kept once)"""
+    b = over(s.get('base0')); s.put('base0', b, q=88); y, x = np.mgrid[0:304, 0:304] - 151.5; r = np.hypot(x, y); D = [s.get(f'disc-{k}')[..., :3] for k in range(6)]; top = np.max(D, 0); edge = ramp(r, 148.2, 147.2)
+    s.put('disc', np.dstack([top * (edge > 0)[..., None], edge]), -152, -152, 88, 80); lum = np.array([.3, .59, .11], np.float32)
+    if s.n == 0:
+        for k, d in enumerate(D): v = (1 - (d @ lum) / np.maximum(top @ lum, .02)).clip(0, 1) * (r < 147.6); o = np.zeros((304, 304, 4)); o[..., 3] = v; s.put(f'shade{k}', o, -152, -152, 60, 55)
+    q = s.get('ring'); a = q[..., 3]; dark = np.clip(nd.shift(nd.gaussian_filter(a, 2.4), (3.4, 2.8), order=1) * 1.0 + .5 * nd.gaussian_filter(a, 1.6), 0, .62) * (r < 147); o = a + dark * (1 - a); s.put('ring', np.dstack([q[..., :3] * (a / np.maximum(o, 1e-4))[..., None], o]), -152, -152, 88)
+    bx = s.K['boxes']['pointer']; at = bx[0], -bx[3]; ims = [s.get(f'pointer-{k}') for k in range(8)]; [s.put(f'pointer{k}', im, *at, 90) for k, im in enumerate(ims)]; im, x2, y2 = shadow(pic(ims[0]), *at, 1.8, .5); s.put('pointershade', im, x2, y2, 60)
+    s.put('pointernight', night_hand(ims[0], s.metal, .9), *at, 88)
+    def lines(img, X, Y, soft=1.7):                                                # the metal threads alone, for the night
+        v = img @ lum; g = np.clip((v - .75 * nd.gaussian_filter(v, 5)) * 3.2, 0, 1); near = np.maximum.reduce([np.clip(soft - np.abs(X - c), 0, 1) for c in CHECK[0]] + [np.clip(soft - np.abs(Y - c), 0, 1) for c in CHECK[1]]); return g * near
+    m = over(s.get('marks')); out = lines(b, X, Y) * ramp(RR, 149, 151) * ramp(RR, 232, 230); rings = ring_line(148, 1.3) * .62 + ring_line(236.6, 1.1) * .42
+    s.put('night', np.maximum(m * .92, np.maximum(out * .62, rings)[..., None] * rgb(s.metal)), q=88); v = lines(np.mean(D, 0), x, y) * (r < 146); o = np.ones((304, 304, 4)); o[..., :3] = rgb(s.metal); o[..., 3] = v * .62; s.put('nightdisc', o, -152, -152, 80, 80); s.hands(second=False)
+
+
+def silk(s, N=8):
+    """wave0..7 = the light that runs over the silk (small and soft, the watch fades one into the next: together they are one wave); threads = the light and shadow of the threads, the same for all looks; metal = rim, marks and date plate"""
+    import cloth6b_kit as kit
+    src0 = os.path.dirname(s.src) + '/' + next(d for d in sorted(os.listdir(os.path.dirname(s.src))) if d.startswith('kit6b-silk-0')); lum = np.array([.3, .59, .11], np.float32); k0 = Image.open(src0 + '/flat.png').width // 480
+    F = over(small(src0 + '/flat.png', k=k0)) @ lum; f0 = np.percentile(F[RR < 225], 99.7); A = np.clip(F / f0, 0, 1)
+    if s.n == 0: o = np.zeros((480, 480, 4)); o[..., 3] = 1 - A; s.put('threads', o, q=60, a=80)
+    fine = lambda p, n=960: kit.wave(p)(*(lambda v: np.meshgrid(v, -v))((np.arange(n) + .5) / n * 480 - 240)); half = lambda a, k: a.reshape(a.shape[0] // k, k, a.shape[1] // k, k, *a.shape[2:]).mean((1, 3))
+    c = over(s.get('cloth0')); m = half(fine(0.), 2); ok = (RR < 222) & (A > .35); t = np.linspace(0, 1, 33); w = lambda v: np.maximum(0, 1 - np.abs(v[ok][None] - t[:, None]) * 32)
+    W = w(m); full = W.sum(1); lut = np.stack([(W * (c[ok][:, i] / A[ok])[None]).sum(1) / np.maximum(full, 1) for i in range(3)], 1); good = full > 40; lut = np.stack([nd.gaussian_filter1d(np.interp(t, t[good], lut[good, i]), .8) for i in range(3)], 1)
+    look = lambda m: np.stack([np.interp(m, t, lut[:, i]) for i in range(3)], -1)
+    for k in range(N): s.put(f'wave{k}', half(look(fine(k / N)), 4), -120, -120, q=93)
+    err = (look(m) * A[..., None] - c)[ok]; print('   silk', s.n, 'made against drawn: mean difference', round(float(np.abs(err).mean() * 255), 1), 'of 255', lut[[0, 10, 20, 32]].round(2).tolist())
+    q = s.get('metal'); s.put('metal', q, q=88); mk = over(s.get('marks')); crest = np.clip((half(fine(0.), 2) - .62) * 3, 0, 1) * ramp(RR, 232, 215) * (1 - (np.abs(X - 176) < 36) * (np.abs(Y) < 17)); s.put('night', np.maximum(np.maximum(mk * .92, (ring_line(236, 1.2) * .5)[..., None] * rgb(s.metal)), look(np.full_like(m, 1.)) * (crest * .34)[..., None] * (mk.max(-1, keepdims=True) < .05)), q=86); s.hands()
+
+
+FACES = dict(camel=camel, tartan=tartan, silk=silk)
 if __name__ == '__main__':
     face, src = sys.argv[1:3]
     for n in range(4):
