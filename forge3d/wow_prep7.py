@@ -25,14 +25,14 @@ class Print:
 
 def drums():
     """the rings of the combination cylinder: (left, right, what stands on it)"""
-    return [(-222, -176, 'day'), (-166, -92, 1), (-82, -8, 0), (8, 82, 0), (92, 166, 8), (176, 222, 'bat')]
+    return [(-192, -154, 'day'), (-146, -80, 1), (-72, -6, 0), (6, 72, 0), (80, 146, 8), (154, 192, 'bat')]
 
 
 def cipher(out, look):
     R = 250.; k = 4; W, H = 524 * k, int(math.pi * R * k); im = Image.new('L', (W, H)); g = ImageDraw.Draw(im); step = 30.; P = lambda x, arc: ((x + 262) * k, H / 2 - arc * k); D = 'SUN MON TUE WED THU FRI SAT'.split(); arc = math.radians(step) * R
     for x0, x1, w in drums():
         for q in range(-3, 4):
-            t, f, s = (D[(3 - q) % 7], 'barlow_condensed_semibold', 26) if w == 'day' else (str(84 - q), 'barlow_condensed_semibold', 30) if w == 'bat' else (str((w - q) % 10), 'jost_600', 102); F = fontf(f, s * k); b = F.getbbox('0' if t[0].isdigit() else 'H'); x, y = P((x0 + x1) / 2, q * arc); g.text((x - F.getlength(t) / 2, y - (b[1] + b[3]) / 2), t, font=F, fill=255)
+            t, f, s = (D[(3 - q) % 7], 'barlow_condensed_semibold', 23) if w == 'day' else (str(84 - q), 'barlow_condensed_semibold', 27) if w == 'bat' else (str((w - q) % 10), 'jost_600', 98); F = fontf(f, s * k); b = F.getbbox('0' if t[0].isdigit() else 'H'); x, y = P((x0 + x1) / 2, q * arc); g.text((x - F.getlength(t) / 2, y - (b[1] + b[3]) / 2), t, font=F, fill=255)
         for q in range(-18, 19):
             if q % 5 and not isinstance(w, str): continue
             y = P(0, (q + (0 if isinstance(w, str) else 2.5)) * arc / 5)[1]; L = 5 if isinstance(w, str) else 7
@@ -156,14 +156,18 @@ def pave(out, look):
         nonlocal free
         lo = lambda v: int(np.clip(v, 0, n)); R = r + 13; i0, i1, j0, j1 = lo((px + h - R) * k), lo((px + h + R) * k) + 1, lo((h - py - R) * k), lo((h - py + R) * k) + 1; s = (slice(j0, j1), slice(i0, i1)); free[s] = np.minimum(free[s], np.hypot(x[s] - px, y[s] - py) - r)
     for p in P: add(p[0], p[1], p[2] + 1.6)
-    gap = .45
-    for r, m in ((13., 16), (11., 26), (9.2, 44), (7.6, 70), (6.2, 120), (5.0, 190), (4.0, 280), (3.1, 420), (2.3, 600)):
-        for _ in range(m):
-            I = np.flatnonzero((free > r + gap) & (free < r + gap + .55)) if len(P) > 20 or r < 8 else np.flatnonzero(free > r + gap)
-            if len(I) == 0: I = np.flatnonzero(free > r + gap)
+    gap = .5; e = .0725; b = e * e * .625; g0 = math.radians(137.50776); k_ = 0          # a sunflower: each stone turns by the golden angle, and they grow to the rim
+    while True:
+        q = 15. * math.exp(b * k_); a = k_ * g0; k_ += 1; r = q * e
+        if q > 226: break
+        px, py = q * math.sin(a), q * math.cos(a); f_ = min(float(look_up(free, [(px + h) * k], [(h - py) * k])[0]) - gap, r)
+        if f_ > r * .55: P.append((px, py, f_, 0)); add(px, py, f_)
+    for r in (6.5, 5., 4., 3.2, 2.5, 1.9, 1.45):
+        for _ in range(900):
+            I = np.flatnonzero(free > r + gap)
             if len(I) == 0: break
-            j = g.choice(I); px, py = float(x.flat[j]), float(y.flat[j]); P.append((px, py, r, 0)); add(px, py, r)
-    P = np.array(P, np.float32); f = fbm(600, 2.2, 7, 3); w = look_up(f, (P[:, 0] + h) * 600 / (2 * h), (h - P[:, 1]) * 600 / (2 * h)); t = np.clip(.50 + (P[:, 0] * .62 - P[:, 1] * .78) / 400 + .15 * w + .06 * g.normal(0, 1, len(P)), 0, 1); np.save(os.path.join(out, 'stones.npy'), np.c_[P, t, g.uniform(0, 360, len(P))]); print('## stones', len(P), 'cover', round(float((P[:, 2] ** 2).sum() / 236.5 ** 2), 3))
+            j = I[np.argmin(free.flat[I])]; px, py = float(x.flat[j]), float(y.flat[j]); P.append((px, py, r, 0)); add(px, py, r)
+    P = np.array(P, np.float32); f = fbm(600, 2.2, 7, 3); w = look_up(f, (P[:, 0] + h) * 600 / (2 * h), (h - P[:, 1]) * 600 / (2 * h)); q = np.hypot(P[:, 0], P[:, 1]); t = np.clip(.02 + .98 * smooth(20, 236, q) ** 1.05 + .10 * w + .035 * g.normal(0, 1, len(P)), 0, 1); np.save(os.path.join(out, 'stones.npy'), np.c_[P, t, g.uniform(0, 360, len(P))]); print('## stones', len(P), 'cover', round(float((P[:, 2] ** 2).sum() / 236.5 ** 2), 3))
 
 
 def petal(a, r, r0, r1, w, p=.62, tip=1.5):
@@ -192,12 +196,12 @@ def rosace(out, look):
     # the glass: every petal is made of small panes between lead lines
     ha = (a + 15) % 30 - 15; hr = (np.floor((a + 15) / 30) % 12).astype(int); ox, oy = r * np.sin(np.radians(ha)), r * np.cos(np.radians(ha)); t = np.clip((oy - 70) / 129, 0, 1); lead = np.full(r.shape, 9., np.float32); W = 27.5 * (T ** .95) * ((1 - T) ** .5); W = W / W.max() * 27.5; half = np.interp(oy, 70 + 129 * T, W); u = ox / np.maximum(half, 1.)
     main = (I > 0) & (I <= 12); inner_ = np.hypot(ox / 11.5, (oy - 150) / 24) ; zone = np.where(inner_ < 1, 5, 0); l1 = np.abs(inner_ - 1) * 11.5; bandc = np.interp(np.abs(u), [0, 1], [0, 1]); l2 = np.abs(np.abs(u) - .62) * half; out_zone = (np.abs(u) > .62) & (inner_ >= 1); rows = (oy - 70 + 7 * np.abs(u) ** 2) / 18.5; ri = np.floor(rows).astype(int); l3 = np.abs(rows - np.round(rows)) * 18.5; l4 = np.abs(ox); zone = np.where(inner_ < 1, 40 + (oy > 150) * 2 + (ox > 0), np.where(out_zone, 1 + ri + 12 * (ox > 0), 26 + ri % 6 + 6 * (ox > 0)))
-    lead = np.where(main, np.minimum(np.minimum(l1, np.where(inner_ >= 1, l2, 9.)), np.where(inner_ < 1, np.minimum(l4, np.abs(oy - 150)), np.where(out_zone, l3, np.minimum(l3 + 0, l4)))), 9.)
+    rd = np.abs(np.hypot(r * np.sin(np.radians(a % 30 - 15)), r * np.cos(np.radians(a % 30 - 15)) - 205) - 6.2); lead = np.where((I >= 21) & (I < 40), rd, 9.) if False else np.where(main, np.minimum(np.minimum(l1, np.where(inner_ >= 1, l2, 9.)), np.where(inner_ < 1, np.minimum(l4, np.abs(oy - 150)), np.where(out_zone, l3, np.minimum(l3 + 0, l4)))), 9.)
     pal = [(('#0b3fa8', '#1273d6', '#19b3c9', '#7fe3d8'), ('#c22a4a', '#ff7a5a', '#ffb84a'), '#ffc23c')][0]; g = np.random.default_rng(3); R_ = g.uniform(0, 1, (12, 60, 4)); q = R_[hr, np.clip(zone, 0, 59)]; B = np.stack([rgb(v) for v in pal[0]]); F_ = np.stack([rgb(v) for v in pal[1]])
     lev = np.clip((oy - 70) / 129 * 2.4 + .9 * q[..., 0] - .3, 0, 2.999); i0 = lev.astype(int); c = B[i0] * (1 - (lev - i0))[..., None] + B[i0 + 1] * (lev - i0)[..., None]; heart = F_[np.clip((q[..., 1] * 3).astype(int), 0, 2)]; c = np.where(((zone >= 40) & main)[..., None], heart, c)
     hot = main & (hr == 10); warm = mix(rgb('#ff8a1e'), rgb('#ffe28a'), np.clip(.25 + .75 * q[..., 0] + .2 * f1, 0, 1)[..., None]); c = np.where(hot[..., None], np.where((zone >= 40)[..., None], rgb('#fff6d0'), warm), c)
-    c = np.where(((I >= 21) & (I < 40))[..., None], mix(rgb('#7a2fb0'), rgb('#e0559a'), np.clip(.4 + .3 * f1, 0, 1)[..., None]), c); c = np.where(((I >= 41) & (I < 60))[..., None], mix(rgb('#0f8a6a'), rgb('#6fd08a'), np.clip((r - 70) / 70, 0, 1)[..., None]), c); c = np.where((I >= 61)[..., None], mix(rgb('#ff8a3c'), rgb('#ffd45a'), np.clip((r - 33) / 28, 0, 1)[..., None]), c)
-    sun = np.exp(-((x + 70) ** 2 + (y - 90) ** 2) / (2 * 170 ** 2)); streak = .5 + .5 * np.sin(f1 * 5 + 2 * f2 + oy * .12); lum = (.55 + .55 * sun) * (.80 + .22 * streak + .05 * f3) * (.86 + .28 * q[..., 2]); lum = np.where(hot, 1.05 + .1 * f1, lum * .80); ld = 1 - smooth(.55, .95, lead); c = c * lum[..., None] * (1 - .97 * ld)[..., None]; save(out, 'glass.png', c); save(out, 'lead.png', np.repeat(ld[..., None], 3, 2) * 255)
+    c = np.where(((I >= 21) & (I < 40))[..., None], mix(rgb('#ff5a3c'), rgb('#ffc24a'), smooth(6.5, 5.5, np.hypot(r * np.sin(np.radians(a % 30 - 15)), r * np.cos(np.radians(a % 30 - 15)) - 205))[..., None]), c); c = np.where(((I >= 41) & (I < 60))[..., None], mix(rgb('#0f8a6a'), rgb('#6fd08a'), np.clip((r - 70) / 70, 0, 1)[..., None]), c); c = np.where((I >= 61)[..., None], mix(rgb('#ff8a3c'), rgb('#ffd45a'), np.clip((r - 33) / 28, 0, 1)[..., None]), c)
+    sun = np.exp(-((x + 70) ** 2 + (y - 90) ** 2) / (2 * 170 ** 2)); streak = .5 + .5 * np.sin(f1 * 5 + 2 * f2 + oy * .12); lum = (.55 + .55 * sun) * (.80 + .22 * streak + .05 * f3) * (.86 + .28 * q[..., 2]); lum = np.where(hot, 1.05 + .1 * f1, lum * .80); ld = 1 - smooth(.55, .95, np.where((I >= 21) & (I < 40), rd, lead)); c = c * lum[..., None] * (1 - .97 * ld)[..., None]; save(out, 'glass.png', c); save(out, 'lead.png', np.repeat(ld[..., None], 3, 2) * 255)
 
 
 def plume(out, look): pass
