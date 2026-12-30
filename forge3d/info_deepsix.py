@@ -25,7 +25,7 @@ def build():
     lathe('channel', [(209.6, -3), (209.6, .3), (210.2, .8), (211.2, .5)] + [(218.4 - 6.9 * math.cos(t), -.4 - 6.6 * math.sin(t)) for t in np.linspace(.1, math.pi - .1, 26)] + [(225.6, .5), (226.6, .8), (227.2, .3), (227.2, -3)], metal('chan', (.88, .89, .91), .16), 360, 40)
     for x, y, r in [TW[:3]] + [w[1:4] for w in W]: lathe('edge', [(r - 2., -9), (r - 2., -1.6)] + [(r - .1 + 1.95 * math.sin(t), -1.5 + 2.0 * math.cos(t)) for t in np.linspace(-1.4, 1.4, 10)] + [(r + 1.8, -4)], st, 200, 40, (x, y))
     # what is cut into the ceramic and filled with colour
-    round_text('Lunch', -6, 12, 162, 298.5, 37, matte('red0', C6[2], .6), F); round_text('12:30', -6, 12, 162, 330.5, 37, ink, F); q = 10; X, Y = at(q, 163)[:2]; sign('mail', X - 6, Y + 12, -.3, 32, matte('blue0', C6[0], .6), .7, .15, q); round_text('2', -6, 12, 162, q + 12.5, 40, ink, F)
+    round_text('Lunch', -6, 12, 162, 314, 37, matte('red0', C6[2], .6), F); round_text('12:30', -6, 12, 162, 343.5, 37, ink, F); q = 13; X, Y = at(q, 163)[:2]; sign('mail', X - 6, Y + 12, -.3, 32, matte('blue0', C6[0], .6), .7, .15, q); round_text('2', -6, 12, 162, q + 12.5, 40, ink, F)
     lathe('thread', [(205.6, -1), (205.6, .3), (206.2, .7), (207.6, .7), (208.2, .3), (208.2, -1)], st, 360, 30)
     for i in range(60): plate('tick', [shift(rr(3.2 if i % 5 == 0 else 1.3, 6.4 if i % 5 == 0 else 4.4, .5, 0, 200.4), 0, 0, i * 6)], -.2, .45, ink, .1)
     # five wells: a lacquer floor, a number, a sign and a needle that stands out of the wall

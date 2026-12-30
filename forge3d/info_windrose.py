@@ -22,10 +22,10 @@ def build():
     global SW, SW2; SW = swim(5.5, .82, .28); SW2 = swim(1., .62, .26)
     brass = metal('brass', (1., .69, .27), .11); brush = brushed('brushed', (.90, .62, .27), .24, True, .22); dark = matte('dark', DEEP, .35); deep = gloss('deep', DEEP, .05); goldc = metal('gold', (1., .72, .32), .19)
     # the ring that holds all, with two pivots
-    lathe('ring', [(228.5, -40)] + [(234.4 - 5.9 * math.cos(t), 6.5 * math.sin(t)) for t in np.linspace(0, math.pi, 20)] + [(240.3, -20)], brass, 360, 25); lathe('gap', [(232, -40), (0, -40)], dark, 180)
+    lathe('ring', [(228.5, -40)] + [(234.4 - 5.9 * math.cos(t), 6.5 * math.sin(t)) for t in np.linspace(0, math.pi, 20)] + [(240.3, -20)], brass, 360, 25); lathe('gap', [(232, -48), (0, -48)], dark, 180)
     for a in (90, 270): plate('ear', [shift(rr(17, 20, 5), *at(a, 223)[:2], a)], -4, 9.5, brush, 1.6, 4); tube('pin', [at(a, 214, 1.5), at(a, 236, 1.5)], 3.4, brass, 24)
     # the bowl
-    part('bowl'); lathe('rim', [(208.5, -34), (208.5, 5), (209, 8), (210.4, 9.4), (212, 9.2), (212.8, 7.6), (213, 5.4)] + [(219.2 - 6.2 * math.cos(t), 5.4 + 5.6 * math.sin(t)) for t in np.linspace(0, math.pi * .97, 18)] + [(225.6, 0), (225.6, -34)], brass, 360, 25); lathe('wall', [(208.4, 4), (207.5, -20), (196, -36), (120, -40), (0, -40)], deep, 360, 20)
+    part('bowl'); lathe('rim', [(208.5, -34), (208.5, 5), (209, 8), (210.4, 9.4), (212, 9.2), (212.8, 7.6), (213, 5.4)] + [(219.2 - 6.2 * math.cos(t), 5.4 + 5.6 * math.sin(t)) for t in np.linspace(0, math.pi * .97, 18)] + [(225.6, 0), (225.6, -34)], brass, 360, 25); lathe('wall', [(208.4, 4), (208.6, -42), (0, -46)], deep, 360, 20)
     for i in range(8): a = 22.5 + i * 45; lathe('screw', [(3.3, 7.6), (3.3, 11.2), (2.7, 11.9), (0, 11.9)], brush, 48, 25, at(a, 218.2)[:2]); plate('slot', [shift(rr(5.0, .9, .1), *at(a, 218.2)[:2], i * 37)], 11.5, .5, dark, .05)
     plate('glass', [disc(209, n=200)], 10.6, .5, pane('glass', '#ffffff', .30), .05).visible_shadow = False
     for o in of('bowl'): o.visible_shadow = False
@@ -59,7 +59,7 @@ def build():
 
 def pose(n):
     i = n.i; f = i is not None; w = n.w; q = 2 * math.pi * ((i if f else 20) / 112); calm = 1 - ease((i - 104) / 14) if f else 1.
-    a = 0.6 * math.sin(q) + (SW[i] * calm if f else -3.2 * w); s = SW2[i] * calm if f else -.6 * w; x, y = 5. * s + .7 * math.sin(q * 2), .8 * math.cos(q) - 1.5 * abs(s); tip = 4.6 * s + .5 * math.sin(q + 1)
+    a = 0.6 * math.sin(q) + (SW[i] * calm if f else -3.2 * w); s = SW2[i] * calm if f else -.6 * w; x, y = 2.4 * s + .7 * math.sin(q * 2), .8 * math.cos(q) - .6 * abs(s); tip = 1.7 * s + .5 * math.sin(q + 1)
     move('bowl', 0, tip=2.4 * w, toward=90)
     st = n.M * 6. if not f or n.new < 0 else 48 + 6 * ease(n.new / .4) + .6 * spring(n.new - .35, 2.0, 6.)
     H = lambda p, b: move(p, a + b, x, y, 0, tip=0)
