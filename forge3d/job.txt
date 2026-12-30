@@ -1,3 +1,5 @@
 # max 2
-chrono cockpit.0 960 64
-chrono cockpit.1 960 64
+chrono cockpit 0 960 64
+chrono cockpit 1 960 64
+chrono cockpit 2 960 64
+chrono cockpit 3 960 64

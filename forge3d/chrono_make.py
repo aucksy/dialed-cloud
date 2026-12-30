@@ -145,10 +145,10 @@ LOOKS = dict(
              dict(n='Reef', ink='#f4f7f5', B='#067a78', acc='#ff5a4e', reh='#04403f', W='#e6e8e4', D='#0b3433', w='#056361', wink='#f4f7f5', off='#063635', sign='#a5e3dc', plate='#eceeea', steps='#e0463a', heart='#ff6a5e', arcink='#f4f7f5'),
              dict(n='Snow', ink='#132345', B='#d9dee3', acc='#ff4a1f', reh='#132345', W='#16294f', D='#f2f5f7', w='#c3cad2', wink='#132345', off='#8f99a6', sign='#4f6184', plate='#16294f', steps='#ff6a3f', heart='#e23a12', arcink='#f2f5f7'),
              dict(n='Storm', ink='#f3f4f4', B='#4a535e', acc='#ffc61f', reh='#22272d', W='#e4e6e6', D='#20252b', w='#3a424b', wink='#f3f4f4', off='#20252b', sign='#c5ccd4', plate='#e9eaea', steps='#b98600', heart='#ffc61f', arcink='#f3f4f4')],
-    cockpit=[dict(n='Ember', ink='#f3ead2', B='#191a1c', ch='#1e1f22', G='lume_cream', fig='lume_cream', reh='#101113', faint='#8f887a', well='#1a1b1e', wink='#f3ead2', acc='#ff7a1f', plate='#08080a', metal='steel', bank='#232427', plane='#fbf5e6', sky='#ff7a1f', gnd='#17140f'),
-             dict(n='Silver', ink='#17191d', B='#d3d6d9', ch='#dfe1e3', G='lume_white', fig='#141619', reh='#24262a', faint='#c9cdd1', well='#1b1c20', wink='#f2f4f5', acc='#dd2027', plate='#0a0a0c', metal='steel', bank='#1d1f23', plane='#e3262c', sky='#e6e9eb', gnd='#1b1d21'),
-             dict(n='Ice', ink='#e6f1f8', B='#152744', ch='#1a2e4f', G='lume_ice', fig='lume_ice', reh='#0b1527', faint='#7c93ad', well='#101d34', wink='#e6f1f8', acc='#86d3f7', plate='#060b14', metal='steel', bank='#1a2b49', plane='#ffffff', sky='#86d3f7', gnd='#0c1a33'),
-             dict(n='Sand', ink='#f2e6c8', B='#40462f', ch='#484f36', G='lume_cream', fig='lume_cream', reh='#1b1f13', faint='#9a9676', well='#20241a', wink='#f2e6c8', acc='#e6b872', plate='#0c0e08', metal='bronze', bank='#2b3021', plane='#fff8e4', sky='#dfb473', gnd='#20251a')],
+    cockpit=[dict(n='Ember', bridge='#34363a', ink='#f3ead2', B='#191a1c', ch='#1e1f22', G='lume_cream', fig='lume_cream', reh='#101113', faint='#8f887a', well='#1a1b1e', wink='#f3ead2', acc='#ff7a1f', plate='#08080a', metal='steel', bank='#232427', plane='#fbf5e6', sky='#ff7a1f', gnd='#17140f'),
+             dict(n='Silver', bridge='#f1f3f5', ink='#17191d', B='#d3d6d9', ch='#dfe1e3', G='lume_white', fig='#141619', reh='#24262a', faint='#c9cdd1', well='#1b1c20', wink='#f2f4f5', acc='#dd2027', plate='#0a0a0c', metal='steel', bank='#1d1f23', plane='#e3262c', sky='#e6e9eb', gnd='#1b1d21'),
+             dict(n='Ice', bridge='#29446f', ink='#e6f1f8', B='#152744', ch='#1a2e4f', G='lume_ice', fig='lume_ice', reh='#0b1527', faint='#7c93ad', well='#101d34', wink='#e6f1f8', acc='#86d3f7', plate='#060b14', metal='steel', bank='#1a2b49', plane='#ffffff', sky='#86d3f7', gnd='#0c1a33'),
+             dict(n='Sand', bridge='#6a7050', ink='#f2e6c8', B='#40462f', ch='#484f36', G='lume_cream', fig='lume_cream', reh='#1b1f13', faint='#9a9676', well='#20241a', wink='#f2e6c8', acc='#e6b872', plate='#0c0e08', metal='bronze', bank='#2b3021', plane='#fff8e4', sky='#dfb473', gnd='#20251a')],
     aviator=[dict(n='Cream', ink='#efe0b8', B='#17181a', G='lume_cream', reh='#101113', faint='#9a9076', well='#1b1c1f', acc='#e4572e', plate='#0c0c0e', metal='steel'),
              dict(n='Field', ink='#efe3c0', B='#41482f', G='lume_cream', reh='#1d2115', faint='#8d8c6e', well='#1f2317', acc='#ff7a2a', plate='#171a10', metal='steel'),
              dict(n='Bronze', ink='#f3d9a4', B='#4a2c19', G='lume_cream', reh='#21130a', faint='#9a7c54', well='#24150c', acc='#f0a23a', plate='#1b0f08', metal='gold'),
@@ -270,30 +270,47 @@ def aviator(sc, k=0):
 HORIZON = (0, -104, 78)                                                            # the horizon of Cockpit: the middle and the size of its window (the ball itself: forge/cockpit_ball.py)
 
 
+def bridge_shape(X, Y, W2, holes=True):
+    """the raised plate that carries all instruments of Cockpit"""
+    HX, HY, HR = HORIZON; m = lambda a, b, k: np.minimum(a, b) - np.maximum(k - np.abs(a - b), 0) ** 2 / k / 4
+    sd = rbox(X, Y, 134, 172, 0, 46, 10)
+    for x, y, r in [(HX, HY, 97.5)] + [(x, y, r + 7.5) for x, y, r in W2]: sd = m(sd, np.hypot(X - x, Y - y) - r, 58.)
+    sd = np.maximum(sd, np.hypot(X, Y) - 196.5)
+    if holes: sd = np.maximum(sd, -rbox(X, Y, 116, 58, 0, 96, 5)); sd = np.maximum(sd, 91 - np.hypot(X - HX, Y - HY)); [sd := np.maximum(sd, r + 2 - np.hypot(X - x, Y - y)) for x, y, r in W2]
+    return sd
+
+
+def bridge(sc, c, MT, W2):
+    stuff(sc, 'bridge', c.bridge, metal=.85, rough=.36, aniso=.8, brush='sun'); X, Y = grid((-186, -206, 186, 140), .34)
+    relief(sc, MT, bridge_shape(X, Y, W2), X, Y, roof(1., 1.7, .2), 0., deep=2.4, top='bridge')
+
+
 def cockpit(sc, k=0):
     """Cockpit: the panel of a plane. A big horizon under glass, a clock in figures, two small dials, screws."""
-    c = look('cockpit', k); ink, B, G, MT, wk, A_ = c.ink, c.B, c.G, c.metal, c.wink, c.acc; W2 = [(-120, 12, 47), (120, 12, 47)]; HX, HY, HR = HORIZON
+    c = look('cockpit', k); ink, B, G, MT, wk, A_ = c.ink, c.B, c.G, c.metal, c.wink, c.acc; W2 = [(-120, 8, 47), (120, 8, 47)]; Z = 1.9; HX, HY, HR = HORIZON
     p = Print(240); p.ticks(60, 205, 214, 1.5, ink, skip=5); p.ticks(12, 203, 214, 3.2, ink)
-    stuff(sc, 'dial', B, p, fume(110, 240, .72), rough=.6, grain=(420, .34)); plate(sc, 'dial', 199, [(x, y, r + 2) for x, y, r in W2] + [(HX, HY, 91)], windows=[(0, 96, 116, 58, 5)])
+    stuff(sc, 'dial', B, p, fume(110, 240, .72), rough=.6, grain=(420, .16 if c.n == 'Silver' else .34)); plate(sc, 'dial', 199, [(x, y, r + 2) for x, y, r in W2] + [(HX, HY, 91)], windows=[(0, 96, 116, 58, 5)])
     stuff(sc, 'chapter', c.ch, p, rough=.5, grain=(420, .2)); turned(sc, 'chapter', [(199.6, 1.2), (200.4, 2.6), (201.4, 3.0), (227, 3.0)]); turned(sc, MT, [(197.8, -1), (198.2, 1.0), (199.2, 1.9), (200.2, 1.6)])
     q = Print(240); [q.text(f'{k * 5:02d}' if k else '60', *at(k * 30, 233), 10.5, c.faint, SM, k * 30 + (180 if 3 < k < 9 else 0)) for k in range(12)]; q.ticks(60, 230, 236, 1., c.faint, skip=5); stuff(sc, 'rehaut', c.reh, q, rough=.42, metal=.3); flange(sc, 'rehaut', 3.0, 227, edge=MT)
     for k in (1, 2, 4, 8, 10, 11): x, y = at(k * 30, 172); X, Y = grid((x - 34, y - 28, x + 34, y + 28), .25); relief(sc, c.fig, text(X, Y, str(k), SC, 46, x, y, 0, .3), X, Y, soft(1.6, 1.4), .1, deep=1)
-    X, Y = grid((-26, 154, 26, 200), .22); sd = poly(X, Y, [(-15, 193), (15, 193), (0, 164)]); relief(sc, MT, sd, X, Y, roof(1.1, 1.6, .8), .1, top=MT + '_satin'); relief(sc, G, sd + 2.2, X, Y, soft(1.2, .5), 2.0, deep=.6)   # the mark of twelve
+    bridge(sc, c, MT, W2)
+    X, Y = grid((-26, 154, 26, 200), .22); sd = poly(X, Y, [(-15, 193), (15, 193), (0, 164)]); relief(sc, MT, sd, X, Y, roof(1.1, 1.6, .8), .1, top=MT + '_satin'); relief(sc, G, sd + 2.2, X, Y, soft(1.2, .5), 2.4, deep=.6)   # the mark of twelve
     for a in (3, 5, 7, 9): stick(sc, a * 30, 180, 194, 8, MT, .1, G, 1.7, MT + '_satin')
     # the ring round the horizon: a slope with the marks of the roll, screwed on the panel
-    b = Print(93); b.ticks(1, 80, 88, 2.6, wk, 0)
+    b = Print(93); b.tick(0, 79.6, 88.8, 1., A_, 10.)
     for a, l, w in ((10, 5, 1.3), (20, 5, 1.3), (30, 8, 2.2), (45, 5, 1.3), (60, 8, 2.2), (90, 8, 2.2)): b.tick(a, 80.5, 80.5 + l, w, wk); b.tick(-a, 80.5, 80.5 + l, w, wk)
     stuff(sc, 'bank', c.bank, b, rough=.4, metal=.45, aniso=.7, brush='round'); i = len(sc.items)
-    turned(sc, MT, [(HR - .4, -9), (HR, -4.2), (HR + .8, -3.4), (HR + 1.6, -3.4)], 1440); turned(sc, 'bank', [(HR + 1.6, -3.4), (89, 1.2)], 1440); turned(sc, MT, [(89, 1.2), (89.7, 2.4), (91.2, 2.7), (92.6, 1.8), (93, -2)], 1440); turned(sc, '#050506', [(.01, -12), (HR + 1, -12)], 360); put(sc, i, HX, HY)
+    turned(sc, MT, [(HR - .4, -9), (HR, -4.2), (HR + .8, -3.4), (HR + 1.6, -3.4)], 1440, Z); turned(sc, 'bank', [(HR + 1.6, -3.4), (89, 1.2)], 1440, Z); turned(sc, MT, [(89, 1.2), (89.7, 2.4), (91.2, 2.7), (92.6, 1.8), (93, -2)], 1440, Z); turned(sc, '#050506', [(.01, -12), (HR + 1, -12)], 360); put(sc, i, HX, HY)
     fl = dict(rough=.44, metal=.35, aniso=.75, brush='round', fume=fume(16, 54, .62))
     e = Print(47); scale(e, 44, wk, 4, 5, marks=['0', '', '50', '', '100'], size=11.5, rr=31.5, w=1.3); e.arc(45.6, 1.9, 225, 225 + 54, A_); data(e, 'power', '84', wk, 18, y=-.62, z=11.5, soft=A_)
     s = Print(47); scale(s, 44, wk, 10, 5, marks=['0', '', '', '', '', '5', '', '', '', '', '10'], size=11.5, rr=31.5, w=1.3); data(s, 'steps', '6.4K', wk, 18, y=-.62, z=12.5, soft=A_)
-    for nm, u, w in (('fe', e, W2[0]), ('fs', s, W2[1])): stuff(sc, nm, c.well, u, **fl); well(sc, *w, nm, MT, 6.)
-    frame(sc, 0, 96, 116, 58, MT, c.plate, r=5, b=3.2)
-    for j, (x, y) in enumerate(((-77, 70), (77, 70), (-96, -57), (96, -57))): screw(sc, x, y, .4, 4.6, 24 + 53 * j, 'steel_satin')
-    for w, v in zip(W2, (.84, .64)): needle(sc, *w[:2], RANGE(v), 34, 10, 3.0, A_, 1.2, MT, 3.8)
+    for nm, u, w in (('fe', e, W2[0]), ('fs', s, W2[1])): stuff(sc, nm, c.well, u, **fl); well(sc, *w, nm, MT, 6., z=Z)
+    frame(sc, 0, 96, 116, 58, MT, c.plate, Z, r=5, b=3.2)
+    for j, (x, y) in enumerate(((-70, 57), (70, 57), (-92, -48), (92, -48))): screw(sc, x, y, Z + .3, 4.8, 24 + 53 * j, 'steel_satin')
+    for w, v in zip(W2, (.84, .64)): needle(sc, *w[:2], RANGE(v), 34, 10, 3.0, A_, Z + .6, MT, 3.8)
     X, Y = grid((-52, -18, 52, 14), .2); sd = np.minimum(np.minimum(stroke(X, Y, [(-46, 0), (-17, 0), (-17, -7)], 5.4), stroke(X, Y, [(46, 0), (17, 0), (17, -7)], 5.4)), np.hypot(X, Y) - 4.6); i = len(sc.items); relief(sc, '#0a0a0b', sd - .9, X, Y, roof(1., .9, .4), 3.2, deep=1.6); relief(sc, c.plane, sd + .9, X, Y, soft(1.2, .7), 4.2, deep=.8); put(sc, i, HX, HY); [it.update(part='lamp') for it in sc.items[i:]]   # the small plane
-    glow_hand(sc, HD, sword(104, 22, 24, .36, .62), MT, 10, G, 2.7, 24, 94, top=MT + '_satin'); glow_hand(sc, MD, sword(187, 16.5, 28, .42, .74), MT, 15, G, 2.4, 30, 177, top=MT + '_satin'); seconds(sc, SD, 203, 50, A_, 20, 1.9, 7.5); cap(sc, 7.4, MT, 21.5)
+    dark = c.n == 'Silver'; hm, ht = (stuff(sc, 'blued', '#1b1e23', metal=.8, rough=.26), stuff(sc, 'blued_top', '#22262c', metal=.7, rough=.42)) if dark else (MT, MT + '_satin')   # on silver only dark hands stand out
+    glow_hand(sc, HD, sword(104, 22, 15, .36, .62), hm, 10, G, 2.7, 24, 94, top=ht); glow_hand(sc, MD, sword(187, 16.5, 17, .42, .74), hm, 15, G, 2.4, 30, 177, top=ht); seconds(sc, SD, 203, 50, A_, 20, 1.9, 7.5); cap(sc, 7.4, MT, 21.5)
 
 
 def enamel(sc, k=0):
