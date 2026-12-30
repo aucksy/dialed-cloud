@@ -2,9 +2,9 @@
 name: film
 on:
   push:
-    branches: [film]
+    branches: [storefilm]
 permissions: { contents: read }
-concurrency: { group: film, cancel-in-progress: true }
+concurrency: { group: storefilm, cancel-in-progress: true }
 jobs:
   film:
     runs-on: ubuntu-latest
@@ -22,10 +22,9 @@ jobs:
       - name: Film
         env: { FILM: '1' }
         run: |
-          gradle :app:testDebugUnitTest --tests '*FilmTest*' --stacktrace -i > film.log 2>&1 || bad=1
+          gradle :app:testDebugUnitTest --tests '*ScreensTest.store' --stacktrace -i > film.log 2>&1 || bad=1
           grep -E "TAKE |MARK |PRINT |The wall|FAILED|Exception|error:|^e: |BUILD" film.log | head -80
-          ls app/build/screens/takes | wc -l; du -sh app/build/screens/takes
           test -z "$bad"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: takes, path: app/build/screens/takes, compression-level: 0, retention-days: 14 }
+        with: { name: storescreens, path: app/build/screens, compression-level: 0, retention-days: 14 }
