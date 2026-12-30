@@ -55,7 +55,7 @@ jobs:
       - if: ${{ needs.plan.outputs.again != '' && needs.draw.result == 'success' }}
         uses: actions/download-artifact@v4
         with: { pattern: 'frames-*', path: frames, merge-multiple: true }
-      - run: pip install -q numpy pillow opencv-python-headless; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null; ls frames | wc -l; python ads/cards.py frames films
+      - run: pip install -q numpy pillow opencv-python-headless resvg-py; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null; ls frames | wc -l; python ads/cards.py frames films
       - if: ${{ needs.plan.outputs.film == '1' }}
         run: python ads/cut.py frames music films $(python ads/plan.py names)
       - uses: actions/upload-artifact@v4
