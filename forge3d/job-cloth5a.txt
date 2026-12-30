@@ -1,0 +1,5 @@
+# max 4
+cloth5 a 600 24 linen
+cloth5 a 600 24 corduroy
+cloth5 a 600 24 denim
+cloth5 a 600 24 flannel
