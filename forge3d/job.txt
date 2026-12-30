@@ -1,3 +1,4 @@
 wow logoA 0 720 64
 wow logoB 0 720 64
-wow logoE 0 720 64
+wow logoC 0 720 64
+wow lens 0 720 60
