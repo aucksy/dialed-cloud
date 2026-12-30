@@ -1,2 +1,4 @@
 # max 8
-info 600 40 stonegarden.0 s w-1
+info 640 60 stonegarden.0 s
+info 300 16 stonegarden.0 f0-3 f57-60 f62 f65 f68 f72 f78 f84
+info 300 16 stonegarden.0 f88 f92 f96 f100 f104 f108 f112 f119
