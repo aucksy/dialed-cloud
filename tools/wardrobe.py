@@ -17,7 +17,7 @@ import glob, io, itertools, json, os, re, shutil, struct, subprocess, sys, tempf
 from concurrent.futures import ThreadPoolExecutor
 
 APP = 'com.dialedfaces.app'
-FACE_CODE = '6'  # add 1 when a face that people already wear changes. 2 = 24 Dec 2026, smooth motion. 3 = 26 Dec 2026, letters. 4 = 27 Dec 2026, slots that start filled. 5 = 27 Dec 2026, a pulse and messages that live. 6 = 29 Dec 2026, what follows the hand glides
+FACE_CODE = '7'  # add 1 when a face that people already wear changes. 2 = 24 Dec 2026, smooth motion. 3 = 26 Dec 2026, letters. 4 = 27 Dec 2026, slots that start filled. 5 = 27 Dec 2026, a pulse and messages that live. 6 = 29 Dec 2026, what follows the hand glides. 7 = 30 Dec 2026, the new Aloft
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = f'{ROOT}/app/src/main/assets/faces'
 WATCH = f'{ROOT}/wear/src/main/assets'
@@ -201,7 +201,12 @@ def main(validator):
         mark('signed')
         with open(f'{tmp}/check', 'w') as o:
             o.writelines(f'{p}.apk\n' for p in paths)
-        run('java', '-cp', validator, f'{ROOT}/tools/wardrobe/Check.java', APP, f'{tmp}/check')
+        try:
+            run('java', '-cp', validator, f'{ROOT}/tools/wardrobe/Check.java', APP, f'{tmp}/check')
+        except SystemExit as e:
+            bad = sorted({f.main for f in faces if f'{f.dir}/' in str(e)})     # it never says which picture it means
+            if bad: print(run('java', '-cp', validator, f'{ROOT}/tools/wardrobe/Pictures.java', *bad), flush=True)
+            raise
         mark('all passed the push validator')
         with open(f'{paths[-1]}.apk.token') as f:
             token = f.read()

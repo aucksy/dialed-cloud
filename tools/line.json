@@ -75,6 +75,7 @@
   "dominoes":    ["look"],
   "pendulums":   ["look"],
   "filament":    ["gas"],
+  "aperture":    ["look"],
   "nightdrive":  ["look"],
   "tape":        ["look"],
   "record":      ["look"],

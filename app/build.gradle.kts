@@ -13,8 +13,8 @@ android {
         applicationId = "com.dialedfaces.app"
         minSdk = 26 // Android 8: some testers have such phones. (A watch with Wear OS 6 wants a phone with Android 11 or newer.)
         targetSdk = 36
-        versionCode = 2014 // the watch app has 2015: in the Play Store each file needs its own number
-        versionName = "1.11.1"
+        versionCode = 2016 // the watch app has 2017: in the Play Store each file needs its own number
+        versionName = "1.12.0"
         vectorDrawables { useSupportLibrary = true }
     }
 

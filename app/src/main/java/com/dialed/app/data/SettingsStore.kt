@@ -19,12 +19,13 @@ import com.dialed.app.shop.TestMode
 
 private val Context.settingsDataStore by preferencesDataStore("dialed_settings")
 
-/** Where the app begins: with the welcome, or with the face that was on the stage last time. */
-data class Start(val welcomed: Boolean, val faceId: String?)
+/** Where the app begins: with the welcome, or with the first page in the view the person chose last ([wall]: all faces at once), at the face they saw last. */
+data class Start(val welcomed: Boolean, val faceId: String?, val wall: Boolean = true)
 
 class SettingsStore(private val context: Context) {
     private val welcomedKey = booleanPreferencesKey("welcomed")
     private val lastFaceKey = stringPreferencesKey("last_face")
+    private val wallKey = booleanPreferencesKey("wall_first")
     private val metKey = booleanPreferencesKey("met_watch")
     private val testKeys = listOf("test_on", "test_free", "test_examples").map(::booleanPreferencesKey)
     private val codeKey = booleanPreferencesKey("tester_code")
@@ -45,11 +46,14 @@ class SettingsStore(private val context: Context) {
         try { context.settingsDataStore.edit(change) } catch (e: IOException) { Log.w("SettingsStore", "not saved", e) }
     }
 
-    val start: Flow<Start> = data.map { Start(it[welcomedKey] ?: false, it[lastFaceKey]) }
+    val start: Flow<Start> = data.map { Start(it[welcomedKey] ?: false, it[lastFaceKey], it[wallKey] ?: true) }
 
     suspend fun setWelcomed() = edit { it[welcomedKey] = true }
 
     suspend fun setLastFace(id: String) = edit { it[lastFaceKey] = id }
+
+    /** The view of the first page: the wall of all faces, or the collections. */
+    suspend fun setWall(on: Boolean) = edit { it[wallKey] = on }
 
     /** True after the watch was ready one time: then "not in reach" is no news for the first page. */
     val met: Flow<Boolean> = data.map { it[metKey] ?: false }

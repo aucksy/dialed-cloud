@@ -25,6 +25,8 @@ object Icons {
     /** The wall of all watches: one in the middle and six round it. */
     val Wall = lines("wall", "M12 9.7a2.3 2.3 0 1 0 0 4.6a2.3 2.3 0 1 0 0-4.6M5.4 9.9a2.1 2.1 0 1 0 0 4.2a2.1 2.1 0 1 0 0-4.2M18.6 9.9a2.1 2.1 0 1 0 0 4.2a2.1 2.1 0 1 0 0-4.2" +
         "M8.7 4.2a2.1 2.1 0 1 0 0 4.2a2.1 2.1 0 1 0 0-4.2M15.3 4.2a2.1 2.1 0 1 0 0 4.2a2.1 2.1 0 1 0 0-4.2M8.7 15.6a2.1 2.1 0 1 0 0 4.2a2.1 2.1 0 1 0 0-4.2M15.3 15.6a2.1 2.1 0 1 0 0 4.2a2.1 2.1 0 1 0 0-4.2", 1.4f)
+    /** The collections: two rows, each with one watch in the middle. */
+    val Groups = lines("groups", "M12 4.4a3.1 3.1 0 1 0 0 6.2a3.1 3.1 0 1 0 0-6.2M12 13.4a3.1 3.1 0 1 0 0 6.2a3.1 3.1 0 1 0 0-6.2M5.2 5.6a1.9 1.9 0 0 1 0 3.8M18.8 5.6a1.9 1.9 0 0 0 0 3.8M5.2 14.6a1.9 1.9 0 0 1 0 3.8M18.8 14.6a1.9 1.9 0 0 0 0 3.8", 1.5f)
     val Dice = lines("dice", "M7.4 4.6h9.2a2.8 2.8 0 0 1 2.8 2.8v9.2a2.8 2.8 0 0 1-2.8 2.8H7.4a2.8 2.8 0 0 1-2.8-2.8V7.4a2.8 2.8 0 0 1 2.8-2.8M8.8 8.8v.01M15.2 8.8v.01M12 12v.01M8.8 15.2v.01M15.2 15.2v.01", 1.8f)
 
     private fun lines(name: String, path: String, width: Float = 1.7f, full: Boolean = false): ImageVector =

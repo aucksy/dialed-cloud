@@ -1,3 +1,13 @@
+# Dialed 1.12.0
+
+Two new faces, and the app opens with all faces side by side.
+
+- **Aperture** (Old Machines). The front of a camera lens. Two rings turn, and the time is at the mark on top. The words round the glass are your day: the date, your heart, your steps and your battery. Turn your wrist, and the light moves in the glass. Four colours: Black, Silver, Green and Blue.
+- **Aloft is made new** (At a Glance). You look down on hot-air balloons over the fields. The large one carries the time, four small ones carry your steps, your heart, your battery and the day. Turn your wrist, and they drift. Four seasons: Summer, Spring, Autumn and Winter.
+- **All faces at once.** Dialed now opens with every face side by side. Push them around, and tap the one you like. One tap shows the collections.
+- **Dialed remembers your view.** If you like the collections more, it opens with them the next time.
+- **If you wear the old Aloft,** it stays on your watch until you send a face again from the phone.
+
 # Dialed 1.11.1
 
 Every face that follows your hand now feels a small turn of the wrist.
