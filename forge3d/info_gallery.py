@@ -1,5 +1,5 @@
 """THE COLLECTOR: a green wall full of small oil paintings in gold frames. The big painting is the time, each small one shows a fact and its brass plate has the number. The candle flickers, the owl looks at you, and all pictures swing a little on their wires."""
-LEAN, SWING, GLOW, EXP = 8., 34., .35, .4
+LEAN, SWING, GLOW, EXP = 8., 34., .35, .55
 WALL = ['#164434', '#5a1a24', '#d9cdb6', '#1d2f4a'][look]
 PICS = [('sun', 'sun', '21°', -92, 150), ('lunch', 'event', '12:30', 0, 150), ('rain', 'drop', '10%', 92, 150), ('heart', 'heart', '68', -180, 19), ('owl', 'globe', '0:38', 180, 19), ('road', 'steps', '6432', -92, -124), ('mail', 'mail', '2', 0, -124), ('candle', 'battery', '78', 92, -124)]
 W, H = 62, 52

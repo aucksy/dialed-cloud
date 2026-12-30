@@ -27,31 +27,32 @@ def build():
     r = (90 - 28.6) / 122 * 121; ball('home', (*at(82.5 - 77.2, r)[:2], -.2), 2.5, gloss('ruby', '#c3122f', .03), (1, 1, .8), seg=24); lathe('set', [(3.3, -1.5), (3.3, .1), (2.8, .7), (2.3, .3)], au, 32, xy=at(82.5 - 77.2, r)[:2])
     part('night'); plate('night', [disc(121.3, n=200)], .35, .05, decal('night', 'night.png', 252), .01)
     # the field with six windows
-    part('field'); f = gloss('flinque', FIELD, .04); c, s, a2, l, w1 = node(f, 'TexCoord'), node(f, 'SeparateXYZ'), node(f, 'Math', operation='ARCTAN2'), node(f, 'VectorMath', operation='LENGTH'), node(f, 'Math', operation='MULTIPLY'); link(f, c.outputs['Object'], s.inputs[0]); link(f, s.outputs[0], a2.inputs[0]); link(f, s.outputs[1], a2.inputs[1]); link(f, c.outputs['Object'], l.inputs[0]); link(f, l.outputs['Value'], w1.inputs[0]); w1.inputs[1].default_value = 26.
-    sn, m1, ad, sn2 = node(f, 'Math', operation='SINE'), node(f, 'Math', operation='MULTIPLY_ADD'), node(f, 'Math', operation='ADD'), node(f, 'Math', operation='SINE'); link(f, w1.outputs[0], sn.inputs[0]); link(f, sn.outputs[0], m1.inputs[0]); m1.inputs[1].default_value = .8; m1.inputs[2].default_value = 0.; mu = node(f, 'Math', operation='MULTIPLY'); mu.inputs[1].default_value = 120.; link(f, a2.outputs[0], mu.inputs[0]); link(f, mu.outputs[0], ad.inputs[0]); link(f, m1.outputs[0], ad.inputs[1]); link(f, ad.outputs[0], sn2.inputs[0]); bump(f, sn2.outputs[0], .006, .55); psh(f).inputs['Metallic'].default_value = .55; psh(f).inputs['Roughness'].default_value = .3
+    part('field'); f = gloss('flinque', '#d9a94f', .1); c, s, a2, l, w1 = node(f, 'TexCoord'), node(f, 'SeparateXYZ'), node(f, 'Math', operation='ARCTAN2'), node(f, 'VectorMath', operation='LENGTH'), node(f, 'Math', operation='MULTIPLY'); link(f, c.outputs['Object'], s.inputs[0]); link(f, s.outputs[0], a2.inputs[0]); link(f, s.outputs[1], a2.inputs[1]); link(f, c.outputs['Object'], l.inputs[0]); link(f, l.outputs['Value'], w1.inputs[0]); w1.inputs[1].default_value = 26.
+    sn, m1, ad, sn2 = node(f, 'Math', operation='SINE'), node(f, 'Math', operation='MULTIPLY_ADD'), node(f, 'Math', operation='ADD'), node(f, 'Math', operation='SINE'); link(f, w1.outputs[0], sn.inputs[0]); link(f, sn.outputs[0], m1.inputs[0]); m1.inputs[1].default_value = .8; m1.inputs[2].default_value = 0.; mu = node(f, 'Math', operation='MULTIPLY'); mu.inputs[1].default_value = 120.; link(f, a2.outputs[0], mu.inputs[0]); link(f, mu.outputs[0], ad.inputs[0]); link(f, m1.outputs[0], ad.inputs[1]); link(f, ad.outputs[0], sn2.inputs[0]); bump(f, sn2.outputs[0], .006, .55); psh(f).inputs['Metallic'].default_value = 1.; psh(f).inputs['Roughness'].default_value = .3
     W = lambda a, g: cell(a, 30, 129.5 - g, 170 + g, 12 - 2 * g, 9 + g); plate('field', [disc(177, n=300), disc(121.5, n=240)] + [W(a, 1.) for a in range(0, 360, 60)], -4, 5.2, f, .5)
+    sea = gloss('sea', FIELD, .04); noise(sea, 5., 3., (1, 1, 1), .01, .25); iv = matte('ivory', WHITE, .4); psh(iv).inputs['Emission Color'].default_value = hexc(WHITE); psh(iv).inputs['Emission Strength'].default_value = .25
     for a, s_, t in FACTS:
-        plate('rim', [W(a, 1.6), W(a, -.6)], -4, 6.6, au, .9, 4); plate('in', [W(a, 0)], -4, 3.2, wh, .1); x, y = at(a, 149.8)[:2]; z = -.75
-        if a == 0: text(t, x, y, z, 26, ink, 'jost_600', .2, .06)
-        elif a == 180: sign(s_, x - 34, y, z, 18, ink, .5, .08); text(t, x + 10, y, z, 25, ink, 'jost_600', .2, .06)
-        else: sign(s_, x + (0, 0)[0], y + 12, z, 16.5, ink, .5, .08); text(t, x + (2 if '°' in t else 0), y - 8.5, z, 25.5, ink, 'jost_600', .2, .06)
+        plate('rim', [W(a, 1.6), W(a, -.6)], -4, 6.6, au, .9, 4); plate('in', [W(a, 0)], -4, 3.2, sea, .1); x, y = at(a, 149.8)[:2]; z = -.75
+        if a == 0: text(t, x, y, z, 26, iv, 'jost_600', .2, .06)
+        elif a == 180: sign(s_, x - 34, y, z, 18, iv, .5, .08); text(t, x + 10, y, z, 25, iv, 'jost_600', .2, .06)
+        else: sign(s_, x + (0, 0)[0], y + 12, z, 16.5, iv, .5, .08); text(t, x + (2 if '°' in t else 0), y - 8.5, z, 25.5, iv, 'jost_600', .2, .06)
     for a in range(30, 390, 60): P = [shift([p], *at(a, 150)[:2], a)[0] for p in [(-2.6, -20), (-3.6, 19), (0, 22), (3.6, 19), (2.6, -20), (0, -22)]]; Q = [shift([p], *at(a, 150)[:2], a)[0] for p in [(-.1, -17), (-.1, 17), (0, 17.6), (.1, 17), (.1, -17), (0, -17.6)]]; loft('mark', [(P, 0), (P, 2.6), (Q, 5.4)], au, 0., 1, 1)
     lathe('inner', [(120.6, -4), (120.6, 1.6), (121.6, 2.8), (122.6, 2.8), (123.4, 1.2)], au, 300, 25)
     lathe('minutes', [(174.4, -4), (174.4, 2.2), (175.6, 3.4), (182.4, 3.4), (183.6, 2.2), (183.6, -4)], aub, 360, 25)
     for i in range(60): ball('m', (*at(i * 6, 179)[:2], 3.5), 1.25 if i % 5 else 2.3, navy, (1, 1, .5), seg=12)
     # the ring of 24 hours: it turns
-    part('hours'); D0, D1 = 6 * 15, 18 * 15; day, nig = sector(-D1, -D0, 184.4, 208.4, 120), sector(-D0, -D1 + 360, 184.4, 208.4, 120); plate('day', [day], -4, 5, wh, .3); plate('nig', [nig], -4, 5, navy, .3)
+    sung = gloss('sung', '#e88a12', .06); part('hours'); D0, D1 = 6 * 15, 18 * 15; day, nig = sector(-D1, -D0, 184.4, 208.4, 120), sector(-D0, -D1 + 360, 184.4, 208.4, 120); plate('day', [day], -4, 5, wh, .3); plate('nig', [nig], -4, 5, navy, .3)
     for a in (-D0, -D1): plate('bar', [sector(a - .22, a + .22, 184.4, 208.4, 3)], -4, 5.6, au, .2)
     for h in range(24):
-        m = ink if 6 < h < 18 else auw; a = -h * 15
-        if h in (0, 12): x, y = at(a, 196.4)[:2]; sign('sun' if h else 'moon', x, y, 1., 19, au if h else auw, .6, .1, a)
+        m = ink if 6 < h < 18 else iv; a = -h * 15
+        if h in (0, 12): x, y = at(a, 196.4)[:2]; sign('sun' if h else 'moon', x, y, 1., 20, sung if h else iv, .6, .1, a)
         else: turned(str(h), a, 196.2, 1.05, 18.5, m, 'jost_600')
         if h not in (6, 18) and 0: pass
     lathe('w', [(208.2, -4), (208.2, 1.8), (209, 2.8), (210, 2.8), (210.8, 1.8), (210.8, -4)], au, 360, 25)
     # the cities
     part('cities'); lathe('ring', [(210.6, 0), (211, 1.6), (234, 4.2), (234.4, 4)], navy, 360, 20); CITYM = []
     for k, t in CITY.items():
-        a = -(k - HOME) * 15; b = (a + 180) % 360 - 180; m = metal(f'c{k}', GOLDC, .22); psh(m).inputs['Emission Color'].default_value = hexc('#ffd489'); CITYM.append((b % 360, m)); o = turned(t, a, 222.6, 3.2, 18.5, m, 'jost_600', .5, .14, abs(b) > 97); ball('p', (*at(a + 7.5, 222.6)[:2], 2.9), 1.2, auw, (1, 1, .6), seg=10)
+        a = -(k - HOME) * 15; b = (a + 180) % 360 - 180; m = mat(f'c{k}', '#ffe2ad', .35, 0.); psh(m).inputs['Emission Color'].default_value = hexc('#ffd489'); CITYM.append((b % 360, m)); o = turned(t, a, 222.6, 3.2, 18.5, m, 'jost_600', .5, .14, abs(b) > 97); ball('p', (*at(a + 7.5, 222.6)[:2], 2.9), 1.2, auw, (1, 1, .6), seg=10)
     lathe('rim', [(233.6, 0), (233.6, 6.4), (234.6, 7.6), (236.4, 8), (237, 7), (237.8, 7), (238.4, 8.6), (240.4, 8), (242, 4), (242, -10)], au, 360, 25)
     part('home'); plate('you', [[(-6.5, 240), (6.5, 240), (0, 227)]], 4, 6, gloss('ruby2', '#c3122f', .03), 1.2, 4)
     # hands
@@ -59,7 +60,7 @@ def build():
     part('hour'); leaf('h', 112, 9.4, au, 3.4, 24, 6.5, 3.2, .5, lac); lathe('b', [(9, 6), (9, 10), (7.6, 11.2), (0, 11.2)], au, 96)
     part('min'); leaf('m', 176, 7.8, au, 3.2, 30, 11.8, 2.8, .5, lac); lathe('b', [(7.6, 11.2), (7.6, 15), (6.4, 16.2), (0, 16.2)], au, 96)
     part('sec'); tube('s', [(0, -44, 18), (0, -20, 18), (0, 204, 18)], [.8, 1., .5], au, 10); lathe('b', [(4.8, 16), (4.8, 19), (3.8, 20.4), (0, 20.8)], au, 64)
-    lathe('sun', [(5.6, 16.6), (5.6, 18.4), (4.6, 19.4), (0, 19.9)], au, 48, xy=(0, 128)); [plate('ray', [shift([(-1.25, 6.4), (1.25, 6.4), (0, 11.6)], 0, 128, a)], 17.2, 1.5, au, .3) for a in range(0, 360, 30)]
+    lathe('sun', [(7, 16.6), (7, 18.4), (5.8, 19.4), (0, 19.9)], sung, 48, xy=(0, 128)); [plate('ray', [shift([(-1.7, 7.6), (1.7, 7.6), (0, 13.6)], 0, 128, a)], 17.2, 1.5, au, .3) for a in range(0, 360, 30)]
     studio(.98, 13., (1, .97, .92), 43)
 
 
@@ -68,4 +69,4 @@ def pose(n):
     for a, m in CITYM:
         k = 0.
         if n.new > -.1: d = (n.new * 200 - a); k = math.exp(-(d / 26) ** 2) * 2.6
-        psh(m).inputs['Emission Strength'].default_value = k
+        psh(m).inputs['Emission Strength'].default_value = .22 + k

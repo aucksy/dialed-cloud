@@ -54,6 +54,12 @@ def fade(m, low, high, y0, y1):
     r, s, c, p = node(m, 'ValToRGB'), node(m, 'SeparateXYZ'), node(m, 'TexCoord'), node(m, 'MapRange'); p.inputs[1].default_value, p.inputs[2].default_value = y0 * U, y1 * U; link(m, c.outputs['Object'], s.inputs[0]); link(m, s.outputs[1], p.inputs[0]); link(m, p.outputs[0], r.inputs[0]); e = r.color_ramp.elements; e[0].color, e[1].color = hexc(low), hexc(high); link(m, r.outputs[0], psh(m).inputs['Emission Color']); return m
 
 
+def hot(m, low, high, reach=12., lo=.42, hi=.93, boost=3.4):
+    """the light() stuff m glows like a filament: `low` near walls, `high` far from them; what it throws on the walls is `boost` times stronger than what you see"""
+    a, p, r, l, q, v = node(m, 'AmbientOcclusion', samples=8), node(m, 'MapRange'), node(m, 'ValToRGB'), node(m, 'LightPath'), node(m, 'MapRange'), node(m, 'VectorMath', operation='SCALE'); a.inputs['Distance'].default_value = reach * U; p.inputs[1].default_value, p.inputs[2].default_value = lo, hi; q.inputs[3].default_value, q.inputs[4].default_value = boost, 1.
+    link(m, a.outputs['AO'], p.inputs[0]); link(m, p.outputs[0], r.inputs[0]); e = r.color_ramp.elements; e[0].color, e[1].color = hexc(low), hexc(high); link(m, l.outputs['Is Camera Ray'], q.inputs[0]); link(m, r.outputs[0], v.inputs[0]); link(m, q.outputs[0], v.inputs['Scale']); link(m, v.outputs[0], psh(m).inputs['Emission Color']); return m
+
+
 def drum(n, x0, x1, y, z, R, m, seg=61, deg=60):
     """a piece of a figure wheel (axis lies along x, its highest line is at y, z)"""
     a = np.radians(np.linspace(-deg, deg, seg)); V = np.concatenate([np.column_stack([np.full(seg, x), y + R * np.sin(a), z - R + R * np.cos(a)]) for x in (x0, x1)]); i = np.arange(seg - 1); return mesh(n, V, np.stack([i, i + seg, i + seg + 1, i + 1], -1), m, 0)
