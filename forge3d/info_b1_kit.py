@@ -71,7 +71,18 @@ def rolled(m, f, w, y, z, R, x=0.):
     u.inputs['Scale'].default_value, u.inputs['Location'].default_value = (1 / (w * U), 1 / (2 * math.pi), 1), (.5 - x / w, .5, 0); i.image = bpy.data.images.load(os.path.abspath(os.path.join(prep, f)), check_existing=True); link(m, u.outputs[0], i.inputs[0]); link(m, i.outputs[0], psh(m).inputs['Base Color']); return i
 
 
-def whole(a, but=('back',)):
+def glints(k=6., wide=110., a=24., color='#fff6ea'):
+    """two long bright strips high over the dial, only seen in the mirror of metal and glass: one runs over the face in each turn of the wrist"""
+    global TAG; old, m = TAG, light('glint', color, k)
+    for p in ('glintl', 'glintr'): TAG = p; o = plate('strip', [shift(rr(wide, 5000, 1), 0, 0, a)], 1500, 2, m, .5, 1); o.visible_camera = o.visible_diffuse = o.visible_shadow = o.visible_transmission = False
+    TAG = old
+
+
+def glint(n, far=600., run=930.):
+    move('glintl', x=-far + run * n.w); move('glintr', x=far + run * n.w)
+
+
+def whole(a, but=('back', 'glintl', 'glintr')):
     """after all move(): everything that is no lamp turns by a round the middle"""
     M = Matrix.Rotation(math.radians(-a), 4, 'Z')
     for o in col.objects:

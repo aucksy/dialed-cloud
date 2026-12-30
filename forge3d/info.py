@@ -111,7 +111,7 @@ def brushed(n, color=STEEL, rough=.26, round_=False, k=.25, fine=1.):
 
 def gloss(n, color, rough=.05): return mat(n, color, .35, 0., Coat_Weight=1., Coat_Roughness=rough, Coat_IOR=1.6)      # enamel, lacquer, glaze, painted metal
 def matte(n, color, rough=.6, sheen=0.): return mat(n, color, rough, 0., Sheen_Weight=sheen)                               # paper, rubber, soft plastic
-def light(n, color, k=4.): return mat(n, '#000000', .6, 0., Emission_Color=color, Emission_Strength=k)                     # shines by itself; shine(m, k) changes it
+def light(n, color, k=4.): return mat(n, '#000000', .6, 0., Emission_Color=color if isinstance(color, str) or len(color) == 4 else (*color, 1.), Emission_Strength=k)                     # shines by itself; shine(m, k) changes it
 
 
 def grain(m, scale=120., k=.15, dist=.004):

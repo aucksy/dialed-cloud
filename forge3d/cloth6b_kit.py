@@ -17,13 +17,13 @@ LOOKS = dict(
            dict(n='Navy', yarn=['#222b41', '#29334c'], nap=['#3f4a66', '#475373', '#38425c', '#646f8c'], back='#0c101a', horn=('#bf7f2c', '#7c420f', '#341706'), light=('#ffc35a', '#ff8a22'), metal='gold'),
            dict(n='Cream', yarn=['#d6c3a6', '#dfcdb2'], nap=['#eedfc8', '#f4e8d4', '#e4d3b8', '#fbf4e6'], back='#7a6850', horn=('#f0c896', '#cf9560', '#93592f'), light=('#ffd08a', '#ff9d4a'), metal='deeprose')],
     tartan=[dict(n='Evening'),
-            dict(n='Forest', yarn=['#3d5c49', '#42526b', '#1c2a3d', '#cdb380'], back='#08110d', plate='#0c1712'),
+            dict(n='Forest', yarn=['#465a4e', '#46526a', '#1f2a3b', '#cdb380'], back='#08110d', plate='#0c1712'),
             dict(n='Winter', yarn=['#7793ad', '#85888f', '#38414f', '#e3ebf2'], back='#10141a', plate='#151c26', metal='steel'),
-            dict(n='Berry', yarn=['#79364d', '#654363', '#33182c', '#e0b09a'], back='#14070d', plate='#230c17', metal='rose')],
+            dict(n='Berry', yarn=['#6e3a4c', '#604560', '#33192b', '#e0b09a'], back='#14070d', plate='#230c17', metal='rose')],
     silk=[dict(n='Emerald'),
-          dict(n='Midnight', silk=['#06113a', '#1c429c', '#acc9f8'], back='#030716', plate='#060d28', metal='steel'),
+          dict(n='Midnight', silk=['#050d29', '#1b3678', '#a9c1ea'], back='#030716', plate='#060d28', metal='steel'),
           dict(n='Burgundy', silk=['#36040f', '#8f1433', '#f3aab0'], back='#160207', plate='#24040c'),
-          dict(n='Champagne', silk=['#8f7048', '#d6b680', '#fff4da'], back='#4a3821', plate='#2a1b11', metal='bronze')])
+          dict(n='Champagne', silk=['#b0947a', '#eed9bd', '#fffaf2'], back='#6b563e', plate='#2a1b11', metal='bronze')])
 OWN = dict(camel='champ', tartan='old', silk='fine')
 
 

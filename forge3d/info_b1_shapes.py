@@ -15,5 +15,8 @@ D = Point(0, 0).buffer(236, 90); out['plate_up'] = P(soft(D & box(-300, 66, 300,
 # one line: the glass bar
 out['rule_bar'] = P(soft(Point(0, 0).buffer(233, 90) & box(-300, -66, 300, 66), 4))
 # paddock: the carbon plate between the two grips
-D = Point(0, 0).buffer(233, 90); G = D - Point(-330, 6).buffer(136, 60) - Point(330, 6).buffer(136, 60); out['pad_plate'] = P(soft(G, 9)); G = Point(0, 0).buffer(236, 90) & Point(-330, 6).buffer(131, 60); out['pad_gripl'] = P(soft(G, 8)); out['pad_gripr'] = [[-x, y] for x, y in out['pad_gripl']][::-1]
+import math
+from shapely.geometry import Polygon
+def ring(a0, a1, r0, r1): q = [a0 + (a1 - a0) * i / 60 for i in range(61)]; w = lambda a, r: (r * math.sin(math.radians(a)), r * math.cos(math.radians(a))); return Polygon([w(a, r1) for a in q] + [w(a, r0) for a in q[::-1]])
+D = Point(0, 0).buffer(233, 90); G = D - ring(57.5, 122.5, 199, 260) - ring(237.5, 302.5, 199, 260); out['pad_plate'] = P(soft(G, 6)); out['pad_gripr'] = P(soft(ring(60, 120, 204, 235), 9)); out['pad_gripl'] = [[-x, y] for x, y in out['pad_gripr']][::-1]
 json.dump(out, open(os.path.join(H, 'info_data', 'b1_shapes.json'), 'w'), separators=(',', ':')); print({k: len(v) for k, v in out.items()})
