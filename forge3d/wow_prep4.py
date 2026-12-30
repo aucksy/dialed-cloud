@@ -73,11 +73,11 @@ def pond(out, look):
     # two koi swim round one another below the glass of the water
     from koi import koi
     W, P1, P2 = [((7, 68, 61), (240, 84, 30), (28, 26, 32)), ((10, 24, 56), (255, 176, 40), (20, 30, 70)), ((26, 15, 36), (255, 120, 40), (240, 60, 90)), ((11, 58, 74), (238, 70, 60), (24, 26, 34))][int(look)]
-    k = n / 480; base = np.zeros((n, n, 3), np.float32) + W; H_ = int(158 * k)
-    for i, (A, seed) in enumerate(((-62, 4), (118, 21))):
+    k = n / 480; base = np.zeros((n, n, 3), np.float32) + W; H_ = int(148 * k)
+    for i, (A, seed) in enumerate(((20, 4), (200, 21))):
         q = Image.fromarray(koi(bend=1.5, seed=seed, patch=P1, spot=P2)); q.save(os.path.join(out, f'koi{i}.png')); q = q.resize((int(H_ * q.width / q.height), H_), Image.LANCZOS).rotate(-(A + 90), Image.BICUBIC, expand=True)
         if os.environ.get('KIT') == '1': continue
-        cx, cy = (240 + 47 * math.sin(math.radians(A))) * k, (240 + 117 - 47 * math.cos(math.radians(A))) * k; L = Image.new('RGBA', (n, n)); L.paste(q, (int(cx - q.width / 2), int(cy - q.height / 2))); a = np.asarray(L, np.float32); sh = nd.gaussian_filter(np.roll(a[..., 3], (int(9 * k), int(5 * k)), (0, 1)) / 255, 3.4 * k); base *= 1 - .45 * sh[..., None]
+        cx, cy = (240 + 47 * math.sin(math.radians(A))) * k, (240 + 123 - 47 * math.cos(math.radians(A))) * k; L = Image.new('RGBA', (n, n)); L.paste(q, (int(cx - q.width / 2), int(cy - q.height / 2))); a = np.asarray(L, np.float32); sh = nd.gaussian_filter(np.roll(a[..., 3], (int(9 * k), int(5 * k)), (0, 1)) / 255, 3.4 * k); base *= 1 - .45 * sh[..., None]
         m = a[..., 3:] / 255 * .97; base = base * (1 - m) + (a[..., :3] * .80 + np.array(W) * .20) * m
     gy, gx = np.gradient(z); v, u = np.mgrid[0:n, 0:n].astype(np.float32); base = np.stack([nd.map_coordinates(base[..., c], [v + gy * 26, u + gx * 26], order=1, mode='nearest') for c in range(3)], -1)
     Image.fromarray(np.clip(base, 0, 255).astype(np.uint8)).save(os.path.join(out, 'under.png'))

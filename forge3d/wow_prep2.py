@@ -22,7 +22,7 @@ def melt(out, look):
     n = 480; d = nd.gaussian_filter(sdf(nd.gaussian_filter(words([('10', 0, 84), ('08', 0, -84)], n, 'outfit_600', 200, 12), 2.2)), 1.6)[None].astype(np.float32) + 4; H = 33.; z = np.arange(-34, 35, dtype=np.float32)[:, None, None]; V = np.sqrt(np.maximum(H - np.minimum(d, H), 0) ** 2 + (z * 1.2) ** 2) - H; Y, X = np.mgrid[0:n, 0:n].astype(np.float32); g = np.random.default_rng(6)
     drops = [(-150, 128, 17), (-168, 92, 8), (152, 150, 11), (170, 60, 15), (-158, -30, 11), (166, -46, 8), (-142, -160, 14), (150, -168, 17), (0, 206, 9), (24, -214, 12), (-196, 20, 7), (198, 8, 9), (-96, 186, 7), (98, -196, 6), (-20, 4, 8)]
     for x, y, r in drops: D = np.sqrt((X - 240 - x) ** 2 + ((Y - 240 + y) * .96) ** 2 + z ** 2) - r; k = 15.; h = np.clip(.5 + .5 * (V - D) / k, 0, 1); V = mix(V, D, h) - k * h * (1 - h)
-    V = V + 2.1 * (np.sin(X / 13. + 1.7 * np.sin(Y / 19.)) * np.sin(Y / 15. + 1.3 * np.sin(X / 23.) + .8)) * np.clip((d - 9) / 8, 0, 1)                # it is liquid: the top is never flat
+    V = V + 1.15 * np.sin(Y / 27. + .9 * np.sin(X / 31.) + 1.1) * np.clip((d - 9) / 8, 0, 1)                # it is liquid: the top is never flat
     v, t, _, _ = measure.marching_cubes(V, 0.); v = np.stack([v[:, 2] - 240 + .5, 240 - .5 - v[:, 1], v[:, 0] - 34], 1); np.savez(os.path.join(out, 'melt.npz'), V=v.astype(np.float32), F=t[:, ::-1].astype(np.int32))
 
 

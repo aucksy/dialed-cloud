@@ -23,7 +23,7 @@ def coil(x, y, size, a, kind, turns=5, seed=0):
 
 def quill(out, look):
     from skimage import measure
-    n = 1440; k = n / 480; f = words(ROWS, n, 'outfit_600', 204, 12); d = nd.gaussian_filter(sdf(f) / k, 1.8); L = {}; i = 0
+    n = 1440; k = n / 480; f = words(ROWS, n, 'outfit_600', 190, 11); d = nd.gaussian_filter(sdf(f) / k, 1.8); L = {}; i = 0
     for q, lev in enumerate((-3.6, -.5, 2.6, 5.7, 8.8, 11.9)):
         for P in measure.find_contours(d, lev):
             if len(P) < 40: continue
@@ -31,7 +31,7 @@ def quill(out, look):
     def add(P, c, h=1): nonlocal i; L[f's{i}'] = P.astype(np.float32); L[f'c{i}'] = 10 + c; L[f'o{i}'] = h; i += 1
     def flower(x, y, r, m, c, c2, a0=0): [add(coil(*(np.array([x, y]) + r * .98 * np.array([math.sin(math.radians(a0 + j * 360 / m)), math.cos(math.radians(a0 + j * 360 / m))])), r * .60, a0 + j * 360 / m + 180, 'drop', 5), c) for j in range(m)]; add(coil(x, y, r * .30, 0, 'roll', 6), c2, 2)
     A = lambda a, r: (r * math.sin(math.radians(a)), r * math.cos(math.radians(a)))
-    flower(*A(64, 186), 31, 8, 0, 1); flower(*A(88, 202), 19, 6, 2, 0, 20); flower(*A(41, 206), 18, 6, 1, 3, 10); flower(*A(244, 186), 31, 8, 3, 1, 12); flower(*A(268, 202), 19, 6, 0, 1, 20); flower(*A(221, 206), 18, 6, 2, 0)
+    flower(*A(66, 194), 28, 8, 0, 1); flower(*A(88, 202), 19, 6, 2, 0, 20); flower(*A(41, 206), 18, 6, 1, 3, 10); flower(*A(246, 194), 28, 8, 3, 1, 12); flower(*A(268, 202), 19, 6, 0, 1, 20); flower(*A(221, 206), 18, 6, 2, 0)
     for a, r, s_, t, kd in ((102, 206, 11, 185, 'leaf'), (111, 214, 8, 200, 'leaf'), (76, 224, 7, 165, 'leaf'), (52, 224, 7, 325, 'leaf'), (27, 209, 11, 300, 'leaf'), (18, 216, 8, 285, 'leaf'), (282, 206, 11, 5, 'leaf'), (291, 214, 8, 20, 'leaf'), (256, 224, 7, 345, 'leaf'), (232, 224, 7, 145, 'leaf'), (207, 209, 11, 120, 'leaf'), (198, 216, 8, 105, 'leaf')): add(coil(*A(a, r), s_, t, kd, 4), 4)
     for a, r, s_ in ((119, 218, 4.5), (126, 220, 3.2), (10, 220, 4.5), (3, 221, 3.2), (299, 218, 4.5), (306, 220, 3.2), (190, 220, 4.5), (183, 221, 3.2)): add(coil(*A(a, r), s_, 0, 'roll', 5), 1 if s_ > 4 else 0)
     np.savez(os.path.join(out, 'quill.npz'), n=i, **L)
