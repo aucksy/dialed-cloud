@@ -139,7 +139,7 @@ def tasks(src, film, only):
     else:
         for f in range(shots.REELS[film][1]):
             if have(film, f):
-                new = shots.REELS[film][0](f); keep = shots.SIDES, shots.NEAR0; shots.SIDES, shots.NEAR0 = shots.OLD_SIDES, shots.OLD_NEAR0; old = shots.REELS[film][0](f); shots.SIDES, shots.NEAR0 = keep; L.append((film, f, old, new))
+                new = shots.REELS[film][0](f); keep = shots.SIDES, shots.NEAR0, shots.NEAR4; shots.SIDES, shots.NEAR0, shots.NEAR4 = shots.OLD_SIDES, shots.OLD_NEAR0, shots.OLD_NEAR4; old = shots.REELS[film][0](f); shots.SIDES, shots.NEAR0, shots.NEAR4 = keep; L.append((film, f, old, new))
     dark = lambda st: st['glow'] < .001 or (st['dial'].get('day') == 0 and st['dial'].get('lume') == 0)
     for n, f, o, w in L:
         if o['cam'] != w['cam'] and (o['cam'] != w['cam']): w['cam'] = o['cam']

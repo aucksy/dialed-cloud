@@ -241,7 +241,7 @@
   },
   {
    "from": 12.8,
-   "face": "Sector",
+   "face": "Tweed",
    "case": "gold",
    "strap": "night",
    "clock": "09:00:30",
@@ -383,9 +383,6 @@
       0.06
      ]
     ]
-   },
-   "conf": {
-    "look": 3
    }
   },
   {
