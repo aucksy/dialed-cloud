@@ -1,0 +1,5 @@
+# max 4
+info 600 40 frontdesk.0 s
+info 300 16 frontdesk.0 f0-19
+info 300 16 frontdesk.0 f54-69
+info 300 16 frontdesk.0 f70 f74 f78 f82 f87 f91 f96 f100 f104
