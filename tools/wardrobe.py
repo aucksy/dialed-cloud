@@ -17,7 +17,7 @@ import glob, io, itertools, json, os, re, shutil, struct, subprocess, sys, tempf
 from concurrent.futures import ThreadPoolExecutor
 
 APP = 'com.dialedfaces.app'
-FACE_CODE = '7'  # add 1 when a face that people already wear changes. 2 = 24 Dec 2026, smooth motion. 3 = 26 Dec 2026, letters. 4 = 27 Dec 2026, slots that start filled. 5 = 27 Dec 2026, a pulse and messages that live. 6 = 29 Dec 2026, what follows the hand glides. 7 = 30 Dec 2026, the new Aloft
+FACE_CODE = '8'  # add 1 when a face that people already wear changes. 2 = 24 Dec 2026, smooth motion. 3 = 26 Dec 2026, letters. 4 = 27 Dec 2026, slots that start filled. 5 = 27 Dec 2026, a pulse and messages that live. 6 = 29 Dec 2026, what follows the hand glides. 7 = 30 Dec 2026, the new Aloft. 8 = 1.13.0, new Fluff, First Snow and Cockpit
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = f'{ROOT}/app/src/main/assets/faces'
 WATCH = f'{ROOT}/wear/src/main/assets'
@@ -184,6 +184,11 @@ def main(validator):
     t0 = time.time()
     with open(f'{ROOT}/tools/line.json') as f:
         line = json.load(f)
+    with open(f'{ROOT}/app/src/main/java/com/dialed/app/catalog/FaceCatalog.kt', encoding='utf-8') as f:
+        text = f.read()
+    hide, waits = re.search(r'const val HIDE_WAITING = (true|false)\s+private val WAITING = setOf\((.*?)\n\)', text, re.S).groups()
+    if hide == 'true':      # they are not in the app, so they are not in the bundle
+        line = {k: v for k, v in line.items() if k not in re.findall(r'\w+', waits)}
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(OUT)
     with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor((os.cpu_count() or 2) + 2) as ex:

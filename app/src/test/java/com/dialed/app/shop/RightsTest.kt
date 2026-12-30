@@ -3,6 +3,7 @@ package com.dialed.app.shop
 import android.app.Application
 import com.android.billingclient.api.Purchase
 import com.dialed.app.catalog.FaceCatalog
+import com.dialed.app.catalog.HIDE_WAITING
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -18,9 +19,9 @@ class RightsTest {
 
     @Test fun `with nothing bought, one face of each group is open`() {
         val r = Rights()
-        for (g in groups) assertEquals(listOf(g.faces[0]), g.faces.filter { r.has(it) })
+        for (g in groups) assertEquals(listOf(g.free), g.faces.filter { r.has(it) })
         assertEquals(groups.size, FaceCatalog.faces.count { r.has(it) })
-        for (g in groups) assertTrue(g.name, g.faces.size >= 8 && g.paid.size >= 6)
+        for (g in groups) assertTrue(g.name, g.faces.size >= 5 && g.paid.size >= 4)
     }
 
     @Test fun `a group opens its own faces and no others`() {
@@ -56,6 +57,20 @@ class RightsTest {
         assertEquals(4, TestMode.EXAMPLES.worth)
     }
 
+    /** The switch HIDE_WAITING, both ways. */
+    @Test fun `faces that wait can go, and nothing else changes`() {
+        val all = FaceCatalog.whole
+        val open = FaceCatalog.shown(all, false); val shut = FaceCatalog.shown(all, true)
+        assertEquals(120, all.sumOf { it.faces.size }); assertEquals(33, open.sumOf { it.faces.size } - shut.sumOf { it.faces.size })
+        assertEquals(open.map { it.id }, shut.map { it.id })
+        assertFalse(shut.any { g -> g.faces.any { it.waits } })
+        for (g in open + shut) { assertEquals(g.name, 1, g.faces.count { it.free }); assertTrue(g.name, g.paid.size >= 4) }
+        assertEquals(open.map { it.free }, shut.map { it.free }) // no free face waits
+        for (f in all.flatMap { it.faces }) assertTrue(f.name, FaceCatalog.groupOf(f) in FaceCatalog.groups) // also one that is hidden has its group
+        assertEquals(if (HIDE_WAITING) shut else open, FaceCatalog.groups)
+        assertEquals("lucent_soleil", FaceCatalog.first.id); assertTrue(FaceCatalog.first.free && FaceCatalog.first in FaceCatalog.faces)
+    }
+
     @Test fun `an id we do not know opens nothing`() = assertEquals(groups.size, FaceCatalog.faces.count { Rights(setOf("group_old", "")).has(it) })
 
     @Test fun `the test code opens only with the right words`() {
@@ -83,7 +98,7 @@ class RightsTest {
     }
 
     /** These ids stand in Play Console and on people's receipts. They can never change. */
-    @Test fun `the ids of the goods`() = assertEquals(listOf("group_classics", "group_chrono", "group_tailor", "group_wrist", "group_orb", "group_dark", "group_glance", "group_flowers", "group_worlds", "group_machines", "group_sport", "group_art", "first_80"), GOODS)
+    @Test fun `the ids of the goods`() = assertEquals(listOf("group_classics", "group_chrono", "group_tailor", "group_wrist", "group_flowers", "group_sport", "group_worlds", "group_machines", "group_dark", "group_glance", "group_orb", "group_art", "first_80"), GOODS)
 
     private fun bought(id: String, state: Int, confirmed: Boolean) =
         Purchase("""{"productIds":["$id"],"purchaseState":$state,"purchaseToken":"t-$id","acknowledged":$confirmed}""", "")

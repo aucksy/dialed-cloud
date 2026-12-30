@@ -1,3 +1,16 @@
+# Dialed 1.13.0
+
+New collections, sorted by look, and many new faces.
+
+- **The collections are new.** Faces that look alike now stand together. Jewels, Seen from Above and Just for Fun are new names. The first watch of each collection is its star. The free one stands right beside it.
+- **Jewels:** Palace, Straw (free), Prism, Knot, Peacock and Opal. Stone, glass and gold that shine when you turn your wrist.
+- **Seen from Above:** Chateau, Velodrome and Skyline. A palace garden, a cycle track and a city of small pins.
+- **Just for Fun:** Donut (free), Ramen, Buddy and Keys.
+- **Machines:** Turbine and Flip. **After Dark:** Lightning. **Moving Art:** Crane, Tunnel and Rope.
+- **Three faces are made new.** Fluff laughs more when you turn your wrist. The fox of First Snow slips on the snow. Cockpit has a big ball that stays level while your hand turns.
+- **The line below each new face says "new",** so you find it fast.
+- **If you wear the old Fluff, First Snow or Cockpit,** it stays on your watch until you send the face again from the phone.
+
 # Dialed 1.12.0
 
 Two new faces, and the app opens with all faces side by side.

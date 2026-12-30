@@ -43,7 +43,15 @@ class FacePlayer(source: FaceSource) {
     val warnings: List<String> get() = warned.toList()
 
     /** True when the picture changes between two ticks of the seconds, so it wants every frame. */
-    val movesSmoothly: Boolean get() = face.smooth
+    val movesSmoothly: Boolean get() = face.smooth || face.walks.isNotEmpty()
+
+    /** True when it wants every frame at this moment. Between its short moves a face needs one picture a second: that saves the battery. */
+    fun movesNow(state: FaceState): Boolean {
+        if (face.smooth) return true
+        if (face.walks.isEmpty()) return false
+        env.update(state)
+        return face.walks.any { it.moves(env) }
+    }
 
     /** True when tilting the phone changes the picture. */
     val followsTilt: Boolean get() = face.tilts

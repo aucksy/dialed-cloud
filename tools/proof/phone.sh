@@ -71,19 +71,21 @@ must top; must first
 drag 80 60 25 60 500; sleep 1.5; shot p03_turned; drag 20 60 75 60 500; sleep 1.5; must first  # the tray turns, and turns back
 must tap 'Soleil, .*'; must see 'Face 1 of [0-9]+, .*'; shot p03_stage
 i=0
-for n in soleil abyss gt tourbillon selene sextant; do
+for n in soleil tourbillon selene abyss summit; do
   i=$((i + 1)); must go_to $i || break
   sleep 1; fresh; sleep 4; smooth "$n at rest"; shot "f_$n"; alive $n
 done
 # The whole line, so that the memory of all faces is really asked for.
 # Two swipes without a look, then one with a look: to look at each face takes this slow machine half an hour.
-for i in $([ -n "${SHORT:-}" ] || seq 8 3 95); do
+see 'Face [0-9]+ of [0-9]+, .*' 4; last=${W#*of }; last=${last%%,*}; echo "the line has $last faces" | tee -a shots/numbers.txt
+for i in $([ -n "${SHORT:-}" ] || seq 8 3 "$last"); do
   drag 83 38 19 38 400; sleep 1.2; [ $i -gt 8 ] && { drag 83 38 19 38 400; sleep 1.2; }
   must go_to $i || break
   [ $((i % 2)) = 0 ] && { sleep 1; shot "f_$i"; alive "face $i"; tail -1 shots/mem.txt; }
 done
+[ -n "${SHORT:-}" ] || { must go_to "$last"; sleep 1; shot f_last; alive "the last face"; }
 must tap 'Back'; must see 'Connect your watch'; must top; must first
-must tap 'Abyss, .*'; must see 'Face 2 of [0-9]+, .*'
+must tap 'Tourbillon, .*'; must see 'Face 2 of [0-9]+, .*'
 fresh
 for i in 1 2 3 4 5; do drag 19 38 83 38 350; sleep 0.8; done
 smooth swipes; shot p04_after5; alive swipes
@@ -112,16 +114,20 @@ if motor; then
 else echo 'this phone has no motor' | tee -a shots/numbers.txt; fi
 # At a new minute the numbers of Paper fold flat. On Android 8 that once asked for a giant picture, and the app stopped (27 Dec 2026).
 if [ -n "${SHORT:-}" ]; then
-  for i in $(seq 24); do see 'Paper, .*' 1 > /dev/null && break; drag 50 78 50 32 600; sleep 1; done
+  for i in $(seq 30); do see 'Poise, .*' 1 > /dev/null && break; drag 50 78 50 32 600; sleep 1; done
   drag 50 70 50 52 700; sleep 1  # away from the edge of the page
+  for i in 1 2 3 4; do  # Paper is the fourth in its tray
+    see 'Paper, .*' 1 > /dev/null && break
+    see '(Poise|Bloc|Crane), .*' 2 && { y=$((Y * 100 / HIGH)); drag 78 $y 30 $y 500; sleep 1.5; }
+  done
   must tap 'Paper, .*'; must see 'Paper'; must see 'Face [0-9]+ of [0-9]+, .*'; there=$W
   for i in 1 2 3; do s=$(adb shell date +%S | tr -dc 0-9); sleep $((65 - 10#$s)); done
   must see "$there"; shot p16_paper; must tap 'Back'; must see 'Connect your watch'
 fi
 must top; must first
 # A locked face opens the shop. There is no Google Play on this emulator, so the shop must say so, and the way back must work.
-must tap 'Abyss, .*'; must see 'Face 2 of [0-9]+, .*'; there=$W; shot p16_locked
-must tap 'Unlock .*'; must see 'Wear Abyss'; must see 'The prices did not come.*' 20; shot p17_shop; alive "the shop"
+must tap 'Tourbillon, .*'; must see 'Face 2 of [0-9]+, .*'; there=$W; shot p16_locked
+must tap 'Unlock .*'; must see 'Wear Tourbillon'; must see 'The prices did not come.*' 20; shot p17_shop; alive "the shop"
 if grep -q 'HERE = true' app/src/main/java/com/dialed/app/shop/TestMode.kt; then
   # A test version opens all faces for free, also when Google Play says no. (In 1.3.0 the owner stood before "Try again" here.)
   must see 'Unlock all for free'; must tap 'Ask for the price again'; must see 'The prices did not come.*' 25

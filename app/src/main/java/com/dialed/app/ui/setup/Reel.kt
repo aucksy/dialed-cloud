@@ -43,7 +43,7 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /** What the watch shows while a person waits: our best faces, the moving ones first. Two that follow each other are never of one group. */
-internal val BEST: List<Face> = listOf("swirl", "nightwatch", "canyon", "blacktie", "butterfly", "zip", "horizon", "bubble", "duck", "magnolia", "theatre", "iris", "kaleido", "garden", "medusa", "record")
+internal val BEST: List<Face> = listOf("swirl", "nightwatch", "canyon", "blacktie", "butterfly", "zip", "horizon", "aperture", "fluff", "magnolia", "theatre", "bloc", "kaleido", "garden", "aloft", "record")
     .map { key -> FaceCatalog.faces.first { it.id == "lucent_$key" } }
 
 /** The first change comes soon, so that people see that it is a show. Then each face has about five seconds. */

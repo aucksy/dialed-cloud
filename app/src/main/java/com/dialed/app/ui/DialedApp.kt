@@ -201,7 +201,7 @@ private fun Rooms(model: MainViewModel, start: Start) {
             val flight = if (still) null else Flight(this@SharedTransitionLayout, this)
             CompositionLocalProvider(LocalFlight provides flight) {
                 when (here) {
-                    Place.WELCOME -> WelcomeScreen(faces[0], lean) { model.forgetKnock(); guide = true; behind = first; place = Place.SETUP }
+                    Place.WELCOME -> WelcomeScreen(FaceCatalog.first, lean) { model.forgetKnock(); guide = true; behind = first; place = Place.SETUP }
                     Place.STAGE -> StageScreen(
                         faces, pager, looks, wrist, locks, lean,
                         onLook = model::setLook,
@@ -241,7 +241,7 @@ private fun Rooms(model: MainViewModel, start: Start) {
                             if (setup.state == WatchSetupState.WATCH_APP_MISSING || setup.state == WatchSetupState.OPEN_ON_WATCH) guide = true
                         }
                         SetupScreen(
-                            faces[0], setup, declined, lean,
+                            FaceCatalog.first, setup, declined, lean,
                             onRefresh = model::refreshWatchSetup, onDone = { next = null; back() }, onBack = { next = null; back() },
                             knock = knock, onInstall = { model.installOnWatch() }, onOpenWatch = { model.openOnWatch() },
                             next = faces.firstOrNull { it.id == next }, onNext = { next = null; back(); wear(it) },
@@ -249,14 +249,14 @@ private fun Rooms(model: MainViewModel, start: Start) {
                         )
                     }
                     Place.MORE -> MoreScreen(
-                        wrist, faces.firstOrNull { it.id == worn?.faceId }?.name,
+                        wrist, FaceCatalog.every.firstOrNull { it.id == worn?.faceId }?.name,
                         removing = model.uninstallingFaceId.collectAsStateWithLifecycle().value != null,
                         problem = model.uninstallError.collectAsStateWithLifecycle().value,
                         rights = locks.rights, restored = model.restored.collectAsStateWithLifecycle().value,
                         onSetup = { visit(Place.SETUP) }, knock = knock, onUpdate = { model.updateWatch() },
                         onShop = { model.openShop(Wish(null)) },
                         onRestore = model::restore,
-                        onRemove = { faces.firstOrNull { it.id == worn?.faceId }?.let(model::uninstallFace) },
+                        onRemove = { FaceCatalog.every.firstOrNull { it.id == worn?.faceId }?.let(model::uninstallFace) },
                         onBack = { model.clearUninstallError(); back() },
                         test = model.test.collectAsStateWithLifecycle().value, onCode = model::openTest, onTest = model::setTest,
                         onAgain = { place = Place.WELCOME },
