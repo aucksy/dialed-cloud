@@ -133,8 +133,13 @@ class SoftHandTest {
         val none = apart(awake, b.picture(at("10:08:16.820")))
         println("BLINK Buddy wink %.3f without %.3f".format(Locale.US, wink, none))
         assertTrue("winks: $wink $none", wink > none + 0.01)
-        val fluff = player("Lucent-Fluff")
-        assertTrue(fluff.movesNow(at("10:08:16.100")))
-        assertFalse("Fluff needs no pictures between two blinks", fluff.movesNow(at("10:08:14.500")))
+    }
+
+    /** The wheels turn at the start of each second and then stand still. Fluff sways a little all the time, so it always wants every picture. */
+    @Test fun aFaceThatStandsStillNeedsNoPictures() {
+        val wheels = player("Lucent-Wheels")
+        assertTrue("they turn", wheels.movesNow(at("10:08:14.100")))
+        assertFalse("they stand", wheels.movesNow(at("10:08:14.900")))
+        assertTrue(player("Lucent-Fluff").movesNow(at("10:08:14.500")))
     }
 }
