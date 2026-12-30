@@ -48,7 +48,7 @@ W = np.ones((N, N), bool); im = Image.new('L', (N, N), 255); d = ImageDraw.Draw(
 for P, rad in wires: d.line([((a + F / 2) * S, (F / 2 - b) * S) for a, b in P], fill=0, width=max(1, int(rad * 2 * S)))
 w = nd.distance_transform_edt(np.asarray(im) > 127) / S; h = np.exp(-w / 1.5) * .75 + .25 * C; Image.fromarray((h / h.max() * 255).astype(np.uint8)).save(os.path.join(out, 'hollow.png'))
 np.savez_compressed(os.path.join(out, 'wires.npz'), P=np.concatenate([p for p, _ in wires]).astype(np.float32), n=[len(p) for p, _ in wires], r=[q for _, q in wires]); print(len(wires), 'wires', sum(len(p) for p, _ in wires), 'points')
-sl, sd = np.radians(82.5 + (12 - 10.143) * 15), np.radians(23.4); e = np.sin(v) * np.sin(sd) + np.cos(v) * np.cos(sd) * np.cos(u - sl); k = np.clip((.07 - e) / .26, 0, 1); k = k * k * (3 - 2 * k) * .50 * (r < RM); q = np.zeros((N, N, 4)); q[..., :3] = hexa('#12358a'); q[..., 3] = k; Image.fromarray((q * 255).astype(np.uint8)).save(os.path.join(out, 'night.png'))
+sl, sd = np.radians(82.5 + (12 - 10.143) * 15), np.radians(23.4); e = np.sin(v) * np.sin(sd) + np.cos(v) * np.cos(sd) * np.cos(u - sl); k = np.clip((.07 - e) / .26, 0, 1); k = k * k * (3 - 2 * k) * .43 * (r < RM); q = np.zeros((N, N, 4)); q[..., :3] = hexa('#0d2670'); q[..., 3] = k; Image.fromarray((q * 255).astype(np.uint8)).save(os.path.join(out, 'night.png'))
 t = np.zeros((N, N))
 for a, b, w_ in json.load(open(os.path.join(HERE, 'info_b3_towns.json'))):
     R_, A_ = (90 - b) / (90 - LOW) * RM, np.radians(82.5 - a)

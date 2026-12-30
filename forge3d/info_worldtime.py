@@ -25,7 +25,7 @@ def build():
         r = (90 - b) / 122 * 121
         if r < 117: ball('pin', (*at(82.5 - a, r)[:2], -.7), 1.15, au, (1, 1, .7), seg=14)
     r = (90 - 28.6) / 122 * 121; ball('home', (*at(82.5 - 77.2, r)[:2], -.2), 2.5, gloss('ruby', '#c3122f', .03), (1, 1, .8), seg=24); lathe('set', [(3.3, -1.5), (3.3, .1), (2.8, .7), (2.3, .3)], au, 32, xy=at(82.5 - 77.2, r)[:2])
-    part('night'); NM = decal('night', 'night.png', 252); psh(NM).inputs['Emission Color'].default_value = hexc('#1c4fc0'); psh(NM).inputs['Emission Strength'].default_value = .16; plate('night', [disc(121.3, n=200)], .35, .05, NM, .01)
+    part('night'); NM = decal('night', 'night.png', 252); psh(NM).inputs['Emission Color'].default_value = hexc('#1c4fc0'); psh(NM).inputs['Emission Strength'].default_value = .06; plate('night', [disc(121.3, n=200)], .35, .05, NM, .01)
     plate('towns', [disc(121.2, n=200)], .55, .05, decal('towns', 'towns.png', 252, k=1.7), .01)
     # the field with six windows
     part('field'); f = gloss('flinque', '#d9a94f', .1); c, s, a2, l, w1 = node(f, 'TexCoord'), node(f, 'SeparateXYZ'), node(f, 'Math', operation='ARCTAN2'), node(f, 'VectorMath', operation='LENGTH'), node(f, 'Math', operation='MULTIPLY'); link(f, c.outputs['Object'], s.inputs[0]); link(f, s.outputs[0], a2.inputs[0]); link(f, s.outputs[1], a2.inputs[1]); link(f, c.outputs['Object'], l.inputs[0]); link(f, l.outputs['Value'], w1.inputs[0]); w1.inputs[1].default_value = 26.

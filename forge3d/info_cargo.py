@@ -1,6 +1,6 @@
 """CARGO: a container harbour straight from above at 8 in the morning. The time is built of coral containers on pale concrete; seven big blocks carry a fact, painted across their roofs; the ship has the date on its deck. A truck drives round the ring road once a minute; the yellow crane takes one container away and the 8 is a 9."""
 exec(open(os.path.join(HERE, 'info_b6kit.py'), encoding='utf8').read(), globals())
-LEAN, SWING, GLOW, EXP = 10., 42., 0., .30
+LEAN, SWING, GLOW, EXP = 11., 56., 0., .10
 BOX = json.load(open(os.path.join(HERE, 'info_cargo.json'))); T = 18.; HI = 18.; QUAY = -116.
 C = dict(coral='#e2391f', white='#f1ede3', petrol='#0f5563', ochre='#e8a02c', sea='#7fb7b4', deep='#123b4a')
 # a figure is made of containers: v = upright (18 x 52), h = lying (28 x 18): name -> x, y, L, turned
@@ -91,11 +91,11 @@ def build():
 def pose(n):
     move('truck', n.second - 0.)
     u = n.new if n.i is not None else -9; X = PLACE[3][1] + SEG['ll'][0] - SLOT[0]; hold = u >= -.12
-    x = X * ease((u + 2.9) / 1.7) if u < .55 else X * (1 - ease((u - .55) / 1.7)); up = 24 * (1 - ease((u + 1.15) / .95)) if u < -.05 else 34 * ease((u + .05) / .7) - 14 * ease((u - 1.9) / .6)
+    x = X * ease((u + 1.55) / .85) if u < .3 else X * (1 - ease((u - .3) / .95)); up = 24 * (1 - ease((u + .8) / .6)) if u < -.05 else 34 * ease((u + .05) / .4) - 14 * ease((u - 1.5) / .6)
     if n.i is None: x, up = 0., 26.
-    w = late(n, .22); sx, sy = 15 * w * (1. if n.i is None or u > 1.2 else .4), 0.; sy = 3.5 * spring(u - .55, .9, 1.) - (3 * math.sin(2 * math.pi * .5 * n.t) if u > 1.6 else 0)
+    w = late(n, .22); sx, sy = 15 * w * (1. if n.i is None or u > 1. else .4), 0.; sy = 3.5 * spring(u - .3, .9, 1.) - (3 * math.sin(2 * math.pi * .5 * n.t) if u > 1.6 else 0)
     move('crane', x=x); move('spreader', x=x); move('hook', x=x + sx, y=sy, z=up + HI, a=6 * w + .5 * sy, about=SLOT); move('ropes', x=x + sx * .5, y=sy * .5, z=up + HI + 2, k=(1, 1, max(.1, (62 - up - HI - 2) / 40)), about=(*SLOT, 0))
     lx, ly = PLACE[3][1] + SEG['ll'][0], SEG['ll'][1]
     if hold: move('load', x=x - X + sx, y=sy, z=up, a=6 * w + .5 * sy, about=(lx, ly))
     else: move('load')
-    v = n.i / 20 if n.i is not None else 1.8; move('tug', x=-96 + 9 * v + 10 * late(n, .1), y=1.5 * math.sin(v * 1.1), a=2 * math.sin(v * .9) + 4 * late(n, .2), about=(0, -190)); move('ship', x=0, y=1.0 * math.sin(v * .8) - .8, z=.5 * math.sin(v), a=.35 * late(n, .3), about=(0, -150))
+    v = n.i / 20 if n.i is not None else 1.8; move('tug', x=-96 + 9 * v + 10 * late(n, .1), y=1.5 * math.sin(v * 1.1), a=2 * math.sin(v * .9) + 4 * late(n, .2), about=(0, -190)); move('ship', x=8 * late(n, .35), y=1.0 * math.sin(v * .8) - .8, z=.5 * math.sin(v), a=.35 * late(n, .3), about=(0, -150))

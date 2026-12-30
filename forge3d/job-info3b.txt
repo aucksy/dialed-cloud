@@ -1,4 +1,19 @@
-# max 8
-info 600 40 nightsky.0 s f82
-info 600 40 worldtime.0 s w1
-info 600 40 observatory.0 s f84
+# max 10
+info 640 40 worldtime.0 f0-29
+info 640 40 worldtime.0 f30-59
+info 640 40 worldtime.0 f60-89
+info 640 40 worldtime.0 f90-119
+info 1200 110 worldtime.0 s
+info 600 40 worldtime.1 s
+info 640 40 nightsky.0 f0-29
+info 640 40 nightsky.0 f30-59
+info 640 40 nightsky.0 f60-89
+info 640 40 nightsky.0 f90-119
+info 1200 110 nightsky.0 s
+info 600 40 nightsky.1 s
+info 640 40 observatory.0 f0-29
+info 640 40 observatory.0 f30-59
+info 640 40 observatory.0 f60-89
+info 640 40 observatory.0 f90-119
+info 1200 110 observatory.0 s
+info 600 40 observatory.1 s
