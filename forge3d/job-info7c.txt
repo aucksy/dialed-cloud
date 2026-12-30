@@ -1,0 +1,2 @@
+# max 2
+info 600 40 badges.0 s w1
