@@ -1,1 +1,1 @@
-{"machines": 1, "samples": 32, "percent": 50, "stories": [{"name": "nta", "frames": [225, 262, 380]}, {"name": "ntb", "frames": [262]}]}
+{"machines": 1, "samples": 80, "percent": 100, "stills": ["kit-nine-google-wide", "kit-nine-3d", "kit-nine-pin", "kit-nine-1a", "kit-nine-1b", "kit-nine-1c"]}

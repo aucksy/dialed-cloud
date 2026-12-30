@@ -5,16 +5,15 @@
   {
    "n": "1a",
    "size": "post",
-   "face": "Raven",
+   "face": "Midnight",
    "light": "moon",
    "case": "gold",
    "strap": "night",
-   "lamp": 0.75,
+   "lamp": 0.9,
    "day": 1,
    "edge": 0.9,
-   "conf": {
-    "look": 2
-   },
+   "halo": "#3a18c8",
+   "halo_k": 1.3,
    "cam": {
     "az": -17,
     "el": 9.5,
@@ -23,48 +22,49 @@
    },
    "words": {
     "lines": [
-     "Raven"
+     "Midnight"
     ],
-    "small": "Twelve feathers for twelve hours."
+    "small": "The time is in the eyes of the cat."
    }
   },
   {
    "n": "1b",
    "size": "post",
-   "face": "Raven",
+   "face": "Midnight",
    "light": "moon",
    "case": "gold",
    "strap": "night",
-   "lamp": 0.75,
+   "lamp": 0.9,
    "day": 1,
    "edge": 0.9,
-   "conf": {
-    "look": 2
-   },
+   "halo": "#3a18c8",
+   "halo_k": 1.3,
    "cam": {
     "lens": 90,
     "sy": -0.02,
-    "blur": 0.06,
-    "az": -30,
-    "el": 26,
-    "dist": 3.0,
-    "x": 0.25,
-    "y": 0.42,
-    "roll": 5
+    "blur": 0.05,
+    "az": -26,
+    "el": 22,
+    "dist": 3.3,
+    "x": 0.05,
+    "y": 0.12,
+    "roll": 4
    }
   },
   {
    "n": "1c",
    "size": "post",
-   "face": "Raven",
+   "face": "Midnight",
    "light": "moon",
    "case": "gold",
-   "strap": "navy",
-   "lamp": 0.75,
+   "strap": "plum",
+   "lamp": 0.9,
    "day": 1,
    "edge": 0.9,
+   "halo": "#7a12d8",
+   "halo_k": 1.3,
    "conf": {
-    "look": 0
+    "look": 3
    },
    "cam": {
     "az": 17,
@@ -179,20 +179,95 @@
   {
    "n": "3d",
    "size": "post",
-   "face": "Pleat",
-   "light": "lamp",
+   "face": "Donut",
+   "light": "studio",
    "case": "gold",
-   "strap": "night",
-   "tilt": 18,
+   "strap": "candy",
+   "day": 1,
+   "halo": "#3a18ff",
+   "halo_k": 2.2,
+   "room": 0.03,
+   "wall": 1.1,
+   "boxes": {
+    "key": [
+     [
+      -3.6,
+      2.4,
+      3.2
+     ],
+     [
+      2.2,
+      5.6
+     ],
+     [
+      1.0,
+      0.95,
+      0.93
+     ],
+     7.0
+    ],
+    "rim": [
+     [
+      4.5,
+      0.2,
+      1.9
+     ],
+     [
+      1.3,
+      6.0
+     ],
+     [
+      0.4,
+      0.7,
+      1.0
+     ],
+     8.0
+    ],
+    "top": [
+     [
+      0,
+      5.2,
+      2.5
+     ],
+     [
+      5.6,
+      1.6
+     ],
+     [
+      1.0,
+      0.86,
+      0.9
+     ],
+     5.0
+    ],
+    "low": [
+     [
+      0.6,
+      -5.0,
+      2.4
+     ],
+     [
+      5.5,
+      1.4
+     ],
+     [
+      1.0,
+      0.55,
+      0.75
+     ],
+     3.0
+    ]
+   },
+   "tilt": -16,
    "cam": {
-    "dist": 6.4,
+    "dist": 6.9,
     "lens": 90,
     "x": 0,
     "y": 0.03,
     "sy": -0.01,
-    "az": -17,
-    "el": 18,
-    "roll": 5
+    "az": -12,
+    "el": 11,
+    "roll": 4
    }
   },
   {
@@ -220,11 +295,86 @@
   {
    "n": "google-wide",
    "size": "wide",
-   "face": "Pleat",
-   "light": "lamp",
+   "face": "Donut",
+   "light": "studio",
    "case": "gold",
-   "strap": "night",
-   "tilt": 20,
+   "strap": "candy",
+   "day": 1,
+   "halo": "#3a18ff",
+   "halo_k": 2.2,
+   "room": 0.03,
+   "wall": 1.1,
+   "boxes": {
+    "key": [
+     [
+      -3.6,
+      2.4,
+      3.2
+     ],
+     [
+      2.2,
+      5.6
+     ],
+     [
+      1.0,
+      0.95,
+      0.93
+     ],
+     7.0
+    ],
+    "rim": [
+     [
+      4.5,
+      0.2,
+      1.9
+     ],
+     [
+      1.3,
+      6.0
+     ],
+     [
+      0.4,
+      0.7,
+      1.0
+     ],
+     8.0
+    ],
+    "top": [
+     [
+      0,
+      5.2,
+      2.5
+     ],
+     [
+      5.6,
+      1.6
+     ],
+     [
+      1.0,
+      0.86,
+      0.9
+     ],
+     5.0
+    ],
+    "low": [
+     [
+      0.6,
+      -5.0,
+      2.4
+     ],
+     [
+      5.5,
+      1.4
+     ],
+     [
+      1.0,
+      0.55,
+      0.75
+     ],
+     3.0
+    ]
+   },
+   "tilt": -16,
    "cam": {
     "az": -16,
     "el": 12,
@@ -243,7 +393,8 @@
      "One watch",
      "does both."
     ],
-    "small": "Living watch faces for Wear OS"
+    "small": "Living watch faces for Wear OS",
+    "veil": 0.35
    },
    "clean": true
   },
@@ -321,15 +472,90 @@
   {
    "n": "pin",
    "size": "pin",
-   "face": "Pleat",
-   "light": "lamp",
+   "face": "Donut",
+   "light": "studio",
    "case": "gold",
-   "strap": "night",
-   "tilt": -18,
+   "strap": "candy",
+   "day": 1,
+   "halo": "#3a18ff",
+   "halo_k": 2.2,
+   "room": 0.03,
+   "wall": 1.1,
+   "boxes": {
+    "key": [
+     [
+      -3.6,
+      2.4,
+      3.2
+     ],
+     [
+      2.2,
+      5.6
+     ],
+     [
+      1.0,
+      0.95,
+      0.93
+     ],
+     7.0
+    ],
+    "rim": [
+     [
+      4.5,
+      0.2,
+      1.9
+     ],
+     [
+      1.3,
+      6.0
+     ],
+     [
+      0.4,
+      0.7,
+      1.0
+     ],
+     8.0
+    ],
+    "top": [
+     [
+      0,
+      5.2,
+      2.5
+     ],
+     [
+      5.6,
+      1.6
+     ],
+     [
+      1.0,
+      0.86,
+      0.9
+     ],
+     5.0
+    ],
+    "low": [
+     [
+      0.6,
+      -5.0,
+      2.4
+     ],
+     [
+      5.5,
+      1.4
+     ],
+     [
+      1.0,
+      0.55,
+      0.75
+     ],
+     3.0
+    ]
+   },
+   "tilt": -14,
    "cam": {
-    "az": -17,
-    "el": 12,
-    "dist": 6.3,
+    "az": -12,
+    "el": 10,
+    "dist": 6.7,
     "sy": -0.115
    },
    "words": {
@@ -337,7 +563,8 @@
      "One watch",
      "does both."
     ],
-    "small": "Living watch faces for Wear OS"
+    "small": "Living watch faces for Wear OS",
+    "veil": 0.4
    }
   }
  ]
