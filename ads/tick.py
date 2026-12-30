@@ -14,8 +14,8 @@ SHOTS = [dict(a=0, b=3, face='Water', conf={}, clock=T0 + 31.0, room='#8fd3f7', 
          dict(a=9, b=11, face='Hourglass', conf={'look': 1}, clock=T0 - .5, room='#ff9c86', strap='#f0573d', case=SILVER, at=(0, 0), dist=5.5, word='swoosh', hits=(9.5,)),
          dict(a=11, b=13, face='Pendulums', conf={'look': 3}, clock=T0 + 20.0, room='#c9b6ff', strap='#8f70f0', case=SILVER, at=(0, .20), dist=4.7, word='tock', hits=(11.0, 11.5, 12.0, 12.5)),
          dict(a=13, b=14, face='Shutter', conf={'look': 3}, clock=T0 - .5, room='#cfe882', strap='#93bb2f', case=SILVER, at=(0, 0), dist=5.5, word='ka-chick', hits=(13.5,)),
-         dict(a=14, b=15, face='Dominoes', conf={'look': 1}, clock=59 * 60 - .5, room='#ffe07a', strap='#f3b01f', case=DARK, at=(-.10, .52), dist=3.5, word='clack', hits=(14.5,))]
-WALL, QUIET, END = 15, 19, 22.5
+         dict(a=14, b=15, face='Dominoes', conf={'look': 4}, clock=60 * 60 - .35, room='#ffe07a', strap='#f3b01f', case=WARM, at=(0, .10), dist=5.0, word='clack', hits=(14.5,))]
+WALL, QUIET, END = 15, 19, 24
 CREAM = '#fff0da'
 CALM = dict(face='Orbit', conf={'look': 3}, clock=T0 + 6.0, room=CREAM, strap='#f1dcbc', case=SILVER)
 

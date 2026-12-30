@@ -131,7 +131,7 @@ def film(src, mus, dst, only=None):
     with ProcessPoolExecutor(n) as ex:
         for f, (a, b) in enumerate(ex.map(both, [(f, src) for f in range(N)], chunksize=6)):
             A.stdin.write(a.tobytes()); B.stdin.write(b.tobytes())
-            if f == 255: jpg(os.path.join(dst, 'tick-cover.jpg'), a, 96)
+            if f == 15: jpg(os.path.join(dst, 'tick-cover.jpg'), a, 96)
             if len(tiles) < 40 and f == round((len(tiles) + .5) * N / 40): tiles.append(small(a, 6))
     for p in (A, B): p.stdin.close(); assert p.wait() == 0
     jpg(os.path.join(dst, 'tick-sheet.jpg'), np.vstack([np.hstack(tiles[k:k + 10]) for k in range(0, 40, 10)]), 92); print('tick', N, 'frames')

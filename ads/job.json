@@ -1,1 +1,1 @@
-{"machines":3,"samples":64,"percent":100,"reels":[{"name":"tick","frames":[0,1,2,3,4,5,6,7,20,100,107]},{"name":"tickw","frames":[0,1,2,3,4,5,6,7]}]}
+{"machines":1,"samples":64,"percent":100,"reels":[{"name":"tick","frames":[7]},{"name":"tickw","frames":[7]}],"names":["tick"],"again":"52660556958"}
