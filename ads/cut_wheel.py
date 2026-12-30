@@ -140,13 +140,30 @@ def film(src, mus, dst, only=None):
         with ProcessPoolExecutor(n) as ex:
             for f, (a, b) in zip(only, ex.map(both, [(f, src) for f in only])): jpg(os.path.join(dst, f'wheel-test-{f:04d}.jpg'), a); jpg(os.path.join(dst, f'wheel-test-{f:04d}-square.jpg'), b); tiles.append(small(a, 4))
         tiles += [np.zeros_like(tiles[0])] * (-len(tiles) % 8); return jpg(os.path.join(dst, 'wheel-sheet.jpg'), np.vstack([np.hstack(tiles[k:k + 8]) for k in range(0, len(tiles), 8)]), 90)
-    A, B = pipe(os.path.join(dst, 'dialed-wheel.mp4'), W, H, 'none', N / FPS), pipe(os.path.join(dst, 'wheel-square.mp4'), W, W, 'none', N / FPS)
-    with ProcessPoolExecutor(n) as ex:
-        for f, (a, b) in enumerate(ex.map(both, [(f, src) for f in range(N)], chunksize=6)):
-            A.stdin.write(a.tobytes()); B.stdin.write(b.tobytes())
-            if f == 8: jpg(os.path.join(dst, 'wheel-cover.jpg'), a, 96)
-            if len(tiles) < 40 and f == round((len(tiles) + .5) * N / 40): tiles.append(small(a, 6))
+    # many machines share the film: PART=2/6 draws one part without loss, PART=join puts the parts together
+    part = os.environ.get('PART', ''); import subprocess
+    if '/' in part:
+        i, m = map(int, part.split('/')); R = range(N * i // m, N * (i + 1) // m)
+        P = [subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{h}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264rgb', '-qp', '0', '-preset', 'veryfast', os.path.join(dst, f'{k}-{i:02d}.mkv')], stdin=subprocess.PIPE) for k, h in (('tall', H), ('square', W))]
+        with ProcessPoolExecutor(n) as ex:
+            for f, im in zip(R, ex.map(both, [(f, src) for f in R], chunksize=2)):
+                for q, x in zip(P, im): q.stdin.write(x.tobytes())
+                if f % 10 == 0: print('drawn', f, flush=True)
+        for q in P: q.stdin.close(); assert q.wait() == 0
+        return
+    def drawn():
+        if part != 'join':
+            with ProcessPoolExecutor(n) as ex: yield from ex.map(both, [(f, src) for f in range(N)], chunksize=6)
+            return
+        read = lambda k, h: (np.frombuffer(b, np.uint8).reshape(h, W, 3) for v in sorted(x for x in os.listdir(src) if x.startswith(k + '-') and x.endswith('.mkv')) for q in [subprocess.Popen(['ffmpeg', '-v', 'error', '-i', os.path.join(src, v), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)] for b in iter(lambda: q.stdout.read(W * h * 3), b''))
+        yield from zip(read('tall', H), read('square', W))
+    A, B = pipe(os.path.join(dst, 'dialed-wheel.mp4'), W, H, 'none', N / FPS), pipe(os.path.join(dst, 'wheel-square.mp4'), W, W, 'none', N / FPS); c = 0
+    for f, (a, b) in enumerate(drawn()):
+        A.stdin.write(a.tobytes()); B.stdin.write(b.tobytes()); c += 1
+        if f == 8: jpg(os.path.join(dst, 'wheel-cover.jpg'), a, 96)
+        if len(tiles) < 40 and f == round((len(tiles) + .5) * N / 40): tiles.append(small(a, 6))
     for p in (A, B): p.stdin.close(); assert p.wait() == 0
+    assert c == N, c
     jpg(os.path.join(dst, 'wheel-sheet.jpg'), np.vstack([np.hstack(tiles[k:k + 10]) for k in range(0, 40, 10)]), 92); print('wheel', N, 'frames')
 
 

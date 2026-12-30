@@ -15,6 +15,7 @@ a = sys.argv[1] if len(sys.argv) > 1 else None
 if a is None:
     print('shards=' + json.dumps(list(range(N))))
     print('film=' + ('1' if J.get('names') or J.get('stories') or (J.get('reels') and not any('frames' in r for r in J['reels'])) else '0'))
+    print('parts=' + json.dumps([f"{i}/{J['parts']}" for i in range(J['parts'])] if J.get('parts') else []))
     print('again=' + str(J.get('again', '')))
     print('takes=' + str(J.get('takes', '')))
 elif a == 'names': print(' '.join(J['names'] if J.get('names') else [r['name'] for r in J.get('reels', [])] + [j['name'] + ('.wide' if j.get('wide') else '') for j in J.get('stories', [])]))

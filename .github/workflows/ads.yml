@@ -8,7 +8,7 @@ concurrency: { group: '${{ github.ref }}', cancel-in-progress: true }
 jobs:
   plan:
     runs-on: ubuntu-latest
-    outputs: { shards: '${{ steps.p.outputs.shards }}', film: '${{ steps.p.outputs.film }}', again: '${{ steps.p.outputs.again }}', takes: '${{ steps.p.outputs.takes }}' }
+    outputs: { shards: '${{ steps.p.outputs.shards }}', film: '${{ steps.p.outputs.film }}', again: '${{ steps.p.outputs.again }}', parts: '${{ steps.p.outputs.parts }}', takes: '${{ steps.p.outputs.takes }}' }
     steps:
       - uses: actions/checkout@v4
       - id: p
@@ -42,9 +42,26 @@ jobs:
         run: ~/blender/blender -b --factory-startup -P ads/watch.py -- work.json dials/index.json out $(python ads/plan.py quality) 2>&1 | grep -E '##|Error|error|Traceback|File ' ; ls out | wc -l; test "$(ls out | wc -l)" = "$(python -c 'import json;print(len(json.load(open("work.json"))))')"
       - uses: actions/upload-artifact@v4
         with: { name: 'frames-${{ matrix.shard }}', path: out, compression-level: 0, retention-days: 5 }
-  film:
+  part:
     needs: [plan, draw]
-    if: ${{ !cancelled() && (needs.draw.result == 'success' || needs.plan.outputs.again != '') }}
+    if: ${{ !cancelled() && needs.plan.outputs.parts != '[]' && (needs.draw.result == 'success' || needs.plan.outputs.again != '') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: { fail-fast: false, matrix: { part: '${{ fromJson(needs.plan.outputs.parts) }}' } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'frames-*', path: frames, merge-multiple: true, run-id: '${{ needs.plan.outputs.again || github.run_id }}', github-token: '${{ github.token }}' }
+      - run: pip install -q numpy pillow opencv-python-headless scipy resvg_py; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null; mkdir -p part; free -g | head -2
+      - run: python ads/cut.py frames music part $(python ads/plan.py names); ls -la part; free -g | head -2
+        env: { PART: '${{ matrix.part }}', CORES: '3' }
+      - uses: actions/upload-artifact@v4
+        with: { name: "part-${{ strategy.job-index }}", path: part, compression-level: 0, retention-days: 3 }
+  film:
+    needs: [plan, draw, part]
+    if: ${{ !cancelled() && (needs.draw.result == 'success' || needs.plan.outputs.again != '') && needs.part.result != 'failure' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -56,7 +73,11 @@ jobs:
         uses: actions/download-artifact@v4
         with: { pattern: 'frames-*', path: frames, merge-multiple: true }
       - run: pip install -q numpy pillow opencv-python-headless scipy resvg_py; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null; ls frames | wc -l; python ads/cards.py frames films
+      - if: ${{ needs.plan.outputs.parts != '[]' }}
+        uses: actions/download-artifact@v4
+        with: { pattern: 'part-*', path: frames, merge-multiple: true }
       - if: ${{ needs.plan.outputs.film == '1' }}
         run: python ads/cut.py frames music films $(python ads/plan.py names)
+        env: { PART: "${{ needs.plan.outputs.parts != '[]' && 'join' || '' }}" }
       - uses: actions/upload-artifact@v4
         with: { name: films, path: films, retention-days: 30 }

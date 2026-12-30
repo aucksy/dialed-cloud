@@ -27,9 +27,9 @@ def finer(size):
     import cv2, look as L
     if not hasattr(L.Look, 'plain'): L.Look.plain = L.Look.bitmap
     n = 2 if size <= 1300 else 3 if size <= 1900 else 4
-    @lru_cache(maxsize=16)
+    @lru_cache(maxsize=72)
     def big(res, name, look):
-        b = L.Look.plain(look[0], name)
+        b = L.Look.plain(look[0], name).astype(np.float32)
         k = n if max(b.shape[:2]) <= 520 else 2
         a = cv2.resize(b, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
         s = cv2.GaussianBlur(a, (0, 0), .62 * k)
