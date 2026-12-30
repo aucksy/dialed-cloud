@@ -11,8 +11,13 @@ LOOKS = dict(
     linen=[dict(n='White', ink='#1d3a98', metal='#8fb0ff', body='#2f56d6', line='#5b82f0'), dict(n='Sand', ink='#8f2c12', metal='#ffb79a', body='#c4512c', line='#d9623a'),
            dict(n='Sky blue', ink='#f4f6fa', metal='#ffffff', body='#7fa6cf', line='#a9cdf0'), dict(n='Black', ink='#f0c26a', metal='#ffdc98', body='#b98a3a', line='#e2ab45')])
 HANDS = dict(corduroy=[0, 0, 2, 3], linen=[0, 1, 2, 3])                             # whose hands each look has
-SHADE = dict(corduroy=((2.2, .62), (3., .55)), linen=((2.2, .52), (3., .46)))       # soft, dark: the shadow of the hour hand and of the minute hand
+SHADE = dict(corduroy=((2.2, .62), (3., .55)), linen=((2.0, .52), (2.6, .42)))       # soft, dark: the shadow of the hour hand and of the minute hand
 BASE = dict(corduroy=93, linen=82)
+
+
+def thread(im, d, name, out, x, y):
+    """a thin bright thread: the common WebP takes a third of its colour away, so this one is kept without loss, in 160 colours"""
+    q = im.convert('RGB').quantize(160, method=Image.Quantize.MEDIANCUT).convert('RGB'); q.putalpha(im.getchannel('A').point(lambda v: v & 0xf0 | v >> 4)); q.save(os.path.join(d, name + '.webp'), lossless=True, method=6); out[name] = [x, y, im.width, im.height, 'webp']
 
 
 def main(key, *dirs):
@@ -24,7 +29,7 @@ def main(key, *dirs):
         if key == 'corduroy': put('full', pic(full), -240, -240, BASE[key])
         else:
             a = np.clip(10.4 - np.abs(R - 214.5), 0, 1)
-            for i, side in enumerate((X > 0, X < 0)): im, x, y = trim(pic(np.dstack([full, a * side])), -240, -240); put(f'seam{i}', im, x, y, 84)
+            for i, side in enumerate((X > 0, X < 0)): im, x, y = trim(pic(np.dstack([full, a * side])), -240, -240); thread(im, d, f'seam{i}', out, x, y)
             q = np.minimum.reduce([np.hypot(X - 214.5 * np.sin(np.radians(6 * j)), Y + 214.5 * np.cos(np.radians(6 * j))) for j in range(60)]); m = np.clip(2.3 - q, 0, 1)[..., None]; night = night * (1 - m) + .62 * rgb(L['line']) * m
             put('patch', pic(np.dstack([small(P('patch'), k=k)[..., :3]])).crop((8, 6, 116, 34)), 0, 0, 92)
         put('night', pic(night), -240, -240, 86); h = HANDS[key][n]; box = json.load(open(os.path.join(dirs[h], 'kit.json')))['boxes']

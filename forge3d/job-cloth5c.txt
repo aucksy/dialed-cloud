@@ -1,17 +1,14 @@
 # max 20
 cloth5 c 1200 110 flannel
-cloth5 c 1200 110 flannel.1008s
-cloth5 c 1200 110 denim
-cloth5 c 600 110 denim.0010 denim.2350
-cloth5 c 560 44 denim.f00 denim.f01 denim.f02 denim.f03 denim.f04 denim.f05 denim.f06 denim.f07
-cloth5 c 560 44 denim.f08 denim.f09 denim.f10 denim.f11 denim.f12 denim.f13 denim.f14 denim.f15
-cloth5 c 560 44 denim.f16 denim.f17 denim.f18 denim.f19 denim.f20 denim.f21 denim.f22 denim.f23
-cloth5 c 560 44 denim.f24 denim.f25 denim.f26 denim.f27 denim.f28 denim.f29 denim.f30 denim.f31
-cloth5 c 560 44 denim.f32 denim.f33 denim.f34 denim.f35 denim.f36 denim.f37 denim.f38 denim.f39
-cloth5 c 560 44 denim.f40 denim.f41 denim.f42 denim.f43 denim.f44 denim.f45 denim.f46 denim.f47
-cloth5 c 560 44 denim.f48 denim.f49 denim.f50 denim.f51 denim.f52 denim.f53 denim.f54 denim.f55
-cloth5 c 560 44 denim.f56 denim.f57 denim.f58 denim.f59 denim.f60 denim.f61 denim.f62 denim.f63
-cloth5 c 560 44 denim.f64 denim.f65 denim.f66 denim.f67 denim.f68 denim.f69 denim.f70 denim.f71
-cloth5 c 560 44 denim.f72 denim.f73 denim.f74 denim.f75 denim.f76 denim.f77 denim.f78 denim.f79
-cloth5 c 560 44 denim.f80 denim.f81 denim.f82 denim.f83 denim.f84 denim.f85 denim.f86 denim.f87
-cloth5 c 560 44 denim.f88 denim.f89 denim.f90 denim.f91 denim.f92 denim.f93 denim.f94 denim.f95
+cloth5 c 600 110 flannel.1008t flannel.440
+cloth5 c 560 44 denim.f00 denim.f89 denim.f90 denim.f91 denim.f92 denim.f93 denim.f94 denim.f95
+cloth5 c 560 44 flannel.f00 flannel.f01 flannel.f02 flannel.f03 flannel.f04 flannel.f05
+cloth5 c 560 44 flannel.f06 flannel.f07 flannel.f08 flannel.f09 flannel.f10 flannel.f11
+cloth5 c 560 44 flannel.f12 flannel.f13 flannel.f14 flannel.f15 flannel.f16 flannel.f17
+cloth5 c 560 44 flannel.f18 flannel.f19 flannel.f20 flannel.f21 flannel.f22 flannel.f23
+cloth5 c 560 44 flannel.f24 flannel.f25 flannel.f26 flannel.f27 flannel.f28 flannel.f29
+cloth5 c 560 44 flannel.f30 flannel.f31 flannel.f32 flannel.f33 flannel.f34 flannel.f35
+cloth5 c 560 44 flannel.f36 flannel.f37 flannel.f38 flannel.f39 flannel.f40 flannel.f41
+cloth5 c 560 44 flannel.f42 flannel.f43 flannel.f44 flannel.f45 flannel.f46 flannel.f47
+cloth5 c 560 44 flannel.f48 flannel.f49 flannel.f50 flannel.f51 flannel.f52 flannel.f53
+cloth5 c 560 44 flannel.f54 flannel.f55 flannel.f56 flannel.f57 flannel.f58 flannel.f59
