@@ -3,14 +3,14 @@ import json
 exec(open(os.path.join(HERE, 'info_b3kit.py'), encoding='utf8').read(), globals())
 LEAN, SWING, GLOW, EXP = 5., 52., .0, .0
 LAC, BUGC, LEAFC, SUNC = [('#120d0c', '#d3200f', '#c8200f', (1, .93, .80)), ('#e9e2d2', '#e23a1a', '#e2661a', (.96, .95, 1.)), ('#14202c', '#d3200f', '#a81c2a', (1, .90, .74)), ('#0f1722', '#e0a11a', '#d8a31c', (.92, .95, 1.))][look]
-TONE = ['#3b3e42', '#34423c', '#45403e', '#4c3533', '#363a3f', '#3f4247', '#33383d', '#484542']
-FACTS = [(None, 'WED 17', 30), ('sun', '21°', 32), ('battery', '78%', 31), ('heart', '68', 34), ('steps', '6,432', 33), ('mail', '2', 34), ('event', '12:30', 31), ('drop', '10%', 31)]
+TONE = ['#37393a', '#39423b', '#45413c', '#4a3a36', '#333536', '#424444', '#363736', '#474440']
+FACTS = [(None, 'WED 17', 32), ('sun', '21°', 36), ('battery', '78%', 34), ('heart', '68', 37), ('steps', '6,432', 37), ('mail', '2', 37), ('event', '12:30', 35), ('drop', '10%', 34)]
 HT = 13.
 
 
 def riverstone(n, c):
-    m = mat(n, c, .34, 0., Coat_Weight=.35, Coat_Roughness=.18); q, t, r, w = node(m, 'TexCoord'), node(m, 'TexNoise'), node(m, 'ValToRGB'), node(m, 'TexNoise'); t.inputs['Scale'].default_value, t.inputs['Detail'].default_value, t.inputs['Roughness'].default_value = 7., 12., .72; link(m, q.outputs['Object'], t.inputs['Vector']); e = r.color_ramp.elements; a = np.array(hexc(c)[:3]); e[0].position, e[1].position = .32, .72; e[0].color, e[1].color = (*(a * .62), 1), (*(a * 1.7), 1); link(m, t.outputs[0], r.inputs[0]); link(m, r.outputs[0], psh(m).inputs['Base Color'])
-    w.inputs['Scale'].default_value, w.inputs['Detail'].default_value = 38., 4.; link(m, q.outputs['Object'], w.inputs['Vector']); bump(m, w.outputs[0], .006, .35); return m
+    m = mat(n, c, .34, 0., Coat_Weight=.35, Coat_Roughness=.18); q, t, r, w = node(m, 'TexCoord'), node(m, 'TexNoise'), node(m, 'ValToRGB'), node(m, 'TexNoise'); t.inputs['Scale'].default_value, t.inputs['Detail'].default_value, t.inputs['Roughness'].default_value = 11., 14., .80; link(m, q.outputs['Object'], t.inputs['Vector']); e = r.color_ramp.elements; a = np.array(hexc(c)[:3]); e[0].position, e[1].position = .32, .72; e[0].color, e[1].color = (*(a * .60), 1), (*(a * 1.9), 1); link(m, t.outputs[0], r.inputs[0]); link(m, r.outputs[0], psh(m).inputs['Base Color'])
+    w.inputs['Scale'].default_value, w.inputs['Detail'].default_value = 45., 6.; link(m, q.outputs['Object'], w.inputs['Vector']); bump(m, w.outputs[0], .006, .35); return m
 
 
 def maple(k, x, y, z, a, m, curl=2.2, vein=None, up=1):
@@ -41,8 +41,8 @@ def build():
     for i, (P, (s, t, size)) in enumerate(zip(O, FACTS)):
         P = np.array(P); c = P.mean(0); m = riverstone(f'stone{i}', TONE[i]); w = np.ptp(P, 0) / 2
         ins = lambda d: c + (P - c) * (1 - d / np.hypot(*(P - c).T))[:, None]; H = [(2.0, -2), (.4, 1.5), (0, 4), (.5, 7), (1.8, 9.4), (3.8, 11.2), (6.4, 12.3), (9.5, 12.8)]; part('ground'); loft(f'stone{i}', [(ins(d), z) for d, z in H], m, .0, 6, 0); top = 12.8
-        G = glyphs(t, c[0], c[1] + (0 if s is None else -11.5), size, 'jost_600'); plate('words', G, top - .8, 1.25, gold, .3, 2)
-        if s: plate('sign', [shift(p, c[0], c[1] + 16.5, 0, 21) for p in SIGNS[s]], top - .8, 1.25, gold, .3, 2)
+        G = glyphs(t, c[0], c[1] + (0 if s is None else -12.5), size, 'jost_600'); plate('words', G, top - .8, 1.25, gold, .3, 2)
+        if s: plate('sign', [shift(p, c[0], c[1] + 18, 0, 22) for p in SIGNS[s]], top - .8, 1.25, gold, .3, 2)
     # the hours: twelve brass bars in the smooth ring, the minutes: small black pebbles
     peb = mat('pebble', '#17181a', .3, 0., Coat_Weight=.4)
     for i in range(60):
@@ -52,26 +52,26 @@ def build():
     # moss at the lower left edge
     g = np.random.default_rng(4); mm = [grain(matte(f'moss{i}', c, .9, .3), 90, .8, .03) for i, c in enumerate(('#5c7f2c', '#7a9a38', '#456b27'))]
     B = [(236, 236, 24), (222, 243, 15), (250, 243, 14)]
-    for i in range(430):
+    for i in range(1500):
         a, r, R = B[i % 7 % 3] if i % 7 > 3 else B[0]; q, u = g.random() * 6.283, math.sqrt(g.random()); p = at(a, r)[:2]; x, y = p[0] + R * u * math.cos(q), p[1] + R * u * math.sin(q)
         if math.hypot(x, y) > 243: continue
-        s = g.uniform(2.0, 4.2) * (1.15 - .5 * u); ball('moss', (x, y, 1 + 5.5 * (1 - u * u)), s, mm[i % 3], (1, 1, .8), seg=12)
-    red = mat('maple', LEAFC, .42, 0., Sheen_Weight=.3, Subsurface_Weight=.0); noise(red, 9., 5., (1, 1, 1), .012, .4); vein = matte('vein', '#7d0f0a', .5); part('leaf'); maple(21, 0, 0, 0, 0, red, 3.4, vein)
+        s = g.uniform(1.1, 2.1); ball('moss', (x, y, .5 + 7 * (1 - u * u) + 1.6 * math.sin(x * .55) * math.cos(y * .5)), s, mm[i % 3], (1, 1, 1.1), seg=8)
+    red = mat('maple', LEAFC, .42, 0., Sheen_Weight=.3, Subsurface_Weight=.0); noise(red, 9., 5., (1, 1, 1), .012, .4); vein = matte('vein', '#7d0f0a', .5); part('leaf'); maple(24, 0, 0, 0, 0, red, 3.4, vein)
     # the ladybird
-    part('bug'); bc = gloss('bug', BUGC, .04); bk = gloss('black', '#0b0b0c', .1); ball('body', (0, 0, 2.6), 5., bc, (1, 1.12, .72), seg=32); ball('head', (0, 5.6, 2.2), 2.5, bk, (1.1, .8, .8), seg=20); plate('seam', [rr(.55, 10.4, .2, 0, -.3)], 5.4, .95, bk, .1)
-    for x, y in ((2.2, 2.2), (-2.2, 2.2), (2.5, -1.8), (-2.5, -1.8)): ball('dot', (x, y, 2.6 + 3.6 * math.sqrt(max(0, 1 - (x / 5) ** 2 - (y / 5.6) ** 2)) - .3), 1.05, bk, (1, 1, .5), seg=12)
+    part('bug'); bc = gloss('bug', BUGC, .04); bk = gloss('black', '#0b0b0c', .1); ball('body', (0, 0, 2.6), 5.8, bc, (1, 1.12, .72), seg=32); ball('head', (0, 6.4, 2.2), 2.8, bk, (1.1, .8, .8), seg=20); plate('seam', [rr(.6, 12, .2, 0, -.3)], 6.0, .95, bk, .1)
+    for x, y in ((2.5, 2.5), (-2.5, 2.5), (2.9, -2.1), (-2.9, -2.1)): ball('dot', (x, y, 2.6 + 4.2 * math.sqrt(max(0, 1 - (x / 5.8) ** 2 - (y / 6.5) ** 2)) - .3), 1.25, bk, (1, 1, .5), seg=12)
     for u in (-1, 1):
-        for y, e in ((3, 5), (0, 0), (-3, -4.6)): tube('leg', [(u * 3.6, y, 2), (u * 6.2, e, 2.4), (u * 7., e * 1.15, 0)], .42, bk, 6)
+        for y, e in ((3, 5), (0, 0), (-3, -4.6)): tube('leg', [(u * 4, y, 2), (u * 7.2, e, 2.4), (u * 8., e * 1.15, 0)], .42, bk, 6)
     # the hands: black lacquer with a brass line and a brass end
     lac = gloss('lacquer', LAC, .03)
-    for p, L, w, z in (('hour', 77, 12.5, 9.5), ('min', 119, 9.6, 14.5)):
-        part(p); T = [(-w / 2 * .82, -24), (w / 2 * .82, -24), (w / 2, 0), (w / 2 * .86, L - 8), (w * .1, L), (-w * .1, L), (-w / 2 * .86, L - 8), (-w / 2, 0)]; P = roundpoly(T, [4, 4, 2, 6, 1, 1, 6, 2], 9); plate(p, [P], z, 4., lac, 1.7, 5); plate('line', [rr(w * .20, L - 38, w * .09, 0, (L + 12) / 2)], z + 3.4, .95, gold, .25, 2)
+    for p, L, w, z in (('hour', 80, 16, 9.5), ('min', 120, 12.5, 14.5)):
+        part(p); T = [(-w / 2 * .82, -24), (w / 2 * .82, -24), (w / 2, 0), (w / 2 * .86, L - 8), (w * .1, L), (-w * .1, L), (-w / 2 * .86, L - 8), (-w / 2, 0)]; P = roundpoly(T, [4, 4, 2, 6, 1, 1, 6, 2], 9); plate(p, [P], z, 4., lac, 1.7, 5); plate('line', [rr(w * .17, L - 38, w * .08, 0, (L + 12) / 2)], z + 3.4, .95, gold, .25, 2)
     part('hub'); lathe('hub', [(9.5, 6), (9.5, 19.4), (8.6, 20.4), (6.6, 20.6), (6.2, 20.2), (0, 20.2)], brass, 96)
     # the branch that is only seen as a shadow
     part('branch'); bl = matte('branch', '#000000'); g = np.random.default_rng(12); tube('twig', [(-330, 40, 0), (-230, 62, 0), (-165, 44, 6), (-110, 58, 2)], [4, 3, 2, 1], bl, 6); tube('twig', [(-230, 62, 0), (-190, 105, 4), (-140, 128, 4)], [2.5, 1.7, .8], bl, 6)
-    for x, y, k, a in ((-112, 58, 25, 70), (-150, 30, 22, 140), (-178, 74, 24, 10), (-140, 130, 26, 50), (-186, 118, 23, -30), (-222, 34, 24, 170), (-236, 92, 25, -10), (-262, 60, 26, 80)): maple(k, x, y, g.uniform(-8, 8), a, bl, 2)
+    for x, y, k, a in ((-122, 56, 34, 70), (-160, 22, 30, 140), (-188, 78, 33, 10), (-140, 134, 34, 50), (-196, 128, 32, -30), (-222, 34, 24, 170), (-236, 92, 25, -10), (-262, 60, 26, 80)): maple(k, x, y, g.uniform(-8, 8), a, bl, 2)
     for o in of('branch'): o.visible_camera = o.visible_glossy = o.visible_diffuse = False
-    part(''); sky(('#93a3bd', '#59657c', '#a99a88', '#8a94a8')[look], ('#dfe9f6', '#aebfd8', '#f3e6cf', '#e4ecf6')[look], .60); sun(318, 33, 4.3, SUNC, 1.6)
+    part(''); sky(('#93a3bd', '#59657c', '#a99a88', '#8a94a8')[look], ('#dfe9f6', '#aebfd8', '#f3e6cf', '#e4ecf6')[look], .72); sun(318, 35, 4.2, SUNC, 1.2)
 
 
 def pose(n):

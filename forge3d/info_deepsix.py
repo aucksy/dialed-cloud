@@ -1,0 +1,44 @@
+"""DEEP SIX: a round block of white satin ceramic with six round wells, each with its own width, depth and colour. The biggest holds the time. A red ball rolls in a groove round the edge: the seconds. When the wrist turns you look into the wells: the deep ones show their wall, the flat ones do not."""
+LEAN, SWING, GLOW, EXP = 15., 26., 0., .06
+WHITE, TIME, HANDC, TXT = [('#f4f2ec', '#0e1016', '#ffffff', '#14161c'), ('#23252b', '#f0ede6', '#14161c', '#f6f4ee'), ('#f3e3d6', '#143a34', '#fff8ec', '#2a1c16'), ('#dfe6ee', '#1b2a5e', '#ffffff', '#141d3c')][look]
+C6 = [('#1f38e0', '#ffc600', '#ec2027', '#2fcf9f', '#ff7448'), ('#ff5a36', '#ffd23a', '#e9e6df', '#3ec8c0', '#6f8cff'), ('#d8512f', '#f2b53a', '#8d2a3c', '#7fae8e', '#e79a86'), ('#ff6a3d', '#ffd84a', '#d62f5b', '#27b7c4', '#7a5be0')][look]
+TW = (-18., 15., 110., 20.)                                                          # the well of the time: x, y, radius, depth
+W = [('steps', 113., -95., 54., 40., 0, '#ffffff', '6,432', .643), ('sun', 149.8, 8.2, 48., 8., 1, '#14161c', '21°', .62), ('heart', 121., 99.5, 40., 30., 2, '#ffffff', '68', .30), ('battery', 21., -148.5, 45., 18., 3, '#0d1a18', '78%', .78), ('date', -68., -140., 38., 4., 4, '#ffffff', '17', None)]
+
+
+def lacquer(n, c, k=.0): m = mat(n, c, .34, 0., Coat_Weight=1., Coat_Roughness=.06, Coat_IOR=1.55); p = psh(m); p.inputs['Emission Color'].default_value = hexc(c); p.inputs['Emission Strength'].default_value = k; return m
+
+
+def build():
+    cer = mat('ceramic', WHITE, .34, 0., Coat_Weight=.55, Coat_Roughness=.22); wall = mat('wall', WHITE, .5, 0.); st = metal('steel', (.90, .905, .92), .09); ink = lacquer('ink', TXT); F = 'outfit_600'
+    part('block'); H = [disc(r, x, y, 220) for x, y, r in [TW[:3]] + [w[1:4] for w in W]]; plate('top', [disc(208, n=360)] + H, -8, 8, cer, 2.2, 6); plate('deep', [disc(207, n=200)] + [disc(q[3] + .6, q[1], q[2], 160) for q in [('', *TW[:3])] + W], -58, 50.4, wall, .1)
+    g = [(208.0, -4), (208.0, -1.2), (208.6, -.2), (209.6, 0)] + [(218.4 - 7.4 * math.cos(t), -.2 - 7. * math.sin(t)) for t in np.linspace(.12, math.pi - .12, 26)] + [(227.2, .1)] + [(230 + 9.6 * math.sin(t), -9.4 + 9.6 * math.cos(t)) for t in np.linspace(-.2, 1.5, 22)] + [(240, -40)]; lathe('rim', g, cer, 360, 40)
+    for x, y, r in [TW[:3]] + [w[1:4] for w in W]: lathe('edge', [(r - 1.5, -9), (r - 1.5, -1.6)] + [(r - .2 + 1.35 * math.sin(t), -1.4 + 1.5 * math.cos(t)) for t in np.linspace(-1.4, 1.4, 10)] + [(r + 1.2, -4)], st, 200, 40, (x, y))
+    # what is cut into the ceramic and filled with colour
+    text('Lunch', -76, 163, -.05, 32, lacquer('red0', C6[2]), F, .25, .12); text('12:30', 14, 163, -.05, 32, ink, F, .25, .12); sign('mail', -160, -72, -.3, 30, lacquer('blue0', C6[0]), .7, .15); text('2', -131, -73, -.05, 38, ink, F, .25, .12)
+    # five wells: a lacquer floor, a number, a sign and a needle that stands out of the wall
+    for i, (s, x, y, r, d, k, c, t, v) in enumerate(W):
+        z = -d; part(f'w{i}'); plate('floor', [disc(r + 1, x, y, 160)], z - 3, 3, lacquer(f'f{i}', C6[k], .10), .05); m = mat(f'n{i}', c, .35, 0., Coat_Weight=.7, Coat_Roughness=.08); e = psh(m); e.inputs['Emission Color'].default_value = hexc(c); e.inputs['Emission Strength'].default_value = .25 if c == '#ffffff' else 0.
+        if s == 'date': text('WED', x, y + 15, z + .3, 24, m, F, .4, .2); text(t, x, y - 11, z + .3, 41, m, F, .4, .2); continue
+        big = {'steps': 36, 'sun': 44, 'heart': 40, 'battery': 38}[s]; up = {'steps': 20, 'sun': 20, 'heart': 16, 'battery': 18}[s]; q = 1.12 if s in ('battery', 'steps') else 1.
+        sign(s, x, y + up, z - .1, {'steps': 29, 'sun': 29, 'heart': 23, 'battery': 25}[s] * q, m, 1., .25); text(t, x + (4 if '°' in t else 0), y - {'steps': 10, 'sun': 11, 'heart': 12, 'battery': 11}[s], z + .3, big, m, F, .4, .2)
+        for p in (-135, 135): plate('end', [disc(1.7, *shift([(0, r - 7)], x, y, p)[0], 24)], z - .1, .8, m, .2)
+        part(f'nd{i}'); plate('needle', [shift([(-2.7, r + .5), (-1.3, r - 13), (1.3, r - 13), (2.7, r + .5)], x, y, -135 + 270 * v)], z + min(6., d * .45), 1.8, m, .5, 3)
+    # the time
+    x, y, r, d = TW; hc = mat('hands', HANDC, .35, 0., Coat_Weight=.8, Coat_Roughness=.06); e = psh(hc); e.inputs['Emission Color'].default_value = hexc(HANDC); e.inputs['Emission Strength'].default_value = .22; part('lens'); plate('floor', [disc(r + 1, x, y, 200)], -d - 3, 3, lacquer('time', TIME, .02), .05)
+    for i in range(60):
+        b = i % 5 == 0; plate('bar', [shift([shift([p], 0, r - (15 if b else 9))[0] for p in rr(6.6 if b else 1.6, 18 if b else 5, 2.4 if b else .7)], x, y, i * 6)], -d - .1, 1.4 if b else .6, hc, .4)
+
+    def hd(p, L, w, z, tail): part(p); plate('hand', [rr(2 * w, L + tail, w, x, y + (L - tail) / 2, 14)], z, 3.2, hc, 1.2, 4)
+    hd('hour', 62, 6.6, -d + 4, 16); hd('min', 95, 4.8, -d + 9.5, 18); part('hub'); lathe('hub', [(10.5, -d), (10.5, -d + 14.2), (9.6, -d + 15.2), (0, -d + 15.4)], hc, 80, 30, (x, y)); lathe('pin', [(4.4, -d + 15), (4.4, -d + 16.4), (3.7, -d + 17), (0, -d + 17.2)], lacquer('red1', C6[2]), 60, 30, (x, y))
+    part('sec'); ball('ball', (0, 218.4, .6), 7.2, lacquer('red2', C6[2], .08), seg=56)
+    sky('#6d7078', '#f2f1ee', .62); lamp(316, 47, (2.6, 2.6), 17., (1, .965, .915), see='matt'); lamp(120, 62, (9, 9), .9, (.88, .94, 1), see='matt')
+    for az, el, w, h, k, c in ((318, 50, 6, 1.6, 5., (1, .98, .95)), (318, 66, 7, .4, 9., (1, .98, .95)), (120, 42, 6, .7, 4., (.93, .97, 1)), (225, 36, 5, .8, 3., (1, .96, .9))): lamp(az, el, (w, h), k, c, see='shine')
+
+
+def pose(n):
+    b = n.i is None; c = TW[:2]; sa = n.second; step = 6 * (ease(n.new / .4) + .10 * spring(n.new - .3, 3., 6.)) if n.new >= 0 else 0.
+    move('hour', n.hour, about=c); move('min', n.minute if b else 48 + step, about=c); move('sec', sa); move('lens', 5 * spring(n.new, 1.3, 2.6), about=c)
+    for i, w in enumerate(W):
+        if w[8] is None: continue
+        move(f'nd{i}', 0. if b else (4 * n.pulse if w[0] == 'heart' else 0) + 8 * spring(n.new - .12 * i, 2., 3.) + 4 * late(n, .12), about=w[1:3])
