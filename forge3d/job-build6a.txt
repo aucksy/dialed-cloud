@@ -1,0 +1,5 @@
+# max 4
+kit6a corduroy 0 960 24
+kit6a corduroy 1 960 24
+kit6a corduroy 2 960 24
+kit6a corduroy 3 960 24
