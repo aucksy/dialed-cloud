@@ -42,7 +42,7 @@ class RightsTest {
         val each = Rights(groups.map { it.id }.toSet()) // bought one by one: nothing is left today, but a later group is not theirs
         assertTrue(each.full); assertFalse(each.everything); assertFalse(each.has(later))
         assertFalse(Rights(groups.drop(1).map { it.id }.toSet()).full)
-        assertEquals(12, groups.size); assertEquals(100, FaceCatalog.faces.size)
+        assertEquals(12, groups.size); assertEquals(FaceCatalog.faces.size, FaceCatalog.faces.map { it.id }.toSet().size)
     }
 
     private fun worth(group: Double, all: Double) =

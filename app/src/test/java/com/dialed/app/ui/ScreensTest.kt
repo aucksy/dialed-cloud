@@ -171,6 +171,16 @@ class ScreensTest {
 
     @Test fun stage() = shots(faces.map { "stage-${it.id.substringAfter('_')}" }) { Stage(it) }
     @Test fun studio() = shots(listOf("soleil", "overprint", "gt", "pulse", "garden", "theatre", "cablecar", "zip", "swirl").map { "studio-$it" }) { Studio(listOf("soleil", "overprint", "gt", "pulse", "garden", "theatre", "cablecar", "zip", "swirl")[it], if (it == 1) shut else all) }
+    /** For the pictures of the store page (docs/store): the first page without the faces that the owner keeps out of all ads, and one face with its colours. Sharper than the other pictures. */
+    @Test @Config(qualifiers = "w412dp-h892dp-480dpi") fun store() {
+        val away = "holo duck bubble plasma medusa marble sequin columns loop aloft beach planets wheels hourglass radio pulse meter orbit water overprint serpent".split(' ').map { "lucent_$it" }
+        val shown = faces.filter { it.id !in away }
+        val inTheMiddle = listOf("gt", "sunray", "tourbillon", "houndstooth", "kaleido", "nightwatch")
+        val withColours = listOf("gt", "gt", "gt", "sunray", "kaleido"); val tones = listOf(2, 3, 4, 0, 0)
+        shots(inTheMiddle.map { "store-wall-$it" } + withColours.mapIndexed { i, it -> "store-studio-$it-${tones[i]}" }) {
+            if (it < inTheMiddle.size) WallScreen(shown, looks, pixel, all, null, the(inTheMiddle[it]), {}, {}, {}, kotlin.random.Random(7)) else StudioScreen(the(withColours[it - inTheMiddle.size]), mapOf((if (it - inTheMiddle.size < 3) "tone" else "look") to "${tones[it - inTheMiddle.size]}"), pixel, all, null, {}, {}, {})
+        }
+    }
     @Test fun locked() = shots(listOf("stage-locked", "stage-free", "stage-locked-noprice", "stage-heart-india")) {
         if (it == 3) StageScreen(faces, rememberPagerState(2) { faces.size }, looks, pixel, Locks(Rights(), india), null, { _, _ -> }, {}, {}, {}, {}, {}, hearts = given)
         else Stage(if (it == 1) faces.indexOf(the("horizon")) else 2, locks = if (it == 2) Locks() else shut)
@@ -425,6 +435,19 @@ class ScreensTest {
 
     @Composable private fun Wall(key: String, wrist: Wrist = pixel, onRest: (Face) -> Unit = {}, onFace: (Face) -> Unit = {}, random: kotlin.random.Random = kotlin.random.Random(7), unfinished: Boolean = false, onGroups: () -> Unit = {}, onSetup: () -> Unit = {}) =
         WallScreen(faces, looks, wrist, shut, null, the(key), onRest, onFace, onGroups, random, onSetup = onSetup, unfinished = unfinished)
+
+    /** The newest faces where people meet them: on the wall, in their groups, on the stage, and in all their colours. */
+    @Composable private fun Newest(it: Int) = when (it) {
+        0 -> Wall("aperture"); 1 -> Wall("aloft")
+        2, 3 -> (if (it == 2) "group_machines" else "group_glance").let { g -> HomeScreen(looks, pixel, shut, null, {}, {}, {}, {}, {}, rememberLazyListState(groups.indexOfFirst { x -> x.id == g }), spots = hashMapOf(g to groups.first { x -> x.id == g }.faces.indexOfFirst { f -> f.id == if (it == 2) "lucent_aperture" else "lucent_aloft" })) }
+        4, 5 -> Stage(faces.indexOf(the(if (it == 4) "aperture" else "aloft")))
+        else -> (if (it < 10) "aperture" else "aloft").let { k -> StudioScreen(the(k), mapOf("look" to "${(it - 6) % 4}"), pixel, all, null, {}, {}, {}) }
+    }
+    private val newest = listOf("wall-aperture", "wall-aloft", "group-machines", "group-glance", "stage-aperture", "stage-aloft") + listOf("aperture", "aloft").flatMap { k -> List(4) { "studio-$k-$it" } }
+    @Test fun newest() = shots(newest.map { "newest-$it" }) { Newest(it) }
+    @Test @Config(qualifiers = SMALL) fun newestSmall() = shots(newest.map { "small-newest-$it" }) { Newest(it) }
+    @Test @Config(qualifiers = LAND) fun newestWide() = shots(newest.map { "land-newest-$it" }) { Newest(it) }
+    @Test fun newestLarge() = shots(newest.take(7).map { "text-newest-$it" }, 1.5f) { Newest(it) }
 
     @Test fun wall() = shots(listOf("wall-soleil", "wall-new", "wall-fresh", "wall-setup", "wall-old", "wall-edge")) { when (it) { 0 -> Wall("soleil"); 1 -> Wall("zip", Wrist()); 2 -> Wall("pleat"); 3 -> Wall("soleil", Wrist(WatchStatus(WatchConnection.APP_MISSING, "Pixel Watch 4")), unfinished = true); 4 -> Wall("soleil", behind); else -> Wall(faces.last().id.substringAfter('_')) } }
 

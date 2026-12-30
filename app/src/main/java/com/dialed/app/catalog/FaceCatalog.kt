@@ -5,8 +5,8 @@ import com.dialed.app.R
 /** The groups of the last month: they carry the word "New" on the first page. */
 private val FRESH = setOf("group_chrono", "group_tailor")
 
-/** The faces of the last month that went into an older group: the line below them says "new". */
-private val NEW = setOf("groove", "pleat", "firstsnow", "nightdrive")
+/** The faces of the last month that went into an older group, and Aloft, which was made new on 30 Dec 2026: the line below them says "new". */
+private val NEW = setOf("aloft", "aperture", "groove", "pleat", "firstsnow", "nightdrive")
 
 /** The groups in store order. All their faces, in this order, must match tools/line.json (LineTest checks it). */
 object FaceCatalog {
@@ -78,7 +78,7 @@ object FaceCatalog {
             face("pebbles", "Pebbles", "Filled stones", "Water rises in the stones. One fills with your steps, one with the days of the week.", R.drawable.preview_lucent_pebbles),
             face("loop", "Loop", "Endless line", "A small light visits all four rings. When it is home again, a minute is gone.", R.drawable.preview_lucent_loop),
             face("facet", "Facet", "Cut gem", "Light grows out from the heart of the gem. The farther it comes, the higher the number.", R.drawable.preview_lucent_facet),
-            face("aloft", "Aloft", "Hot-air balloons", "Your steps lift one balloon into the sky. The battery balloon slowly comes down.", R.drawable.preview_lucent_aloft),
+            face("aloft", "Aloft", "Hot-air balloons", "Four small balloons carry your numbers. Turn your wrist, and they drift over the fields.", R.drawable.preview_lucent_aloft),
             face("elixir", "Elixir", "Glass bottles", "Your steps fill one bottle. Your battery is another, and the day drinks it slowly.", R.drawable.preview_lucent_elixir),
             face("weave", "Weave", "Silk ribbons", "Colour runs along each ribbon as its number grows. The thin line fills once a minute.", R.drawable.preview_lucent_weave),
         ),
@@ -106,6 +106,7 @@ object FaceCatalog {
         ),
         group("group_machines", "Old Machines", "Reels, needles, sand and glass",
             face("filament", "Filament", "Glow tubes", "The time burns in thin wire. A spark runs round the edge, one step each second.", R.drawable.preview_lucent_filament),
+            face("aperture", "Aperture", "Camera lens", "Two rings turn, and the time is at the mark on top. The words round the glass are your day.", R.drawable.preview_lucent_aperture),
             face("nightdrive", "Night Drive", "Old car dial", "The needle climbs for a minute, then it falls back. The fuel is your battery, the heat your heart.", R.drawable.preview_lucent_nightdrive),
             face("tape", "Tape", "Turning reels", "The tape runs from the right reel to the left. When the left one is full, the hour is over.", R.drawable.preview_lucent_tape),
             face("record", "Record", "Spinning vinyl", "Each hour is one side of the record. The arm moves in with the minutes.", R.drawable.preview_lucent_record),
@@ -140,7 +141,7 @@ object FaceCatalog {
     val faces: List<Face> = groups.flatMap { it.faces }
 
     /** These read the pulse. The first one that a watch wears makes it ask "Allow Wear Watch Face Format Runtime to access heart rate?" (LineTest checks the list). */
-    private val pulse = setOf("aloft", "circuit", "columns", "doctor", "elixir", "facet", "groove", "loop", "meter", "nightdrive", "nightwatch", "openwork", "orbit", "pace", "pebbles", "pulse", "rally", "regatta", "runway", "spiral", "summit", "sunray", "swirl", "turbine", "weave", "windowpane", "woofer")
+    private val pulse = setOf("aloft", "aperture", "circuit", "columns", "doctor", "elixir", "facet", "groove", "loop", "meter", "nightdrive", "nightwatch", "openwork", "orbit", "pace", "pebbles", "pulse", "rally", "regatta", "runway", "spiral", "summit", "sunray", "swirl", "turbine", "weave", "windowpane", "woofer")
 
     fun readsPulse(face: Face) = face.id.removePrefix("lucent_") in pulse
 
