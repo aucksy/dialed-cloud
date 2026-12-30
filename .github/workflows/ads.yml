@@ -1,4 +1,4 @@
-# The films and post pictures: Blender draws the watch, our real dials move on it. ads/job.json says what to draw.
+# A finished film gets other dials: the old pictures come from their runs, ads/behind.py puts the new dial behind the glass, then the film is cut again. No Blender.
 name: ads
 on:
   push:
@@ -6,53 +6,37 @@ on:
 permissions: { contents: read, actions: read }
 concurrency: { group: '${{ github.ref }}', cancel-in-progress: true }
 jobs:
-  plan:
-    runs-on: ubuntu-latest
-    outputs: { shards: '${{ steps.p.outputs.shards }}', film: '${{ steps.p.outputs.film }}', again: '${{ steps.p.outputs.again }}' }
-    steps:
-      - uses: actions/checkout@v4
-      - id: p
-        run: python3 ads/plan.py >> $GITHUB_OUTPUT
-  draw:
-    needs: plan
-    if: ${{ needs.plan.outputs.shards != '[]' }}
+  swap:
     runs-on: ubuntu-latest
     timeout-minutes: 120
-    strategy: { fail-fast: false, matrix: { shard: '${{ fromJson(needs.plan.outputs.shards) }}' } }
+    strategy: { fail-fast: false, matrix: { part: [0, 1, 2] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - uses: actions/cache@v4
-        with: { path: ~/blender, key: blender-4.5.18 }
-      - name: Tools
+      - name: The old pictures
+        env: { GH_TOKEN: '${{ github.token }}', AGAIN: '52275237816' }
         run: |
-          pip install -q numpy pillow opencv-python-headless scipy resvg_py
-          sudo apt-get update -qq; sudo apt-get install -yqq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 libice6 >/dev/null
-          for n in 1 2 3 4 5 6; do [ -x ~/blender/blender ] && break; mkdir -p ~/blender; curl -fsSL https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz -o /tmp/b.tar.xz && tar xJf /tmp/b.tar.xz -C ~/blender --strip-components=1 || sleep $((RANDOM % 40 + 15)); done; ~/blender/blender --version | head -1
-      - name: The work of this machine
-        run: python ads/plan.py ${{ matrix.shard }} > work.json; head -c 400 work.json; cat ads/job.json
-      - name: Dials
-        run: python ads/dials.py work.json dials
-      - name: Film
-        run: ~/blender/blender -b --factory-startup -P ads/watch.py -- work.json dials/index.json out $(python ads/plan.py quality) 2>&1 | grep -E '##|Error|error|Traceback|File ' ; ls out | wc -l; test "$(ls out | wc -l)" = "$(python -c 'import json;print(len(json.load(open("work.json"))))')"
+          mkdir -p frames
+          for id in $AGAIN; do rm -rf part; mkdir part; for n in 1 2 3; do gh run download $id -R $GITHUB_REPOSITORY -p 'frames-*' -D part && break || sleep 20; done; find part -type f -name '*.png' -exec mv -f {} frames/ \;; echo "$id: $(ls frames | wc -l)"; done
+      - run: pip install -q numpy pillow opencv-python-headless scipy resvg_py
+      - name: Another dial behind the glass
+        run: mkdir -p out; time OUT=out PART=${{ matrix.part }}/3 python ads/behind.py frames near; ls out | wc -l
       - uses: actions/upload-artifact@v4
-        with: { name: 'frames-${{ matrix.shard }}', path: out, compression-level: 0, retention-days: 5 }
+        with: { name: 'frames-${{ matrix.part }}', path: out, compression-level: 0, retention-days: 14 }
   film:
-    needs: [plan, draw]
-    if: ${{ !cancelled() && (needs.draw.result == 'success' || needs.plan.outputs.again != '') }}
+    needs: swap
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - name: The pictures, first of older runs, then of this one
-        env: { GH_TOKEN: '${{ github.token }}', AGAIN: '${{ needs.plan.outputs.again }}' }
+      - name: The old pictures, then the new ones
+        env: { GH_TOKEN: '${{ github.token }}', AGAIN: '52275237816' }
         run: |
-          mkdir -p frames
-          for id in $AGAIN ${{ needs.draw.result == 'success' && github.run_id || '' }}; do rm -rf part; mkdir part; for n in 1 2 3; do gh run download $id -R $GITHUB_REPOSITORY -p 'frames-*' -D part && break || sleep 20; done; find part -type f -name '*.png' -exec mv -f {} frames/ \;; echo "$id: $(ls frames | wc -l)"; done
-      - run: pip install -q numpy pillow opencv-python-headless; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null; ls frames | wc -l; python ads/cards.py frames films
-      - if: ${{ needs.plan.outputs.film == '1' }}
-        run: python ads/cut.py frames music films $(python ads/plan.py names)
+          mkdir -p frames films
+          for id in $AGAIN ${{ github.run_id }}; do rm -rf part; mkdir part; for n in 1 2 3; do gh run download $id -R $GITHUB_REPOSITORY -p 'frames-*' -D part && break || sleep 20; done; find part -type f -name '*.png' -exec mv -f {} frames/ \;; echo "$id: $(ls frames | wc -l)"; done
+      - run: pip install -q numpy pillow opencv-python-headless scipy resvg_py; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null; python ads/cards.py frames films
+      - run: python ads/cut.py frames music films near
       - uses: actions/upload-artifact@v4
         with: { name: films, path: films, retention-days: 30 }

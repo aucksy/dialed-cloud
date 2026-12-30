@@ -153,8 +153,11 @@ def close(f):
 
 # ---------- 28 December 2026: the two new films. No number of faces in them: the line grows every month. ----------
 FOREST, WINE = (0.010, 0.030, 0.020), (0.075, 0.014, 0.020)
-SIDES = [(0.0, 'Iris', {}, '#0f5a48'), (1.0, 'Giant', {}, '#6a3f22'), (2.0, 'Pleat', {}, '#7a1428'), (3.0, 'Doctor', {'look': 1}, '#2a5a78'), (4.0, 'Windowpane', {}, '#1c5a3a'),      # 30 Dec: no face in more than two films
-         (5.0, 'Bubble', {}, '#5a3a86'), (6.0, 'Canyon', {}, '#8a3a5c'), (6.5, 'Groove', {'look': 2}, '#1c2f8a'), (7.0, 'NightDrive', {}, '#6a4418'), (7.5, 'Poise', {}, '#6a6660'),
+SIDES = [(0.0, 'Canyon', {'look': 3}, '#7a3a14'), (1.0, 'Windowpane', {'look': 2}, '#1d3a8a'), (2.0, 'Pleat', {}, '#7a1c4a'), (3.0, 'GlenCheck', {'look': 1}, '#6a4418'), (4.0, 'Soleil', {'tone': 2}, '#4c5260'),      # 30 Dec: only the dials change (behind.py), so each face fits the colour of the room
+         (5.0, 'Raven', {'look': 2}, '#0f5a48'), (6.0, 'Pearls', {}, '#6a3a34'), (6.5, 'Horizon', {}, '#2a3a9a'), (7.0, 'Groove', {'look': 3}, '#7a1c18'), (7.5, 'Poise', {}, '#6a6660'),
+         (8.0, 'Map', {}, '#4c4a1e'), (8.5, 'Pebbles', {}, '#3a3a5a'), (9.0, 'Tourbillon', {}, '#27356e')]
+OLD_SIDES = [(0.0, 'Filament', {}, '#7a3a14'), (1.0, 'Birdseye', {}, '#1d3a8a'), (2.0, 'Kaleido', {}, '#7a1c4a'), (3.0, 'Tweed', {}, '#6a4418'), (4.0, 'GT', {}, '#4c5260'),      # the owner chose these; GT is also on the phone of the store film
+         (5.0, 'Serpent', {}, '#0f5a48'), (6.0, 'Necklace', {}, '#6a3a34'), (6.5, 'Flurry', {}, '#2a3a9a'), (7.0, 'Record', {}, '#7a1c18'), (7.5, 'Poise', {}, '#6a6660'),
          (8.0, 'Map', {}, '#4c4a1e'), (8.5, 'Pebbles', {}, '#3a3a5a'), (9.0, 'Tourbillon', {}, '#27356e')]
 
 
@@ -166,6 +169,9 @@ def sides(f):
     finally: A = old
 
 
+NEAR0, NEAR4, OLD_NEAR0, OLD_NEAR4 = 'Aperture', 'Tourbillon', 'Openwork', 'Openwork'      # 30 Dec: the first and the last watch of the film
+
+
 def near(f):
     """E: close to the new faces. A cut every 2.4 seconds, then the whole watch."""
     t = f / FPS
@@ -175,7 +181,7 @@ def near(f):
     sec = math.floor(t * 15) / 15
     k = lambda a, b: lerp(a, b, u)
     if n == 0:   # the swinging wheel and the small wheels of Openwork
-        return base(dial=dict(face='Openwork', conf={}, time=clock(10, 9, 20 + sec), tilt=k(-18, 12)), size=1440, case=GRAPHITE,
+        return base(dial=dict(face=NEAR0, conf={}, time=clock(10, 9, 20 + sec), tilt=k(-18, 12)), size=1440, case=GRAPHITE,
                     cam=dict(az=k(-26, -8), el=k(24, 17), dist=k(3.5, 3.05), lens=90, at=(0.0, 0.36, 0), focus=(0, 0.46, 0), blur=0.05, shift=(0, k(-0.10, -0.12))),
                     halo=(hexc('#3c4a6a'), 0.8), key=((-3.6 + u * 2.2, 2.6, 3.0), (0, 0, 0), (0.8, 5), (1, 0.94, 0.86), 6.5))
     if n == 1:   # the light goes out, and the paint on the hands and marks of Night Watch glows
@@ -197,7 +203,7 @@ def near(f):
     t2 = t - 4 * cut
     end = ease(0, 1, (t2 - 1.7) / 1.4)
     az = ease(-24, 4, (t2 + 1.2) / 5.4)
-    return base(dial=dict(face='Openwork', conf={}, time=clock(10, 9, 29 + sec), tilt=-az), size=1080, case=STEEL,
+    return base(dial=dict(face=NEAR4, conf={}, time=clock(10, 9, 29 + sec), tilt=-az), size=1080, case=STEEL,
                 cam=dict(az=az, el=ease(12, 5, t2 / 5), dist=ease(7.8, 7.1, t2 / 5), shift=(0, 0.06), blur=0.05),
                 halo=(hexc('#3c4a6a'), lerp(1.0, 0.25, end)), glow=lerp(1.0, 0.0, end),
                 key=((-4.4 + t2 * 0.5, 2.4, 3.6), (0, 0, 0), (1.9, 7), (1, 0.94, 0.86), lerp(4.8, 1.6, end)),
