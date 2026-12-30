@@ -3,39 +3,21 @@
 warm-a | Zz-Probe | | aod=0
 warm-b | Zz-Probe | | aod=0
 warm-c | Zz-Probe | | aod=0
-warm-d | Zz-Probe | | aod=0
-warm-e | Zz-Probe | | aod=0
 aloft-own0 | Lucent-Aloft |  | batt=78 wait=11
 aperture-own0 | Lucent-Aperture |  | batt=78 wait=11
-aloft-own1 | Lucent-Aloft | look=1 | time=03:52:10 batt=30 wait=11
-aperture-own1 | Lucent-Aperture | look=1 | time=03:52:10 batt=30 wait=11
-aloft-own2 | Lucent-Aloft | look=2 | time=08:20:48 batt=8 wait=11
-aperture-own2 | Lucent-Aperture | look=2 | time=08:20:48 batt=8 wait=11
-aloft-own3 | Lucent-Aloft | look=3 | time=14:36:20 batt=100 wait=11 date=2026-09-30
-aperture-own3 | Lucent-Aperture | look=3 | time=14:36:20 batt=100 wait=11 date=2026-09-30
-aloft-left0 | Lucent-Aloft |  | tilt=4:6:6 wait=11 aod=0
-aperture-left0 | Lucent-Aperture |  | tilt=4:6:6 wait=11 aod=0
-aloft-right1 | Lucent-Aloft | look=1 | tilt=-4:6:6 time=22:47:20 wait=11 aod=0
-aperture-right1 | Lucent-Aperture | look=1 | tilt=-4:6:6 time=22:47:20 wait=11 aod=0
-aloft-up2 | Lucent-Aloft | look=2 | tilt=0:9:3 time=12:51:30 wait=11 aod=0
-aperture-up2 | Lucent-Aperture | look=2 | tilt=0:9:3 time=12:51:30 wait=11 aod=0
-aloft-eyes3 | Lucent-Aloft | look=3 | tilt=0:7:7 time=07:36:50 wait=11 aod=0
-aperture-eyes3 | Lucent-Aperture | look=3 | tilt=0:7:7 time=07:36:50 wait=11 aod=0
-aloft-text0 | Lucent-Aloft | slots=ABCDE | wait=13
-aperture-text0 | Lucent-Aperture | slots=ABCDE | wait=13
+aloft-own2 | Lucent-Aloft | look=2 | time=08:20:48 batt=17 wait=11
+aperture-own2 | Lucent-Aperture | look=2 | time=08:20:48 batt=17 wait=11
 aloft-text1 | Lucent-Aloft | look=1 slots=BCDEF | time=22:24:10 wait=13
-aperture-text1 | Lucent-Aperture | look=1 slots=BCDEF | time=22:24:10 wait=13
 aloft-text2 | Lucent-Aloft | look=2 slots=CFABH | time=12:00:30 wait=13
-aperture-text2 | Lucent-Aperture | look=2 slots=CFABH | time=12:00:30 wait=13
 aloft-range3 | Lucent-Aloft | look=3 slots=EFHCE* | time=20:58:10 wait=13
-aperture-range3 | Lucent-Aperture | look=3 slots=EFHCE* | time=20:58:10 wait=13
-aloft-long0 | Lucent-Aloft | slots=GGGGG | wait=13 aod=0
-aperture-long0 | Lucent-Aperture | slots=GGGGG | wait=13 aod=0
-aloft-long3 | Lucent-Aloft | look=3 slots=GBGBG | wait=13 aod=0
-aperture-long3 | Lucent-Aperture | look=3 slots=GBGBG | wait=13 aod=0
-aloft-system1 | Lucent-Aloft | look=1 slot1=NEXT_EVENT:SHORT_TEXT slot2=WORLD_CLOCK:SHORT_TEXT slot3=STEP_COUNT:SHORT_TEXT slot4=WATCH_BATTERY:SHORT_TEXT | wait=13 aod=0
-aperture-system1 | Lucent-Aperture | look=1 slot1=NEXT_EVENT:SHORT_TEXT slot2=WORLD_CLOCK:SHORT_TEXT slot3=STEP_COUNT:SHORT_TEXT slot4=WATCH_BATTERY:SHORT_TEXT | wait=13 aod=0
-aloft-system2 | Lucent-Aloft | look=2 slot1=SUNRISE_SUNSET:SHORT_TEXT slot2=UNREAD_NOTIFICATION_COUNT:SHORT_TEXT slot3=DATE:SHORT_TEXT slot4=DAY_OF_WEEK:SHORT_TEXT slot5=DAY_AND_DATE:SHORT_TEXT | wait=13 aod=0
-aperture-system2 | Lucent-Aperture | look=2 slot1=DAY_AND_DATE:SHORT_TEXT slot2=UNREAD_NOTIFICATION_COUNT:SHORT_TEXT slot3=SUNRISE_SUNSET:SHORT_TEXT slot4=DATE:SHORT_TEXT | wait=13 aod=0
 aloft-taken0 | Lucent-Aloft |  | take=STEPS,HEART,DATA wait=13 aod=0
+aloft-long0 | Lucent-Aloft | slots=GGGGG | wait=13 aod=0
 aperture-taken0 | Lucent-Aperture |  | take=STEPS,HEART,DATA wait=13 aod=0
+aperture-text0 | Lucent-Aperture | slots=ABCDE | wait=13
+aperture-text1 | Lucent-Aperture | look=1 slots=BCDEF | time=22:24:10 wait=13
+aperture-text2 | Lucent-Aperture | look=2 slots=CFABH | time=12:00:30 wait=13
+aperture-range3 | Lucent-Aperture | look=3 slots=EFHCE* | time=20:58:10 wait=13
+aperture-long0 | Lucent-Aperture | slots=GGGGG | wait=13 aod=0
+aperture-long3 | Lucent-Aperture | look=3 slots=GBGBG | wait=13 aod=0
+aperture-system1 | Lucent-Aperture | look=1 slot1=NEXT_EVENT:SHORT_TEXT slot2=WORLD_CLOCK:SHORT_TEXT slot3=STEP_COUNT:SHORT_TEXT slot4=WATCH_BATTERY:SHORT_TEXT | wait=13 aod=0
+aperture-system2 | Lucent-Aperture | look=2 slot1=DAY_AND_DATE:SHORT_TEXT slot2=UNREAD_NOTIFICATION_COUNT:SHORT_TEXT slot3=SUNRISE_SUNSET:SHORT_TEXT slot4=DATE:SHORT_TEXT | wait=13 aod=0

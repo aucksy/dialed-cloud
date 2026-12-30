@@ -117,6 +117,12 @@ for i, (name, face, conf, opts) in enumerate(rows):
     time.sleep(float(o.get('wait', 5)))
     sh('input keyevent KEYCODE_WAKEUP')
     home()
+    for _ in range(4 if o.get('take') else 0):  # the watch asks for what we took: press "Don't allow", as a wearer may
+        if 'permission' not in sh('dumpsys activity activities | grep -m1 topResumedActivity').lower():
+            break
+        w, h = map(int, re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1])
+        sh(f'input tap {w // 2} {h * 93 // 100}')
+        time.sleep(3)
     print('   on top:', sh('dumpsys activity activities | grep -m1 topResumedActivity')[-100:], '|', sh('dumpsys window | grep -m1 mCurrentFocus')[-90:])
     cap(name)
     failed = sorted(set(re.findall(r'DWF:Expression: (.*) failed', sh("logcat -d | grep 'DWF:Expression'"))))
