@@ -1,40 +1,9 @@
-# 1.13.0, second half: only what was repaired after run 52721657248. The full list: git show 35e91a58:lab/tour-rel113b.txt
-# name | FaceDir | overrides | options
 warm-a | Zz-Probe | | aod=0
-warm-b | Zz-Probe | | aod=0
-warm-c | Zz-Probe | | aod=0
-warm-d | Zz-Probe | | aod=0
-warm-e | Zz-Probe | | aod=0
-warm-f | Zz-Probe | | aod=0
-heart-a | Lucent-Velodrome | | wait=9 aod=0
-heart-b | Lucent-Velodrome | | wait=9 aod=0
-heart-c | Lucent-Velodrome | | wait=9 aod=0
-heart-d | Lucent-Velodrome | | wait=9 aod=0
-heart-e | Lucent-Velodrome | | wait=9 aod=0
-heart-f | Lucent-Velodrome | | wait=9 aod=0
-palace-own0 | Lucent-Palace |  | wait=9
-palace-text0 | Lucent-Palace | slots=ABCD | wait=12 tilt=0:6:7.7
-palace-text1 | Lucent-Palace | look=1 slots=BCDEF | time=12:35:10 wait=12 tilt=0:6:7.7
-palace-range3 | Lucent-Palace | look=3 slots=EFHCE* | time=20:58:10 wait=12 tilt=0:6:7.7
-knot-own0 | Lucent-Knot |  | wait=9
-knot-text0 | Lucent-Knot | slots=ABCD | wait=12 tilt=0:6:7.7
-knot-text2 | Lucent-Knot | look=2 slots=CFABH | time=05:00:30 wait=12 aod=0 tilt=0:6:7.7
-knot-range3 | Lucent-Knot | look=3 slots=EFHCE* | time=20:58:10 wait=12 tilt=0:6:7.7
 chateau-own0 | Lucent-Chateau |  | wait=9
 chateau-own3 | Lucent-Chateau | look=3 | time=02:44:50 batt=64 wait=11 tilt=0:6:7.7
 chateau-text0 | Lucent-Chateau | slots=ABCD | wait=12 tilt=0:6:7.7
 chateau-range3 | Lucent-Chateau | look=3 slots=EFHCE* | time=20:58:10 wait=12 tilt=0:6:7.7
-fluff-own0 | Lucent-Fluff |  | wait=9
-fluff-left | Lucent-Fluff |  | tilt=-5:5:6.7 wait=11 aod=0
-fluff-text0 | Lucent-Fluff | slots=ABCD | wait=12 tilt=0:6:7.7
-fluff-text1 | Lucent-Fluff | look=1 slots=BCDEF | time=12:35:10 wait=12 tilt=0:6:7.7
-fluff-range3 | Lucent-Fluff | look=3 slots=EFHCE* | time=20:58:10 wait=12 tilt=0:6:7.7
-fluff-taken0 | Lucent-Fluff |  | take=STEPS,HEART,DATA wait=12 aod=0 tilt=0:6:7.7
-firstsnow-own0 | Lucent-FirstSnow |  | wait=9
-firstsnow-own2 | Lucent-FirstSnow | look=2 | time=22:47:20 batt=100 wait=11 tilt=0:6:7.7
-firstsnow-text0 | Lucent-FirstSnow | slots=ABCD | wait=12 tilt=0:6:7.7
-firstsnow-text2 | Lucent-FirstSnow | look=2 slots=CFABH | time=05:00:30 wait=12 aod=0 tilt=0:6:7.7
-firstsnow-range3 | Lucent-FirstSnow | look=3 slots=EFHCE* | time=20:58:10 wait=12 tilt=0:6:7.7
-firstsnow-taken0 | Lucent-FirstSnow |  | take=STEPS,HEART,DATA wait=12 aod=0 tilt=0:6:7.7
-velodrome-own3 | Lucent-Velodrome | look=3 | time=00:00:20 batt=64 wait=11 tilt=0:6:7.7
-velodrome-text1 | Lucent-Velodrome | look=1 slots=BCDEF | time=12:35:10 wait=12 tilt=0:6:7.7
+chateau-own1 | Lucent-Chateau | look=1 | wait=9 aod=0
+chateau-own2 | Lucent-Chateau | look=2 | wait=9 aod=0
+chateau-left | Lucent-Chateau |  | tilt=-5:5:6.7 wait=11 aod=0
+chateau-right | Lucent-Chateau |  | tilt=5:5:6.7 wait=11 aod=0

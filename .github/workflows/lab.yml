@@ -48,7 +48,7 @@ jobs:
       fail-fast: false
       max-parallel: ${{ endsWith(github.ref, '113a') && 2 || 3 }}  # we share the machines with others
       matrix:
-        shard: [0, 1, 2, 3, 4, 5]
+        shard: [0]
     env:
       ANDROID_USER_HOME: /home/runner/.android
       ANDROID_AVD_HOME: /home/runner/.android/avd
@@ -86,7 +86,7 @@ jobs:
       fail-fast: false
       max-parallel: ${{ endsWith(github.ref, '113a') && 2 || 3 }}
       matrix:
-        shard: ${{ fromJson((contains(github.ref, 'tilt') || contains(github.ref, 'turn') || contains(github.ref, 'wake')) && '[0,1]' || '[0,1,2,3,4,5]') }}
+        shard: ${{ fromJson((contains(github.ref, 'tilt') || contains(github.ref, 'turn') || contains(github.ref, 'wake')) && '[0]' || '[0,1,2,3,4,5]') }}
     env:
       ANDROID_USER_HOME: /home/runner/.android
       ANDROID_AVD_HOME: /home/runner/.android/avd

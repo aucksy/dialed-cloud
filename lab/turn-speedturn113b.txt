@@ -1,1 +1,1 @@
-Chateau,Chateau,x,Openwork,Kaleido,x,ChatOld,ChatNoTint,x,ChatBare,ChatThree,x,ChatThree,ChatBare,x,ChatNoTint,ChatOld,x,Kaleido,Openwork,x,Chateau,Chateau,x
+Chateau,x,x,Openwork,x,x,ChatOld,x,x,Kaleido,x,x,Chateau,x,x,Openwork,x,x,Chateau
