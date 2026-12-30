@@ -128,6 +128,9 @@ lamp('key', 318, 41, (4.4, 4.4), 13.5, (1, .97, .925), see='matt')              
 lamp('fill', 120, 55, (8, 8), .75, (.86, .92, 1), see='matt')
 lamp('card', 320, 43, (4.6, 4.4), 4.2, (1, .97, .92), see='shine'); lamp('card2', 296, 27, (4.5, 2.6), 1.1, (1, .95, .88), see='shine'); lamp('card3', 352, 52, (4.5, 2.2), 1.5, see='shine')   # what the metal sees: windows with dark between them
 lamp('top', 325, 73, (4.4, 2.6), 1.7, (1, .97, .92), see='shine'); lamp('tube', 330, 62, (6, .5), 11., see='shine'); lamp('side', 104, 38, (4.6, 2.4), 1.25, (.86, .93, 1), see='shine'); lamp('low', 205, 32, (6, 1.2), .8, (1, .90, .78), see='shine')
+if meta.get('swing'):                                                              # the wrist turns: all lamps go round the dial by so many degrees, clockwise
+    for o in sc.objects:
+        if o.type == 'LIGHT': o.matrix_world = Matrix.Rotation(-math.radians(meta['swing']), 4, 'Z') @ o.matrix_world
 
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam; cam.data.type, cam.data.ortho_scale = 'ORTHO', 4.8; cam.matrix_world = Matrix.Translation((0, 0, 20))
 view = (sys.argv[sys.argv.index('--') + 1:] + ['top'])[4]
