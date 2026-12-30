@@ -1,5 +1,5 @@
-# max 4
-wows 560 36 cipher.0 hifi.0
-wows 560 36 suncatcher.0 nautilus.0 turbine.0
-wows 560 36 chateau.0 pave.0
-wows 560 36 plume.0 rosace.0
+# max 2
+wowkit aloft 0 960 80
+wowkit aloft 1 960 80
+wowkit aloft 2 960 80
+wowkit aloft 3 960 80
