@@ -1,5 +1,5 @@
 """ads.cut_tick: the moving dials behind the glass of the still watches + the sound words + the wall of eight + the last card."""
-import math, os
+import math, multiprocessing, os
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 import cv2
@@ -35,7 +35,7 @@ def points(st, w, h):
     return np.float32(R)
 
 
-@lru_cache(None)
+@lru_cache(maxsize=10)
 def plate(src, name, n, w, h):
     p = os.path.join(src, f'{name}-{n:04d}.png'); st = K.REELS[name][0](n)
     if not os.path.exists(p): im = np.full((h, w, 3), [int(st['set'][i:i + 2], 16) for i in (1, 3, 5)], np.uint8)
@@ -128,8 +128,9 @@ def film(src, mus, dst, only=None):
             for f, (a, b) in zip(only, ex.map(both, [(f, src) for f in only])): jpg(os.path.join(dst, f'tick-test-{f:04d}.jpg'), a); jpg(os.path.join(dst, f'tick-test-{f:04d}-square.jpg'), b); tiles.append(small(a, 4))
         tiles += [np.zeros_like(tiles[0])] * (-len(tiles) % 8); return jpg(os.path.join(dst, 'tick-sheet.jpg'), np.vstack([np.hstack(tiles[k:k + 8]) for k in range(0, len(tiles), 8)]), 90)
     A, B = pipe(os.path.join(dst, 'dialed-tick.mp4'), W, H, 'none', N / FPS), pipe(os.path.join(dst, 'tick-square.mp4'), W, W, 'none', N / FPS)
-    with ProcessPoolExecutor(n) as ex:
-        for f, (a, b) in enumerate(ex.map(both, [(f, src) for f in range(N)], chunksize=6)):
+    with multiprocessing.get_context('spawn').Pool(n, maxtasksperchild=8) as ex:      # fresh processes: the pictures of many faces fill the memory
+        for f, (a, b) in enumerate(ex.imap(both, [(f, src) for f in range(N)], chunksize=5)):
+            if f % 30 == 0: print('picture', f, 'of', N, flush=True)
             A.stdin.write(a.tobytes()); B.stdin.write(b.tobytes())
             if f == 15: jpg(os.path.join(dst, 'tick-cover.jpg'), a, 96)
             if len(tiles) < 40 and f == round((len(tiles) + .5) * N / 40): tiles.append(small(a, 6))
