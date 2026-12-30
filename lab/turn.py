@@ -34,6 +34,14 @@ head = lambda: [int(v) for v in sh('head -1 /proc/stat').split()[1:8]]
 exec('def cpu' + open('lab/speed.py', encoding='utf-8').read().split('def cpu')[1].split('\n\n')[0])      # ms of each program that draws the face
 
 
+def threads():
+    t = {}
+    for ln in sh("for p in $(ps -A -o PID,NAME | grep -iE 'watchface.runtime' | awk '{print $1}'); do cat /proc/$p/task/*/stat; done").splitlines():
+        m = re.match(r'\d+ \((.*)\) \S (.*)', ln)
+        if m: f = m[2].split(); t[m[1]] = t.get(m[1], 0) + (int(f[10]) + int(f[11])) * 10
+    return t
+
+
 setup(); first = True; make_keeper(); keep(20000)
 import numpy as np
 for i, face in list(enumerate(faces))[shard::shards]:
@@ -48,12 +56,12 @@ for i, face in list(enumerate(faces))[shard::shards]:
         for k in ('SLEEP', 'WAKEUP'): sh(f'input keyevent KEYCODE_{k}'); time.sleep(2)
     time.sleep(6); sh('input keyevent KEYCODE_WAKEUP'); home(); time.sleep(1.5)
     h = Hand(); h.start(); time.sleep(.65)      # .6 = the time it needs to say who it is
-    c0, used = head(), cpu(); sh('dumpsys SurfaceFlinger --timestats -clear -enable'); t0 = time.time()
+    c0, used, th = head(), cpu(), threads(); sh('dumpsys SurfaceFlinger --timestats -clear -enable'); t0 = time.time()
     adb('shell', 'screenrecord', '--time-limit', '11', '--bit-rate', '16000000', '/sdcard/w.mp4', t=30); dt = time.time() - t0
-    n = max([int(v) for v in re.findall(r'totalFrames = (\d+)', sh('dumpsys SurfaceFlinger --timestats -dump'))], default=0); c1, now = head(), cpu(); h.join()
+    n = max([int(v) for v in re.findall(r'totalFrames = (\d+)', sh('dumpsys SurfaceFlinger --timestats -dump'))], default=0); c1, now, th1 = head(), cpu(), threads(); h.join()
     work = [b - a for a, b in zip(c0, c1)]; face_ms = {k: (now[k] - used.get(k, 0)) / dt for k in now}
     adb('pull', '/sdcard/w.mp4', f'shots/{face}.mp4')
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'shots/{face}.mp4', '-vf', 'fps=15,scale=150:150', '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], capture_output=True).stdout
     f = np.frombuffer(raw, np.uint8).reshape(-1, 150, 150).astype(np.float32); d = np.abs(f[1:] - f[:-1]).mean((1, 2)) * 15; at, out = 0, []
     for secs, what in PLAN: out.append(f'{what} {d[int((at + .3) * 15):int((at + secs - .1) * 15)].mean():6.1f}'); at += secs
-    print(f'TURN {face:14} {"ok" if "result=1" in ok else "NOT SET"} ' + '  '.join(out) + f' | pictures a second {n / dt:4.1f}, processor {100 - 100 * work[3] / sum(work):.0f}% ' + ' '.join(f'{k}={v:.0f}' for k, v in sorted(face_ms.items(), key=lambda q: -q[1]) if v > 5), flush=True)
+    print(f'TURN {face:14} {"ok" if "result=1" in ok else "NOT SET"} ' + '  '.join(out) + f' | pictures a second {n / dt:4.1f}, processor {100 - 100 * work[3] / sum(work):.0f}% ' + ' '.join(f'{k}={v:.0f}' for k, v in sorted(face_ms.items(), key=lambda q: -q[1]) if v > 5) + ' || ' + ' '.join(f'{k}={v:.0f}' for k, v in sorted(((k, (th1[k] - th.get(k, 0)) / dt) for k in th1), key=lambda q: -q[1])[:6] if v > 5), flush=True)
