@@ -1,16 +1,341 @@
-{"name": "nine", "clock": "23:58:36", "pictures": [
- {"n": "1a", "size": "post", "face": "Raven", "light": "moon", "case": "gold", "strap": "night", "lamp": 0.75, "day": 1, "edge": 0.9, "conf": {"look": 2}, "cam": {"az": -17, "el": 9.5, "dist": 6.55, "sy": -0.105}, "words": {"lines": ["Raven"], "small": "Twelve feathers for twelve hours."}},
- {"n": "1b", "size": "post", "face": "Raven", "light": "moon", "case": "gold", "strap": "night", "lamp": 0.75, "day": 1, "edge": 0.9, "conf": {"look": 2}, "cam": {"lens": 90, "sy": -0.02, "blur": 0.06, "az": -30, "el": 26, "dist": 3.0, "x": 0.25, "y": 0.42, "roll": 5}},
- {"n": "1c", "size": "post", "face": "Raven", "light": "moon", "case": "gold", "strap": "navy", "lamp": 0.75, "day": 1, "edge": 0.9, "conf": {"look": 0}, "cam": {"az": 17, "el": 12, "dist": 5.2, "sx": -0.02, "sy": -0.02, "roll": -3}},
- {"n": "2", "size": "post", "face": "Tweed", "light": "lamp", "case": "gold", "strap": "tan", "pool": {"x": -0.3, "y": 0.3, "size": 1.0, "dark": 0.2, "from": 140, "threads": 0.4}, "clock": "09:00:36", "cam": {"az": -20, "el": 15, "dist": 5.0, "lens": 90, "x": 0, "y": 0.05, "sy": -0.105, "blur": 0.06}, "words": {"lines": ["There is the you...", "they meet at nine."]}, "clean": true},
- {"n": "3a", "size": "post", "face": "Windowpane", "light": "lamp", "case": "gold", "strap": "navy", "conf": {"look": 2}, "clock": "09:00:36", "cam": {"az": -17, "el": 11, "dist": 6.4, "sx": 0, "sy": -0.115}, "words": {"lines": ["Nine and midnight."], "small": "Watch faces for both of you."}},
- {"n": "3b", "size": "post", "face": "GlenCheck", "light": "lamp", "case": "gold", "strap": "tan", "conf": {"look": 1}, "clock": "09:00:36", "cam": {"dist": 4.5, "lens": 90, "x": 0, "y": 0.03, "sy": -0.01, "az": -20, "el": 16, "roll": 4}},
- {"n": "3c", "size": "post", "face": "Tweed", "light": "lamp", "case": "gold", "strap": "tan", "clock": "09:00:36", "cam": {"dist": 4.5, "lens": 90, "x": 0, "y": 0.03, "sy": -0.01, "az": 18, "el": 15, "roll": -4}},
- {"n": "3d", "size": "post", "face": "Pleat", "light": "lamp", "case": "gold", "strap": "night", "tilt": 18, "cam": {"dist": 4.5, "lens": 90, "x": 0, "y": 0.03, "sy": -0.01, "az": -17, "el": 18, "roll": 5}},
- {"n": "3e", "size": "post", "face": "Midnight", "light": "moon", "case": "graphite", "strap": "night", "lamp": 0.75, "day": 1, "edge": 0.9, "cam": {"dist": 4.5, "lens": 90, "x": 0, "y": 0.03, "sy": -0.01, "az": 18, "el": 14, "roll": -3}},
- {"n": "google-wide", "size": "wide", "face": "Pleat", "light": "lamp", "case": "gold", "strap": "night", "tilt": 20, "cam": {"az": -16, "el": 12, "dist": 5.4, "lens": 90, "sx": 0.305, "sy": 0, "roll": 2, "x": 0}, "zoom": 1.18, "words": {"at": "left", "room": 0.325, "lines": ["Dress", "both."], "small": "Living watch faces for Wear OS"}, "clean": true},
- {"n": "google-square", "size": "square", "face": "Tweed", "light": "lamp", "case": "gold", "strap": "tan", "clock": "09:00:36", "cam": {"az": -16, "el": 12, "dist": 6.5, "sx": 0, "sy": -0.055}, "words": {"lines": ["Nine sharp."]}, "clean": true},
- {"n": "google-tall", "size": "tall", "face": "Midnight", "light": "moon", "case": "gold", "strap": "night", "lamp": 0.75, "day": 1, "edge": 0.9, "cam": {"az": -17, "el": 11, "dist": 6.2, "sy": -0.085}, "words": {"lines": ["They meet at midnight."]}, "clean": true},
- {"n": "story", "size": "story", "face": "Midnight", "light": "moon", "case": "gold", "strap": "night", "lamp": 0.75, "day": 1, "edge": 0.9, "cam": {"az": -20, "el": 16, "dist": 4.8, "lens": 90, "x": 0, "y": 0.05, "sy": -0.12}, "words": {"lines": ["And the you...", "they meet at midnight."]}},
- {"n": "pin", "size": "pin", "face": "Pleat", "light": "lamp", "case": "gold", "strap": "night", "tilt": -18, "cam": {"az": -17, "el": 12, "dist": 6.3, "sy": -0.115}, "words": {"lines": ["Dress both."], "small": "Living watch faces for Wear OS"}}
-]}
+{
+ "name": "nine",
+ "clock": "23:58:36",
+ "pictures": [
+  {
+   "n": "1a",
+   "size": "post",
+   "face": "Raven",
+   "light": "moon",
+   "case": "gold",
+   "strap": "night",
+   "lamp": 0.75,
+   "day": 1,
+   "edge": 0.9,
+   "conf": {
+    "look": 2
+   },
+   "cam": {
+    "az": -17,
+    "el": 9.5,
+    "dist": 6.55,
+    "sy": -0.105
+   },
+   "words": {
+    "lines": [
+     "Raven"
+    ],
+    "small": "Twelve feathers for twelve hours."
+   }
+  },
+  {
+   "n": "1b",
+   "size": "post",
+   "face": "Raven",
+   "light": "moon",
+   "case": "gold",
+   "strap": "night",
+   "lamp": 0.75,
+   "day": 1,
+   "edge": 0.9,
+   "conf": {
+    "look": 2
+   },
+   "cam": {
+    "lens": 90,
+    "sy": -0.02,
+    "blur": 0.06,
+    "az": -30,
+    "el": 26,
+    "dist": 3.0,
+    "x": 0.25,
+    "y": 0.42,
+    "roll": 5
+   }
+  },
+  {
+   "n": "1c",
+   "size": "post",
+   "face": "Raven",
+   "light": "moon",
+   "case": "gold",
+   "strap": "navy",
+   "lamp": 0.75,
+   "day": 1,
+   "edge": 0.9,
+   "conf": {
+    "look": 0
+   },
+   "cam": {
+    "az": 17,
+    "el": 12,
+    "dist": 6.3,
+    "sx": -0.02,
+    "sy": -0.02,
+    "roll": -3
+   }
+  },
+  {
+   "n": "2",
+   "size": "post",
+   "face": "Tweed",
+   "light": "lamp",
+   "case": "gold",
+   "strap": "tan",
+   "pool": {
+    "x": -0.3,
+    "y": 0.3,
+    "size": 1.0,
+    "dark": 0.2,
+    "from": 140,
+    "threads": 0.4
+   },
+   "clock": "09:00:36",
+   "cam": {
+    "az": -20,
+    "el": 15,
+    "dist": 6.7,
+    "lens": 90,
+    "x": 0,
+    "y": 0.05,
+    "sy": -0.105,
+    "blur": 0.04
+   },
+   "words": {
+    "lines": [
+     "There is the you...",
+     "they meet at nine."
+    ]
+   },
+   "clean": true
+  },
+  {
+   "n": "3a",
+   "size": "post",
+   "face": "Windowpane",
+   "light": "lamp",
+   "case": "gold",
+   "strap": "navy",
+   "conf": {
+    "look": 2
+   },
+   "clock": "09:00:36",
+   "cam": {
+    "az": -17,
+    "el": 11,
+    "dist": 6.4,
+    "sx": 0,
+    "sy": -0.115
+   },
+   "words": {
+    "lines": [
+     "Nine and midnight."
+    ],
+    "small": "Watch faces for both of you."
+   }
+  },
+  {
+   "n": "3b",
+   "size": "post",
+   "face": "GlenCheck",
+   "light": "lamp",
+   "case": "gold",
+   "strap": "tan",
+   "conf": {
+    "look": 1
+   },
+   "clock": "09:00:36",
+   "cam": {
+    "dist": 6.4,
+    "lens": 90,
+    "x": 0,
+    "y": 0.03,
+    "sy": -0.01,
+    "az": -20,
+    "el": 16,
+    "roll": 4
+   }
+  },
+  {
+   "n": "3c",
+   "size": "post",
+   "face": "Tweed",
+   "light": "lamp",
+   "case": "gold",
+   "strap": "tan",
+   "clock": "09:00:36",
+   "cam": {
+    "dist": 6.4,
+    "lens": 90,
+    "x": 0,
+    "y": 0.03,
+    "sy": -0.01,
+    "az": 18,
+    "el": 15,
+    "roll": -4
+   }
+  },
+  {
+   "n": "3d",
+   "size": "post",
+   "face": "Pleat",
+   "light": "lamp",
+   "case": "gold",
+   "strap": "night",
+   "tilt": 18,
+   "cam": {
+    "dist": 6.4,
+    "lens": 90,
+    "x": 0,
+    "y": 0.03,
+    "sy": -0.01,
+    "az": -17,
+    "el": 18,
+    "roll": 5
+   }
+  },
+  {
+   "n": "3e",
+   "size": "post",
+   "face": "Midnight",
+   "light": "moon",
+   "case": "graphite",
+   "strap": "night",
+   "lamp": 0.75,
+   "day": 1,
+   "edge": 0.9,
+   "cam": {
+    "dist": 6.4,
+    "lens": 90,
+    "x": 0,
+    "y": 0.03,
+    "sy": -0.01,
+    "az": 18,
+    "el": 14,
+    "roll": -3
+   }
+  },
+  {
+   "n": "google-wide",
+   "size": "wide",
+   "face": "Pleat",
+   "light": "lamp",
+   "case": "gold",
+   "strap": "night",
+   "tilt": 20,
+   "cam": {
+    "az": -16,
+    "el": 12,
+    "dist": 5.4,
+    "lens": 90,
+    "sx": 0.305,
+    "sy": 0,
+    "roll": 2,
+    "x": 0
+   },
+   "zoom": 1.18,
+   "words": {
+    "at": "left",
+    "room": 0.325,
+    "lines": [
+     "Dress",
+     "both."
+    ],
+    "small": "Living watch faces for Wear OS"
+   },
+   "clean": true
+  },
+  {
+   "n": "google-square",
+   "size": "square",
+   "face": "Tweed",
+   "light": "lamp",
+   "case": "gold",
+   "strap": "tan",
+   "clock": "09:00:36",
+   "cam": {
+    "az": -16,
+    "el": 12,
+    "dist": 6.5,
+    "sx": 0,
+    "sy": -0.055
+   },
+   "words": {
+    "lines": [
+     "Nine sharp."
+    ]
+   },
+   "clean": true
+  },
+  {
+   "n": "google-tall",
+   "size": "tall",
+   "face": "Midnight",
+   "light": "moon",
+   "case": "gold",
+   "strap": "night",
+   "lamp": 0.75,
+   "day": 1,
+   "edge": 0.9,
+   "cam": {
+    "az": -17,
+    "el": 11,
+    "dist": 6.2,
+    "sy": -0.085
+   },
+   "words": {
+    "lines": [
+     "They meet at midnight."
+    ]
+   },
+   "clean": true
+  },
+  {
+   "n": "story",
+   "size": "story",
+   "face": "Midnight",
+   "light": "moon",
+   "case": "gold",
+   "strap": "night",
+   "lamp": 0.75,
+   "day": 1,
+   "edge": 0.9,
+   "cam": {
+    "az": -20,
+    "el": 16,
+    "dist": 6.6,
+    "lens": 90,
+    "x": 0,
+    "y": 0.05,
+    "sy": -0.12
+   },
+   "words": {
+    "lines": [
+     "And the you...",
+     "they meet at midnight."
+    ]
+   }
+  },
+  {
+   "n": "pin",
+   "size": "pin",
+   "face": "Pleat",
+   "light": "lamp",
+   "case": "gold",
+   "strap": "night",
+   "tilt": -18,
+   "cam": {
+    "az": -17,
+    "el": 12,
+    "dist": 6.3,
+    "sy": -0.115
+   },
+   "words": {
+    "lines": [
+     "Dress both."
+    ],
+    "small": "Living watch faces for Wear OS"
+   }
+  }
+ ]
+}

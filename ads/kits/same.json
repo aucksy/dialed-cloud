@@ -1,15 +1,295 @@
-{"name": "same", "clock": "22:08:36", "pictures": [
- {"n": "1a", "size": "post", "face": "Facet", "light": "lamp", "case": "gold", "strap": "night", "cam": {"az": -17, "el": 9.5, "dist": 6.55, "sy": -0.105}, "words": {"lines": ["Facet"], "small": "Light grows out from the heart of the gem."}},
- {"n": "1b", "size": "post", "face": "Facet", "light": "lamp", "case": "gold", "strap": "night", "cam": {"lens": 90, "sy": -0.02, "blur": 0.06, "az": 28, "el": 26, "dist": 2.8, "x": 0.1, "y": 0.3, "roll": 5}},
- {"n": "1c", "size": "post", "face": "Facet", "light": "lamp", "case": "gold", "strap": "night", "conf": {"look": 2}, "cam": {"az": 17, "el": 12, "dist": 5.2, "sx": -0.02, "sy": -0.02, "roll": -3}},
- {"n": "2", "size": "post", "face": "Facet", "light": "lamp", "case": "gold", "strap": "night", "conf": {"look": 1}, "cam": {"az": -20, "el": 15, "dist": 5.0, "lens": 90, "x": 0, "y": 0.05, "sy": -0.105, "blur": 0.06}, "words": {"lines": ["Same wrist.", "Another you."]}, "clean": true},
- {"n": "3a", "size": "post", "face": "Facet", "light": "lamp", "case": "gold", "strap": "night", "cam": {"az": -17, "el": 11, "dist": 6.4, "sx": 0, "sy": -0.115}, "words": {"lines": ["Same wrist."], "small": "One face, many colours."}},
- {"n": "3b", "size": "post", "face": "Facet", "light": "lamp", "case": "gold", "strap": "night", "conf": {"look": 1}, "cam": {"dist": 4.5, "lens": 90, "x": 0, "y": 0.03, "sy": -0.01, "az": -20, "el": 16, "roll": 4}},
- {"n": "3c", "size": "post", "face": "Facet", "light": "lamp", "case": "gold", "strap": "night", "conf": {"look": 2}, "cam": {"dist": 4.5, "lens": 90, "x": 0, "y": 0.03, "sy": -0.01, "az": 18, "el": 15, "roll": -4}},
- {"n": "3d", "size": "post", "face": "Facet", "light": "lamp", "case": "steel", "strap": "night", "conf": {"look": 3}, "cam": {"dist": 4.5, "lens": 90, "x": 0, "y": 0.03, "sy": -0.01, "az": -17, "el": 18, "roll": 5}},
- {"n": "google-wide", "size": "wide", "face": "Facet", "light": "lamp", "case": "gold", "strap": "night", "cam": {"az": -16, "el": 12, "dist": 5.4, "lens": 90, "sx": 0.305, "sy": 0, "roll": 2, "x": 0}, "zoom": 1.18, "words": {"at": "left", "room": 0.325, "lines": ["Same wrist.", "Another you."], "small": "Living watch faces for Wear OS"}, "clean": true},
- {"n": "google-square", "size": "square", "face": "Facet", "light": "lamp", "case": "gold", "strap": "night", "conf": {"look": 2}, "cam": {"az": -16, "el": 12, "dist": 6.5, "sx": 0, "sy": -0.055}, "words": {"lines": ["Another you."]}, "clean": true},
- {"n": "google-tall", "size": "tall", "face": "Facet", "light": "lamp", "case": "gold", "strap": "night", "conf": {"look": 1}, "cam": {"az": -17, "el": 11, "dist": 6.2, "sy": -0.085}, "words": {"lines": ["Every day."]}, "clean": true},
- {"n": "story", "size": "story", "face": "Facet", "light": "lamp", "case": "gold", "strap": "night", "cam": {"az": -20, "el": 16, "dist": 4.8, "lens": 90, "x": 0, "y": 0.05, "sy": -0.12}, "words": {"lines": ["Same wrist.", "Another you."]}},
- {"n": "pin", "size": "pin", "face": "Facet", "light": "lamp", "case": "gold", "strap": "night", "cam": {"az": -17, "el": 12, "dist": 6.3, "sy": -0.115}, "words": {"lines": ["Same wrist."], "small": "Living watch faces for Wear OS"}}
-]}
+{
+ "name": "same",
+ "clock": "22:08:36",
+ "pictures": [
+  {
+   "n": "1a",
+   "size": "post",
+   "face": "Facet",
+   "light": "lamp",
+   "case": "gold",
+   "strap": "night",
+   "cam": {
+    "az": -17,
+    "el": 9.5,
+    "dist": 6.55,
+    "sy": -0.105
+   },
+   "words": {
+    "lines": [
+     "Facet"
+    ],
+    "small": "Light grows out from the heart of the gem."
+   }
+  },
+  {
+   "n": "1b",
+   "size": "post",
+   "face": "Facet",
+   "light": "lamp",
+   "case": "gold",
+   "strap": "night",
+   "cam": {
+    "lens": 90,
+    "sy": -0.02,
+    "blur": 0.06,
+    "az": 28,
+    "el": 26,
+    "dist": 2.8,
+    "x": 0.1,
+    "y": 0.3,
+    "roll": 5
+   }
+  },
+  {
+   "n": "1c",
+   "size": "post",
+   "face": "Facet",
+   "light": "lamp",
+   "case": "gold",
+   "strap": "night",
+   "conf": {
+    "look": 2
+   },
+   "cam": {
+    "az": 17,
+    "el": 12,
+    "dist": 6.3,
+    "sx": -0.02,
+    "sy": -0.02,
+    "roll": -3
+   }
+  },
+  {
+   "n": "2",
+   "size": "post",
+   "face": "Facet",
+   "light": "lamp",
+   "case": "gold",
+   "strap": "night",
+   "conf": {
+    "look": 1
+   },
+   "cam": {
+    "az": -20,
+    "el": 15,
+    "dist": 6.7,
+    "lens": 90,
+    "x": 0,
+    "y": 0.05,
+    "sy": -0.105,
+    "blur": 0.04
+   },
+   "words": {
+    "lines": [
+     "Same wrist.",
+     "Another you."
+    ]
+   },
+   "clean": true
+  },
+  {
+   "n": "3a",
+   "size": "post",
+   "face": "Facet",
+   "light": "lamp",
+   "case": "gold",
+   "strap": "night",
+   "cam": {
+    "az": -17,
+    "el": 11,
+    "dist": 6.4,
+    "sx": 0,
+    "sy": -0.115
+   },
+   "words": {
+    "lines": [
+     "Same wrist."
+    ],
+    "small": "One face, many colours."
+   }
+  },
+  {
+   "n": "3b",
+   "size": "post",
+   "face": "Facet",
+   "light": "lamp",
+   "case": "gold",
+   "strap": "night",
+   "conf": {
+    "look": 1
+   },
+   "cam": {
+    "dist": 6.4,
+    "lens": 90,
+    "x": 0,
+    "y": 0.03,
+    "sy": -0.01,
+    "az": -20,
+    "el": 16,
+    "roll": 4
+   }
+  },
+  {
+   "n": "3c",
+   "size": "post",
+   "face": "Facet",
+   "light": "lamp",
+   "case": "gold",
+   "strap": "night",
+   "conf": {
+    "look": 2
+   },
+   "cam": {
+    "dist": 6.4,
+    "lens": 90,
+    "x": 0,
+    "y": 0.03,
+    "sy": -0.01,
+    "az": 18,
+    "el": 15,
+    "roll": -4
+   }
+  },
+  {
+   "n": "3d",
+   "size": "post",
+   "face": "Facet",
+   "light": "lamp",
+   "case": "steel",
+   "strap": "night",
+   "conf": {
+    "look": 3
+   },
+   "cam": {
+    "dist": 6.4,
+    "lens": 90,
+    "x": 0,
+    "y": 0.03,
+    "sy": -0.01,
+    "az": -17,
+    "el": 18,
+    "roll": 5
+   }
+  },
+  {
+   "n": "google-wide",
+   "size": "wide",
+   "face": "Facet",
+   "light": "lamp",
+   "case": "gold",
+   "strap": "night",
+   "cam": {
+    "az": -16,
+    "el": 12,
+    "dist": 5.4,
+    "lens": 90,
+    "sx": 0.305,
+    "sy": 0,
+    "roll": 2,
+    "x": 0
+   },
+   "zoom": 1.18,
+   "words": {
+    "at": "left",
+    "room": 0.325,
+    "lines": [
+     "Same wrist.",
+     "Another you."
+    ],
+    "small": "Living watch faces for Wear OS"
+   },
+   "clean": true
+  },
+  {
+   "n": "google-square",
+   "size": "square",
+   "face": "Facet",
+   "light": "lamp",
+   "case": "gold",
+   "strap": "night",
+   "conf": {
+    "look": 2
+   },
+   "cam": {
+    "az": -16,
+    "el": 12,
+    "dist": 6.5,
+    "sx": 0,
+    "sy": -0.055
+   },
+   "words": {
+    "lines": [
+     "Another you."
+    ]
+   },
+   "clean": true
+  },
+  {
+   "n": "google-tall",
+   "size": "tall",
+   "face": "Facet",
+   "light": "lamp",
+   "case": "gold",
+   "strap": "night",
+   "conf": {
+    "look": 1
+   },
+   "cam": {
+    "az": -17,
+    "el": 11,
+    "dist": 6.2,
+    "sy": -0.085
+   },
+   "words": {
+    "lines": [
+     "Every day."
+    ]
+   },
+   "clean": true
+  },
+  {
+   "n": "story",
+   "size": "story",
+   "face": "Facet",
+   "light": "lamp",
+   "case": "gold",
+   "strap": "night",
+   "cam": {
+    "az": -20,
+    "el": 16,
+    "dist": 6.6,
+    "lens": 90,
+    "x": 0,
+    "y": 0.05,
+    "sy": -0.12
+   },
+   "words": {
+    "lines": [
+     "Same wrist.",
+     "Another you."
+    ]
+   }
+  },
+  {
+   "n": "pin",
+   "size": "pin",
+   "face": "Facet",
+   "light": "lamp",
+   "case": "gold",
+   "strap": "night",
+   "cam": {
+    "az": -17,
+    "el": 12,
+    "dist": 6.3,
+    "sy": -0.115
+   },
+   "words": {
+    "lines": [
+     "Same wrist."
+    ],
+    "small": "Living watch faces for Wear OS"
+   }
+  }
+ ]
+}
