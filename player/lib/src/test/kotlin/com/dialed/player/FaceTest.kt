@@ -323,6 +323,8 @@ class FaceTest {
             "flurry-0" to 4f, "kaleido-0" to 7f, "kaleido-1" to 10f, "fluff-1" to 2.6f,
             // Looked at, 27 Dec 2026: the same pictures. Bloc: the lab watch put its "no Bluetooth" sign on the photo. Facet: only the edges of its letters.
             "bloc-0" to 2.8f, "bloc-0~aod" to 1.3f, "Lucent-Facet~aod" to 1.2f,
+            // Looked at, 30 Dec 2026: the same pictures. Crane: the wings beat, and the delay is found to half a second. Tunnel at rest: only hair lines. Turbine: its orange mark stands on another blade, all blades look alike.
+            "Lucent-Crane" to 7.5f, "Lucent-Tunnel~aod" to 1.9f, "Lucent-Turbine" to 2.8f,
             "soleil-0~aod" to 0.4f, "soleil-5~aod" to 0.4f, "abyss-1~aod" to 0.4f,
         )
     }
