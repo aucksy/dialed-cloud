@@ -56,7 +56,7 @@ S = {'store-1': (phone1, 1080, 1920),
      # a second picture for "Look deep inside", if the owner likes the lens more
      'store-8a': (lambda: room('Aperture', {'look': 0}, '#f07a1f', '#b84a0c', DARK, 2000, tilt=16, watch=dict(yaw=-13, pitch=4, roll=-5), cam=dict(dist=5.5, el=-2, shift=(0, .12))), 1080, 1920)}
 # the wide picture: five rooms side by side
-for n, (face, conf, wall, strap, metal, yaw) in enumerate((('Sunray', {}, '#0c6a4a', '#07412d', WARMGOLD, 11), ('Kaleido', {}, '#a3123f', '#7c0c2e', WARMGOLD, -10), ('GT', {'tone': 3}, '#8ec9f2', '#1c3f78', SILVER, 10), ('Canyon', {'look': 3}, '#f07a1f', '#b84a0c', DARK, -11), ('BlackTie', {}, '#efe1c8', '#c08c58', WARMGOLD, 10)), 1):
+for n, (face, conf, wall, strap, metal, yaw) in enumerate((('Sunray', {}, '#0c6a4a', '#07412d', WARMGOLD, 11), ('Kaleido', {}, '#a3123f', '#7c0c2e', WARMGOLD, -10), ('GT', {'tone': 3}, '#8ec9f2', '#1c3f78', SILVER, 10), ('Canyon', {'look': 3}, '#f07a1f', '#b84a0c', DARK, -11), ('Tweed', {'look': 0}, '#efe1c8', '#6e4023', WARMGOLD, 10), ('Tweed', {'look': 0}, '#efe1c8', '#94592f', WARMGOLD, 10)), 1):
     S[f'store-b{n}'] = (lambda a=(face, conf, wall, strap, metal), y=yaw: room(*a, 1200, tilt=-y, watch=dict(yaw=y, pitch=-3), cam=dict(dist=6.05, el=4, shift=(0, 0))), 440, 1000)
 
 
