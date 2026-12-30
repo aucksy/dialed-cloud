@@ -92,15 +92,15 @@ def eclipse():
 # ---------- 4 one mirror ball in a quiet room ----------
 def disco():
     global GLOW, EXP; GLOW = .22; EXP = .30; cx, cy, R, s = 0., 78., 94., 10.4; g = np.random.default_rng(4); V, F = [], []; rows = int(round(math.pi * R / s)); b = 0
-    wall = mat('wall', '#ffffff', .9, 0., Specular_IOR_Level=.1); paint(wall, 'wall.png', 240.); paint(wall, 'spots.png', 240., to='Emission Color'); psh(wall).inputs['Emission Strength'].default_value = .62; lathe('wall', [(0, -150), (262, -150)], wall, 128, 0)
+    wall = mat('wall', '#ffffff', .9, 0., Specular_IOR_Level=.1); paint(wall, 'wall.png', 240.); paint(wall, 'spots.png', 240., to='Emission Color'); psh(wall).inputs['Emission Strength'].default_value = .80; lathe('wall', [(0, -150), (262, -150)], wall, 128, 0)
     for i in range(rows):
         la = -math.pi / 2 + (i + .5) * math.pi / rows; n = max(int(round(2 * math.pi * R * math.cos(la) / s)), 3); lo = (np.arange(n) + .5 * (i % 2)) * 2 * math.pi / n; N = np.stack([np.cos(la) * np.sin(lo), np.full(n, math.sin(la)), np.cos(la) * np.cos(lo)], 1); E = np.stack([np.cos(lo), np.zeros(n), -np.sin(lo)], 1); Q = np.cross(N, E); wx = math.pi * R * math.cos(la) / n - .35; wy = s / 2 - .35; j = g.normal(0, .024, (n, 2))
         for (hh, k) in ((1.0, .9), (.5, 1.), (-2, 1.)):
             for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1)): V.append(N * R + E * u * wx * k + Q * v * wy * k + N * (hh + (u * wx * j[:, :1] + v * wy * j[:, 1:])))
         q = lambda c: b + np.arange(n) + c * n; F += [np.stack([q(0), q(1), q(2), q(3)], 1)] + [np.stack([q(r_ * 4 + 4 + c), q(r_ * 4 + 4 + (c + 1) % 4), q(r_ * 4 + (c + 1) % 4), q(r_ * 4 + c)], 1) for r_ in (0, 1) for c in range(4)]; b += 12 * n
     mir = mat('mirror', (.95, .95, .97), .03, 1.); part('ball'); mesh('tiles', np.concatenate(V) + (cx, cy, 0), np.concatenate(F), mir, 5); ball('core', (cx, cy, 0), R - 1.2, mat('core', '#0a0a0e', .5), seg=96); part(); st = mat('st', STEEL, .15, 1.); o = lathe('hat', [(0, R + 9), (7, R + 9), (8.5, R + 7), (10, R - 3)], st, 64, 25); o.rotation_euler.x = -math.pi / 2; o.location = (cx * U, cy * U, 0); tube('thread', [(cx, cy + R + 6, 0), (cx, 262, 0)], .7, st, 8)
-    ink = mat('ink', '#2a1d22', .5, 0., Specular_IOR_Level=.2); o = text('10:08', 0, -96, 60, 102, ink, 'jost_600', .2, .1); o.visible_shadow = False; o = text('WED 30', 0, -156, 60, 17, mat('small', '#6b4a40', .6), 'jost_600', .1, .05); o.visible_shadow = False
-    sky('#8d8078', '#fff6ea', .85); lamp(306, 34, (.5, .5), 900, (1, .90, .74), see='matt', dist=13); lamp(130, 50, (8, 8), .5, (.86, .92, 1), see='matt'); lamp(306, 34, (1.6, 2.2), 30, (1, .93, .80), see='shine'); lamp(318, 60, (5, 2), 7, (1, .97, .92), see='shine'); lamp(75, 30, (2.4, 3), 5, (.80, .90, 1), see='shine'); lamp(215, 25, (3, 2), 3, (1, .84, .68), see='shine'); [lamp(17 + 53 * k, (24, 52, 38)[k % 3], (1.3, 1.3), (5, 9, 7)[k % 3], ((1, .9, .76), (1, 1, 1), (.86, .93, 1))[k % 3], see='shine') for k in range(12)]
+    ink = shine('ink', '#fff8ec', 1.3); o = text('10:08', 0, -96, 60, 102, ink, 'jost_600', .2, .1); o.visible_shadow = False; o = text('WED 30', 0, -156, 60, 17, shine('small', '#ffd9a2', .95), 'jost_600', .1, .05); o.visible_shadow = False
+    sky('#2c3a4a', '#eef2f6', .85); lamp(306, 34, (.5, .5), 900, (1, .90, .74), see='matt', dist=13); lamp(130, 50, (8, 8), .5, (.86, .92, 1), see='matt'); lamp(306, 34, (1.6, 2.2), 30, (1, .93, .80), see='shine'); lamp(318, 60, (5, 2), 7, (1, .97, .92), see='shine'); lamp(75, 30, (2.4, 3), 5, (.80, .90, 1), see='shine'); lamp(215, 25, (3, 2), 3, (1, .84, .68), see='shine'); [lamp(17 + 53 * k, (24, 52, 38)[k % 3], (1.3, 1.3), (5, 9, 7)[k % 3], ((1, .9, .76), (1, 1, 1), (.86, .93, 1))[k % 3], see='shine') for k in range(12)]
 
 
 # ---------- 5 the giant ----------
@@ -151,14 +151,14 @@ def highglass():
 # ---------- 9 window shutters, open on the sea ----------
 def shutter():
     global EXP; EXP = .42; wall = mat('wall', '#fbf7ef', .85, 0., Specular_IOR_Level=.2); noise(wall, 26, 5, dist=.012, k=.55); wood = mat('wood', ['#8fb3b0', '#c9a679', '#6f8fb5'][look], .42, 0., Specular_IOR_Level=.4, Coat_Weight=.2, Coat_Roughness=.3); noise(wood, 40, 4, (1, .06, 1), .0025, .5); go = mat('go', (1., .72, .36), .2, 1.); sq = lambda x0, x1, y0, y1, q=1.5: soft([(x0, y0), (x0, y1), (x1, y1), (x1, y0)], q)
-    picture('sea', 'sea.png', 1.0, 230, -70); X, Y0, Y1 = 104., -112., 120.; plate('wall', [circ(262), sq(-X, X, Y0, Y1, 3)], -44.4, 20, 2.2, wall, 5); stone = mat('stone', '#efe6d6', .6, 0., Specular_IOR_Level=.3); noise(stone, 60, 4, dist=.004, k=.5); plate('sill', [sq(-X - 14, X + 14, Y0 - 13, Y0 + 1)], -36, 22, 1.8, stone, 5)
+    picture('sea', 'sea.png', 1.0, 230, -70); X, Y0, Y1 = 98., -112., 116.; plate('wall', [circ(262), sq(-X, X, Y0, Y1, 3)], -44.4, 20, 2.2, wall, 5); stone = mat('stone', '#efe6d6', .6, 0., Specular_IOR_Level=.3); noise(stone, 60, 4, dist=.004, k=.5); plate('sill', [sq(-X - 14, X + 14, Y0 - 13, Y0 + 1)], -36, 22, 1.8, stone, 5)
     part('blades'); H = Y1 - Y0 - 2; w = X - 1.5
-    for sd, ang in ((1, 24), (-1, 24)):
+    for sd, ang in ((1, 27), (-1, 27)):
         M = Matrix.Translation((sd * X * U, (Y0 + Y1) / 2 * U, 4.4 * U)) @ Matrix.Rotation(math.radians(-sd * ang), 4, 'Y'); c = sd * w / 2; b = 10.; mid = -8.
         o = plate('frame', [sq(c - w / 2, c + w / 2, -H / 2, H / 2), sq(c - w / 2 + b, c + w / 2 - b, -H / 2 + b + 3, mid - b / 2, .8), sq(c - w / 2 + b, c + w / 2 - b, mid + b / 2, H / 2 - b, .8)], 0, 3.2, .9, wood, 4); o.matrix_world = M
         for y0, y1 in ((-H / 2 + b + 3, mid - b / 2), (mid + b / 2, H / 2 - b)):
             n = int(round((y1 - y0) / 11.5))
             for i in range(n): o = plate('slat', [sq(c - w / 2 + b - 1, c + w / 2 - b + 1, -6.6, 6.6, .8)], 0, .9, .7, wood, 3); o.matrix_world = M @ Matrix.Translation((0, (y0 + (i + .5) * (y1 - y0) / n) * U, 0)) @ Matrix.Rotation(math.radians(-38), 4, 'X')
         for y in (-H / 2 + 26, H / 2 - 26): o = plate('hinge', [sq(-13 if sd < 0 else 0, 0 if sd < 0 else 13, y - 3.2, y + 3.2, 1.2)], 3.6, .7, .4, go, 3); o.matrix_world = M @ Matrix.Translation((0, 0, 4.4 * U))
-    part(); w_ = shine('time', '#ffffff', 1.25); o = text('10:08', 0, 52, -30, 104, w_, 'jost_400', .2, .1); o.visible_shadow = False; w2 = shine('small', '#f4f9ff', 1.0); o = text('WED 30', 0, 100, -30, 15, w2, 'jost_600', .1, .05); o.visible_shadow = False
-    sky('#c3ccd8', '#ffffff', .55); lamp(308, 33, (.35, .35), 1900, (1, .93, .80), see='matt', dist=13); lamp(130, 60, (8, 8), .5, (.84, .91, 1), see='matt'); lamp(320, 43, (4, 4), 3, (1, .97, .92), see='shine')
+    part(); w_ = shine('time', '#ffffff', 1.25); o = text('10:08', 0, 50, -30, 98, w_, 'jost_400', .2, .1); o.visible_shadow = False; w2 = shine('small', '#f4f9ff', 1.0); o = text('WED 30', 0, 95, -30, 15, w2, 'jost_600', .1, .05); o.visible_shadow = False
+    sky('#c3ccd8', '#ffffff', .55); lamp(308, 33, (.35, .35), 1900, (1, .93, .80), see='matt', dist=13); lamp(130, 60, (8, 8), .5, (.84, .91, 1), see='matt'); lamp(320, 43, (4, 4), 3, (1, .97, .92), see='shine'); LENS.append(6.)

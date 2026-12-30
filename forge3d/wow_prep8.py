@@ -46,15 +46,15 @@ def eclipse(out, look):
 
 def disco(out, look):
     """a pale plaster wall in the shade; the ball throws small spots of sun on it"""
-    n = int(2000 * QK); x, y = grid(n, 240.); r = np.hypot(x, y - 74); f = fbm(n, 5, 3, 4); f2 = fbm(n, 60, 9, 3); base = [('#cdb7a8', '#b79d90'), ('#aebccb', '#93a5b8'), ('#c4c0b4', '#aaa699')][min(int(look), 2)]; save(out, 'wall.png', mix(rgb(base[0]), rgb(base[1]), smooth(-200, 260, x * .6 - y + 40 * f)[..., None]) * (1 + .02 * f2)[..., None]); L = np.zeros((n, n), np.float32); g = np.random.default_rng(6)
+    n = int(2000 * QK); x, y = grid(n, 240.); r = np.hypot(x, y - 74); f = fbm(n, 5, 3, 4); f2 = fbm(n, 60, 9, 3); base = [('#6a86a2', '#4a6480'), ('#aebccb', '#93a5b8'), ('#c4c0b4', '#aaa699')][min(int(look), 2)]; save(out, 'wall.png', mix(rgb(base[0]), rgb(base[1]), smooth(-200, 260, x * .6 - y + 40 * f)[..., None]) * (1 + .02 * f2)[..., None]); L = np.zeros((n, n), np.float32); g = np.random.default_rng(6)
     for k, R in enumerate((112, 134, 158, 184, 212, 242, 275, 310)):
         m = 15 + 3 * k
         for i in range(m):
-            if g.random() < .45: continue
+            if g.random() < .58: continue
             a = math.radians(360 / m * (i + .5 * (k % 2) + g.uniform(-.12, .12)) + 6 + 5 * k); px, py = R * math.sin(a), R * math.cos(a)
             if abs(px) < 128 and -232 < py < -118: continue
             u, v = (x - px) * math.sin(a) + (y - 74 - py) * math.cos(a), (x - px) * math.cos(a) - (y - 74 - py) * math.sin(a); d = (np.abs(u / (4.6 + .014 * R)) ** 2.6 + np.abs(v / (3.9 + .006 * R)) ** 2.6) ** (1 / 2.6); L += (1 - smooth(.55, 1.35, d)) * g.uniform(.35, 1.)
-    save(out, 'spots.png', np.clip(L[..., None] * np.array([1., .86, .62]), 0, 1) ** (1 / 2.2) * 255)
+    save(out, 'spots.png', np.clip(L[..., None] * np.array([1., .80, .48]), 0, 1) ** (1 / 2.2) * 255)
 
 
 def giant(out, look):
