@@ -1,1 +1,1 @@
-{"machines": 1, "samples": 80, "percent": 100, "stills": ["kit-midnight-1c", "kit-midnight-3c", "kit-midnight-3d", "kit-midnight-3e", "kit-heart-1c", "kit-heart-3c", "kit-fire-1c", "kit-fire-3c", "kit-deep-1c", "kit-deep-3c", "kit-nine-1c", "kit-nine-3c", "kit-nine-3e", "kit-sidea-1c", "kit-sidea-3c", "kit-same-1c", "kit-same-3c"]}
+{"machines": 2, "samples": 48, "percent": 60, "stories": [{"name": "nine", "frames": [30, 75, 100, 246, 262, 292, 322, 352, 378]}]}

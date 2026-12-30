@@ -18,6 +18,6 @@ if a is None:
     print('again=' + str(J.get('again', '')))
     print('also=' + str(J.get('also', '')))
     print('takes=' + str(J.get('takes', '')))
-elif a == 'names': print(' '.join([r['name'] for r in J.get('reels', [])] + [j['name'] + ('.wide' if j.get('wide') else '') for j in J.get('stories', [])]))
+elif a == 'names': print(' '.join(dict.fromkeys([r['name'] for r in J.get('reels', [])] + [j['name'] + ('.wide' if j.get('wide') else '') for j in J.get('stories', [])])))     # each once
 elif a == 'quality': print(J.get('samples', 64), J.get('percent', 100))
 else: print(json.dumps(work[int(a)::N]))

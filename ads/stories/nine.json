@@ -178,62 +178,25 @@
    }
   },
   {
-   "from": 9.8,
+   "from": 8.1,
    "face": "Raven",
    "case": "gold",
    "strap": "forest",
-   "clock": "23:58:40",
+   "clock": "23:58:49",
    "light": "moon",
    "room": 0.014,
    "in": "dark",
-   "in_time": 0.4,
+   "in_time": 0.35,
    "lamp": 0.7,
    "edge": 0.9,
    "aura": "#a8f0cf",
    "tilt": 0,
-   "pool": {
-    "x": [
-     -0.2,
-     0.3
-    ],
-    "y": [
-     0.7,
-     0.6
-    ],
-    "size": 0.6,
-    "dark": 0.06,
-    "graze": 1.1,
-    "from": 110,
-    "round": 1.2
-   },
    "cam": {
-    "az": [
-     26,
-     16
-    ],
-    "el": [
-     28,
-     24
-    ],
-    "dist": [
-     2.75,
-     2.5
-    ],
-    "lens": 90,
-    "x": [
-     -0.1,
-     0.12
-    ],
-    "y": [
-     0.62,
-     0.6
-    ],
-    "roll": [
-     5,
-     0
-    ],
-    "sy": -0.04,
-    "blur": 0.06
+    "az": -13,
+    "el": 13,
+    "dist": 6.0,
+    "lens": 85,
+    "sy": -0.125
    },
    "conf": {
     "look": 2
@@ -438,35 +401,39 @@
    "lines": [
     [
      0,
-     "There is the you..."
+     "At nine,"
     ],
     [
-     1.9,
-     "they meet at nine."
+     0.9,
+     "dress for work."
     ]
    ]
   },
   {
-   "from": 7.2,
-   "to": 12.2,
+   "from": 6.9,
+   "to": 11.4,
    "lines": [
     [
      0,
-     "And the you..."
+     "At midnight,"
     ],
     [
-     1.7,
-     "they meet at midnight."
+     1.1,
+     "dress for fun."
     ]
    ]
   },
   {
-   "from": 15.6,
+   "from": 14.3,
    "to": 18.2,
    "lines": [
     [
      0,
-     "Dress both."
+     "One watch"
+    ],
+    [
+     0.8,
+     "does both."
     ]
    ],
    "size": 104

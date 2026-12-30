@@ -71,18 +71,10 @@
   {
    "n": "2",
    "size": "post",
-   "face": "Doctor",
+   "face": "Crane",
    "light": "lamp",
    "case": "gold",
-   "strap": "tan",
-   "pool": {
-    "x": -0.2,
-    "y": 0.1,
-    "size": 1.2,
-    "dark": 0.3,
-    "from": 140,
-    "threads": 0
-   },
+   "strap": "wine",
    "cam": {
     "az": -20,
     "el": 15,
@@ -125,10 +117,10 @@
   {
    "n": "3b",
    "size": "post",
-   "face": "Aperture",
+   "face": "Knot",
    "light": "lamp",
-   "case": "graphite",
-   "strap": "night",
+   "case": "gold",
+   "strap": "forest",
    "cam": {
     "dist": 6.4,
     "lens": 90,
@@ -143,10 +135,10 @@
   {
    "n": "3c",
    "size": "post",
-   "face": "Regatta",
+   "face": "Keys",
    "light": "lamp",
-   "case": "gold",
-   "strap": "tan",
+   "case": "graphite",
+   "strap": "night",
    "cam": {
     "dist": 6.7,
     "lens": 90,
@@ -157,15 +149,18 @@
     "el": 15,
     "roll": -4,
     "sx": -0.045
+   },
+   "conf": {
+    "look": 1
    }
   },
   {
    "n": "3d",
    "size": "post",
-   "face": "Doctor",
+   "face": "Crane",
    "light": "lamp",
    "case": "gold",
-   "strap": "tan",
+   "strap": "wine",
    "tilt": 16,
    "cam": {
     "dist": 6.4,
@@ -181,16 +176,16 @@
   {
    "n": "google-wide",
    "size": "wide",
-   "face": "Doctor",
+   "face": "Crane",
    "light": "lamp",
    "case": "gold",
-   "strap": "tan",
+   "strap": "wine",
    "cam": {
     "az": -16,
     "el": 12,
-    "dist": 5.4,
+    "dist": 7.9,
     "lens": 90,
-    "sx": 0.305,
+    "sx": 0.205,
     "sy": 0,
     "roll": 2,
     "x": 0
@@ -231,10 +226,10 @@
   {
    "n": "google-tall",
    "size": "tall",
-   "face": "Regatta",
+   "face": "Knot",
    "light": "lamp",
    "case": "gold",
-   "strap": "tan",
+   "strap": "forest",
    "cam": {
     "az": -17,
     "el": 11,
@@ -251,10 +246,10 @@
   {
    "n": "story",
    "size": "story",
-   "face": "Doctor",
+   "face": "Crane",
    "light": "lamp",
    "case": "gold",
-   "strap": "tan",
+   "strap": "wine",
    "cam": {
     "az": -20,
     "el": 16,

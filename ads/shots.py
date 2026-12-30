@@ -208,23 +208,23 @@ def near(f):
 BEAT, SEND, LAND = 0.8, 14.4, 17.6
 APP = 403                     # the picture of the app on which the finger lies on "Put it on my watch" (takes/path.json, mark "send"); two pictures of the app for one of the film
 LAGOON = {'look': 1}          # the colour that is chosen in the app
-WRIST = [(0, 'Kaleido', LAGOON, '#1c4f7e'), (2, 'Serpent', {}, '#0f5a48'), (3, 'Necklace', {}, '#6a3a34'), (4, 'Birdseye', {}, '#1d3a8a'), (5, 'GT', {}, '#4c5260'), (6, 'Flurry', {}, '#2a3a9a'),
-         (20 / 3, 'Map', {}, '#4c4a1e'), (22 / 3, 'Record', {}, '#7a1c18'), (8, 'Poise', {}, '#6a6660'), (26 / 3, 'Pebbles', {}, '#3a3a5a'), (28 / 3, 'Tweed', {}, '#6a4418'), (10, 'Filament', {}, '#7a3a14')]     # never more than two changes in a second
+WRIST = [(0, 'Kaleido', LAGOON, '#1c4f7e'), (2, 'Palace', {}, '#7a4a1c'), (3, 'Birdseye', {}, '#1d3a8a'), (4, 'Velodrome', {}, '#7a5020'), (5, 'Skyline', {}, '#4a1d9a'), (6, 'Map', {}, '#4c4a1e'),
+         (20 / 3, 'Flurry', {}, '#2a3a9a'), (22 / 3, 'Record', {}, '#7a1c18'), (8, 'Poise', {}, '#6a6660'), (26 / 3, 'Pebbles', {}, '#3a3a5a'), (28 / 3, 'Prism', {}, '#7a5a3a'), (10, 'Lightning', {}, '#3a1f8a')]     # never more than two changes in a second; no face that was in the film before (his words, 30 Dec); only the dial that flew stands here once
 
 
 def touch(f):
     t = f / FPS
     k = lambda a, b, t0, d: ease(a, b, (t - t0) / d)
-    if t < 3.2 - 1e-6:         # the lamps of Filament, near and slow
+    if t < 3.2 - 1e-6:         # cloth: warm light that goes slowly over the threads
         u = t / 3.2
-        return base(dial=dict(face='Filament', conf={}, time=clock(10, 8, 41 + t), tilt=lerp(14, -12, u)), size=1440, case=GRAPHITE,
-                    cam=dict(az=lerp(31, 17, u), el=lerp(15, 10, u), dist=lerp(3.75, 3.3, u), lens=90, at=(0.10, 0.05, 0), focus=(0.1, 0.05, 0), blur=0.06, shift=(0, -0.13)),
-                    halo=(hexc('#7a3a14'), 0.8), glow=1.15, key=((3.8, 2.4, 2.4), (0, 0, 0), (0.7, 5), (1, 0.82, 0.62), 4), rim=((-4.2, 0.4, 1.0), (0, 0, 0), (0.6, 4), (0.9, 0.95, 1), 4))
-    if t < 4.8 - 1e-6:         # the cloth of Tweed
+        return base(dial=dict(face='Herringbone', conf={'look': 1}, time=clock(10, 8, 41 + t), tilt=lerp(32, -20, u)), size=1440, case=GOLD, strap=TAN,
+                    cam=dict(az=lerp(30, 16, u), el=lerp(27, 20, u), dist=lerp(3.55, 3.15, u), lens=90, at=(0.10, 0.12, 0), focus=(0.06, 0.08, 0), blur=0.055, shift=(0, -0.13)),
+                    halo=(hexc('#6a4418'), 0.8), key=((4.4 - 3.6 * u, 2.7, 3.0), (0, 0, 0), (0.8, 5), (1, 0.88, 0.72), 6), rim=((-4.2, 0.4, 1.0), (0, 0, 0), (0.6, 4), (1, 0.9, 0.78), 3))
+    if t < 4.8 - 1e-6:         # the green chronograph
         u = (t - 3.2) / 1.6
-        return base(dial=dict(face='Tweed', conf={}, time=clock(10, 8, 36 + t), tilt=lerp(-34, 26, u)), size=1440, case=GOLD, strap=TAN,
-                    cam=dict(az=lerp(-27, -13, u), el=lerp(27, 21, u), dist=lerp(3.45, 3.2, u), lens=90, at=(-0.10, 0.14, 0), focus=(-0.05, 0.1, 0), blur=0.055, shift=(0, -0.12)),
-                    halo=(hexc('#6a4418'), 0.8), key=((-4.2 + 4 * u, 2.8, 3.2), (0, 0, 0), (0.8, 5), (1, 0.94, 0.86), 6))
+        return base(dial=dict(face='GT', conf={'tone': 2}, time=clock(10, 8, 36 + t), tilt=lerp(-34, 26, u)), size=1440, case=STEEL, strap=FOREST,
+                    cam=dict(az=lerp(-27, -13, u), el=lerp(25, 18, u), dist=lerp(3.75, 3.4, u), lens=90, at=(-0.06, 0.02, 0), focus=(-0.03, 0.02, 0), blur=0.05, shift=(0, -0.12)),
+                    halo=(hexc('#0f5a3c'), 0.8), key=((-4.2 + 4 * u, 2.8, 3.2), (0, 0, 0), (0.8, 5), (1, 0.95, 0.88), 6))
     if t < 8.0 - 1e-6:         # the app, near: the page glides under the thumb
         u = (t - 4.8) / 3.2
         return base(dial=None, watch=False, phone=dict(take='home', n=9 + (f - 144), glow=1.0), wall=(5.001, 1.1),
