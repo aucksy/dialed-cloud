@@ -16,7 +16,7 @@ def build():
         for o in (sign(s, X, Y + size * .56, h + 2.2, size * .68, u, .12, .04), text(t, X, Y - size * .34, h + 2.3, size, u, 'manrope_800', .06, .02)): o.matrix_basis = M @ o.matrix_basis          # upright when the fan rests
     h = -27 + 3.4 * 6 + 1
     for v in ('old', 'new'):
-        part(v); plate('front', [rr(146, 446, 10, PIV[0], PIV[1] - 28 + 223)], h, 2.6, white, .6); text('10', 0, 118, h + 2.7, 137, ink, 'manrope_800', .06, .006); text('08' if v == 'old' else '09', 0, 5, h + 2.7, 137, ink, 'manrope_800', .06, .006); plate('line', [rr(118, 1.3, .3, 0, -64)], h + 2.6, .2, soft_, .05); text('WED 17 JUN', 0, -84, h + 2.7, 23, ink, 'manrope_800', .05, .02); text('Lunch 12:30', 0, -110, h + 2.7, 20, soft_, 'manrope_600', .05, .02)
+        part(v); plate('front', [rr(146, 446, 10, PIV[0], PIV[1] - 28 + 223)], h, 2.6, white, .6); text('10', 0, 118, h + 2.7, 137, ink, 'manrope_800', .06, .01); text('08' if v == 'old' else '09', 0, 5, h + 2.7, 137, ink, 'manrope_800', .06, .01); plate('line', [rr(118, 1.3, .3, 0, -64)], h + 2.6, .2, soft_, .05); text('WED 17 JUN', 0, -84, h + 2.7, 24, ink, 'manrope_800', .05, .02); text('Lunch 12:30', 0, -110, h + 2.7, 21, soft_, 'manrope_600', .05, .02)
         part(v + 'back'); plate('back', [rr(145, 445, 10, PIV[0], PIV[1] - 28 + 223)], h - .5, .5, paper('backp', '#e9e4d8'), .1)
     part(''); lathe('screw', [(0, h + 9), (9, h + 8.8), (12.5, h + 7.4), (13.6, h + 5), (13.6, -30)], steel, 96, 40, PIV); part('slot'); plate('slot', [rr(19, 2.6, .5, *PIV)], h + 8.75, .3, matte('dark', '#222327', .4), .05)
     part('dot'); lathe('dot', [(0, h + 5.2), (3.6, h + 4.8), (5., h + 3.4), (5.2, h + 2.4)], metal('dotm', hexc(SETS[0])[:3], .3), 40, 40, (0, 0)); studio(.85, 15, (1, .965, .92), 34)

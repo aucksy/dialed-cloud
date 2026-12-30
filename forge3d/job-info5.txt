@@ -1,0 +1,5 @@
+# max 8
+info 600 40 paper.0 s w1
+info 600 40 passport.0 s w1
+info 600 40 blueprint.0 s w1
+info 600 40 barograph.0 s w1

@@ -3,7 +3,7 @@ LEAN, SWING, GLOW, EXP = 16., 34., 0., .42
 BAL = (0, -146)
 ZG = 40.                                                                            # the height of the glass
 METAL, WARM, INK = [((.90, .90, .905), (1., .74, .40), '#0b0d10'), ((.95, .76, .62), (.90, .90, .92), '#120c0a'), ((.62, .70, .80), (1., .74, .40), '#05070a'), ((.98, .84, .58), (.88, .88, .9), '#0d0b06')][look]
-FIELDS = [('steps', '6432', -114, 91), ('drop', '10', 14, 91), ('battery', '78', 122, 91), ('heart', '68', -98, 134), ('sun', '21°', 0, 134), ('mail', '2', 88, 134)]
+FIELDS = [('steps', '6432', -112, 90), ('drop', '10', 16, 90), ('battery', '78', 124, 90), ('heart', '68', -100, 135), ('sun', '21°', 2, 135), ('mail', '2', 92, 135)]
 
 
 def gear(p, x, y, r, teeth, m, z, h=4., arms=5, hub=.16, rim=.80, pin=None):
@@ -36,11 +36,11 @@ def blob(C, k=60):
 
 def stripes(n, color):
     """fine metal with wide soft stripes that catch the light in turn"""
-    m = mat(n, color, .27, 1.); c, q, w = node(m, 'TexCoord'), node(m, 'Mapping'), node(m, 'TexWave', wave_type='BANDS', bands_direction='X', wave_profile='TRI'); q.inputs['Rotation'].default_value = (0, 0, math.radians(32)); w.inputs['Scale'].default_value = .86; link(m, c.outputs['Object'], q.inputs[0]); link(m, q.outputs[0], w.inputs['Vector']); bump(m, w.outputs[1], .0075, 1.); return m
+    m = mat(n, color, .24, .52); c, q, w = node(m, 'TexCoord'), node(m, 'Mapping'), node(m, 'TexWave', wave_type='BANDS', bands_direction='X', wave_profile='TRI'); q.inputs['Rotation'].default_value = (0, 0, math.radians(32)); w.inputs['Scale'].default_value = .86; link(m, c.outputs['Object'], q.inputs[0]); link(m, q.outputs[0], w.inputs['Vector']); bump(m, w.outputs[1], .019, 1.); return m
 
 
 def build():
-    lines = stripes('lines', METAL); fine = brushed('fine', tuple(q * .80 for q in METAL), .30, True, .3); edge = metal('edge', METAL, .09); gold = brushed('gold', WARM, .24, True, .2); goldp = metal('goldp', WARM, .13); blue = metal('blue', (.04, .12, .60), .12); ruby = mat('ruby', '#c1123f', .05, 0., Coat_Weight=1.); dark = matte('dark', '#3a3d42', .6)
+    lines = stripes('lines', METAL); fine = brushed('fine', tuple(q * .20 for q in METAL), .34, True, .35); edge = metal('edge', METAL, .09); gold = brushed('gold', WARM, .17, True, .2); goldp = metal('goldp', WARM, .13); blue = metal('blue', (.04, .12, .60), .12); ruby = mat('ruby', '#c1123f', .05, 0., Coat_Weight=1.); dark = matte('dark', '#3a3d42', .6)
     plate('base', [disc(236)], -34, 6, fine, .4); lathe('case', [(226, -34), (226, 18), (228, 21), (233, 23), (238, 22), (240.5, 19), (241, -34)], brushed('case', METAL, .22, True), 360)
     # one calm bridge carries all figures; below it the works lie open
     e, R, y0 = 74., 222., -73.; a0 = math.degrees(math.acos(y0 / R)); a1 = math.degrees(math.acos((y0 - BAL[1]) / e)); top = [at(a, R)[:2] for a in np.linspace(-a0, a0, 220)]; arc = [(BAL[0] + e * math.sin(math.radians(a)), BAL[1] + e * math.cos(math.radians(a))) for a in np.linspace(a1, -a1, 90)]; bridge('b1', top + arc, -6, 8, lines, edge)
@@ -55,12 +55,12 @@ def build():
     # the glass and its figures
     k = matte('ink', INK, .35); off = bpy.data.materials.new('off'); off.use_nodes = True; psh(off).inputs['Base Color'].default_value = hexc(INK); psh(off).inputs['Alpha'].default_value = .05; z = ZG
     T = lambda t, x, y, s, m=k, f='dseg7_700', al='CENTER', dz=0.: text(t, x, y, z + dz, s, m, f, .25, .05, 0., 1, al); part('glass'); plate('pane', [disc(225.5, n=200)], z - 3.4, 2.8, pane('pane', '#f6f9f8', .8), .5); C = (-139, -51, 51, 139)
-    for i, x in enumerate(C): T('8', x, 4, 108, off, dz=-.3); (i < 3) and T('100'[i], x, 4, 108)
-    part('old'); T('8', C[3], 4, 108); part('new'); T('9', C[3], 4, 108); part('colon'); [plate('dot', [shift(rr(13, 13, 1.5), 0, y, 0)], z - .2, .5, k, .05) for y in (29, -21)]; part('')
-    for s, t, x, y in FIELDS: w = {1: 26, 2: 52, 3: 66, 4: 98}[len(t.replace('°', ''))]; g = (24 + 6 + w) / 2; sign(s, x - g + 12, y, z - .2, 26, k, .5, .05); T('8' * len(t.replace('°', '')), x + g - w / 2, y, 31, off, dz=-.3); T(t.replace('°', ''), x + g - w / 2, y, 31); t[-1] == '°' and plate('deg', [disc(4., x + g + 5, y + 11, 24), disc(2.1, x + g + 5, y + 11, 24)], z - .2, .5, k, .05); s == 'drop' and text('%', x + g + 11, y - 3, z, 23, k, 'sairasemicondensed_600', .25, .05)
+    for i, x in enumerate(C): T('8', x, -19, 108, off, dz=-.3); (i < 3) and T('100'[i], x, -19, 108)
+    part('old'); T('8', C[3], -19, 108); part('new'); T('9', C[3], -19, 108); part('colon'); [plate('dot', [shift(rr(13, 13, 1.5), 0, y, 0)], z - .2, .5, k, .05) for y in (26, -20)]; part('')
+    for s, t, x, y in FIELDS: w = {1: 26, 2: 52, 3: 66, 4: 98}[len(t.replace('°', ''))]; g = (24 + 6 + w) / 2; sign(s, x - g + 12, y, z - .2, 26, k, .5, .05); T('8' * len(t.replace('°', '')), x + g - w / 2, y - 6.5, 31, off, dz=-.3); T(t.replace('°', ''), x + g - w / 2, y - 6.5, 31); t[-1] == '°' and plate('deg', [disc(4., x + g + 5, y + 11, 24), disc(2.1, x + g + 5, y + 11, 24)], z - .2, .5, k, .05); s == 'drop' and text('%', x + g + 11, y - 3, z, 23, k, 'sairasemicondensed_600', .25, .05)
     text('WED 17 JUN', 0, 174, z, 28, k, 'sairasemicondensed_600', .25, .05)
     for a in (52, 128, 232, 308): x, y, _ = at(a, 219); lathe('post', [(0, z + 3.6), (3.8, z + 3.4), (5.4, z + 2), (5.4, -20)], edge, 40, 30, (x, y)); plate('slot', [shift(rr(8.5, 1.4, .1), x, y, a + 20)], z + 3.5, .2, dark, .05)
-    sky('#17181b', '#f3f4f6', .95); lamp(320, 55, (2.4, 2.4), 13., (1, .97, .93), see='matt'); lamp(130, 60, (7, 7), 1.1, (.9, .95, 1), see='matt'); lamp(318, 46, (4, 2.6), 2.6, (1, .97, .93), see='shine'); lamp(70, 38, (5, 1.6), 1.6, (.92, .96, 1), see='shine')
+    sky('#0a0b0d', '#a9adb4', .8); lamp(318, 47, (1.5, 1.5), 21., (1, .965, .92), see='matt'); lamp(130, 60, (7, 7), .9, (.88, .94, 1), see='matt'); lamp(302, 74, (3.4, 4.6), 2.2, (1, .97, .93), see='shine'); lamp(318, 40, (4, 2.6), 3.4, (1, .97, .93), see='shine'); lamp(80, 34, (5, 1.6), 1.8, (.92, .96, 1), see='shine')
 
 
 def pose(n):
