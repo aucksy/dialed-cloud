@@ -1,5 +1,6 @@
 """GHOST: a clear glass with black liquid crystal figures floats over an open silver movement. The figures throw soft shadows on the metal below. The balance swings under the glass; when the wrist turns, glass and shadow move apart and you feel the gap."""
 LEAN, SWING, GLOW, EXP = 15., 34., 0., .35
+BAL = (130, -128)
 ZG = 40.                                                                            # the height of the glass
 METAL, WARM, INK = [((.90, .90, .905), (1., .74, .40), '#0b0d10'), ((.95, .76, .62), (.90, .90, .92), '#120c0a'), ((.62, .70, .80), (1., .74, .40), '#05070a'), ((.98, .84, .58), (.88, .88, .9), '#0d0b06')][look]
 FIELDS = [('heart', '68', -118, 108), ('sun', '21°', 0, 108), ('battery', '78', 118, 108), ('steps', '6432', -122, -84), ('drop', '10', 0, -84), ('mail', '2', 118, -84)]
@@ -41,7 +42,7 @@ def build():
     for x, y, r in ((142, 62, 8), (-150, 60, 8), (-58, -152, 7), (62, -128, 6)): lathe('jewel', [(0, 2.4), (r * .35, 2.2), (r * .5, 2.9), (r, 2.6), (r, -6)], ruby, 48, 30, (x, y)); lathe('chaton', [(r, 2.4), (r + 1.4, 3.2), (r + 3.6, 3.), (r + 4.4, 1.6), (r + 4.4, -6)], goldp, 48, 30, (x, y))
     for i, (x, y) in enumerate(((-118, 196), (92, 200), (-206, -10), (96, -34), (206, -50), (-128, -80))): screw(x, y, 1., 7.5, 25 + 47 * i, blue)
     # the balance: ring, arms, small screws, the spring
-    part('balance'); X, Y = BAL = (130, -128); lathe('ring', [(47, -9), (47, -3), (48, -2), (54, -2), (55, -3), (55, -9)], goldp, 160, 30, BAL); [plate('arm', [shift([(-3, 0), (-2.2, 48), (2.2, 48), (3, 0)], X, Y, a)], -7, 3, goldp, .6) for a in (0, 120, 240)]
+    part('balance'); X, Y = BAL; lathe('ring', [(47, -9), (47, -3), (48, -2), (54, -2), (55, -3), (55, -9)], goldp, 160, 30, BAL); [plate('arm', [shift([(-3, 0), (-2.2, 48), (2.2, 48), (3, 0)], X, Y, a)], -7, 3, goldp, .6) for a in (0, 120, 240)]
     for i in range(12): a = 30 * i + 15; x, y, _ = at(a, 57); lathe('w', [(0, -3.2), (2.6, -3.4), (3.2, -4.4), (3.2, -7.6)], goldp, 20, 30, (X + x, Y + y))
     lathe('roller', [(0, 1), (4, .8), (7, -1), (8, -6)], edge, 40, 30, BAL); part('spring'); q = np.linspace(0, 1, 420); tube('spring', [(X + (9 + 27 * u) * math.sin(u * 2 * math.pi * 8), Y + (9 + 27 * u) * math.cos(u * 2 * math.pi * 8), -.5) for u in q], .45, blue, 6); part(''); bridge('cock', blob([(130, -128, 10), (186, -118, 13)]), 2, 5, lines, edge); lathe('jb', [(0, 9), (4, 9.4), (5.6, 8.4), (6, 5)], ruby, 40, 30, BAL); screw(188, -118, 7, 6, 60, blue)
     # the glass and its figures
