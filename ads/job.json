@@ -1,1 +1,1 @@
-{"machines": 2, "samples": 80, "percent": 100, "stills": ["kit-heart-2", "kit-heart-3b", "kit-heart-3c", "kit-heart-3d", "kit-heart-google-wide", "kit-heart-google-tall", "kit-heart-story", "kit-midnight-google-wide", "kit-fire-google-wide", "kit-nine-google-wide", "kit-sidea-google-wide", "kit-same-google-wide", "kit-nine-2", "kit-nine-3a", "kit-nine-google-square", "kit-nine-google-tall", "kit-nine-story", "kit-nine-pin"]}
+{"machines": 5, "samples": 64, "percent": 100, "again": "52394894767", "stories": [{"name": "heart", "from": 0, "to": 360}]}

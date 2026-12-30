@@ -217,7 +217,7 @@ def touch(f):
     k = lambda a, b, t0, d: ease(a, b, (t - t0) / d)
     if t < 3.2 - 1e-6:         # cloth: warm light that goes slowly over the threads
         u = t / 3.2
-        return base(dial=dict(face='Herringbone', conf={'look': 1}, time=clock(10, 8, 41 + t), tilt=lerp(32, -20, u)), size=1440, case=GOLD, strap=TAN,
+        return base(dial=dict(face='Tweed', conf={}, time=clock(10, 8, 41 + t), tilt=lerp(32, -20, u)), size=1440, case=GOLD, strap=TAN,
                     cam=dict(az=lerp(30, 16, u), el=lerp(27, 20, u), dist=lerp(3.55, 3.15, u), lens=90, at=(0.10, 0.12, 0), focus=(0.06, 0.08, 0), blur=0.055, shift=(0, -0.13)),
                     halo=(hexc('#6a4418'), 0.8), key=((4.4 - 3.6 * u, 2.7, 3.0), (0, 0, 0), (0.8, 5), (1, 0.88, 0.72), 6), rim=((-4.2, 0.4, 1.0), (0, 0, 0), (0.6, 4), (1, 0.9, 0.78), 3))
     if t < 4.8 - 1e-6:         # the green chronograph
