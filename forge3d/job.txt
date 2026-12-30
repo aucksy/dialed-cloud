@@ -1,0 +1,5 @@
+# max 2
+figkit pins 0 960 64
+figkit pins 1 960 64
+figkit pins 2 960 64
+figkit pins 3 960 64
