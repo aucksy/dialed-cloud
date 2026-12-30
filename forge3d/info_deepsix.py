@@ -1,7 +1,7 @@
 """DEEP SIX: a round block of white satin ceramic with six round wells, each with its own width, depth and colour. The biggest holds the time. A red ball rolls in a groove round the edge: the seconds. When the wrist turns you look into the wells: the deep ones show their wall, the flat ones do not."""
-LEAN, SWING, GLOW, EXP = 10., 26., 0., .44
+LEAN, SWING, GLOW, EXP = 10., 26., 0., .80
 BASE, HIGH = -1.05, 3.6                                                            # you never look quite straight down: always a little from the upper left, so the sunny wall of the deep wells shows
-WHITE, TIME, HANDC, TXT = [('#fbf6ea', '#0e1016', '#ffffff', '#14161c'), ('#23252b', '#f0ede6', '#14161c', '#f6f4ee'), ('#f3e3d6', '#143a34', '#fff8ec', '#2a1c16'), ('#dfe6ee', '#1b2a5e', '#ffffff', '#141d3c')][look]
+WHITE, TIME, HANDC, TXT = [('#fdf9ef', '#0a1234', '#ffffff', '#14161c'), ('#23252b', '#f0ede6', '#14161c', '#f6f4ee'), ('#f3e3d6', '#143a34', '#fff8ec', '#2a1c16'), ('#dfe6ee', '#1b2a5e', '#ffffff', '#141d3c')][look]
 C6 = [('#1f38e0', '#ffc600', '#ec2027', '#2fcf9f', '#ff7448'), ('#ff5a36', '#ffd23a', '#e9e6df', '#3ec8c0', '#6f8cff'), ('#d8512f', '#f2b53a', '#8d2a3c', '#7fae8e', '#e79a86'), ('#ff6a3d', '#ffd84a', '#d62f5b', '#27b7c4', '#7a5be0')][look]
 TW = (-11., 25., 118., 22.)                                                          # the well of the time: x, y, radius, depth
 W = [('steps', 77., -128., 50., 56., 0, '#ffffff', '6,432', .643), ('sun', 144., -53., 43., 10., 1, '#14161c', '21°', .68), ('heart', 156.5, 31., 35.5, 34., 2, '#ffffff', '68', .30), ('battery', -23.5, -149.5, 46., 24., 3, '#0b1f1a', '78%', .78), ('date', -108.5, -114., 39.5, 4., 4, '#ffffff', '17', None)]
@@ -19,12 +19,13 @@ def round_text(t, x, y, r, a, size, m, font, z=-.05):
 
 
 def build():
-    cer = mat('ceramic', WHITE, .34, 0., Coat_Weight=.8, Coat_Roughness=.12); wall = mat('wall', WHITE, .5, 0.); st = metal('steel', (.90, .905, .92), .09); ink = lacquer('ink', TXT); F = 'outfit_600'
+    cer = mat('ceramic', WHITE, .34, 0., Coat_Weight=.8, Coat_Roughness=.12); wall = mat('wall', WHITE, .5, 0.); st = metal('steel', (.90, .905, .92), .09); ink = matte('ink', TXT, .6); F = 'outfit_600'
     part('block'); H = [disc(r, x, y, 220) for x, y, r in [TW[:3]] + [w[1:4] for w in W]]; plate('top', [disc(208, n=360)] + H, -8, 8, cer, 2.2, 6); plate('deep', [disc(207, n=200)] + [disc(q[3] + .6, q[1], q[2], 160) for q in [('', *TW[:3])] + W], -74, 66.4, wall, .1)
     g = [(208.0, -4), (208.0, -1.2), (208.6, -.2), (209.6, 0)] + [(218.4 - 7.4 * math.cos(t), -.2 - 7. * math.sin(t)) for t in np.linspace(.12, math.pi - .12, 26)] + [(227.2, .1)] + [(230 + 9.6 * math.sin(t), -9.4 + 9.6 * math.cos(t)) for t in np.linspace(-.2, .75, 16)] + [(246, -5.), (285, -8)]; lathe('rim', g, cer, 360, 40)
+    lathe('channel', [(209.6, -3), (209.6, .3), (210.2, .8), (211.2, .5)] + [(218.4 - 6.9 * math.cos(t), -.4 - 6.6 * math.sin(t)) for t in np.linspace(.1, math.pi - .1, 26)] + [(225.6, .5), (226.6, .8), (227.2, .3), (227.2, -3)], metal('chan', (.88, .89, .91), .16), 360, 40)
     for x, y, r in [TW[:3]] + [w[1:4] for w in W]: lathe('edge', [(r - 2., -9), (r - 2., -1.6)] + [(r - .1 + 1.95 * math.sin(t), -1.5 + 2.0 * math.cos(t)) for t in np.linspace(-1.4, 1.4, 10)] + [(r + 1.8, -4)], st, 200, 40, (x, y))
     # what is cut into the ceramic and filled with colour
-    round_text('Lunch', -6, 12, 162, 298.5, 37, lacquer('red0', C6[2]), F); round_text('12:30', -6, 12, 162, 330.5, 37, ink, F); q = 10; X, Y = at(q, 163)[:2]; sign('mail', X - 6, Y + 12, -.3, 32, lacquer('blue0', C6[0]), .7, .15, q); round_text('2', -6, 12, 162, q + 12.5, 40, ink, F)
+    round_text('Lunch', -6, 12, 162, 314, 37, matte('red0', C6[2], .6), F); round_text('12:30', -6, 12, 162, 343.5, 37, ink, F); q = 13; X, Y = at(q, 163)[:2]; sign('mail', X - 6, Y + 12, -.3, 32, matte('blue0', C6[0], .6), .7, .15, q); round_text('2', -6, 12, 162, q + 12.5, 40, ink, F)
     lathe('thread', [(205.6, -1), (205.6, .3), (206.2, .7), (207.6, .7), (208.2, .3), (208.2, -1)], st, 360, 30)
     for i in range(60): plate('tick', [shift(rr(3.2 if i % 5 == 0 else 1.3, 6.4 if i % 5 == 0 else 4.4, .5, 0, 200.4), 0, 0, i * 6)], -.2, .45, ink, .1)
     # five wells: a lacquer floor, a number, a sign and a needle that stands out of the wall
@@ -43,8 +44,11 @@ def build():
     def hd(p, L, w, z, tail): part(p); plate('hand', [rr(2 * w, L + tail, w, x, y + (L - tail) / 2, 14)], z, 3.2, hc, 1.2, 4)
     hd('hour', 67, 7.4, -d + 4, 17); hd('min', 103, 5.4, -d + 9.5, 20); part('hub'); lathe('hub', [(10.5, -d), (10.5, -d + 14.2), (9.6, -d + 15.2), (0, -d + 15.4)], hc, 80, 30, (x, y)); lathe('pin', [(4.4, -d + 15), (4.4, -d + 16.4), (3.7, -d + 17), (0, -d + 17.2)], lacquer('red1', C6[2]), 60, 30, (x, y))
     part('sec'); ball('ball', (0, 218.4, 1.2), 8., lacquer('red2', C6[2], .08), seg=56)
-    sky('#4a4f5a', '#f2f1ee', .36); lamp(343, 52, (1.1, 1.1), 128., (1, .965, .915), see='matt'); lamp(146, 62, (9, 9), .9, (.88, .94, 1), see='matt')
+    sky('#4a4f5a', '#f2f1ee', .30); lamp(343, 52, (1.1, 1.1), 128., (1, .965, .915), see='matt'); lamp(146, 62, (9, 9), .34, (.88, .94, 1), see='matt')
     for az, el, w, h, k, c in ((344, 50, 6, 1.6, 5., (1, .98, .95)), (344, 66, 7, .4, 9., (1, .98, .95)), (146, 42, 6, .7, 4., (.93, .97, 1)), (251, 36, 5, .8, 3., (1, .96, .9))): lamp(az, el, (w, h), k, c, see='shine')
+    # a window behind you: it lies as a soft shine in the deep lacquer
+    for dx in (-.40, .40):
+        for dy in (-.52, .52): d = bpy.data.lights.new('win', 'AREA'); d.shape, d.size, d.size_y, d.energy, d.color = 'RECTANGLE', .72, .96, (.42) * math.pi * .69, (.80, .90, 1); o = bpy.data.objects.new('win', d); col.objects.link(o); o.location = (.81 + dx * .89 + dy * .454, -1.05 - dx * .454 + dy * .89, 10.5); o.rotation_euler[2] = math.radians(-27); o.visible_diffuse = o.visible_camera = False
 
 
 def pose(n):

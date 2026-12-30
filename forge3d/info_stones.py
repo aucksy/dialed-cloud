@@ -49,7 +49,7 @@ def build():
     for i in range(12):
         for dx in ((-4.6, 4.6) if i == 0 else (0,)): q = lambda w, L: [shift([p], 0, 0, i * 30)[0] for p in rr(w, L, .5, dx * 1.25, 197.5)]; loft('bar', [(q(9., 24), -1), (q(9., 24), 2.4), (q(6.4, 21.4), 4.6)], AU, 0., 1, 1); plate('barin', [q(5.4, 20.4)], 4.2, .9, CREAM, .2)
     part('facts'); T = words
-    icon('sun', -36, 148, 34, True); T(20, 148, '21°', 39, True); icon('steps', -139, 88, 33); T(-139, 46, '6,432', 38); icon('mail', -56, 72, 20); T(-33, 72, '2', 36); icon('heart', 96, 36, 32); T(143, 36, '68', 39); icon('battery', 76, -64, 33, True); T(136, -64, '78%', 39, True); T(-137, -36, 'WED', 27, True); T(-141, -68, '17', 39, True); T(-42, -87, 'Lunch', 27); T(-42, -119, '12:30', 38); icon('drop', -72, -170, 31); T(-20, -169, '10%', 38)
+    icon('sun', -36, 148, 34, True); T(20, 148, '21°', 39, True); icon('steps', -139, 88, 33); T(-139, 46, '6,432', 38); icon('mail', -56, 73, 19); T(-36, 73, '2', 31); icon('heart', 96, 36, 32); T(143, 36, '68', 39); icon('battery', 76, -64, 33, True); T(136, -64, '78%', 39, True); T(-137, -36, 'WED', 27, True); T(-141, -68, '17', 39, True); T(-42, -87, 'Lunch', 27); T(-42, -119, '12:30', 38); icon('drop', -72, -170, 31); T(-20, -169, '10%', 38)
 
     def hd(p, L, w0, w1, z, tail):
         part(p); O = lambda d: [(-w0 + d, -tail + d), (-w1 + d, L - 15), (0, L - d * 1.5), (w1 - d, L - 15), (w0 - d, -tail + d)]; loft('hand', [(O(0), z), (O(0), z + 1.8), (O(2.5), z + 4.4)], AU, 0., 1, 1); a, b = 22, L - 17; q = lambda y: mix(w0, w1, (y + tail) / (L - 15 + tail)) - 4.3; plate('lume', [[(-q(a), a), (-q(b), b), (0, b + 6.5), (q(b), b), (q(a), a)]], z + 3.6, 1.3, CREAM, .2)
