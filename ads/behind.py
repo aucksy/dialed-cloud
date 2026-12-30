@@ -146,6 +146,8 @@ def tasks(src, film, only):
 
 if __name__ == '__main__':
     J = tasks(sys.argv[1], sys.argv[2], [int(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 else None); print(len(J), 'pictures get another dial', flush=True); cv2.setNumThreads(1)
-    with ProcessPoolExecutor(int(os.environ.get('CORES') or os.cpu_count())) as ex:
+    free = lambda: next((l.split()[1][:-3] + ' MB free' for l in open('/proc/meminfo') if l.startswith('MemAvail')), '') if os.path.exists('/proc/meminfo') else ''
+    import multiprocessing      # a fresh process after some pictures: the drawing keeps many large pictures in memory, and the machine of 09 stopped
+    with ProcessPoolExecutor(int(os.environ.get('CORES') or os.cpu_count()), mp_context=multiprocessing.get_context('spawn'), max_tasks_per_child=10) as ex:
         for i, r in enumerate(ex.map(one, J)):
-            if i % 20 == 0 or len(J) < 30: print(r, flush=True)
+            if i % 10 == 0 or len(J) < 30: print(r, free(), flush=True)
