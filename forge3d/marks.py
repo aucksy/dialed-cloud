@@ -12,9 +12,14 @@ def turn(P, a): c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); ret
 
 
 # ---- one endless line ----
+def round_off(P, w=9.):
+    """a closed line with softer turns: every point becomes the mean of its neighbours along the line"""
+    n = len(P); C = np.r_[P, P[:1]]; s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; q = np.linspace(0, s[-1], n, endpoint=False); Q = np.stack([np.interp(q, s, C[:, i]) for i in (0, 1)], 1); f = np.fft.fftfreq(n, s[-1] / n); return np.fft.ifft(np.fft.fft(Q, axis=0) * np.exp(-2 * (np.pi * f * w) ** 2)[:, None], axis=0).real
+
+
 def knot(p=3, q=8, a=98., b=54., n=4800, pts=None):
     """a closed line: p times round, q petals. Gives the points and where it goes over (+1) and under (-1), always in turn"""
-    t = np.linspace(0, T2, n, endpoint=False); r = a + b * np.cos(q * t); P = np.stack([r * np.sin(p * t), r * np.cos(p * t)], 1) if pts is None else pts
+    t = np.linspace(0, T2, n, endpoint=False); r = a + b * np.cos(q * t); P = np.stack([r * np.sin(p * t), r * np.cos(p * t)], 1) if pts is None else pts; P = round_off(P)
     k = 6; C = []; S = P[::k]; m = len(S); A, B = S, np.roll(S, -1, 0); d = B - A
     for i in range(m):
         j = np.arange(i + 2, m if i else m - 1); w = A[j] - A[i]; den = d[i, 0] * d[j, 1] - d[i, 1] * d[j, 0]; den = np.where(np.abs(den) < 1e-9, 1e-9, den); u = (w[:, 0] * d[j, 1] - w[:, 1] * d[j, 0]) / den; v = (w[:, 0] * d[i, 1] - w[:, 1] * d[i, 0]) / den
@@ -62,12 +67,15 @@ def sun(n=24, R=156., gap=(66, 78), cut=(100, 7.)):
     return M + [(0, 'disc', (0, 0, gap[1])), (1, 'disc', (0, 0, gap[0]))]
 
 
-LINE = dict(q=7, p=3, a=97., b=54.); BEAD = (360 / 7, 97. + 54., 18.)      # the bead: angle, distance, size
+LINE = dict(q=7, p=3, a=99., b=57.); BEAD = (360 / 7, 0, 18.)      # the bead: angle, distance, size
 SKY = dict(R=172., m=64., mx=49., my=-28., cy=-56., h=106., hx=93., hy=-170.); STARS = [(-64, 18, 10), (-104, -33, 6.), (-22, 60, 6.)]
 
 
+def bead(P): d = np.array(at(BEAD[0], 1.)); return P[np.argmax(P @ d)]
+
+
 def one_line(w=11.5, gap=15., **k):
-    k = k or LINE; P, X = knot(**k); x, y = at(BEAD[0], k['a'] + k['b']); r = BEAD[2]; return [(1, 'line', (c, w)) for c in cut_line(P, X, gap)] + [(0, 'disc', (x, y, r + 5)), (1, 'disc', (x, y, r))]
+    k = k or LINE; P, X = knot(**k); x, y = bead(P); r = BEAD[2]; return [(1, 'line', (c, w)) for c in cut_line(P, X, gap)] + [(0, 'disc', (x, y, r + 5)), (1, 'disc', (x, y, r))]
 
 
 def window(gap=9.):

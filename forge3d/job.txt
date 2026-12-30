@@ -1,3 +1,3 @@
 # max 2
 logo 720 48 moon.0 noon.0 line.0
-logo 720 48 ginkgo.0 twelve.0 spring.0
+logo 720 48 ginkgo.0 twelve.0 spring.0 twelve.1
