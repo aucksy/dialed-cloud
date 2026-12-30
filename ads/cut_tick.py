@@ -46,9 +46,9 @@ def plate(src, name, n, w, h):
     return untone(lin(im.astype(np.float32) / 255)), M, s, m
 
 
-def shot(src, name, n, clock, w, h):
+def shot(src, name, n, clock, w, h, S=None):
     """The watch n with its dial at this clock."""
-    base, M, s, m = plate(src, name, n, w, h); S = K.CALM if n == 20 else K.SHOTS[n]
+    base, M, s, m = plate(src, name, n, w, h); S = S or (K.CALM if n == 20 else K.SHOTS[n])
     d = bare(S['face'], K.tm(clock), 0, s, tuple(sorted(S['conf'].items())), '2026-06-17', False)
     d = cv2.warpPerspective(np.dstack([d * m[..., None], m]), M, (w, h), flags=cv2.INTER_LINEAR)
     return 255 * srgb(np.clip(tone(base + GLASS * d[..., :3]), 0, 1))
@@ -80,8 +80,8 @@ def look(f, src, sq=False):
     if t < K.QUIET:
         c = np.zeros((H, W, 3), np.float32)
         for n, S in enumerate(K.SHOTS):
-            w, h = 540, 480; x, y = n % 2 * w, n // 2 * h; clock = (S['clock'] + .5 - 1.5 if n in (4, 6, 7) else S['clock']) + t - K.WALL
-            im = shot(src, 'tickw', n, clock, w, h)
+            w, h = 540, 480; x, y = n % 2 * w, n // 2 * h; clock = (K.WALLS[n]['clock'] - 1.0 if n in (4, 6, 7) else K.WALLS[n]['clock']) + t - K.WALL
+            im = shot(src, 'tickw', n, clock, w, h, K.WALLS[n])
             hits = [K.WALL + k + (S['hits'][0] % 1) for k in range(4)] if n not in (4, 6, 7) else [K.WALL + 1.5]
             c[y:y + h, x:x + w] = zoom(im, 1.004 + .05 * hop(t, hits), w / 2, h / 2)
             for k, a in enumerate(hits): word(c[y:y + h, x:x + w], S['word'], t, a, a + (.42 if n not in (4, 6, 7) else .9), w / 2, 62, 66, k + n)

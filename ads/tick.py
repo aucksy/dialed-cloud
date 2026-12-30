@@ -17,6 +17,9 @@ SHOTS = [dict(a=0, b=3, face='Elixir', conf={}, clock=T0 + 31.0, room='#8fd3f7',
          dict(a=14, b=15, face='Dominoes', conf={'look': 4}, clock=60 * 60 - .35, room='#ffe07a', strap='#f3b01f', case=WARM, at=(0, .10), dist=5.0, word='clack', hits=(14.5,))]
 WALL, QUIET, END = 15, 19, 24
 CREAM = '#fff0da'
+# the wall: eight OTHER faces in the same rooms (his words, 30 Dec: no face comes back in a film). Two that change with the minute start one second before it.
+WALLS = [dict(face='Swirl', conf={}, clock=T0 + 31.0), dict(face='Pace', conf={}, clock=T0 + 14.0), dict(face='City', conf={'look': 1}, clock=T0 + 24.0), dict(face='Disco', conf={}, clock=T0 + 20.0),
+         dict(face='Paper', conf={'look': 1}, clock=T0 - .5), dict(face='Scales', conf={'look': 1}, clock=T0 + 20.0), dict(face='CableCar', conf={}, clock=T0 - .5), dict(face='Weave', conf={}, clock=T0 - .5)]
 CALM = dict(face='Spiral', conf={}, clock=8 * 60 + 36.0, room=CREAM, strap='#f1dcbc', case=SILVER)
 
 

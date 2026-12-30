@@ -8,7 +8,7 @@ from cut_pop import write, INK
 from cut_story import jpg
 
 LEAN = (-5, 4, -3, 5, -4, 4, -5, 3)
-NICE = (1.05, .25, .1, .2, .80, .0, .72, .95)          # seconds after its start: the moment that looks best
+NICE = (1.05, 39.5, .1, .2, 3.4, .0, .72, .95)          # seconds after its start: the moment that looks best
 
 
 def here(a): return lambda i, n, t: (1, 0, 0, 1, a)
