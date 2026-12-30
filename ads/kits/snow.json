@@ -1,16 +1,309 @@
-{"name": "snow", "clock": "21:42:36", "date": "2025-12-17", "pictures": [
- {"n": "1a", "size": "post", "light": "candle", "case": "gold", "strap": "tan", "face": "Flurry", "tilt": -14, "cam": {"az": -17, "el": 9.5, "dist": 6.55, "sy": -0.105}, "words": {"lines": ["Flurry"], "small": "It always snows here."}},
- {"n": "1b", "size": "post", "light": "moon", "case": "steel", "strap": "navy", "face": "Flurry", "tilt": 20, "cam": {"lens": 90, "sy": -0.02, "blur": 0.06, "az": 28, "el": 20, "dist": 2.75, "x": 0.18, "y": -0.2, "roll": 5}},
- {"n": "1c", "size": "post", "light": "candle", "case": "gold", "strap": "tan", "face": "Flurry", "conf": {"look": 2}, "tilt": 16, "cam": {"az": 17, "el": 12, "dist": 5.2, "sx": -0.02, "sy": -0.02, "roll": -3}},
- {"n": "2", "size": "post", "light": "moon", "case": "steel", "strap": "night", "face": "Herringbone", "tilt": 0, "pool": {"x": -0.3, "y": 0.3, "size": 1.0, "dark": 0.2, "from": 140, "threads": 0.5}, "cam": {"az": -20, "el": 15, "dist": 5.0, "lens": 90, "x": 0, "y": 0.05, "sy": -0.105, "blur": 0.06}, "clean": true, "words": {"lines": ["Outside,", "the world is loud."], "foot": false}},
- {"n": "3a", "size": "post", "light": "candle", "case": "gold", "strap": "tan", "face": "Flurry", "tilt": -14, "cam": {"az": -17, "el": 11, "dist": 6.4, "sx": 0, "sy": -0.115}, "words": {"lines": ["It only snows."], "small": "Watch faces for quiet evenings."}},
- {"n": "3b", "size": "post", "light": "candle", "case": "gold", "strap": "tan", "face": "Herringbone", "conf": {"look": 1}, "tilt": 0, "cam": {"dist": 4.5, "lens": 90, "x": 0, "y": 0.03, "sy": -0.01, "az": -20, "el": 16, "roll": 4}},
- {"n": "3c", "size": "post", "light": "candle", "case": "gold", "strap": "tan", "face": "Harbor", "cam": {"dist": 4.5, "lens": 90, "x": 0, "y": 0.03, "sy": -0.01, "az": 18, "el": 15, "roll": -4}},
- {"n": "3d", "size": "post", "light": "candle", "case": "gold", "strap": "tan", "face": "Lantern", "cam": {"dist": 4.5, "lens": 90, "x": 0, "y": 0.03, "sy": -0.01, "az": -17, "el": 18, "roll": 5}},
- {"n": "3e", "size": "post", "light": "moon", "case": "steel", "strap": "navy", "face": "Horizon", "cam": {"dist": 4.5, "lens": 90, "x": 0, "y": 0.03, "sy": -0.01, "az": 18, "el": 14, "roll": -3}},
- {"n": "google-wide", "size": "wide", "light": "candle", "case": "gold", "strap": "tan", "face": "Flurry", "tilt": 16, "cam": {"az": -16, "el": 12, "dist": 5.4, "lens": 90, "sx": 0.305, "sy": 0, "roll": 2, "x": 0}, "zoom": 1.18, "clean": true, "words": {"at": "left", "room": 0.325, "lines": ["In here,", "it only snows."], "small": "Living watch faces for Wear OS"}},
- {"n": "google-square", "size": "square", "light": "candle", "case": "gold", "strap": "tan", "face": "Flurry", "tilt": -14, "cam": {"az": -16, "el": 12, "dist": 6.5, "sx": 0, "sy": -0.055}, "clean": true, "words": {"lines": ["It only snows."]}},
- {"n": "google-tall", "size": "tall", "light": "candle", "case": "gold", "strap": "tan", "face": "Harbor", "cam": {"az": -17, "el": 11, "dist": 6.2, "sy": -0.085}, "clean": true, "words": {"lines": ["Quiet company."]}},
- {"n": "story", "size": "story", "light": "candle", "case": "gold", "strap": "tan", "face": "Flurry", "tilt": 16, "cam": {"az": -20, "el": 16, "dist": 4.8, "lens": 90, "x": 0, "y": 0.05, "sy": -0.12}, "words": {"lines": ["In here...", "it only snows."]}},
- {"n": "pin", "size": "pin", "light": "candle", "case": "gold", "strap": "tan", "face": "Flurry", "tilt": -14, "cam": {"az": -17, "el": 12, "dist": 6.3, "sy": -0.115}, "words": {"lines": ["It only snows."], "small": "Living watch faces for Wear OS"}}
-]}
+{
+ "name": "snow",
+ "clock": "21:42:36",
+ "date": "2025-12-17",
+ "pictures": [
+  {
+   "n": "1a",
+   "size": "post",
+   "light": "candle",
+   "case": "gold",
+   "strap": "tan",
+   "face": "Flurry",
+   "tilt": -14,
+   "cam": {
+    "az": -17,
+    "el": 9.5,
+    "dist": 6.55,
+    "sy": -0.105
+   },
+   "words": {
+    "lines": [
+     "Flurry"
+    ],
+    "small": "It always snows here."
+   }
+  },
+  {
+   "n": "1b",
+   "size": "post",
+   "light": "moon",
+   "case": "steel",
+   "strap": "navy",
+   "face": "Flurry",
+   "tilt": 20,
+   "cam": {
+    "lens": 90,
+    "sy": -0.02,
+    "blur": 0.06,
+    "az": 28,
+    "el": 20,
+    "dist": 2.75,
+    "x": 0.18,
+    "y": -0.2,
+    "roll": 5
+   }
+  },
+  {
+   "n": "1c",
+   "size": "post",
+   "light": "candle",
+   "case": "gold",
+   "strap": "tan",
+   "face": "Flurry",
+   "conf": {
+    "look": 2
+   },
+   "tilt": 16,
+   "cam": {
+    "az": 17,
+    "el": 12,
+    "dist": 6.3,
+    "sx": -0.02,
+    "sy": -0.02,
+    "roll": -3
+   }
+  },
+  {
+   "n": "2",
+   "size": "post",
+   "light": "moon",
+   "case": "steel",
+   "strap": "night",
+   "face": "Herringbone",
+   "tilt": 0,
+   "pool": {
+    "x": -0.3,
+    "y": 0.3,
+    "size": 1.0,
+    "dark": 0.2,
+    "from": 140,
+    "threads": 0.5
+   },
+   "cam": {
+    "az": -20,
+    "el": 15,
+    "dist": 6.7,
+    "lens": 90,
+    "x": 0,
+    "y": 0.05,
+    "sy": -0.105,
+    "blur": 0.04
+   },
+   "clean": true,
+   "words": {
+    "lines": [
+     "Outside,",
+     "the world is loud."
+    ],
+    "foot": false
+   }
+  },
+  {
+   "n": "3a",
+   "size": "post",
+   "light": "candle",
+   "case": "gold",
+   "strap": "tan",
+   "face": "Flurry",
+   "tilt": -14,
+   "cam": {
+    "az": -17,
+    "el": 11,
+    "dist": 6.4,
+    "sx": 0,
+    "sy": -0.115
+   },
+   "words": {
+    "lines": [
+     "It only snows."
+    ],
+    "small": "Watch faces for quiet evenings."
+   }
+  },
+  {
+   "n": "3b",
+   "size": "post",
+   "light": "candle",
+   "case": "gold",
+   "strap": "tan",
+   "face": "Herringbone",
+   "conf": {
+    "look": 1
+   },
+   "tilt": 0,
+   "cam": {
+    "dist": 6.4,
+    "lens": 90,
+    "x": 0,
+    "y": 0.03,
+    "sy": -0.01,
+    "az": -20,
+    "el": 16,
+    "roll": 4
+   }
+  },
+  {
+   "n": "3c",
+   "size": "post",
+   "light": "candle",
+   "case": "gold",
+   "strap": "tan",
+   "face": "Flurry",
+   "cam": {
+    "dist": 6.4,
+    "lens": 90,
+    "x": 0,
+    "y": 0.03,
+    "sy": -0.01,
+    "az": 18,
+    "el": 15,
+    "roll": -4
+   },
+   "conf": {
+    "look": 3
+   }
+  },
+  {
+   "n": "3d",
+   "size": "post",
+   "light": "candle",
+   "case": "gold",
+   "strap": "tan",
+   "face": "Flurry",
+   "cam": {
+    "dist": 6.4,
+    "lens": 90,
+    "x": 0,
+    "y": 0.03,
+    "sy": -0.01,
+    "az": -17,
+    "el": 18,
+    "roll": 5
+   },
+   "conf": {
+    "look": 1
+   }
+  },
+  {
+   "n": "google-wide",
+   "size": "wide",
+   "light": "candle",
+   "case": "gold",
+   "strap": "tan",
+   "face": "Flurry",
+   "tilt": 16,
+   "cam": {
+    "az": -16,
+    "el": 12,
+    "dist": 5.4,
+    "lens": 90,
+    "sx": 0.305,
+    "sy": 0,
+    "roll": 2,
+    "x": 0
+   },
+   "zoom": 1.18,
+   "clean": true,
+   "words": {
+    "at": "left",
+    "room": 0.325,
+    "lines": [
+     "In here,",
+     "it only snows."
+    ],
+    "small": "Living watch faces for Wear OS"
+   }
+  },
+  {
+   "n": "google-square",
+   "size": "square",
+   "light": "candle",
+   "case": "gold",
+   "strap": "tan",
+   "face": "Flurry",
+   "tilt": -14,
+   "cam": {
+    "az": -16,
+    "el": 12,
+    "dist": 6.5,
+    "sx": 0,
+    "sy": -0.055
+   },
+   "clean": true,
+   "words": {
+    "lines": [
+     "It only snows."
+    ]
+   }
+  },
+  {
+   "n": "google-tall",
+   "size": "tall",
+   "light": "candle",
+   "case": "gold",
+   "strap": "tan",
+   "face": "Flurry",
+   "cam": {
+    "az": -17,
+    "el": 11,
+    "dist": 6.2,
+    "sy": -0.085
+   },
+   "clean": true,
+   "words": {
+    "lines": [
+     "Quiet company."
+    ]
+   },
+   "conf": {
+    "look": 3
+   }
+  },
+  {
+   "n": "story",
+   "size": "story",
+   "light": "candle",
+   "case": "gold",
+   "strap": "tan",
+   "face": "Flurry",
+   "tilt": 16,
+   "cam": {
+    "az": -20,
+    "el": 16,
+    "dist": 6.6,
+    "lens": 90,
+    "x": 0,
+    "y": 0.05,
+    "sy": -0.12
+   },
+   "words": {
+    "lines": [
+     "In here...",
+     "it only snows."
+    ]
+   }
+  },
+  {
+   "n": "pin",
+   "size": "pin",
+   "light": "candle",
+   "case": "gold",
+   "strap": "tan",
+   "face": "Flurry",
+   "tilt": -14,
+   "cam": {
+    "az": -17,
+    "el": 12,
+    "dist": 6.3,
+    "sy": -0.115
+   },
+   "words": {
+    "lines": [
+     "It only snows."
+    ],
+    "small": "Living watch faces for Wear OS"
+   }
+  }
+ ]
+}
