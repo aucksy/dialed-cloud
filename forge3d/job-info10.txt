@@ -1,3 +1,5 @@
 # max 8
 info 600 40 windrose.0 s w1
 info 600 40 lighthouse.0 s w1
+info 300 20 windrose.0 f0 f58 f60 f62 f65 f68 f72 f78 f84 f88 f92 f96 f100 f106 f112 f119
+info 300 20 lighthouse.0 f0 f20 f58 f61 f64 f67 f70 f72 f75 f78 f84 f90 f96 f104 f112 f119
