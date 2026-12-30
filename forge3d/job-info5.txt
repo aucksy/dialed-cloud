@@ -1,8 +1,25 @@
 # max 8
-info 600 40 paper.0 s
-info 600 40 passport.0 s w1
-info 600 40 barograph.0 s w1
-info 300 16 paper.0 f0-3 f42 f46 f49 f52 f55 f58-63 f66 f70 f74 f78 f83 f87 f92 f96 f104
-info 300 16 passport.0 f0-3 f42 f46 f49 f52 f55 f58-63 f66 f70 f74 f78 f83 f87 f92 f96 f104
-info 300 16 blueprint.0 f0-3 f42 f46 f49 f52 f55 f58-63 f66 f70 f74 f78 f83 f87 f92 f96 f104
-info 300 16 barograph.0 f0-3 f42 f46 f49 f52 f55 f58-63 f66 f70 f74 f78 f83 f87 f92 f96 f104
+info 640 40 barograph.0 f0-29
+info 640 40 barograph.0 f30-59
+info 640 40 barograph.0 f60-89
+info 640 40 barograph.0 f90-119
+info 640 40 blueprint.0 f0-29
+info 640 40 blueprint.0 f30-59
+info 640 40 blueprint.0 f60-89
+info 640 40 blueprint.0 f90-119
+info 640 40 passport.0 f0-29
+info 640 40 passport.0 f30-59
+info 640 40 passport.0 f60-89
+info 640 40 passport.0 f90-119
+info 640 40 paper.0 f0-29
+info 640 40 paper.0 f30-59
+info 640 40 paper.0 f60-89
+info 640 40 paper.0 f90-119
+info 1200 110 paper.0 s
+info 1200 110 passport.0 s
+info 1200 110 blueprint.0 s
+info 1200 110 barograph.0 s
+info 600 40 paper.1 s
+info 600 40 passport.1 s
+info 600 40 blueprint.1 s
+info 600 40 barograph.1 s

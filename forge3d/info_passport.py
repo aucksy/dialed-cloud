@@ -28,4 +28,4 @@ def pose(n):
     V = FLAT.copy(); X = V[:, 0] / 232; V[:, 2] += 15 * (n.w * X + abs(n.w)) * np.abs(X) ** 1.5 + 3 * abs(n.w) * np.sin(V[:, 1] / 60); V[:, 2] -= 5 * np.exp(-((q - .06) / .10) ** 2) * np.exp(-(V[:, 0] / 190) ** 6 - (V[:, 1] / 85) ** 6); bend(OBJ, V); move('page')
     c = n.tick if n.i is not None else 36
     for i in range(60): pop = 1. if n.i is None else min(1., .2 + n.f / .12) if i == c else 1.; x, y, _ = at(i * 6, 225.6); x_ = 15 * (n.w * x / 232 + abs(n.w)) * (abs(x) / 232) ** 1.5; move(f'dot{i}', z=x_ - 1.5, about=(x, y, 0), k=pop, show=(i <= c and i > 0) or c == 0 and False)
-    come, go = ease((q + .50) / .44), ease((q - .10) / .42); away = 1 - come + go; move('stamp', x=230 * away ** 1.3, y=330 * away ** 1.3, z=620 * away ** .8 + 1.5, tip=14 * min(1, away * 3) * (1 - away * .5), toward=215, show=-.5 < q < .52)
+    come, go = ease((q + .50) / .44), ease((q - .05) / .40); away = 1 - come + go; move('stamp', x=230 * away ** 1.3, y=330 * away ** 1.3, z=620 * away ** .8 + 1.5, tip=14 * min(1, away * 3) * (1 - away * .5), toward=215, show=-.5 < q < .52)

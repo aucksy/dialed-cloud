@@ -58,7 +58,7 @@ K.ring(0, 0, 151, 1.1, a0=79.5, a1=100.5); K.text('21°', 189, -8, 36, F); K.sig
 K.ring(-200, -8, 8.5, 2.1); K.line([(-209, -19), (-191, 3)], 2.1); K.sign('heart', -183, 17, 20); K.text('68', -167.5, -8, 34, F)            # heart = the diameter of the balance wheel, which beats
 K.line([(-208, -26), (-150, -26)], 1.1)
 K.text('78%', -130, 119, 34, F); K.sign('battery', -112, 149, 25); K.text('2×', 134, 119, 36, F); K.sign('mail', 112, 149, 25)
-K.text('10%', -130, -119, 34, F); K.sign('drop', -112, -150, 25); K.text('+24', 128, -112, 27, F, align='m'); K.text('−14', 128, -138, 27, F); K.ring(156, -104, 2.6, 1.3); K.ring(156, -130, 2.6, 1.3)
+K.text('10%', -130, -119, 34, F); K.sign('drop', -112, -150, 25); [(K.line([(110, y - 9 * d), (110, y + 4 * d)], 2.), arrow(110, y + 11 * d, 0 if d > 0 else 180, 10), K.text(t, 137, y, 28, F), K.ring(158, y + 8, 2.8, 1.4)) for t, y, d in (('24', -111, 1), ('14', -138, -1))]      # the high and the low of the day
 K.line([(-94, -164), (94, -164)], 1.4); K.text('WED 17 JUN', 0, -179, 28, F, gap=.2); K.line([(-94, -164), (-94, -193), (94, -193), (94, -164)], 1.4); K.text('SHEET 25 / 52', 0, -205, 18.5, F, gap=.3)
 K.ring(0, 0, 227, .7)
 ink = np.maximum(bite(K.out(), 5, .12, 4), grid); wear = np.clip(.97 - .16 * np.clip(cloud((N, N), 200, 6), 0, 1), 0, 1); save(lay(paper, LINE, ink * wear), f'{out}/base.png')

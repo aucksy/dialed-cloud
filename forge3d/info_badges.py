@@ -23,7 +23,7 @@ def build():
     part('needle'); q = np.linspace(0, 1, 30); tube('needle', [at(4 + 15.5 * u, 222 + 7 * u * (1 - u), 5.5 + 4.5 * math.sin(u * math.pi * .9)) for u in q], 1.65 * np.clip(np.minimum((1 - q) * 9, 1), .06, 1), steel, 14); lathe('eye', [(0, .2), (1.6, .1), (2.3, -.8)], steel, 20, 40, at(4.4, 222.2)[:2])
     q = np.linspace(0, 1, 26); tube('tail', [at(.2 + 4.4 * u, 222 - 5 * math.sin(u * math.pi), 2 + 5. * u) for u in q], .85, th, 8); studio(.85, 15, (1, .955, .9), 36)
     # a long window: when the wrist turns its light runs over the shining threads
-    part('sweep'); o = plate('sweep', [shift(rr(84, 1100, 8), 0, 0, 24)], 430, 2, light('sweep', (1., .94, .84), 26.), .5, 0); o.visible_camera = o.visible_diffuse = o.visible_shadow = False; part('')
+    part('sweep'); o = plate('sweep', [shift(rr(84, 1100, 8), 0, 0, 24)], 430, 2, light('sweep', (1., .94, .84), 11.), .5, 0); o.visible_camera = o.visible_diffuse = o.visible_shadow = False; part('')
 
 
 def pose(n):
