@@ -9,9 +9,12 @@ P = lambda k: [r for p in S[k] for r in p]
 rad = math.radians
 
 
+TOP = []; DARK = ('ground', 'deep', 'onyx', 'front', 'night', 'dial', 'ink')
+
+
 def table(k=1.):
     """the light of night(), and more of the room: the dark half of a cut hand stays warm gold and never goes black"""
-    night(k); sc.world.node_tree.nodes['Background'].inputs[1].default_value = 1.; lamp(140, 50, (8, 6), 1.05 * k, (1, .90, .76), see='shine'); lamp(318, 82, (5, 5), 1.15 * k, (1, .95, .87), dist=13, see='shine'); lamp(225, 45, (5, 5), .6 * k, (1, .92, .82), see='shine')
+    night(k); sc.world.node_tree.nodes['Background'].inputs[1].default_value = .75; lamp(140, 50, (8, 6), 1.05 * k, (1, .90, .76), see='shine'); TOP.append(lamp(318, 80, (8, 8), 1.05 * k, (1, .95, .87), dist=13, see='shine')); lamp(225, 45, (5, 5), .6 * k, (1, .92, .82), see='shine')
 
 
 def brushed(n, c=FINE, rough=.28, x=0., y=0., aniso=.88, coat=.35):
@@ -69,7 +72,7 @@ bat = lambda L, w0, w1, y0=0.: [(y0, w0), (L, w1)]
 def ten():
     """only what a watch needs: two strong hands, three marks, and the crown where three o'clock is"""
     g = gold(rough=.13); t = 158.; k = gold('mark', .15)
-    for x0, y0, x1, y1 in ((-29, t - 42, -5, t), (5, t - 42, 29, t), (-13, -t, 13, -t + 60), (-t, -13, -t + 42, 13)): facet('mark', *((0, [(y0, x1 - x0), (y1, x1 - x0)], 0, 6, k, (x0 + x1) / 2) if y1 - y0 > 30 else (270, [(-x1, y1 - y0), (-x0, y1 - y0)], 0, 6, k)), side=6)
+    for x0, y0, x1, y1 in ((-29, t - 42, -5, t), (5, t - 42, 29, t), (-13, -t, 13, -t + 60), (-t, -13, -t + 42, 13)): block('mark', x0, y0, x1, y1, 0, 12, k, 5.)
     facet('hour', HR, pen(106, 26, 40, 12), 7, 7, g); facet('minute', MN, pen(154, 22, 34, 12), 13, 7, g); hub(19, 27, gold('hub', .14), 9.5, onyx()); knob('crown', t - 30, 30, 36, g, 2, 34, 14, 15); floor(piano()); table(1.2)
 
 
@@ -144,4 +147,8 @@ def bezel():
 globals()[name](); print(f'## built {name} in {time.time() - t0:.0f}s', flush=True); GLASS = False
 for o in bpy.data.objects:
     if o.type in ('MESH', 'CURVE') and not o.name.startswith('floor'): o.location.x += DX * U
+if TOP:                                                              # the lamp right above is for the metal only: lacquer would show it as a square
+    q = bpy.data.collections.new('no top light'); [q.objects.link(o) for o in bpy.data.objects if o.type in ('MESH', 'CURVE') and o.data.materials and o.data.materials[0].name.split('.')[0] in DARK]
+    for t in q.collection_objects: t.light_linking.link_state = 'EXCLUDE'
+    for l in TOP: l.light_linking.receiver_collection = q
 exec(compile(W[W.index("cam = bpy.data.objects.new('cam'"):], 'wow.py', 'exec'), G)

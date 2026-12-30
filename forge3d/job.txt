@@ -1,7 +1,3 @@
-# max 6
-wows 1200 110 stillwater.0 ballrun.0
-wows 1200 110 lightwell.0 metronome.0
-wows 1200 110 nightpool.0
-wows 1200 110 drumhead.0 swing.0
-wows 1200 110 deskfan.0
-wows 1200 110 openchrono.0
+# max 2
+logo3 1024 140 ten.0 case.0 new.0 cut.0
+logo3 1024 140 strap.0 chrono.0 many.0 bezel.0
