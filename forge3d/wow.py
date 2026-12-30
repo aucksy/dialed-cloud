@@ -154,7 +154,7 @@ def sand():
 
 
 sys.path.insert(0, HERE); 
-for f in ('wow2.py', 'wow3.py', 'wow4.py', 'wow5.py'): exec(compile(open(os.path.join(HERE, f), encoding='utf8').read(), f, 'exec'), globals())
+for f in ('wow2.py', 'wow3.py', 'wow4.py', 'wow5.py', 'wow6.py'): exec(compile(open(os.path.join(HERE, f), encoding='utf8').read(), f, 'exec'), globals())
 globals()[name](); print(f'## built {name} in {time.time() - t0:.0f}s', flush=True)
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); col.objects.link(cam); sc.camera = cam; cam.data.type, cam.data.ortho_scale = 'ORTHO', 4.8; cam.matrix_world = Matrix.Translation((0, 0, 20)); r = sc.render
 if LENS: cam.data.type, cam.data.sensor_width, cam.data.lens = 'PERSP', 4.8, LENS[0]; cam.matrix_world = Matrix.Translation((0, 0, LENS[0] + .2))      # the plane at z = 20 fills the picture

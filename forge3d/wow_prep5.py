@@ -8,7 +8,7 @@ def logoB(out, look): pass
 
 
 def logoC(out, look):
-    n = 2000; x, y = grid(n, 262.); r = np.hypot(x, y) + 1e-3; a = np.arctan2(x, y); p = 60 * a / 6.2832 + .62 * np.sin(r / 9.5) ; w = 1 - np.abs((p % 1) - .5) * 2; h = nd.gaussian_filter(w, 1.4) ** .9 * smooth(6, 60, r) + .0; h = h * (1 - .25 * np.exp(-((r - 120) / 1.2) ** 2)); save(out, 'guil.png', np.repeat(h[..., None], 3, 2) * 255)
+    n = 2000; x, y = grid(n, 262.); r = np.hypot(x, y) + 1e-3; a = np.arctan2(x, y); p = 72 * a / 6.2832 + .46 * np.sin(r / 8.) ; w = 1 - np.abs((p % 1) - .5) * 2; h = nd.gaussian_filter(w, 1.4) ** .9 * smooth(6, 60, r) + .0; h = h * (1 - .25 * np.exp(-((r - 120) / 1.2) ** 2)); save(out, 'guil.png', np.repeat(h[..., None], 3, 2) * 255)
 
 
 def logoD(out, look):
@@ -19,7 +19,7 @@ def logoD(out, look):
         for a0, a1 in zip(c[::2], c[1::2]):
             L = (a1 - a0) * .5
             if L < 2: continue
-            parts = max(1, int(round(L / 46))); cut = np.linspace(q[a0], q[a1 - 1], parts + 1); cut[1:-1] += g.uniform(-9, 9, parts - 1) + (i % 3 - 1) * 8
+            parts = max(1, int(round(L / 92))); cut = np.linspace(q[a0], q[a1 - 1], parts + 1); cut[1:-1] += g.uniform(-9, 9, parts - 1) + (i % 3 - 1) * 8
             for z0, z1 in zip(cut, cut[1:]): t = np.linspace(0, 1, 9); w = z0 + (z1 - z0) * t; ee = np.clip(look_up(d, ((u * w[:, None] + v * s)[:, 0] + 240) * k, (240 - (u * w[:, None] + v * s)[:, 1]) * k), 0, 22); T.append(np.column_stack([(u * w[:, None] + v * s) + g.normal(0, .12, 2), 1.2 + 5.4 * np.sqrt(ee / 22) - 1.3 * (np.abs(2 * t - 1) ** 6) + g.normal(0, .18)]))
     np.save(os.path.join(out, 'thread.npy'), np.array(T, np.float32)); print('## threads', len(T))
 
