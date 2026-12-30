@@ -34,14 +34,12 @@ smooth = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - 
 
 # ---------- 1 the field of pillars ----------
 def pins(out, look):
-    n = 960; m = words([('10', 0, 76), ('08', 0, -76)], n, 'outfit_600', 178, 5); m = nd.gaussian_filter(m, 2.2); s = 6.2; dx, dy = s, s * math.sqrt(3) / 2; P = []
-    f = fbm(n, 3, 5, 3)
-    for j in range(-40, 41):
-        for i in range(-40, 41):
+    n = 960; m = words([('10', 0, 80), ('08', 0, -80)], n, 'outfit_600', 188, 6); d = sdf(m) * 480 / n; m = nd.gaussian_filter(m, 5.5); s = 4.7; dx, dy = s, s * math.sqrt(3) / 2; P = []; f = fbm(n, 3, 5, 3)
+    for j in range(-60, 61):
+        for i in range(-54, 55):
             x, y = (i + (j % 2) / 2) * dx, j * dy; r = math.hypot(x, y)
-            if r > 236: continue
-            a = look_up(m, [(x + 240) * n / 480], [(240 - y) * n / 480])[0]; w = look_up(f, [(x + 240) * n / 480], [(240 - y) * n / 480])[0]
-            P.append((x, y, 14 + 12 * w * (1 - .8 * min(1, a * 3)) + 46 * smooth(.10, .85, a) + 12 * smooth(196, 236, r), a > .5))
+            if r > 238: continue
+            a, w, q = (look_up(t, [(x + 240) * n / 480], [(240 - y) * n / 480])[0] for t in (m, f, d)); o = max(0., -q); wave = 8.5 * math.cos(o / 7.2) * math.exp(-o / 46); P.append((x, y, 12 + wave * (1 - smooth(.05, .5, a)) + 4 * w + 46 * smooth(.12, .92, a) + 16 * smooth(205, 240, r), a))
     np.save(os.path.join(out, 'pins.npy'), np.array(P, np.float32)); np.save(os.path.join(out, 'pinstep.npy'), np.array([s]))
 
 
@@ -155,4 +153,4 @@ def sand(out, look):
 
 
 if __name__ == '__main__':
-    name, look, out = sys.argv[1:4]; os.makedirs(out, exist_ok=True); import wow_prep2; (globals().get(name) or getattr(wow_prep2, name))(out, look); print('## prep', name, look)
+    name, look, out = sys.argv[1:4]; os.makedirs(out, exist_ok=True); import wow_prep2, wow_prep3, wow_prep4; (globals().get(name) or getattr(wow_prep2, name, None) or getattr(wow_prep3, name, None) or getattr(wow_prep4, name))(out, look); print('## prep', name, look)

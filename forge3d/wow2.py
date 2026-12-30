@@ -14,9 +14,15 @@ def prism():
     lathe('cap', [(0, 30), (6, 29), (9, 26), (9.5, 4)], mat('steel', STEEL, .06, 1.), 64); studio(1. if dark else .75, 7 if dark else 6); lamp(312, 22, (.6, 7), 12, see='shine'); lamp(60, 20, (.6, 6), 7, (.9, .95, 1), see='shine'); GLOW = .3 if dark else 0
 
 
+def bands(P, k):
+    """a sky with a hard horizon: chrome needs it"""
+    sky('#000000', '#ffffff', k); r = [n for n in sc.world.node_tree.nodes if n.bl_idname == 'ShaderNodeValToRGB'][0].color_ramp.elements; r[0].position, r[0].color, r[1].position, r[1].color = P[0][0], hexc(P[0][1]), P[-1][0], hexc(P[-1][1])
+    for p, c in P[1:-1]: e = r.new(p); e.color = hexc(c)
+
+
 def melt():
     A, B, F = [('#f3b7a0', '#7d6bff', 520.), ('#0b0b12', '#2a2150', 460.), ('#a8e6d6', '#3f7bd8', 600.), ('#ffd36b', '#ff5f6b', 400.)][look]; m = mat('back', A, .5); c, s, r, mr = node(m, 'TexCoord'), node(m, 'SeparateXYZ'), node(m, 'ValToRGB'), node(m, 'MapRange'); link(m, c.outputs['Object'], s.inputs[0]); mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = -2.4, 2.4; link(m, s.outputs[1], mr.inputs[0]); link(m, mr.outputs[0], r.inputs[0]); e = r.color_ramp.elements; e[0].color, e[1].color = hexc(B), hexc(A); link(m, r.outputs[0], psh(m).inputs['Base Color']); link(m, r.outputs[0], psh(m).inputs['Emission Color']); psh(m).inputs['Emission Strength'].default_value = .35; lathe('back', [(0, -52), (262, -52)], m)
-    D = load('melt.npz'); mesh('melt', D['V'], D['F'], mat('chrome', (.93, .94, .97), .02, 1., Coat_Weight=1., Coat_Roughness=.0, Thin_Film_Thickness=F, Thin_Film_IOR=1.6), 0); sky('#1c1026', '#fff2ea', .8); h = lambda q: hexc(q)[:3]; lamp(320, 45, (5, 5), 6, see='matt'); lamp(318, 40, (4, 2.5), 7, see='shine'); lamp(345, 64, (6, .5), 16, see='shine'); lamp(100, 26, (1.6, 6), 5, h(A), see='shine'); lamp(230, 24, (6, 1.6), 5, h(B), see='shine'); lamp(180, 60, (5, .4), 5, see='shine'); lamp(40, 30, (3, .8), 7, see='shine')
+    D = load('melt.npz'); mesh('melt', D['V'], D['F'], mat('chrome', (.93, .94, .97), .02, 1., Coat_Weight=1., Coat_Roughness=.0, Thin_Film_Thickness=F, Thin_Film_IOR=1.6), 0); h = lambda q: hexc(q)[:3]; bands([(0, B), (.30, A), (.46, '#ffffff'), (.495, '#ffffff'), (.505, '#141020'), (.56, '#3a2a66'), (.72, B), (.86, '#ffffff'), (1, '#ffffff')], .95); lamp(320, 45, (5, 5), 6, see='matt'); lamp(318, 40, (4, 2.5), 7, see='shine'); lamp(345, 64, (6, .5), 16, see='shine'); lamp(100, 26, (1.6, 6), 5, h(A), see='shine'); lamp(230, 24, (6, 1.6), 5, h(B), see='shine'); lamp(180, 60, (5, .4), 5, see='shine'); lamp(40, 30, (3, .8), 7, see='shine')
 
 
 def sequin():
@@ -41,10 +47,10 @@ def orrery():
 
 
 def knot():
-    go = mat('go', [GOLD, STEEL, ROSE, GOLD][look], .045, 1.); back = mat('back', ['#0b2b26', '#f1eee8', '#1d0f24', '#4a0f1c'][look], .20, 0., Coat_Weight=1., Coat_Roughness=.03); lathe('dial', [(0, 0), (236, 0), (247, 8), (262, 10)], back, sharp=0); t = np.linspace(0, 2 * np.pi, 1400, endpoint=False); a, b = 139., 71.; x, y = a * np.cos(t) + b * np.cos(3 * t), a * np.sin(t) - b * np.sin(3 * t); c, s = math.cos(math.pi / 4), math.sin(math.pi / 4); X, Y = x * c - y * s, x * s + y * c; Z = 22 + 9 * np.sin(4 * t); P = np.stack([X, Y, Z], 1); tube('knot', P, 6.8, go, 32, True); white = mat('w', ['#f4e6c4', '#1b1b20', '#ffe3d8', '#ffe9c4'][look], .3)
-    text('10:08', 0, 0, 0, 58, white, 'outfit_600', .8, .3); k = 300; ball('bead', P[k] + (0, 0, 13.5), 9.5, mat('bead', ['#d81e2c', '#1747d1', '#7de0ff', '#f5efe4'][look], .04, 0., Coat_Weight=1.), seg=48)
-    for q, w in enumerate(('6.4K', '72', '84', '30')): g = math.radians(q * 90 + 45 + 45); text(w, 164 * math.cos(g), 164 * math.sin(g), 0, 26, white, 'outfit_600', .6, .2)
-    studio(1.15, 12)
+    go = mat('go', [GOLD, STEEL, ROSE, GOLD][look], .05, 1.); back = mat('back', ['#07302a', '#efece6', '#26102e', '#5a0f1e'][look], .34, 0., Coat_Weight=.35, Coat_Roughness=.3); lathe('dial', [(0, 0), (226, 0), (240, 8), (262, 12)], back, sharp=0); t = np.linspace(0, 4 * np.pi, 2600, endpoint=False); q = 3.5 * t; r = 166 + 45 * np.cos(q) + 4 * np.cos(2 * q); P = np.stack([r * np.sin(t), r * np.cos(t), 21 + 10.5 * np.sin(q)], 1); tube('knot', P, 8.6, go, 40, True)
+    e = mat('bead line', [ROSE, GOLD, GOLD, ROSE][look], .08, 1.); white = mat('w', ['#f4e6c4', '#1b1b20', '#ffe3d8', '#ffe9c4'][look], .3); text('10:08', 0, 8, 0, 70, white, 'outfit_600', .9, .35); text('WED 30', 0, -36, 0, 19, white, 'outfit_600', .5, .2); text('6.4K', 0, 52, 0, 19, white, 'outfit_600', .5, .2)
+    for w in range(60): p, q2 = at(w * 6, 225, 1), at(w * 6, 220 if w % 5 else 216, 1); tube('t', [p, q2], .5 if w % 5 else 1.1, go, 8)
+    k = 330; T = P[k + 1] - P[k - 1]; ball('bead', P[k] + (0, 0, 16), 11, mat('bead', ['#d81e2c', '#1747d1', '#7de0ff', '#f5efe4'][look], .04, 0., Coat_Weight=1.), seg=64); studio(1.2, 13)
 
 
 def lock():

@@ -6,12 +6,10 @@ from wow_bars import bars
 
 
 def prism(out, look):
-    n = 1600; v, u = np.mgrid[0:n, 0:n].astype(np.float32); x, y = (u + .5) / n * 480 - 240, 240 - (v + .5) / n * 480; L = np.array([.80, -.60]); C = np.zeros((n, n, 3), np.float32); sp = np.stack([rgb(h) for h in SPEC]) / 255; f = fbm(n, 40, 3, 4)
-    for i, (p, q, k) in enumerate(bars()):
-        d = np.array(q) - p; det = d[0] * -L[1] + d[1] * L[0]
-        if abs(det) < 1e-3: continue
-        X, Y = x - p[0], y - p[1]; s = (X * -L[1] + Y * L[0]) / det; t = (d[0] * Y - d[1] * X) / det; far = 78 * k; w = t / far; c = np.clip(w, 0, .999) * 7; j = c.astype(int); m = (c - j)[..., None]; col = sp[j] * (1 - m) + sp[np.minimum(j + 1, 7)] * m; e = .05 + .10 * np.clip(w, 0, 1)
-        a = smooth(-e, e, s) * (1 - smooth(1 - e, 1 + e, s)) * smooth(.02, .16, w) * (1 - smooth(.78, 1., w)) * (.72 + .28 * np.sin(s * 23 + 2.2 * f + i) * smooth(.1, .5, w)); C += col * (a * (.55 + .45 * abs(det) / np.linalg.norm(d)))[..., None]
+    n = 1600; v, u = np.mgrid[0:n, 0:n].astype(np.float32); x, y = (u + .5) / n * 480 - 240, 240 - (v + .5) / n * 480; C = np.zeros((n, n, 3), np.float32); sp = np.stack([rgb(h) for h in SPEC]) / 255; g = np.random.default_rng(3)
+    for i, (p, q, k) in enumerate(bars()):                                             # the light always falls to the side the hand comes from: so the rainbow can turn with the hand
+        d = np.array(q) - p; D = d / np.linalg.norm(d); A = math.radians(108); L = np.array([D[0] * math.cos(A) - D[1] * math.sin(A), D[0] * math.sin(A) + D[1] * math.cos(A)]); det = d[0] * -L[1] + d[1] * L[0]; X, Y = x - p[0], y - p[1]; s = (X * -L[1] + Y * L[0]) / det; t = (d[0] * Y - d[1] * X) / det; far = (84 if i > 11 else 74) * k; w = t / far; c = np.clip(w, 0, .999) * 7; j = c.astype(int); m = (c - j)[..., None]; m = m * m * (3 - 2 * m); col = sp[j] * (1 - m) + sp[np.minimum(j + 1, 7)] * m; e = .035 + .085 * np.clip(w, 0, 1); q1 = np.interp(np.clip(s, -.2, 1.2), np.linspace(-.2, 1.2, 90), nd.gaussian_filter1d(g.normal(0, 1, 90), 1.6)); a = smooth(-e, e, s) * (1 - smooth(1 - e, 1 + e, s)) * smooth(.0, .16, w) * (1 - smooth(.80, 1., w)) * np.clip(.92 + .30 * q1, .5, 1.3)
+        C += col * a[..., None]; C += (np.exp(-((w - .035) / .022) ** 2) * smooth(.02, .10, s) * (1 - smooth(.90, .98, s)) * .8)[..., None]
     save(out, 'rainbow.png', np.clip(C, 0, 1) * 255)
 
 

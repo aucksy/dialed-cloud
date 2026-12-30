@@ -100,10 +100,10 @@ EXP, GLOW, LENS = 0., 0., []
 # ---------- the faces ----------
 def pins():
     global EXP
-    P, s = load('pins.npy'), float(load('pinstep.npy')[0]); LO = [('#3b404c', 1., .36), ('#e9e6df', 0., .35), ('#1c5a4c', 1., .34), ('#6d1a28', 1., .34)][look]; HI = [GOLD, ROSE, GOLD, (.98, .86, .64)][look]; R = s / math.sqrt(3) - .16; a = np.radians(np.arange(6) * 60 + 0); ring = np.stack([np.sin(a), np.cos(a)], 1); n = len(P); V = np.zeros((n, 19, 3), np.float32)
+    P, s = load('pins.npy'), float(load('pinstep.npy')[0]); RAMP = [('#0d1440', '#31207a', '#8a2f9a', '#e0567a', '#ff9d4a', '#ffd983'), ('#04302f', '#0b6a62', '#22a58a', '#8fd6a0', '#ffe08a', '#fff2c8'), ('#200a10', '#5a1020', '#a81f2c', '#e2562e', '#ff9a4a', '#ffe2a8'), ('#c9c3b8', '#d8cdbb', '#e8cfa8', '#e9b06a', '#d6843c', '#b85a22')][look]; R = s / math.sqrt(3) - .16; a = np.radians(np.arange(6) * 60 + 0); ring = np.stack([np.sin(a), np.cos(a)], 1); n = len(P); V = np.zeros((n, 19, 3), np.float32)
     for k, (r, dz) in enumerate(((R, None), (R, -1.1), (R - 1.0, 0.))): V[:, k * 6:k * 6 + 6, :2] = P[:, None, :2] + ring * r; V[:, k * 6:k * 6 + 6, 2] = -10 if dz is None else P[:, 2:3] + dz
     V[:, 18, :2], V[:, 18, 2] = P[:, :2], P[:, 2] + .12; j = np.arange(6); j2 = (j + 1) % 6; T = np.concatenate([np.stack([b * 6 + j, b * 6 + j2, (b + 1) * 6 + j2], 1) for b in (0, 1)] + [np.stack([b * 6 + j, (b + 1) * 6 + j2, (b + 1) * 6 + j], 1) for b in (0, 1)] + [np.stack([12 + j, 12 + j2, np.full(6, 18)], 1)])[:, ::-1]
-    F = (T[None] + np.arange(n)[:, None, None] * 19).reshape(-1, 3); slot = np.repeat(P[:, 3] > .5, len(T)); low = mat('low', LO[0], LO[2], LO[1], Coat_Weight=.6, Coat_Roughness=.05); hi = mat('hi', HI, .22, 1.); mesh('pins', V.reshape(-1, 3), F, [low, hi], 20, slot); lathe('floor', [(0, -10), (260, -10)], mat('fl', '#000000', .9)); lathe('rim', [(236, 24), (238, 26), (252, 26)], mat('rim', '#0a0a0c', .3, 1.)); studio(1.25, 17, low=30); lamp(312, 26, (7, 5), 3.2, (1, .96, .9), see='shine'); LENS.append(8.5)
+    F = (T[None] + np.arange(n)[:, None, None] * 19).reshape(-1, 3); lev = np.clip((P[:, 2] - 4) / 52, 0, .999); G = np.stack([hexc(c)[:3] for c in RAMP]); q = lev * 5; i = q.astype(int); C = G[i] * (1 - (q - i)[:, None]) + G[np.minimum(i + 1, 5)] * (q - i)[:, None]; K = 18; km = [mat(f'p{t}', tuple(np.clip(np.stack([np.interp(t / (K - 1) * 5, range(6), G[:, c]) for c in range(3)]), 0, 1)), .24, .92, Coat_Weight=.5, Coat_Roughness=.08) for t in range(K)]; slot = np.repeat(np.round(lev * (K - 1)).astype(int), len(T)); mesh('pins', V.reshape(-1, 3), F, km, 20, slot); lathe('floor', [(0, -10), (260, -10)], mat('fl', '#000000', .9)); lathe('rim', [(236, 24), (238, 26), (252, 26)], mat('rim', '#0a0a0c', .3, 1.)); studio(1.25, 17, low=30); lamp(312, 26, (7, 5), 3.2, (1, .96, .9), see='shine'); LENS.append(8.5)
 
 
 def ferro():
@@ -133,7 +133,7 @@ def inlay():
 
 
 def tesla():
-    global GLOW; GLOW = 1.; T = load('tesla.npz'); C = [('#7a5cff', '#cfc4ff'), ('#25b6ff', '#d6f3ff'), ('#ff4fa0', '#ffe0ef'), ('#ffb03c', '#fff0cf')][look]; dark = mat('base', '#0a0a10', .16, 0., Coat_Weight=1., Coat_Roughness=.03); lathe('plate', [(0, 0), (212, 0), (222, 6), (238, 14), (262, 18)], dark, sharp=0); cu, br = mat('cu', COPPER, .14, 1.), mat('br', BRASS, .10, 1.)
+    global GLOW; GLOW = 1.; T = load('tesla.npz'); C = [('#7a5cff', '#cfc4ff'), ('#25b6ff', '#d6f3ff'), ('#ff4fa0', '#ffe0ef'), ('#ffb03c', '#fff0cf')][look]; dark = mat('base', '#3a3650', .30, 1., Coat_Weight=.6, Coat_Roughness=.05); noise(dark, 3, 2, (1, 1, 1), .003, .3); lathe('plate', [(0, 0), (212, 0), (222, 6), (238, 14), (262, 18)], dark, sharp=0); cu, br = mat('cu', COPPER, .14, 1.), mat('br', BRASS, .10, 1.)
     for r, z, w in ((203, 13, 6.5), (121, 10, 5.)): lathe('ring', [(r + w * math.cos(b), z + w * math.sin(b)) for b in np.linspace(0, 6.2832, 25)], br, 360, 0)
     for k in range(60):
         a = k * 6; p = at(a, 203, 21 if k % 5 == 0 else 19); ball('e', p, 8. if k % 5 == 0 else 2.8, br, seg=32)
@@ -153,11 +153,12 @@ def sand():
     sky('#0a0806', '#c8b8a8', .5); lamp(318, 48, (4.5, 4.5), 12, (1, .96, .9), see='matt'); lamp(130, 55, (8, 8), 1.2, see='matt'); lamp(322, 36, (3, 2.2), 7, (1, .97, .92), see='shine'); lamp(350, 62, (6, .5), 14, see='shine'); lamp(90, 22, (.6, 5), 10, (1, .9, .8), see='shine'); lamp(270, 22, (.6, 5), 8, see='shine'); lamp(180, 26, (5, .7), 6, hexc(B[2])[:3], see='shine')
 
 
-sys.path.insert(0, HERE); exec(compile(open(os.path.join(HERE, 'wow2.py'), encoding='utf8').read(), 'wow2.py', 'exec'))
+sys.path.insert(0, HERE); 
+for f in ('wow2.py', 'wow3.py', 'wow4.py'): exec(compile(open(os.path.join(HERE, f), encoding='utf8').read(), f, 'exec'), globals())
 globals()[name](); print(f'## built {name} in {time.time() - t0:.0f}s', flush=True)
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); col.objects.link(cam); sc.camera = cam; cam.data.type, cam.data.ortho_scale = 'ORTHO', 4.8; cam.matrix_world = Matrix.Translation((0, 0, 20)); r = sc.render
 if LENS: cam.data.type, cam.data.sensor_width, cam.data.lens = 'PERSP', 4.8, LENS[0]; cam.matrix_world = Matrix.Translation((0, 0, LENS[0] + .2))      # the plane at z = 20 fills the picture
-r.engine = 'CYCLES'; cy = sc.cycles; cy.device, cy.samples, cy.use_adaptive_sampling, cy.adaptive_threshold = 'CPU', spp, True, .015; cy.use_denoising, cy.denoiser = True, 'OPENIMAGEDENOISE'; g = name in ('sand', 'prism', 'acryl'); cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces, cy.transparent_max_bounces = (12, 3, 5, 10, 16) if g else (6, 3, 4, 2, 6); cy.caustics_reflective = cy.caustics_refractive = False; cy.sample_clamp_indirect = 6
+r.engine = 'CYCLES'; cy = sc.cycles; cy.device, cy.samples, cy.use_adaptive_sampling, cy.adaptive_threshold = 'CPU', spp, True, .015; cy.use_denoising, cy.denoiser = True, 'OPENIMAGEDENOISE'; g = name in ('sand', 'prism', 'acryl', 'lens', 'radio'); cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces, cy.transparent_max_bounces = (12, 3, 5, 10, 16) if g else (6, 3, 4, 2, 6); cy.caustics_reflective = cy.caustics_refractive = False; cy.sample_clamp_indirect = 6
 sc.view_settings.view_transform, sc.view_settings.exposure = 'Khronos PBR Neutral', EXP; im = r.image_settings; im.file_format, im.color_mode, im.color_depth = 'PNG', 'RGB', '8'; r.resolution_x = r.resolution_y = px; r.filepath = os.path.abspath(out)
 if GLOW:                                                                           # a soft light round very bright things
     sc.use_nodes = True; N, L = sc.node_tree.nodes, sc.node_tree.links; N.clear(); a, b, c = N.new('CompositorNodeRLayers'), N.new('CompositorNodeGlare'), N.new('CompositorNodeComposite'); b.glare_type, b.quality = 'BLOOM', 'HIGH'
