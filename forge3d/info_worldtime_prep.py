@@ -48,9 +48,9 @@ W = np.ones((N, N), bool); im = Image.new('L', (N, N), 255); d = ImageDraw.Draw(
 for P, rad in wires: d.line([((a + F / 2) * S, (F / 2 - b) * S) for a, b in P], fill=0, width=max(1, int(rad * 2 * S)))
 w = nd.distance_transform_edt(np.asarray(im) > 127) / S; h = np.exp(-w / 1.5) * .75 + .25 * C; Image.fromarray((h / h.max() * 255).astype(np.uint8)).save(os.path.join(out, 'hollow.png'))
 np.savez_compressed(os.path.join(out, 'wires.npz'), P=np.concatenate([p for p, _ in wires]).astype(np.float32), n=[len(p) for p, _ in wires], r=[q for _, q in wires]); print(len(wires), 'wires', sum(len(p) for p, _ in wires), 'points')
-sl, sd = np.radians(82.5 + (12 - 10.143) * 15), np.radians(23.4); e = np.sin(v) * np.sin(sd) + np.cos(v) * np.cos(sd) * np.cos(u - sl); k = np.clip((.07 - e) / .26, 0, 1); k = k * k * (3 - 2 * k) * .56 * (r < RM); q = np.zeros((N, N, 4)); q[..., :3] = hexa('#0a1c5c'); q[..., 3] = k; Image.fromarray((q * 255).astype(np.uint8)).save(os.path.join(out, 'night.png'))
+sl, sd = np.radians(82.5 + (12 - 10.143) * 15), np.radians(23.4); e = np.sin(v) * np.sin(sd) + np.cos(v) * np.cos(sd) * np.cos(u - sl); k = np.clip((.07 - e) / .26, 0, 1); k = k * k * (3 - 2 * k) * .50 * (r < RM); q = np.zeros((N, N, 4)); q[..., :3] = hexa('#12358a'); q[..., 3] = k; Image.fromarray((q * 255).astype(np.uint8)).save(os.path.join(out, 'night.png'))
 t = np.zeros((N, N))
 for a, b, w_ in json.load(open(os.path.join(HERE, 'info_b3_towns.json'))):
     R_, A_ = (90 - b) / (90 - LOW) * RM, np.radians(82.5 - a)
     if R_ < RM - 2: t[int((F / 2 - R_ * np.cos(A_)) * S), int((F / 2 + R_ * np.sin(A_)) * S)] += w_
-t = (nd.gaussian_filter(t, .34 * S) * 2 * np.pi * (.34 * S) ** 2 * 1.5 + nd.gaussian_filter(t, 1.5 * S) * 2 * np.pi * (1.5 * S) ** 2 * .5).clip(0, 1) * np.clip(k / .30, 0, 1); q[..., :3] = hexa('#ffcf7a'); q[..., 3] = t; Image.fromarray((q * 255).astype(np.uint8)).save(os.path.join(out, 'towns.png'))
+t = (nd.gaussian_filter(t, .30 * S) * 2 * np.pi * (.30 * S) ** 2 * 1.5 + nd.gaussian_filter(t, 1.3 * S) * 2 * np.pi * (1.3 * S) ** 2 * .13).clip(0, 1) * np.clip(k / .30, 0, 1); q[..., :3] = hexa('#ffcf7a'); q[..., 3] = t; Image.fromarray((q * 255).astype(np.uint8)).save(os.path.join(out, 'towns.png'))

@@ -35,15 +35,15 @@ def small(p, r=RS):
 
 def rays(n, c, k):
     """silver with cut rays (k = how many) or with fine turned rings (k = 0), round the middle of its own dial"""
-    m = mat(n, c, .34, .75); x, s = node(m, 'TexCoord'), node(m, 'Math', operation='SINE'); u = node(m, 'Math', operation='MULTIPLY')
+    m = mat(n, c, .36, .6); x, s = node(m, 'TexCoord'), node(m, 'Math', operation='SINE'); u = node(m, 'Math', operation='MULTIPLY')
     if k: p, a = node(m, 'SeparateXYZ'), node(m, 'Math', operation='ARCTAN2'); link(m, x.outputs['Object'], p.inputs[0]); link(m, p.outputs[0], a.inputs[0]); link(m, p.outputs[1], a.inputs[1]); link(m, a.outputs[0], u.inputs[0]); u.inputs[1].default_value = k
     else: a = node(m, 'VectorMath', operation='LENGTH'); link(m, x.outputs['Object'], a.inputs[0]); link(m, a.outputs['Value'], u.inputs[0]); u.inputs[1].default_value = 210.
-    link(m, u.outputs[0], s.inputs[0]); bump(m, s.outputs[0], .010 if k else .003, .7 if k else .35); return m
+    link(m, u.outputs[0], s.inputs[0]); bump(m, s.outputs[0], .010 if k else .003, .6 if k else .16); return m
 
 
 def build():
     global WGM, TURN, SILK, SP, TW, STREAK
-    WGM = metal('wg', WG, .11); TURN = rays('turn', (.93, .94, .96), 60); SILK = rays('silk', (.95, .955, .965), 0); au = metal('gold', GOLDY, .16); ink = gloss('ink', BLUED, .08); dark = matte('dark', ('#101a3a', '#06251f', '#30091f', '#16181d')[look], .5); handm = metal('handm', WG, .13); psh(handm).inputs['Emission Color'].default_value = hexc('#dfe4ee'); psh(handm).inputs['Emission Strength'].default_value = .24; psh(au).inputs['Emission Color'].default_value = hexc('#ffbf6a'); psh(au).inputs['Emission Strength'].default_value = .30
+    WGM = metal('wg', WG, .11); TURN = rays('turn', (.93, .94, .96), 60); SILK = rays('silk', (.97, .975, .985), 0); au = metal('gold', GOLDY, .16); ink = gloss('ink', ('#0c2266', '#07392d', '#570f32', '#0c0d11')[look], .15); dark = matte('dark', ('#101a3a', '#06251f', '#30091f', '#16181d')[look], .5); handm = metal('handm', WG, .13); psh(handm).inputs['Emission Color'].default_value = hexc('#dfe4ee'); psh(handm).inputs['Emission Strength'].default_value = .42; psh(au).inputs['Emission Color'].default_value = hexc('#ffbf6a'); psh(au).inputs['Emission Strength'].default_value = .30
     g = mat('glass', '#0a1a48', .4, 0., Coat_Weight=.4, Coat_Roughness=.22); picture(g, 'glass.png', 430); i = image(g, 'sparks.png', 430, data=True); s = node(g, 'SeparateColor'); link(g, i.outputs[0], s.inputs[0]); SP = []; last = None
     for c in range(3): u = node(g, 'Math', operation='MULTIPLY'); u.inputs[1].default_value = 1.; link(g, s.outputs[c], u.inputs[0]); SP.append(u); last = u.outputs[0] if last is None else (lambda a: (link(g, last, a.inputs[0]), link(g, u.outputs[0], a.inputs[1]), a.outputs[0])[2])(node(g, 'Math', operation='ADD'))
     psh(g).inputs['Emission Color'].default_value = hexc(SPARK); u = node(g, 'Math', operation='MULTIPLY'); u.inputs[1].default_value = 2.1; link(g, last, u.inputs[0]); link(g, u.outputs[0], psh(g).inputs['Emission Strength']); part('plate'); plate('glass', [disc(214)], -22, 4, g, .2)

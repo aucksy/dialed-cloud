@@ -1,4 +1,4 @@
 # max 8
-info 600 40 nightsky.0 s
-info 600 40 worldtime.0 s
-info 600 40 observatory.0 s w-1 w1
+info 600 40 nightsky.0 s f82
+info 600 40 worldtime.0 s w1
+info 600 40 observatory.0 s f84

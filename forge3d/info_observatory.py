@@ -35,7 +35,7 @@ def ramp(mb, st, pk):
 
 def build():
     global BIRDS; mb = mat('marble', '#f1ece2', .34, 0.); picture(mb, 'marble.png', 484); bw = mat('bowl', '#f1ece2', .30, 0.); picture(bw, 'bowl.png', 484); bump(bw, image(bw, 'bowl_h.png', 484, data=True).outputs[0], .006, .5)
-    st = mat('stone', '#c98268', .75, 0.); picture(st, 'pave.png', 484); bump(st, image(st, 'pave_h.png', 484, data=True).outputs[0], .008, .6); pk = grain(matte('pink', ('#cf8f74', '#98a3af', '#cdb283', '#7a7484')[look], .75), 60, .2); ink = matte('ink', INKC, .55); br = metal('bronze', BRONZE, .30); brass = metal('brass', (.95, .70, .34), .2)
+    st = mat('stone', '#c98268', .75, 0.); picture(st, 'pave.png', 484); bump(st, image(st, 'pave_h.png', 484, data=True).outputs[0], .008, .6); pk = grain(matte('pink', ('#cf8f74', '#98a3af', '#cdb283', '#7a7484')[look], .75), 60, .2); ink = matte('ink', INKC, .55); br = metal('bronze', BRONZE, .30); brass = metal('brass', (.98, .72, .34), .3); psh(brass).inputs['Emission Color'].default_value = hexc('#e0973a'); psh(brass).inputs['Emission Strength'].default_value = .35
     part('court'); plate('pave', [disc(330, n=240), disc(135.5, n=300)] + [rr(w, h, 2.4, x, y) for x, y, w, h, *_ in FACTS], -12, 12, st, .8, 3)
     R = (RB * RB + DEEP * DEEP) / (2 * DEEP); t1 = math.asin(RB / R); lathe('bowl', [(RB + 1.2, -.4), (RB + .6, -.5)] + [(R * math.sin(t), -DEEP + R - R * math.cos(t) - .6) for t in np.linspace(t1, 0, 60)], bw, 360, 0)
     lathe('rim', [(130, -9), (130, .8), (129.2, 1.6), (111.4, 1.6), (110.6, .9), (110.5, -2)], mb, 360, 25)
@@ -51,11 +51,11 @@ def build():
     plate('ground', [rr(w - 1, h - 1, 2, x, y) for x, y, w, h, *_ in FACTS], -6, 3.6, ink, .05)
     for x, y, w, h, s, t in FACTS:
         G = lambda t, x_, size: glyphs(t, x_, y, size, 'jost_600'); H = []
-        if s is None: H = G(t, x, 29)
-        elif h > 52: H = [shift(P, x, y + 12, 0, 20) for P in SIGNS[s]] + glyphs(t, x, y - 11, 27, 'jost_600')
-        elif len(t) > 4: H = [shift(P, x - 31, y, 0, 19) for P in SIGNS[s]] + G(t, x + 10, 27 if s == 'steps' else 25)
-        else: q = 22 if len(t) > 2 else 17; H = [shift(P, x - q, y, 0, 23) for P in SIGNS[s]] + G(t, x + 13, 32)
-        plate('slab', [rr(w - 1.5, h - 1.5, 2, x, y)] + H, -3, 3.15, mb, .22, 2)
+        if s is None: H = G(t, x, 27)
+        elif h > 52: H = [shift(P, x, y + 12, 0, 20) for P in SIGNS[s]] + glyphs(t, x, y - 11, 24, 'jost_600')
+        elif len(t) > 4: H = [shift(P, x - (28.5 if s == 'steps' else 25.5), y, 0, 18) for P in SIGNS[s]] + G(t, x + 9.5, 25 if s == 'steps' else 22.5)
+        else: q = 24 if len(t) > 2 else 17; H = [shift(P, x - q, y, 0, 21) for P in SIGNS[s]] + G(t, x + (12 if len(t) > 2 else 13), 29)
+        plate('slab', [rr(w - 1.5, h - 1.5, 2, x, y), rr(w - 6.4, h - 6.4, 2, x, y), rr(w - 8., h - 8., 1.6, x, y)] + H, -3, 3.15, mb, .22, 2)
     ramp(mb, st, pk)
     gm = [grain(matte(f'leaf{i}', c, .8), 40, .5, .02) for i, c in enumerate((TREE, ('#5f8a3e', '#4f8074', '#8a9640', '#6a8a66')[look], ('#3e6a35', '#35605a', '#6a7a34', '#4c6c50')[look]))]
     for i, a in enumerate((22.5, 157.5, 202.5, 337.5)):
