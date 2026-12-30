@@ -345,7 +345,7 @@ internal fun Watches(
         ) { page ->
             val face = faces[page]
             val middle = page == pager.currentPage
-            val news = when { face.id == wrist.worn?.faceId -> ", on your wrist"; face.free -> ", free"; locks.on(face) -> ", locked"; else -> "" }
+            val news = when { face.id == wrist.worn?.faceId -> ", on your wrist"; face.free -> ", free"; locks.on(face) -> ", locked"; else -> "" } + if (face.fresh) ", new" else ""
             val touch = remember { MutableInteractionSource() }
             Box(
                 Modifier.size(step, big).zIndex(if (middle) 1f else 0f)
@@ -399,13 +399,13 @@ private fun Name(face: Face, pager: PagerState, wrist: Wrist, locks: Locks) {
     }
 }
 
-/** On your wrist, free, or what kind of watch it is; with a lock when it is not theirs yet. */
+/** On your wrist, free, new, or what kind of watch it is; with a lock when it is not theirs yet. */
 @Composable
 internal fun FaceNews(face: Face, worn: Boolean, locked: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         if (worn || locked) Icon(if (worn) Icons.Check else Icons.Lock, null, Modifier.size(15.dp), tint = if (worn) Room.Gold else Room.Soft)
-        val words = when { worn -> "On your wrist"; face.free -> "${face.kind}, free"; else -> face.kind }
-        Text(words, style = Voice.Small, color = if (worn) Room.Gold else if (face.free) Room.Ink else Room.Soft, maxLines = 1)
+        val words = when { worn -> "On your wrist"; face.free -> "${face.kind}, free"; face.fresh -> "${face.kind}, new"; else -> face.kind }
+        Text(words, style = Voice.Small, color = if (worn) Room.Gold else if (face.free || face.fresh) Room.Ink else Room.Soft, maxLines = 1)
     }
 }
 

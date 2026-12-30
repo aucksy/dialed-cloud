@@ -12,6 +12,8 @@ data class Face(
     val packageName: String,        // the family, com.dialedfaces.app.watchfacepush.lucent.soleil; a look adds .vNNN
     val apkAsset: String,           // the complete base look: "faces/lucent_soleil.apk"
     val free: Boolean = false,
+    /** It is new this month. */
+    val fresh: Boolean = false,
 )
 
 /** Faces that belong together and are bought together. The first one is free. */

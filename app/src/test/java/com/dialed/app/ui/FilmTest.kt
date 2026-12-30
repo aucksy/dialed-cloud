@@ -145,9 +145,9 @@ class FilmTest {
     /** Words that an ad must not show: they change, or they are about money. */
     private fun hidden(): String {
         val found = ArrayList<String>()
-        for (w in listOf("Unlocked", "New", "face of", "worn", " faces")) for (node in rule.onAllNodes(hasText(w, substring = true), useUnmergedTree = true).fetchSemanticsNodes(atLeastOneRootRequired = false)) {
+        for (w in listOf("Unlocked", "New", ", new", "face of", "worn", " faces")) for (node in rule.onAllNodes(hasText(w, substring = true), useUnmergedTree = true).fetchSemanticsNodes(atLeastOneRootRequired = false)) {
             val s = node.config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text }.orEmpty()
-            val hide = when (w) { "New" -> s == "New"; "Unlocked" -> true; else -> s.any { it.isDigit() } }
+            val hide = when (w) { "New" -> s == "New"; "Unlocked", ", new" -> true; else -> s.any { it.isDigit() } }
             val b = node.boundsInRoot
             if (hide) found += "[${b.left.toInt()},${b.top.toInt()},${b.right.toInt()},${b.bottom.toInt()},\"$w\"]"
         }

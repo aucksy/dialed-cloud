@@ -18,33 +18,36 @@
     <BooleanConfiguration id="seconds" displayName="@string/cfg_seconds" defaultValue="FALSE"/>
     <BooleanConfiguration id="sparkle" displayName="@string/cfg_sparkle" defaultValue="TRUE"/>
   </UserConfigurations>
-  <Scene backgroundColor="#ff000000"><Group name="handX" x="239" y="239" width="2" height="2" pivotX="0.5" pivotY="0.5"><Transform target="angle" value="[ACCELEROMETER_ANGLE_X]"><Animation duration="0.2" interpolation="LINEAR"/></Transform><Reference name="handX" source="angle" defaultValue="0"/><PartDraw x="0" y="0" width="2" height="2"><Rectangle x="0" y="0" width="2" height="2"><Fill color="#ff000000"/></Rectangle></PartDraw></Group><Group name="handY" x="239" y="239" width="2" height="2" pivotX="0.5" pivotY="0.5"><Transform target="angle" value="[ACCELEROMETER_ANGLE_Y]"><Animation duration="0.2" interpolation="LINEAR"/></Transform><Reference name="handY" source="angle" defaultValue="0"/><PartDraw x="0" y="0" width="2" height="2"><Rectangle x="0" y="0" width="2" height="2"><Fill color="#ff000000"/></Rectangle></PartDraw></Group>
+  <Scene backgroundColor="#ff000000"><Group name="handX" x="239" y="239" width="2" height="2" pivotX="0.5" pivotY="0.5"><Transform target="angle" value="[ACCELEROMETER_ANGLE_X]"><Animation duration="0.2" interpolation="LINEAR"/></Transform><Reference name="handX" source="angle" defaultValue="0"/><PartDraw x="0" y="0" width="2" height="2"><Rectangle x="0" y="0" width="2" height="2"><Fill color="#ff000000"/></Rectangle></PartDraw></Group><Group name="handY" x="239" y="239" width="2" height="2" pivotX="0.5" pivotY="0.5"><Transform target="angle" value="[ACCELEROMETER_ANGLE_Y]"><Animation duration="0.2" interpolation="LINEAR"/></Transform><Reference name="handY" source="angle" defaultValue="0"/><PartDraw x="0" y="0" width="2" height="2"><Rectangle x="0" y="0" width="2" height="2"><Fill color="#ff000000"/></Rectangle></PartDraw></Group><Group name="restY" x="239" y="239" width="2" height="2" pivotX="0.5" pivotY="0.5"><Transform target="angle" value="[ACCELEROMETER_ANGLE_Y]"><Animation duration="1.5" interpolation="LINEAR"/></Transform><Reference name="restY" source="angle" defaultValue="0"/><PartDraw x="0" y="0" width="2" height="2"><Rectangle x="0" y="0" width="2" height="2"><Fill color="#ff000000"/></Rectangle></PartDraw></Group>
     <Group name="glassG" x="0" y="0" width="480" height="480">
       <Variant mode="AMBIENT" target="alpha" value="0" duration="1.0" startOffset="0.0" interpolation="EASE_IN_OUT"/>
-      <PartImage x="0" y="0" width="480" height="480" tintColor="[CONFIGURATION.tone.0]">
-        <Image resource="glass"/>
-      </PartImage>
-      <PartImage x="2" y="3" width="477" height="476" tintColor="[CONFIGURATION.tone.2]" alpha="150">
-        <Image resource="sparks_0"/>
-      </PartImage>
+      <Group name="skyTurn" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
+        <Transform target="angle" value="([REFERENCE.handX] + [REFERENCE.handY]) * 0.6"/>
+        <PartImage x="0" y="0" width="480" height="480" tintColor="[CONFIGURATION.tone.0]">
+          <Image resource="glass"/>
+        </PartImage>
+        <PartImage x="2" y="3" width="477" height="476" tintColor="[CONFIGURATION.tone.2]" alpha="150">
+          <Image resource="sparks_0"/>
+        </PartImage>
+      </Group>
     </Group>
     <BooleanConfiguration id="sparkle">
       <BooleanOption id="TRUE">
         <Group name="sparksG" x="0" y="0" width="480" height="480">
           <Variant mode="AMBIENT" target="alpha" value="0" duration="0.9" startOffset="0.0" interpolation="EASE_IN_OUT"/>
           <Group name="near1" x="0" y="0" width="480" height="480">
-            <Transform target="x" value="(clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 0.05"/>
+            <Transform target="x" value="clamp([REFERENCE.handX] + 1.2 * ([REFERENCE.handY] - [REFERENCE.restY]), -50, 50) * 0.28"/>
             <PartImage x="7" y="4" width="471" height="468" tintColor="[CONFIGURATION.tone.1]" blendMode="SCREEN">
-              <Transform target="alpha" value="clamp(120 + 150 * sin(rad((clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 9 + ([SECOND] + 1) * 12 + 0)), 25, 255)">
+              <Transform target="alpha" value="clamp(120 + 150 * sin(rad(([REFERENCE.handX] + [REFERENCE.handY]) * 9 + ([SECOND] + 1) * 12 + 0)), 25, 255)">
                 <Animation duration="1" interpolation="LINEAR"/>
               </Transform>
               <Image resource="sparks_1"/>
             </PartImage>
           </Group>
           <Group name="near2" x="0" y="0" width="480" height="480">
-            <Transform target="x" value="(clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * -0.05"/>
+            <Transform target="x" value="clamp([REFERENCE.handX] + 1.2 * ([REFERENCE.handY] - [REFERENCE.restY]), -50, 50) * 0.12"/>
             <PartImage x="9" y="5" width="468" height="473" tintColor="[CONFIGURATION.tone.2]" blendMode="SCREEN">
-              <Transform target="alpha" value="clamp(120 + 150 * sin(rad((clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 9 + ([SECOND] + 1) * 12 + 180)), 25, 255)">
+              <Transform target="alpha" value="clamp(120 + 150 * sin(rad(([REFERENCE.handX] + [REFERENCE.handY]) * 9 + ([SECOND] + 1) * 12 + 180)), 25, 255)">
                 <Animation duration="1" interpolation="LINEAR"/>
               </Transform>
               <Image resource="sparks_2"/>
@@ -852,11 +855,11 @@
           <Image resource="hour_base"/>
         </PartImage>
         <PartImage x="234" y="102" width="7" height="163">
-          <Transform target="alpha" value="clamp(127 + 150 * cos(rad([HOUR_0_11_MINUTE] * 30 + -54 + (clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 1.2)), 0, 255)"/>
+          <Transform target="alpha" value="clamp(127 + 150 * cos(rad([HOUR_0_11_MINUTE] * 30 + -54 + ([REFERENCE.handX] + [REFERENCE.handY]) * 1.2)), 0, 255)"/>
           <Image resource="hour_left"/>
         </PartImage>
         <PartImage x="240" y="102" width="7" height="163">
-          <Transform target="alpha" value="clamp(127 + 150 * cos(rad([HOUR_0_11_MINUTE] * 30 + 126 + (clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 1.2)), 0, 255)"/>
+          <Transform target="alpha" value="clamp(127 + 150 * cos(rad([HOUR_0_11_MINUTE] * 30 + 126 + ([REFERENCE.handX] + [REFERENCE.handY]) * 1.2)), 0, 255)"/>
           <Image resource="hour_right"/>
         </PartImage>
       </Group>
@@ -866,11 +869,11 @@
           <Image resource="minute_base"/>
         </PartImage>
         <PartImage x="234" y="41" width="7" height="229">
-          <Transform target="alpha" value="clamp(127 + 150 * cos(rad([MINUTE_SECOND] * 6 + -54 + (clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 1.2)), 0, 255)"/>
+          <Transform target="alpha" value="clamp(127 + 150 * cos(rad([MINUTE_SECOND] * 6 + -54 + ([REFERENCE.handX] + [REFERENCE.handY]) * 1.2)), 0, 255)"/>
           <Image resource="minute_left"/>
         </PartImage>
         <PartImage x="240" y="41" width="7" height="229">
-          <Transform target="alpha" value="clamp(127 + 150 * cos(rad([MINUTE_SECOND] * 6 + 126 + (clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 1.2)), 0, 255)"/>
+          <Transform target="alpha" value="clamp(127 + 150 * cos(rad([MINUTE_SECOND] * 6 + 126 + ([REFERENCE.handX] + [REFERENCE.handY]) * 1.2)), 0, 255)"/>
           <Image resource="minute_right"/>
         </PartImage>
       </Group>

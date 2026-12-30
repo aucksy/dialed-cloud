@@ -35,7 +35,7 @@
         <Image resource="bezel"/>
       </PartImage>
       <Group name="glossTurn" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
-        <Transform target="angle" value="(clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 1.1"/>
+        <Transform target="angle" value="([REFERENCE.handX] + [REFERENCE.handY]) * 1.1"/>
         <PartImage x="17" y="3" width="425" height="474" blendMode="SCREEN">
           <Image resource="gloss"/>
         </PartImage>
@@ -224,11 +224,11 @@
             <Image resource="hour_base"/>
           </PartImage>
           <PartImage x="231" y="123" width="10" height="144">
-            <Transform target="alpha" value="clamp(127 + 150 * cos(rad([HOUR_0_11_MINUTE] * 30 + -54 + (clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 1.2)), 0, 255)"/>
+            <Transform target="alpha" value="clamp(127 + 150 * cos(rad([HOUR_0_11_MINUTE] * 30 + -54 + ([REFERENCE.handX] + [REFERENCE.handY]) * 1.2)), 0, 255)"/>
             <Image resource="hour_left"/>
           </PartImage>
           <PartImage x="240" y="123" width="10" height="144">
-            <Transform target="alpha" value="clamp(127 + 150 * cos(rad([HOUR_0_11_MINUTE] * 30 + 126 + (clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 1.2)), 0, 255)"/>
+            <Transform target="alpha" value="clamp(127 + 150 * cos(rad([HOUR_0_11_MINUTE] * 30 + 126 + ([REFERENCE.handX] + [REFERENCE.handY]) * 1.2)), 0, 255)"/>
             <Image resource="hour_right"/>
           </PartImage>
         </Group>
@@ -246,11 +246,11 @@
             <Image resource="minute_base"/>
           </PartImage>
           <PartImage x="231" y="61" width="10" height="206">
-            <Transform target="alpha" value="clamp(127 + 150 * cos(rad([MINUTE_SECOND] * 6 + -54 + (clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 1.2)), 0, 255)"/>
+            <Transform target="alpha" value="clamp(127 + 150 * cos(rad([MINUTE_SECOND] * 6 + -54 + ([REFERENCE.handX] + [REFERENCE.handY]) * 1.2)), 0, 255)"/>
             <Image resource="minute_left"/>
           </PartImage>
           <PartImage x="240" y="61" width="10" height="206">
-            <Transform target="alpha" value="clamp(127 + 150 * cos(rad([MINUTE_SECOND] * 6 + 126 + (clamp([REFERENCE.handX], -50, 50) + clamp([REFERENCE.handY], -50, 50)) * 1.2)), 0, 255)"/>
+            <Transform target="alpha" value="clamp(127 + 150 * cos(rad([MINUTE_SECOND] * 6 + 126 + ([REFERENCE.handX] + [REFERENCE.handY]) * 1.2)), 0, 255)"/>
             <Image resource="minute_right"/>
           </PartImage>
         </Group>

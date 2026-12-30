@@ -83,6 +83,7 @@ fun LiveFace(
             beat // drawn again at each beat
             val state = FaceState(
                 epochMillis = now() + shift(), tiltX = (lean?.x ?: 0f) * -WRIST, tiltY = (lean?.y ?: 0f) * WRIST,
+                turnY = (lean?.y ?: 0f) * WRIST, // Lean counts from the rest position already: all of it is a turn
                 choices = choices, ambient = asleep().coerceIn(0f, 1f), is24h = day24,
             )
             drawIntoCanvas { living.player.draw(it.nativeCanvas, size.minDimension, state) }

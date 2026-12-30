@@ -1,3 +1,15 @@
+# Dialed 1.11.1
+
+Every face that follows your hand now feels a small turn of the wrist.
+
+- **A turn of the wrist is enough.** Before, most faces moved only when the whole arm moved. Now 45 faces answer a turn of the wrist as strongly as a move of the arm.
+- **Duck, Harbor, Flurry and the others that go from side to side** swing when you turn your wrist, and then come to rest, as real water does.
+- **Kaleido, Bubble, Eclipse and Disco turn round and round** with your wrist. They have no end stop any more.
+- **The light on cloth and metal dials** now goes clearly from one side to the other: all of Tailor and Chronographs, Pleat, Groove, Night Drive and First Snow.
+- **Selene:** the whole sky turns behind the moon. **Tourbillon:** the glint on the blue waves is stronger.
+- **Serpent has a new head.** It grows out of the body, with a neck and the same scales.
+- **To get it, send the face to your watch again** from the phone. A face that is already on your watch stays the old one.
+
 # Dialed 1.11.0
 
 Four new faces. Each one stands second in its group.
@@ -6,6 +18,7 @@ Four new faces. Each one stands second in its group.
 - **Night Drive** (Old Machines). The big dial of an old car at night. The time rolls on small drums. The needle climbs for one minute and falls back. Your battery is the fuel, your heart is the heat. A blue lamp shines when you have messages, a green one when the watch charges.
 - **Groove** (At a Glance). A disc of polished stone with three grooves. A gold ball shows your steps, a pearl your battery, a red ball your heart. They roll to their places when you look.
 - **First Snow** (Little Worlds). A small red fox walks round the time, one step each minute. At the full hour it snows, and its tracks are gone.
+- The line below each new face says "new", so you find it fast.
 - Pleat, Night Drive and Groove have four colours. First Snow has three: morning, sunset and moonlight.
 
 # Dialed 1.10.1

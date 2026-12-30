@@ -423,10 +423,23 @@ class ScreensTest {
         }
     }
 
-    @Composable private fun Wall(key: String, wrist: Wrist = pixel, onRest: (Face) -> Unit = {}, onFace: (Face) -> Unit = {}, random: kotlin.random.Random = kotlin.random.Random(7)) =
-        WallScreen(faces, looks, wrist, shut, null, the(key), onRest, onFace, {}, random)
+    @Composable private fun Wall(key: String, wrist: Wrist = pixel, onRest: (Face) -> Unit = {}, onFace: (Face) -> Unit = {}, random: kotlin.random.Random = kotlin.random.Random(7), unfinished: Boolean = false, onGroups: () -> Unit = {}, onSetup: () -> Unit = {}) =
+        WallScreen(faces, looks, wrist, shut, null, the(key), onRest, onFace, onGroups, random, onSetup = onSetup, unfinished = unfinished)
 
-    @Test fun wall() = shots(listOf("wall-soleil", "wall-new", "wall-edge")) { when (it) { 0 -> Wall("soleil"); 1 -> Wall("zip", Wrist()); else -> Wall(faces.last().id.substringAfter('_')) } }
+    @Test fun wall() = shots(listOf("wall-soleil", "wall-new", "wall-fresh", "wall-setup", "wall-old", "wall-edge")) { when (it) { 0 -> Wall("soleil"); 1 -> Wall("zip", Wrist()); 2 -> Wall("pleat"); 3 -> Wall("soleil", Wrist(WatchStatus(WatchConnection.APP_MISSING, "Pixel Watch 4")), unfinished = true); 4 -> Wall("soleil", behind); else -> Wall(faces.last().id.substringAfter('_')) } }
+
+    /** The wall is a first page: from it one tap goes to the collections, and one to the setup that has not ended. */
+    @Test fun theWallLeadsOn() {
+        faces.take(1).forEach(shelf::put)
+        var groups = 0; var setups = 0
+        alone { Wall("soleil", Wrist(WatchStatus(WatchConnection.APP_MISSING, "Pixel Watch 4")), unfinished = true, onGroups = { groups++ }, onSetup = { setups++ }) }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("Show the collections").performClick()
+        rule.onNodeWithText("Finish the setup").performClick()
+        rule.waitForIdle()
+        assertEquals(1 to 1, groups to setups)
+        rule.onNodeWithContentDescription("Back").assertDoesNotExist()
+    }
 
     /** On the wall: a watch at the side comes to the middle, one in the middle opens, a push ends on a watch, and a throw lands on another one. */
     @Test fun touchOnTheWall() {

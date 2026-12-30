@@ -5,6 +5,9 @@ import com.dialed.app.R
 /** The groups of the last month: they carry the word "New" on the first page. */
 private val FRESH = setOf("group_chrono", "group_tailor")
 
+/** The faces of the last month that went into an older group: the line below them says "new". */
+private val NEW = setOf("groove", "pleat", "firstsnow", "nightdrive")
+
 /** The groups in store order. All their faces, in this order, must match tools/line.json (LineTest checks it). */
 object FaceCatalog {
     val groups: List<Group> = listOf(
@@ -154,5 +157,6 @@ object FaceCatalog {
         previewRes = preview,
         packageName = "com.dialedfaces.app.watchfacepush.lucent.$key",
         apkAsset = "faces/lucent_$key.apk",
+        fresh = key in NEW,
     )
 }

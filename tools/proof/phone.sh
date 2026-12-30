@@ -52,9 +52,7 @@ for a in 2.5:8.6:3.7 0:9.0:3.9 -2.5:8.6:3.7 0:9.0:3.9; do tilt $a; sleep 0.2; do
 must tap 'Get started'  # a new person comes to the setup by themselves. Here is no watch, so it says so
 must see 'Step 1 of 4'; must see 'No watch in reach' 20; shot p02_setup
 must tap 'Do this later'
-must see 'Finish the setup' 20; must see 'The Classics'; sleep 2; shot p03_home
-drag 80 55 25 55 500; sleep 1.5; shot p03_turned; drag 20 55 75 55 500; sleep 1.5  # the tray turns, and turns back
-must tap 'All faces at once'; must see 'All 100 faces'; sleep 2; shot p03_wall; alive "the wall"; fresh
+must see 'Finish the setup' 20; must see 'All 100 faces'; sleep 2; shot p03_wall; alive "the wall"; fresh  # the first page is the wall
 buzzes() { adb shell dumpsys vibrator_manager 2> /dev/null | grep -c "$P"; }  # how many vibrations of ours the phone remembers
 motor() { adb shell cmd vibrator_manager list 2> /dev/null | tr -d '\r' | grep -qE '^[0-9]+$'; }
 felt=$(buzzes)
@@ -64,8 +62,13 @@ if motor; then  # the wall alone: three pushes must be felt
   [ "$now" -gt "$felt" ] || { echo '::error::the wall never vibrated'; fail=1; }
 fi
 must tap 'Surprise me'; sleep 1; shot p03_wall_flies; must see 'Look at .*' 10; sleep 1; shot p03_wall_landed
-must tap 'Look at .*'; must see 'Face [0-9]+ of 100, .*'; must tap 'Back'; must see 'All 100 faces'; must tap 'Back'; must see 'Connect your watch'  # the page stands at the group of the face where the wall came to rest
+must tap 'Look at .*'; must see 'Face [0-9]+ of 100, .*'; must tap 'Back'; must see 'All 100 faces'
+must tap 'Show the collections'; must see 'Connect your watch'; sleep 2; shot p03_home  # the page stands at the group of the face where the wall came to rest
+must tap 'All faces at once'; must see 'All 100 faces'
+adb shell am force-stop $P; sleep 1; adb shell am start -W -n $P/com.dialed.app.MainActivity > /dev/null  # the app remembers the wall
+must see 'All 100 faces' 20; sleep 2; shot p03_wall_again; must tap 'Show the collections'; must see 'Connect your watch'
 must top; must first
+drag 80 60 25 60 500; sleep 1.5; shot p03_turned; drag 20 60 75 60 500; sleep 1.5; must first  # the tray turns, and turns back
 must tap 'Soleil, .*'; must see 'Face 1 of 100, .*'; shot p03_stage
 i=0
 for n in soleil abyss gt tourbillon selene sextant; do
@@ -150,7 +153,7 @@ adb shell settings put system user_rotation 0; sleep 3; must see "$there"; shot 
 must tap 'Heart for Soleil'; sleep 1; shot p24_heart
 adb shell dumpsys meminfo $P | grep -E 'TOTAL PSS|Native Heap|Graphics:|Java Heap:' | tr -s ' ' | tee -a shots/numbers.txt
 adb shell am force-stop $P; sleep 1
-adb shell am start -W -n $P/com.dialed.app.MainActivity | grep -E 'TotalTime' | tee -a shots/numbers.txt; must see 'The Classics'; must see 'Favourites'; must top; sleep 2; shot p25_again
+adb shell am start -W -n $P/com.dialed.app.MainActivity | grep -E 'TotalTime' | tee -a shots/numbers.txt; must see 'The Classics'; must see 'Favourites'; must top; sleep 2; shot p25_again  # and it remembers the collections
 told=; for i in $(seq 20); do adb logcat -d -s Dialed | grep -E 'shared: .* 1 hearts' && { told=1; break; }; sleep 2; done
 if [ -z "$told" ]; then
   adb logcat -d -s Dialed | grep 'shared' | tail -3

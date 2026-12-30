@@ -73,6 +73,7 @@ internal class Loader(private val source: FaceSource, private val pics: Pics, pr
             if (i < 0) { warn("unknown setting ${p[1]}"); return NullK }
             return ConfSrc(i, p.getOrNull(2)?.toIntOrNull() ?: 0, settings[i].kind == FaceSetting.Kind.COLOR)
         }
+        if (name == "REFERENCE.restY") { tilts = true; return NumSrc { (it.state.tiltY - it.state.turnY).toDouble() } }  // no memory between pictures here: the app knows the turn
         if (name.startsWith("REFERENCE.")) return refs.getOrPut(name.substring(10)) { RefSrc() }
         return SOURCES[name] ?: (if (name.startsWith("WEATHER.")) weatherSource(name) else null) ?: run { warn("unknown source $name"); NullK }
     }

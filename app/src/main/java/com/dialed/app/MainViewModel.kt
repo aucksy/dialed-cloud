@@ -75,6 +75,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun remember(face: Face) = viewModelScope.launch { settings.setLastFace(face.id) }
 
+    /** The first page opens in this view the next time too. */
+    fun setWall(on: Boolean) = viewModelScope.launch { settings.setWall(on) }
+
     private val watchBridge = WatchBridge(app)
 
     private val shop = PlayShop(app, viewModelScope, settings.owned, settings::setOwned)

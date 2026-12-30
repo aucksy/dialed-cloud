@@ -26,6 +26,8 @@ data class FaceState(
     /** Slot id to its data. Missing ones show a sample that fits the slot's default provider. */
     val slots: Map<String, SlotData> = emptyMap(),
     val locale: Locale = Locale.getDefault(),
+    /** How much of [tiltY] is a turn that is going on now. A watch finds this itself, from where the hand was a moment ago (lab/soft.py, restY). */
+    val turnY: Float = 0f,
 )
 
 /** [condition] uses the Watch Face Format numbers: 1 clear, 2 cloudy, 6 rain, 7 snow, 8 sunny, 14 partly cloudy. */

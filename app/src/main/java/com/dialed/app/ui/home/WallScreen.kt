@@ -10,6 +10,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -17,12 +18,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -70,7 +73,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import com.dialed.app.Knock
 import com.dialed.app.catalog.Face
+import com.dialed.app.model.WatchConnection
 import com.dialed.app.ui.live.Lean
 import com.dialed.app.ui.live.LocalShelf
 import com.dialed.app.ui.live.LocalStill
@@ -89,15 +94,16 @@ import com.dialed.app.ui.parts.room
 import com.dialed.app.ui.stage.FaceName
 import com.dialed.app.ui.stage.LocalWide
 import com.dialed.app.ui.stage.Locks
+import com.dialed.app.ui.stage.Top
 import com.dialed.app.ui.stage.Wrist
 import com.dialed.app.ui.theme.Room
 import com.dialed.app.ui.theme.Voice
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 import kotlin.math.exp
 import kotlin.math.sqrt
 import kotlin.random.Random
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 /** How much larger the watch in the middle is than its own place. */
 private const val POP = 0.30f
@@ -106,7 +112,7 @@ private const val POP = 0.30f
 private const val END = 0.8f
 
 /** Where the middle of the wall lies on the page, from the top. */
-private const val EYE = 0.40f
+private const val EYE = 0.42f
 
 /**
  * All watches at one time, close together as in a honeycomb. Push the wall anywhere: what comes to the middle grows, and the
@@ -116,7 +122,8 @@ private const val EYE = 0.40f
 @Composable
 fun WallScreen(
     faces: List<Face>, looks: Map<String, Map<String, String>>, wrist: Wrist, locks: Locks, lean: Lean?, start: Face,
-    onRest: (Face) -> Unit, onFace: (Face) -> Unit, onBack: () -> Unit, random: Random = Random.Default,
+    onRest: (Face) -> Unit, onFace: (Face) -> Unit, onGroups: () -> Unit, random: Random = Random.Default,
+    onMore: () -> Unit = {}, onSetup: () -> Unit = {}, unfinished: Boolean = false, since: Long? = null, knock: Knock = Knock.NONE, onUpdate: () -> Unit = {},
 ) {
     val still = LocalStill.current
     val scope = rememberCoroutineScope()
@@ -180,12 +187,20 @@ fun WallScreen(
         // On a wide page the words stand at the right side, so the wall goes dark there.
         if (wide) Box(Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.52f).drawBehind { drawRect(Brush.horizontalGradient(0f to Color.Transparent, 0.36f to Room.Black.copy(alpha = 0.9f), 1f to Room.Black)) })
         val worn = faces.count { it.id in wrist.ever }
-        Row(Modifier.fillMaxWidth().drawBehind { drawRect(Brush.verticalGradient(0f to Room.Black, 0.55f to Room.Black.copy(alpha = 0.95f), 0.74f to Room.Black.copy(alpha = 0.86f), 1f to Color.Transparent)) }.safeDrawingPadding().padding(start = 8.dp, end = 56.dp, top = 4.dp, bottom = 40.dp), verticalAlignment = Alignment.CenterVertically) {
-            RoundButton(Icons.Back, "Back", onBack)
-            Column(Modifier.weight(1f).comes(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("All ${faces.size} faces", Modifier.semantics { heading() }, style = Voice.Title, color = Room.Ink)
-                Text(if (worn == 0) "Push the wall" else "You have worn $worn", style = Voice.Small, color = if (worn == 0) Room.Soft else Room.Gold)
+        Column(Modifier.fillMaxWidth().drawBehind { drawRect(Brush.verticalGradient(0f to Room.Black, 0.55f to Room.Black.copy(alpha = 0.95f), 0.74f to Room.Black.copy(alpha = 0.86f), 1f to Color.Transparent)) }.safeDrawingPadding().padding(bottom = 40.dp)) {
+            Top(wrist, null, onMore, onSetup)
+            // The button stands where the other view has its own: one place to go to and fro.
+            Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 62.dp), verticalAlignment = Alignment.CenterVertically) {
+                RoundButton(Icons.Groups, "Show the collections", onGroups, filled = true)
+                Column(Modifier.weight(1f).comes(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("All ${faces.size} faces", Modifier.semantics { heading() }, style = Voice.Title, color = Room.Ink)
+                    Text(if (worn == 0) "Push the wall" else "You have worn $worn", style = Voice.Small, color = if (worn == 0) Room.Soft else Room.Gold)
+                }
             }
+            // What the watch still needs. The collections have a card for it; here it is one line, so the wall stays free.
+            val loads = since != null && wrist.status.connection == WatchConnection.APP_MISSING
+            if (unfinished) Need(if (loads) "Your watch gets Dialed" else "Finish the setup", onSetup)
+            else if (wrist.status.old) Need(if (knock == Knock.KNOCKING) "Opening it on your watch" else "Update Dialed on your watch", onUpdate)
         }
         Column(
             (if (wide) Modifier.align(Alignment.CenterEnd).widthIn(max = 380.dp).padding(end = 24.dp) else Modifier.align(Alignment.BottomCenter).then(shade).padding(top = 64.dp, start = 24.dp, end = 24.dp)).safeDrawingPadding().fillMaxWidth(),
@@ -204,13 +219,26 @@ fun WallScreen(
     }
 }
 
+/** One golden line under the title: a thing to do before faces can go to the watch. */
+@Composable
+private fun ColumnScope.Need(words: String, onTap: () -> Unit) {
+    val hand = rememberTouch()
+    Box(
+        Modifier.align(Alignment.CenterHorizontally).comes(1).padding(top = 6.dp).heightIn(min = 48.dp)
+            .clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { hand.press(); onTap() },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(words, Modifier.clip(CircleShape).background(Room.Gold.copy(alpha = 0.16f)).border(1.dp, Room.Gold.copy(alpha = 0.55f), CircleShape).padding(horizontal = 18.dp, vertical = 9.dp), style = Voice.Label, color = Room.Gold)
+    }
+}
+
 /** All the still watches. They are made one time; after that only their places change, so a moving wall costs almost nothing. */
 @Composable
 private fun Beads(
     faces: List<Face>, wall: Wall, lens: Lens, bead: Dp, cell: Float, eye: Offset, wrist: Wrist, locks: Locks, bloom: () -> Float, onFace: (Face) -> Unit, onGlide: (Int) -> Unit,
 ) = faces.forEachIndexed { i, f ->
     key(f.id) {
-        val news = when { f.id == wrist.worn?.faceId -> ", on your wrist"; f.free -> ", free"; locks.on(f) -> ", locked"; else -> "" }
+        val news = when { f.id == wrist.worn?.faceId -> ", on your wrist"; f.free -> ", free"; locks.on(f) -> ", locked"; else -> "" } + if (f.fresh) ", new" else ""
         Bead(
             f, f.id in wrist.ever,
             Modifier.offset { IntOffset((eye.x - bead.toPx() / 2).toInt(), (eye.y - bead.toPx() / 2).toInt()) }.size(bead)
