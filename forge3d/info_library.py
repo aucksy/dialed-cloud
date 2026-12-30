@@ -1,7 +1,7 @@
 """LIBRARY: a round white book shelf in the morning. Four large cloth volumes are the time, stamped in gold; the titles of the other books are the facts; a cat sleeps on the top shelf and its tail moves. When the wrist turns, the loose books lean to the other side."""
-LEAN, SWING, GLOW, EXP = 9., 26., .1, .25
+LEAN, SWING, GLOW, EXP = 10., 28., .1, .4
 CASE, VOL, INK, BOOKS = [('#efe8da', '#173f38', (1., .80, .46), ('#a5322c', '#1f3d63', '#d79a35', '#5f8a74', '#e3d6bd', '#c9694a', '#6d4660', '#29524a')), ('#5a3a26', '#7a1f2a', (1., .80, .46), ('#23404a', '#d9c7a4', '#8a5a2c', '#37584a', '#b9853f', '#4a2a38', '#ded3bd', '#6b2f22')), ('#1c2f3a', '#e8dfcc', (.16, .20, .24), ('#e58f6d', '#f0c46a', '#8fb5a6', '#d6dfe2', '#c96f7c', '#6d8fae', '#efe6d4', '#b9c77f')), ('#1a1a1c', '#1b1b1e', (.92, .74, .44), ('#26262b', '#3a2a22', '#20302c', '#2c2434', '#322a20', '#1e2a36', '#3a3430', '#2a2020'))][look]
-LOOSE = [('a', -140, -10, 90, [(26, 66, 1), (31, 84, 6), (24, 100, 2), (27, 92, 5)]), ('b', -122, -86, -186, [(13, 78, 3), (14, 84, 4)]), ('c', 86, 122, -186, [(15, 82, 5), (12, 76, 1)])]      # part, from, to, floor, books (wide, high, colour)
+LOOSE = [('a', -141, -5, 90, [(26, 66, 1), (31, 84, 6), (24, 100, 2), (27, 92, 5)]), ('b', -122, -86, -186, [(13, 78, 3), (14, 84, 4)]), ('c', 86, 122, -186, [(15, 82, 5), (12, 76, 1)])]      # part, from, to, floor, books (wide, high, colour)
 
 
 def cloth(n, color, foil=None, print_=INK):
@@ -11,7 +11,7 @@ def cloth(n, color, foil=None, print_=INK):
         i = picture(m, foil); i.image.colorspace_settings.name = 'Non-Color'
         for l in list(m.node_tree.links):
             if l.to_node == p and l.to_socket.name == 'Base Color': m.node_tree.links.remove(l)
-        x, r = node(m, 'Mix', data_type='RGBA'), node(m, 'MapRange'); x.inputs[6].default_value, x.inputs[7].default_value = hexc(color), (*print_, 1); link(m, i.outputs[0], x.inputs[0]); link(m, x.outputs[2], p.inputs['Base Color']); r.inputs[3].default_value, r.inputs[4].default_value = .72, .34; link(m, i.outputs[0], r.inputs[0]); link(m, r.outputs[0], p.inputs['Roughness']); k = node(m, 'Math', operation='MULTIPLY'); k.inputs[1].default_value = .55 if sum(print_) > 1 else 0.; link(m, i.outputs[0], k.inputs[0]); link(m, k.outputs[0], p.inputs['Metallic'])
+        x, r = node(m, 'Mix', data_type='RGBA'), node(m, 'MapRange'); x.inputs[6].default_value, x.inputs[7].default_value = hexc(color), (*print_, 1); link(m, i.outputs[0], x.inputs[0]); link(m, x.outputs[2], p.inputs['Base Color']); r.inputs[3].default_value, r.inputs[4].default_value = .72, .34; link(m, i.outputs[0], r.inputs[0]); link(m, r.outputs[0], p.inputs['Roughness']); k = node(m, 'Math', operation='MULTIPLY'); k.inputs[1].default_value = .55 if print_ is INK and sum(print_) > 1 else 0.; link(m, i.outputs[0], k.inputs[0]); link(m, k.outputs[0], p.inputs['Metallic'])
     return m
 
 
@@ -29,7 +29,7 @@ def build():
     part(''); f0, f1 = 'foil0.png', 'foil1.png'; vol = cloth('vol', VOL, f0); vnew = cloth('vnew', VOL, f1)
     for i in range(4):
         for v in ('old', 'new') if i == 3 else ('old',): part(f't{i}{v}'); book(-121.6 + 61 * i, -61.4 + 61 * i, -62, 71, -4, vnew if v == 'new' else vol, bulge=4.5)
-    part('stack'); ink = lambda c: (.97, .93, .84) if sum(hexc(BOOKS[c])[:3]) < 1.5 else (.10, .13, .14)
+    part('stack'); ink = lambda c: (1., .97, .90) if sum(hexc(BOOKS[c])[:3]) < 1.5 else (.10, .13, .14)
     for i, (c, a, b) in enumerate(((0, -213, -128), (4, -210, -131), (7, -214, -127), (1, -209, -130))): y = 62 - 31 * i; book(a, b, y - 30.6, y, -6 + (i % 2) * 2, cloth(f's{i}', BOOKS[c], f0, ink(c)), True)
     for i, (c, a, b) in enumerate(((2, -74, 74), (5, -81, 81), (3, -89, 89))): y = -83 - 34.4 * i; book(a, b, y - 34, y, -5 + (i % 2) * 2, cloth(f'l{i}', BOOKS[c], f0, ink(c)), True)
     for p, a, b, y, B in LOOSE:
@@ -37,7 +37,7 @@ def build():
     # the small painting of the weather in a brass frame
     part('frame'); m = mat('view', '#ffffff', .5); picture(m, 'view.png', 72, 92, 176, -11); plate('view', [rr(72, 92, .5, 176, -11)], -22, 2, m, .2); X = 176; plate('frame', [rr(83, 103, 3, X, -11), rr(70, 90, 1, X, -11)], -22, 8, brushed('fr', GOLD, .22, False, .15), 2.4)
     # the cat
-    part('cat'); fur = mat('fur', '#1b1a1d', .5, 0., Sheen_Weight=.6); B = bpy.data.metaballs.new('cat'); B.resolution = B.render_resolution = .035; B.threshold = .3; o = bpy.data.objects.new('cat|body', B); B.materials.append(fur); col.objects.link(o)
+    part('cat'); fur = mat('fur', '#1d1c20', .46, 0., Sheen_Weight=.9); B = bpy.data.metaballs.new('cat'); B.resolution = B.render_resolution = .035; B.threshold = .3; o = bpy.data.objects.new('cat|body', B); B.materials.append(fur); col.objects.link(o)
     for x, y, z, r, s in ((86, 108, -24, 30, (1.5, .86, .9)), (112, 107, -22, 26, (1., .9, .9)), (56, 107, -18, 22, (1., .85, .9)), (32, 105, -12, 21, (1.08, .92, 1.)), (44, 94, -6, 11, (1.7, .6, .8)), (106, 94, -8, 12, (1.7, .6, .8))): e = B.elements.new(type='ELLIPSOID'); e.co = (x * U, y * U, z * U); e.radius = r * U * 1.35; e.size_x, e.size_y, e.size_z = s
     for x, a in ((21, -16), (41, 14)): plate('ear', [shift([(-6.5, 0), (6.5, 0), (1, 14), (-1, 14)], x, 118, a)], -14, 5, fur, 2.2)
     lid = matte('lid', '#8d857a', .6)
@@ -48,7 +48,7 @@ def build():
 
 def pose(n):
     for p, a, b, y, B in LOOSE:
-        W = [w for w, h, c in B]; A = {'a': 11., 'b': 6., 'c': 6.}[p]
+        W = [w for w, h, c in B]; A = {'a': 14., 'b': 7., 'c': 7.}[p]
         for i, (w, h, c) in enumerate(B):
             s = late(n, .06 + .05 * i) if n.i is not None else n.w; s = -.9 + 1.9 * ease((s + .35) / .9) if n.i is not None or n.w else -.9; s += .05 * spring(n.f, 2, 3) * (n.i is not None); g = math.radians(A * s); c_ = math.cos(g); H = B[-1][1] if s > 0 else B[0][1]; k = (s + 1) / 2; left = a + max(0, -math.sin(g)) * H + sum(W[:i]) / c_; right = b - max(0, math.sin(g)) * H - sum(W[i + 1:]) / c_ - w * c_; x = mix(left, right, k)
             move(f'{p}{i}', a=math.degrees(g), about=(w if s > 0 else 0, y), x=x + (w * c_ - w if s > 0 else 0))

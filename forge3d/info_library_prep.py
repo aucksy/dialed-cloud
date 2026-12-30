@@ -25,9 +25,9 @@ for v, digits in enumerate(('1008', '1009')):
         for y, h in ((61, 1.2), (57.5, 2.6), (-48.5, 2.6), (-52, 1.2)): line(x - 25, x + 25, y, h)
     for i, (s, t) in enumerate((('steps', '6432'), ('heart', '68'), ('battery', '78'), ('drop', '10%'))): y = 46.5 - 31 * i; sign(im, s, -197, y, 22); write(d, t, -157, y, 18)
     sign(im, 'mail', -34, -99.5, 24); write(d, '2 new', 14, -99.5, 18)
-    sign(im, 'event', -60, -133.5, 21); write(d, 'Lunch 12:30', 14, -133.5, 16)
+    sign(im, 'event', -62, -133.5, 21); write(d, 'Lunch 12:30', 13, -133.5, 16.5)
     write(d, 'WED 17 JUN', 0, -168, 18.5)
-    for y in (-99.5, -133, -168):
+    for y in (-99.5, -168):
         for x in (-76, 76) if y > -140 and y < -110 else (-69, 69) if y > -110 else (-84, 84): d.rectangle([*P(x - .8, y + 13), *P(x + .8, y - 13)], fill=255)
     im.filter(ImageFilter.GaussianBlur(.8)).save(os.path.join(out, f'foil{v}.png'))
 
