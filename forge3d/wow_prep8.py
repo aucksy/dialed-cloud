@@ -3,9 +3,9 @@ from wow_prep7 import *
 
 
 FILM = bool(os.environ.get('FILM')); FT = float(os.environ.get('FILM') or 0); FW = 2 * math.pi * FT      # wowf.sh: the place in a looping film, 0..1
-def drift(f, px, py):
-    """film: a soft field moves by (px, py) and is itself again at the end: two copies, one goes as the other comes"""
-    n = len(f); v, u = np.mgrid[:n, :n].astype(np.float32); return ((1 - FT) * look_up(f, u - px * FT, v - py * FT) + FT * look_up(f, u + px * (1 - FT), v + py * (1 - FT))) / math.hypot(1 - FT, FT)
+def drift(f):
+    """film: a soft field passes once from left to right; its two ends are clear sky"""
+    n = len(f); u = np.arange(n) / n; w = smooth(0, .16, u) * smooth(0, .16, 1 - u); g = w * f - .5 * (1 - w); s = FT * n; a = int(s); return np.roll(g, a, 1) * (1 - s + a) + np.roll(g, a + 1, 1) * (s - a)
 def polar(P, a, t): w = np.concatenate([P, P[:, :2]], 1); return nd.map_coordinates(w, [np.clip(t, 0, 1) * (P.shape[0] - 1), (a % 360) / 360 * P.shape[1]], order=1, mode='nearest')          # a table (how far out, angle) laid round the middle
 def waves(rows, cols, ks, fall, drift, seed):
     """a table of streaks: smooth round the circle, slowly changing on the way out"""
@@ -81,7 +81,7 @@ def sector(out, look):
 
 def highglass(out, look):
     """a pale morning sky with a few soft clouds; the sun stands behind the glass, top left"""
-    n = int(1800 * QK); x, y = grid(n, 262.); f = fbm(n, 2.2, 41, 6, .55); f2 = fbm(n, 5, 42, 6, .55); f, f2 = [drift(q, 165 * n / 524, -40 * n / 524) for q in (f, f2)] if FILM else (f, f2); c = np.clip(.5 + .55 * f + .22 * f2, 0, 1); cl = smooth(.56, .95, c); s_ = np.exp(-np.hypot(x + 105, y - 110) / 120); b = mix(rgb('#5f97d6'), rgb('#bcd8f2'), np.clip(.35 + (x - y) * -.0016 + .55 * s_, 0, 1)[..., None]); b = mix(b, rgb('#fffaf2'), (cl * .88)[..., None]); b = mix(b, rgb('#fff2d8'), np.clip(s_ * .75, 0, 1)[..., None]); save(out, 'sky.png', b)
+    n = int(1800 * QK); x, y = grid(n, 262.); f = fbm(n, 2.2, 41, 6, .55); f2 = fbm(n, 5, 42, 6, .55); f, f2 = [drift(q) for q in (f, f2)] if FILM else (f, f2); c = np.clip(.5 + .55 * f + .22 * f2, 0, 1); cl = smooth(.56, .95, c); s_ = np.exp(-np.hypot(x + 105, y - 110) / 120); b = mix(rgb('#5f97d6'), rgb('#bcd8f2'), np.clip(.35 + (x - y) * -.0016 + .55 * s_, 0, 1)[..., None]); b = mix(b, rgb('#fffaf2'), (cl * .88)[..., None]); b = mix(b, rgb('#fff2d8'), np.clip(s_ * .75, 0, 1)[..., None]); save(out, 'sky.png', b)
 
 
 def shutter(out, look):
