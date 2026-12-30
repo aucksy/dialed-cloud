@@ -49,7 +49,7 @@ def spark(p, x, y, z, s, home=None, at_=None):
 
 def words(x, y, t, size=29):
     """fine letters: a raised gold body with cream enamel on top"""
-    global TAG; old = TAG; TAG = 'words'; text(t, x, y, -17., size, AU, 'jost_600', 2.4, .5, .75); text(t, x, y, -13.9, size, CREAM, 'jost_600', .25, .08); TAG = old
+    global TAG; old = TAG; TAG = 'words'; text(t, x, y, -17., size, AU, 'jost_600', 2.4, .5, .40); text(t, x, y, -13.9, size, CREAM, 'jost_600', .25, .08); TAG = old
 
 
 def field(n, x, y, w, h, z, f, m, a=150, b=100):
@@ -62,7 +62,7 @@ def loop(x, y, z, r, t, m, seg=40): return tube('loop', [(x + r * math.sin(a), y
 
 def build():
     global AU, FOIL, CREAM, NAP, SHELL
-    AU = metal('gold', GOLDC, .13); noise(AU, 7., 2., (1, 1, 1), .010, .16); FOIL = metal('foil', (.97, .97, .97), .2); CREAM = mat('cream', '#fff4d8', .3, 0., Coat_Weight=.6, Coat_Roughness=.1); psh(CREAM).inputs['Emission Color'].default_value = hexc('#fff0cf'); psh(CREAM).inputs['Emission Strength'].default_value = .22; wg = metal('white', (.94, .94, .95), .1)
+    AU = metal('gold', GOLDC, .13); noise(AU, 7., 2., (1, 1, 1), .010, .16); FOIL = metal('foil', (.97, .97, .97), .2); CREAM = mat('cream', '#b8a987', .45, 0.); psh(CREAM).inputs['Emission Color'].default_value = hexc('#fff0cf'); psh(CREAM).inputs['Emission Strength'].default_value = .62; wg = metal('white', (.94, .94, .95), .1)
     dia, ruby, saph, cit, eme = stone('dia', '#ffffff', 2.4, .10), stone('ruby', '#ff2f52', 1.77, .05), stone('saph', '#4a80ff', 1.77, .05), stone('cit', '#ffd658', 1.8, .05), stone('eme', '#35dd88', 1.7, .05)
     v = mat('velvet', VEL, .95, 0., Sheen_Weight=.8, Sheen_Roughness=.3); psh(v).inputs['Sheen Tint'].default_value = hexc(('#7fe0b4', '#ff9fb8', '#a3b8ff', '#d8c0ff')[look]); noise(v, 170., 2., (1, 1, 1), .006, .35)
     c, q, w, a = node(v, 'TexCoord'), node(v, 'Mapping'), node(v, 'TexNoise'), node(v, 'MapRange'); q.inputs['Rotation'].default_value = (0, 0, .7); q.inputs['Scale'].default_value = (1.3, .30, 1.); link(v, c.outputs['Object'], q.inputs[0]); link(v, q.outputs[0], w.inputs['Vector']); w.inputs['Scale'].default_value = 3.; w.inputs['Detail'].default_value = 2.5; w.noise_dimensions = '4D'; NAP = w; a.inputs[1].default_value, a.inputs[2].default_value, a.inputs[3].default_value, a.inputs[4].default_value = .36, .64, .42, 1.75; link(v, w.outputs[0], a.inputs[0]); x = node(v, 'VectorMath', operation='SCALE'); x.inputs[0].default_value = hexc(VEL)[:3]; link(v, a.outputs[0], x.inputs['Scale']); link(v, x.outputs[0], psh(v).inputs['Base Color'])
@@ -104,9 +104,9 @@ def build():
     a, b = L_[0]; gem('toe', ROUND, a + 2.4, b, -7.8, 4.6, saph, 12, foil=False); spark('', a + 2, b, -2, 14, None, -.7); spark('', *L_[-1], -3, 14, None, .6); words(0, -200, '6,432', 28)
     part('ear'); x, y = -128, -84; gem('top', ROUND, x, y, -8, 6.2, dia, 12); bezel(ROUND, x, y, -8, 6.2, wg, 1.4); part('drop'); tube('hook', [(x, y - 6, -9), (x, y - 11, -9)], 1.1, wg, 8); gem('drop', PEAR, x, y - 34, -9, 20.5, saph, 20, .54, .34, .6); bezel(PEAR, x, y - 34, -9, 20.5, wg, 1.8); spark('', x - 5, y - 29, 2, 25, 'drop', -.9); JIG['drop'] = (x, y - 6); words(-116, -158, '10%', 27)
     # the pearl: a dark core, a soft window of light, rose and green at its edge; its cloud is full of diamonds
-    part('moon'); pr = mat('sea', '#fbf0ea', .20, 0., Coat_Weight=1., Coat_Roughness=.10, Coat_IOR=1.7); g, d, r = node(pr, 'NewGeometry'), node(pr, 'VectorMath', operation='DOT_PRODUCT'), node(pr, 'ValToRGB'); link(pr, g.outputs['Normal'], d.inputs[0]); link(pr, g.outputs['Incoming'], d.inputs[1]); link(pr, d.outputs['Value'], r.inputs[0]); e = r.color_ramp.elements; e[0].position, e[1].position, e[0].color, e[1].color = .08, 1., hexc('#5f8f7c'), hexc('#c9bdb6')
-    for p, c in ((.28, '#a9cdb8'), (.46, '#eeb4c2'), (.68, '#fbe6de'), (.86, '#e9dcd4')): q = e.new(p); q.color = hexc(c)
-    link(pr, r.outputs[0], psh(pr).inputs['Base Color']); ball('moon', (-178, 21, -6), 23, pr, seg=72)
+    part('moon'); pr = mat('sea', '#fbf0ea', .45, 0., Coat_Weight=.55, Coat_Roughness=.30, Coat_IOR=1.6); g, d, r = node(pr, 'NewGeometry'), node(pr, 'VectorMath', operation='DOT_PRODUCT'), node(pr, 'ValToRGB'); link(pr, g.outputs['Normal'], d.inputs[0]); link(pr, g.outputs['Incoming'], d.inputs[1]); link(pr, d.outputs['Value'], r.inputs[0]); e = r.color_ramp.elements; e[0].position, e[1].position, e[0].color, e[1].color = .08, 1., hexc('#5f8f7c'), hexc('#efe2da')
+    for p, c in ((.28, '#a9cdb8'), (.46, '#eeb4c2'), (.68, '#fbe6de'), (.86, '#f6e9e1')): q = e.new(p); q.color = hexc(c)
+    link(pr, r.outputs[0], psh(pr).inputs['Base Color']); link(pr, r.outputs[0], psh(pr).inputs['Emission Color']); psh(pr).inputs['Emission Strength'].default_value = .30; ball('moon', (-178, 21, -6), 23, pr, seg=72)
     part('cloud'); C_ = [(-195, 1, 9.5), (-184, 5, 11.5), (-170, 6, 12.5), (-158, 1, 10), (-177, -3, 10), (-166, -4, 9), (-188, -4, 8.5)]; H = lambda a, b: max([.62 * math.sqrt(max(0., r * r - (a - p) ** 2 - (b - q) ** 2)) for p, q, r in C_]); [ball('puff', (p, q, 4), r, AU, (1, 1, .62), seg=32) for p, q, r in C_]
     for i in range(-14, 15):
         for j in range(-6, 7):
@@ -126,7 +126,7 @@ def build():
     hd('hour', 68, 7.4, 1, 5.2, 6, 15); hd('min', 105, 6., 7, 4.2, 11, 20); part('hub'); gem('hub', ROUND, 0, 0, 13, 6.6, dia, 14); bezel(ROUND, 0, 0, 13, 6.6, AU, 1.7)
     part('sec'); gem('sec', ROUND, 0, 118, .4, 5.8, dia, 14); bezel(ROUND, 0, 118, .4, 5.8, AU, 1.2); spark('sec', 0, 118, 6, 19, 'sec')
     # long soft boxes and black between them: the gold mirrors both
-    sky('#020202', '#3a3834', .55); lamp(316, 40, (2.2, 2.2), 24., (1, .96, .88), see='matt'); lamp(110, 60, (7, 7), .8, (.88, .94, 1), see='matt')
+    sky('#020202', '#3a3834', .55); lamp(316, 40, (2.2, 2.2), 24., (1, .96, .88), see='matt'); lamp(170, 58, (8, 7), 1.7, (.88, .94, 1), see='matt')
     for az, el, w, h, k, c in ((318, 56, 8, .9, 12, (1, .97, .9)), (322, 80, 5, 1.7, 3.4, (1, .95, .86)), (140, 48, 8, .5, 9, (1, .93, .8)), (60, 34, 5, .9, 6, (1, .95, .86)), (236, 30, 5, .9, 6, (1, .9, .74)), (10, 26, 5, 1., 6, (1, .97, .92)), (190, 66, 4, .5, 7, (.9, .95, 1)), (280, 64, 4, .4, 9, (1, 1, 1))): lamp(az, el, (w, h), k, c, see='shine')
 
 
