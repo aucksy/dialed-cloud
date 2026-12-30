@@ -2,7 +2,7 @@
 The time and the facts are light on the glass. A small lamp walks round the frame: the seconds."""
 exec(open(os.path.join(HERE, 'info_b3kit.py'), encoding='utf8').read(), globals())
 LEAN, SWING, GLOW, EXP = 5.5, 30., .22, 0.
-WHITE, TRIM, INK, LAMP = [('#f0f1f0', '#dcdfe1', '#ffffff', '#ffb13d'), ('#cfd3d8', '#aeb4bc', '#fff6e6', '#ff8a3a'), ('#d8cdb8', '#b7a98f', '#ffffff', '#ff5a3c'), ('#30343c', '#4a4f59', '#ffffff', '#6fe0ff')][look]
+WHITE, TRIM, INK, LAMP = [('#f0f1f0', '#dcdfe1', '#ffffff', '#ff8a14'), ('#cfd3d8', '#aeb4bc', '#fff6e6', '#ff8a3a'), ('#d8cdb8', '#b7a98f', '#ffffff', '#ff5a3c'), ('#30343c', '#4a4f59', '#ffffff', '#6fe0ff')][look]
 R0, RIN, RA, RB = 149., 164., 165.5, 228.
 R, C = 886., (0., -650., -1500.); A0, B0_, TILT = 66., -27., 14.
 FACTS = [(0, 'sun', '21°'), (60, 'battery', '78%'), (120, 'heart', '68'), (180, 'steps', '6,432'), (240, 'mail', '2'), (300, 'sunrise', '5:24')]
@@ -64,7 +64,7 @@ def build():
     part('facts'); sign('event', -56, 82, z, 20, soft, .4, .05); text('Lunch 12:30', 10.5, 82, z, 25, soft, 'barlowsemicondensed_600', .15, 0); text('WED 17 JUN', 0, -78, z, 29, soft, 'barlowsemicondensed_600', .15, 0)
     for a, s, t in FACTS: x, y = at(a, 197)[:2]; sign(s, x, y + 14.5, z, 21, soft, .4, .05); text(t, x, y - 10.5, z, 29, soft, 'barlowsemicondensed_600', .15, 0)
     part('dots'); dark = gloss('dark', '#22252b', .1); [ball('dot', (*at(i * 6, 156.5)[:2], 7.3), 1.9 if i % 5 else 2.5, dark, (1, 1, .5), seg=16) for i in range(60)]; LAMPS = []
-    for i in range(60): part(f'l{i}'); m = beam(f'l{i}', LAMP, 3.2); LAMPS.append(m); ball('dot', (*at(i * 6, 156.5)[:2], 7.5), 2.2 if i % 5 else 2.8, m, (1, 1, .55), seg=16)
+    for i in range(60): part(f'l{i}'); m = beam(f'l{i}', LAMP, 1.35); LAMPS.append(m); ball('dot', (*at(i * 6, 156.5)[:2], 7.5), 2.2 if i % 5 else 2.8, m, (1, 1, .55), seg=16)
     k = (1., .5)[look % 2]; sky('#1a2536', '#c9d2dc', .55 * k); lamp(312, 46, (5, 5), 10.5 * k, (1, .97, .92), see='matt'); lamp(100, 40, (6, 4), 2.6 * k, (.75, .87, 1), see='matt'); lamp(320, 50, (4, 2), 3. * k, see='shine'); lamp(70, 40, (4, 1), 2.5 * k, (.8, .9, 1), see='shine'); lamp(200, 34, (5, 1), 1.4 * k, (.8, .9, 1), see='shine')
     lamp(180, -62, (4.4, 4.4), 3.2 * k, (.42, .68, 1), dist=3.6)                         # the light of the earth on the inner sides of the frame
 
