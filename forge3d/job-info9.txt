@@ -1,4 +1,11 @@
 # max 8
-info 600 40 stones.0 s w1 w-1
-info 600 40 colourworks.0 s w1
-info 600 40 deepsix.0 s w1 w-1
+info 640 40 stones.0 f0-29
+info 640 40 stones.0 f30-59
+info 640 40 stones.0 f60-89
+info 640 40 stones.0 f90-119
+info 640 40 colourworks.0 f0-29
+info 640 40 colourworks.0 f30-59
+info 640 40 colourworks.0 f60-89
+info 640 40 colourworks.0 f90-119
+info 1200 110 stones.0 s
+info 1200 110 colourworks.0 s
