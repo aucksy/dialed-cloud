@@ -1,3 +1,4 @@
 # max 6
-info 600 40 neon.0 s w1
+info 600 40 neon.0 s
 info 600 40 jewel.0 s w1
+info 300 16 neon.0 f0-3 f38 f45 f50 f56 f60 f64 f68 f74 f78 f87 f96

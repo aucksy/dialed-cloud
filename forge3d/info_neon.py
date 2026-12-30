@@ -1,6 +1,6 @@
 """NEON ALLEY: a wall of neon signs in a narrow street, just after rain. The big sign is the time, in real glass tubes; ten smaller signs carry the facts; the wet ground shows all of them upside down."""
 exec(open(os.path.join(HERE, 'info_b3kit.py'), encoding='utf8').read(), globals())
-LEAN, SWING, GLOW, EXP = 7.5, 10., .55, 0.
+LEAN, SWING, GLOW, EXP = 7.5, 0., .5, 0.
 PINK, AMBER, ICE, GREEN, WARM = [('#ff1f5a', '#ff8a1c', '#38b6ff', '#2fe07a', '#ffe2b8'), ('#ff3b1f', '#ffb52e', '#54e0d0', '#ff5fa8', '#ffe9c8'), ('#22e0c0', '#ff6a3a', '#7a9cff', '#ffd23a', '#e8fff8'), ('#b05cff', '#ff5f8a', '#3fd0ff', '#ffc23a', '#fff0e0')][look]
 FY = -138.
 
@@ -35,22 +35,22 @@ def figure(c):
 
 def board(P, z, edge, h=7., deep=None):
     """the black box of a sign with a thin coloured metal edge and two arms back to the wall"""
-    c = np.array(P).mean(0); plate('box', [P], z - h, h, BLACK, 1., 3); q = [tuple(c + (np.array(p) - c) * .955) for p in P]; plate('edge', [P, q], z - .4, 2.2, edge, .7, 2)
+    c = (np.array(P).max(0) + np.array(P).min(0)) / 2; plate('box', [P], z - h, h, BLACK, 1., 3); q = [tuple(c + (np.array(p) - c) * .955) for p in P]; plate('edge', [P, q], z - .4, 2.2, edge, .7, 2)
     for s in (-.45, .45): tube('arm', [(c[0] + s * 40, c[1], -34), (c[0] + s * 40, c[1], z - h + 1)], 2., CLIP, 8)
 
 
-def lit(t, x, y, z, size, m, font='jost_600', align='CENTER'): return text(t, x, y, z, size, m, font, .5, .55, 0, 4, align)
+def lit(t, x, y, z, size, m, font='jost_600', align='CENTER'): return text(t, x, y, z, size, m, font, .4, .18, 0, 4, align)
 
 
 def build():
     global BLACK, CLIP, ENDM, DIG, OLD, NEW, COLON, BULB, HEART, LEGA, LEGB, BAT, STEAM, TIMEK, BUZZ
     BLACK = mat('black', '#0c0e14', .38, 0., Coat_Weight=.4, Coat_Roughness=.2); CLIP = metal('clip', (.35, .37, .42), .4); ENDM = matte('end', '#0d0d10', .5); br = mat('brick', '#26304e', .55, 0., Coat_Weight=.35, Coat_Roughness=.35); picture(br, 'brick.png', 640); bump(br, image(br, 'brick_h.png', 640, data=True).outputs[0], .03, .9)
-    ed = {k: mat('e' + k, c, .35, .7) for k, c in (('p', PINK), ('a', AMBER), ('i', ICE), ('g', GREEN), ('s', '#8a93a6'))}; pk, am, ic, gr, wm = neon('pink', PINK), neon('amber', AMBER), neon('ice', ICE), neon('green', GREEN), neon('warm', WARM, .95, .9); word = neon('word', '#fff0dc', .95, .95)
+    ed = {k: mat('e' + k, c, .35, .7) for k, c in (('p', PINK), ('a', AMBER), ('i', ICE), ('g', GREEN), ('s', '#8a93a6'))}; pk, am, ic, gr, wm = neon('pink', PINK), neon('amber', AMBER), neon('ice', ICE), neon('green', GREEN), neon('warm', WARM, .95, .9); word = neon('word', '#ffeeda', .8, .95)
     part('wall'); plate('wall', [rr(900, 640, 2, 0, 170)], -46, 6, br, .2)
     pipe = metal('pipe', (.16, .19, .26), .38); tube('pipe', [(-150, 330, -30), (-150, FY - 20, -30)], 6, pipe, 16); [lathe('ringp', [(6, -30), (8.5, -30), (8.5, -26), (6, -26)], pipe, 24, xy=(-150, y)) for y in ()]
     for P in ([(-240, 118, -36), (-150, 112, -22), (-60, 121, -36), (60, 112, -36), (240, 126, -36)], [(150, 330, -36), (146, 118, -36), (150, 40, -36), (140, -60, -36)]): q = smooth(P, 60); q[:, 1] += 2 * np.sin(np.arange(60) * .4); tube('cable', q, 1.8, ENDM, 8)
     # the wet ground: it rises a little to the wall, so the signs lie in it upside down
-    part('ground'); g = mat('wet', '#7384a8', .1, .82); t, q, r, c = node(g, 'TexNoise'), node(g, 'Mapping'), node(g, 'MapRange'), node(g, 'TexCoord'); q.inputs['Scale'].default_value = (1., 1., .22); link(g, c.outputs['Object'], q.inputs[0]); link(g, q.outputs[0], t.inputs['Vector']); t.inputs['Scale'].default_value, t.inputs['Detail'].default_value = 1.6, 3.; r.inputs[1].default_value, r.inputs[2].default_value, r.inputs[3].default_value, r.inputs[4].default_value = .42, .62, .06, .27; link(g, t.outputs[0], r.inputs[0]); link(g, r.outputs[0], psh(g).inputs['Roughness']); w = node(g, 'TexNoise'); q2 = node(g, 'Mapping'); q2.inputs['Scale'].default_value = (.7, 1., 1.6); link(g, c.outputs['Object'], q2.inputs[0]); link(g, q2.outputs[0], w.inputs['Vector']); w.inputs['Scale'].default_value = 5.; bump(g, w.outputs[0], .012, .28); mesh('ground', [(-700, FY, -40), (700, FY, -40), (700, FY - 170, 760), (-700, FY - 170, 760)], [(0, 1, 2, 3)], g, 0); plate('foot', [rr(1000, 9, 1, 0, FY + 3)], -42, 12, mat('kerb', '#1b2236', .5), 1.)
+    part('ground'); g = mat('wet', '#7384a8', .1, .82); t, q, r, c = node(g, 'TexNoise'), node(g, 'Mapping'), node(g, 'MapRange'), node(g, 'TexCoord'); q.inputs['Scale'].default_value = (.5, 1., 1.); link(g, c.outputs['Object'], q.inputs[0]); link(g, q.outputs[0], t.inputs['Vector']); t.inputs['Scale'].default_value, t.inputs['Detail'].default_value = 1.6, 3.; r.inputs[1].default_value, r.inputs[2].default_value, r.inputs[3].default_value, r.inputs[4].default_value = .42, .62, .05, .20; link(g, t.outputs[0], r.inputs[0]); link(g, r.outputs[0], psh(g).inputs['Roughness']); w = node(g, 'TexNoise'); q2 = node(g, 'Mapping'); q2.inputs['Scale'].default_value = (.7, 1., 1.6); link(g, c.outputs['Object'], q2.inputs[0]); link(g, q2.outputs[0], w.inputs['Vector']); w.inputs['Scale'].default_value = 5.; bump(g, w.outputs[0], .012, .28); mesh('ground', [(-700, FY, -40), (700, FY, -40), (700, FY - 116, 161), (-700, FY - 116, 161)], [(0, 1, 2, 3)], g, 0); plate('foot', [rr(1000, 9, 1, 0, FY + 3)], -42, 12, mat('kerb', '#1b2236', .5), 1.)
     # the time
     part('time'); Z = 34.; X0, Y0 = 0, 42; plate('box', [rr(276, 132, 15, X0, Y0)], Z - 22, 14, BLACK, 2., 4); plate('rim', [rr(276, 132, 15, X0, Y0), rr(254, 110, 9, X0, Y0)], Z - 9, 5, mat('rimred', ('#8f1531', '#7a2412', '#0f5a50', '#4a1f7a')[look], .3, .3, Coat_Weight=.8, Coat_Roughness=.1), 1.2, 3); [tube('arm', [(x, 90, -40), (x, 90, Z - 20)], 3.5, CLIP, 10) for x in (-100, 100)]
     DIG, OLD, NEW, COLON = neon('dig', PINK, 1.15), neon('old', PINK, 1.15), neon('new', PINK, 1.15), neon('colon', AMBER, 1.1); XS = (-88, -31, 33, 90)
@@ -69,13 +69,15 @@ def build():
     z = pane_('heart', disc(36, -181, 62, 64), 44, 'p'); HEART = neon('heart', PINK, 1.); t = np.linspace(0, 2 * np.pi, 90, endpoint=False); glass(np.stack([-181 + 26 * np.sin(t) ** 3, 63 + 1.62 * (13 * np.cos(t) - 5 * np.cos(2 * t) - 2 * np.cos(3 * t) - np.cos(4 * t))], -1), 2., HEART, z, True); lit('68', -181, 64, z - 1, 24, word)
     z = pane_('rain', disc(36, 181, 62, 64), 22, 'i'); U_ = np.concatenate([arc(181, 68, 23, 21, -90, 90, 40)]); glass(U_, 1.9, ic, z); [glass(arc(181 + x, 68, 7.7, 5, 90, -90, 16), 1.5, ic, z) for x in (-15.4, 0, 15.4)]; glass([(181, 68), (181, 52)], 1.5, ic, z); lit('10%', 181, 42.5, z - 1, 20, word)
     z = pane_('bat', rr(76, 58, 8, -174, -15), 16, 'g'); glass(rr(48, 20, 5, -176, -2), 1.6, gr, z, True); glass([(-149, -6), (-149, 2)], 1.6, gr, z); BAT = [neon(f'bat{i}', GREEN, 1.) for i in range(5)]; [glass([(-194 + i * 9, -7.5), (-194 + i * 9, 3.5)], 2.2, BAT[i], z) for i in range(5)]; lit('78%', -174, -28, z - 1, 23, word)
-    z = pane_('rise', rr(76, 58, 8, 174, -15), 36, 'a'); glass(arc(174, -6, 11, 11, -90, 90, 30), 1.9, am, z); glass([(153, -7), (195, -7)], 1.7, am, z); [glass([at(a, 15.)[:2] + np.array((174, -6)), at(a, 19.5)[:2] + np.array((174, -6))], 1.6, am, z) for a in (-60, -20, 20, 60)]; lit('5:24', 174, -28, z - 1, 23, word)
+    z = pane_('rise', rr(76, 58, 8, 174, -15), 36, 'a'); glass(arc(174, -10, 11, 11, -90, 90, 30), 1.9, am, z); glass([(153, -11), (195, -11)], 1.7, am, z); [glass([at(a, 15.)[:2] + np.array((174, -10)), at(a, 19.5)[:2] + np.array((174, -10))], 1.6, am, z) for a in (-60, -20, 20, 60)]; lit('5:24', 174, -30, z - 1, 23, word)
     z = pane_('steps', [(-172, -56), (-62, -56), (-48, -81), (-62, -106), (-172, -106)], 30, 'g'); man = lambda P, r, m: glass([(-154 + a, -81 + b) for a, b in P], r, m, z); glass(arc(-152, -65, 3.4, 3.4, 0, 360, 24), 1.6, gr, z, True); man([(1, 10), (-1, -3)], 1.8, gr); LEGA, LEGB = neon('la', GREEN), neon('lb', GREEN); man([(-1, -3), (6, -9), (7, -19)], 1.7, LEGA); man([(-1, -3), (-4, -11), (-10, -18)], 1.7, LEGA); man([(-1, -3), (2, -11), (0, -20)], 1.7, LEGB); man([(-1, -3), (-1, -11), (-6, -15)], 1.7, LEGB); man([(1, 9), (7, 3), (11, 4)], 1.5, LEGA); man([(1, 9), (-6, 4), (-7, -2)], 1.5, LEGA); man([(1, 9), (3, 1), (7, -1)], 1.5, LEGB); lit('6,432', -98, -81, z - 1, 26, word)
     z = pane_('mail', rr(66, 56, 6, -3, -83), 50, 'p'); glass(rr(36, 23, 3, -3, -73), 1.7, pk, z, True); glass([(-20, -64), (-3, -76), (14, -64)], 1.5, pk, z); lit('2', -3, -98.5, z - 1, 23, word)
     z = pane_('lunch', rr(134, 62, 10, 107, -84), 24, 'a'); glass(np.concatenate([arc(68, -84, 17, 17, 90, 270, 40)]), 2., am, z); glass([(49, -84), (87, -84)], 1.9, am, z); glass([(80, -80), (95, -64)], 1.4, wm, z); glass([(74, -80), (88, -62)], 1.4, wm, z); STEAM = [neon(f'st{i}', WARM, .6, .8) for i in range(2)]; [glass([(58 + 9 * i + 2.4 * math.sin(q * 5), -79 + 17 * q) for q in np.linspace(0, 1, 16)], 1.2, STEAM[i], z) for i in range(2)]; lit('Lunch', 133, -73, z - 1, 22, am); lit('12:30', 133, -95.5, z - 1, 24, word)
     part('drops'); w = mat('drop', '#a9b8d8', .04, .9)
     for i in range(5): part(f'r{i}'); [lathe('ripple', [(r - 1.6, 0), (r - .7, .7 * k), (r, 1.1 * k), (r + .7, .7 * k), (r + 1.6, 0)], w, 90, 0) for r, k in ((20, 1.), (13, .6))]
-    part(''); sky('#0a1226', '#1b2c58', .30); lamp(200, 50, (8, 6), .16, (.45, .6, 1.), see='matt'); lamp(20, 30, (8, 3), .12, (.5, .65, 1.))
+    part(''); sky('#0d1730', '#2a4280', .75); lamp(200, 62, (8, 6), .30, (.45, .6, 1.), see='matt'); lamp(330, 40, (8, 3), .35, (.5, .65, 1.))
+    for x, y, z, c, w in ((-95, 42, -8, PINK, 26), (0, 42, -8, PINK, 26), (95, 42, -8, PINK, 26), (0, 114, -14, PINK, 8), (0, -28, -14, PINK, 9), (0, 192, -20, AMBER, 13), (-92, 143, -12, AMBER, 11), (92, 144, -20, ICE, 14), (-181, 62, -6, PINK, 12), (181, 62, -14, ICE, 13), (-174, -15, -18, GREEN, 8), (174, -15, -8, AMBER, 11), (-112, -81, -12, GREEN, 9), (-3, -83, -4, PINK, 9), (107, -84, -14, AMBER, 13), (-60, 150, 60, WARM, 4), (60, -130, 90, AMBER, 5), (-80, -130, 90, PINK, 5)):
+        d = bpy.data.lights.new('halo', 'POINT'); d.energy, d.color, d.shadow_soft_size = w * .55, hexc(c)[:3], .10; o = bpy.data.objects.new('halo', d); o.location = (x * U, y * U, z * U); o.visible_camera = o.visible_glossy = False; col.objects.link(o)
 
 
 def pose(n):
@@ -90,4 +92,4 @@ def pose(n):
         if 0 <= k < 1.5: v = max(v, 1.2 * math.exp(-(((k * 50) - (i if i <= 30 else 60 - i)) / 5) ** 2))
         level(m, v)
     for i in range(5):
-        T = n.t * .5 + i * .37; q = T % 1.; g = np.random.default_rng(int(T) * 7 + i); x, d = g.uniform(-150, 150), g.uniform(90, 430); y = FY - 170 * (d + 40) / 800; s = .25 + 2.2 * q; o = f'r{i}'; move(o, 0, x, y, d, k=(s, s, max(.02, 1 - q)), tip=-78., toward=0, show=q < .85)
+        T = n.t * .5 + i * .37; q = T % 1.; g = np.random.default_rng(int(T) * 7 + i); x, d = g.uniform(-140, 140), g.uniform(20, 110); y = FY - .577 * (d + 40) + 1; s = .15 + 1.1 * q; o = f'r{i}'; move(o, 0, x, y, d, k=(s, s, max(.02, 1 - q)), tip=-60., toward=0, show=q < .85)
