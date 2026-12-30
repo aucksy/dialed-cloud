@@ -1,6 +1,6 @@
 """CARGO: a container harbour straight from above at 8 in the morning. The time is built of coral containers on pale concrete; seven big blocks carry a fact, painted across their roofs; the ship has the date on its deck. A truck drives round the ring road once a minute; the yellow crane takes one container away and the 8 is a 9."""
 exec(open(os.path.join(HERE, 'info_b6kit.py'), encoding='utf8').read(), globals())
-LEAN, SWING, GLOW, EXP = 10., 42., 0., .30
+LEAN, SWING, GLOW, EXP = 11., 56., 0., .10
 BOX = json.load(open(os.path.join(HERE, 'info_cargo.json'))); T = 18.; HI = 18.; QUAY = -116.
 C = dict(coral='#e2391f', white='#f1ede3', petrol='#0f5563', ochre='#e8a02c', sea='#7fb7b4', deep='#123b4a')
 # a figure is made of containers: v = upright (18 x 52), h = lying (28 x 18): name -> x, y, L, turned
@@ -98,4 +98,4 @@ def pose(n):
     lx, ly = PLACE[3][1] + SEG['ll'][0], SEG['ll'][1]
     if hold: move('load', x=x - X + sx, y=sy, z=up, a=6 * w + .5 * sy, about=(lx, ly))
     else: move('load')
-    v = n.i / 20 if n.i is not None else 1.8; move('tug', x=-96 + 9 * v + 10 * late(n, .1), y=1.5 * math.sin(v * 1.1), a=2 * math.sin(v * .9) + 4 * late(n, .2), about=(0, -190)); move('ship', x=0, y=1.0 * math.sin(v * .8) - .8, z=.5 * math.sin(v), a=.35 * late(n, .3), about=(0, -150))
+    v = n.i / 20 if n.i is not None else 1.8; move('tug', x=-96 + 9 * v + 10 * late(n, .1), y=1.5 * math.sin(v * 1.1), a=2 * math.sin(v * .9) + 4 * late(n, .2), about=(0, -190)); move('ship', x=8 * late(n, .35), y=1.0 * math.sin(v * .8) - .8, z=.5 * math.sin(v), a=.35 * late(n, .3), about=(0, -150))

@@ -22,9 +22,12 @@ def build():
         part(f'st{i}'); a = np.linspace(i * 6 + .7, i * 6 + 5.3, 9); q = np.linspace(-1, 1, 9); tube('stitch', [at(b, 222, 1. + 1.9 * math.sqrt(max(0, 1 - u * u * .98))) for b, u in zip(a, q)], 1.75 * np.sqrt(np.clip(1.02 - q ** 6, .05, 1)), th, 10)
     part('needle'); q = np.linspace(0, 1, 30); tube('needle', [at(4 + 15.5 * u, 222 + 7 * u * (1 - u), 5.5 + 4.5 * math.sin(u * math.pi * .9)) for u in q], 1.65 * np.clip(np.minimum((1 - q) * 9, 1), .06, 1), steel, 14); lathe('eye', [(0, .2), (1.6, .1), (2.3, -.8)], steel, 20, 40, at(4.4, 222.2)[:2])
     q = np.linspace(0, 1, 26); tube('tail', [at(.2 + 4.4 * u, 222 - 5 * math.sin(u * math.pi), 2 + 5. * u) for u in q], .85, th, 8); studio(.85, 15, (1, .955, .9), 36)
+    # a long window: when the wrist turns its light runs over the shining threads
+    part('sweep'); o = plate('sweep', [shift(rr(150, 1100, 8), 0, 0, 24)], 430, 2, light('sweep', (1., .93, .80), 7.), .5, 0); o.visible_camera = o.visible_diffuse = o.visible_shadow = False; part('')
 
 
 def pose(n):
+    move('sweep', x=mix(-640, 640, wristway(n.i)) if n.i is not None else -640 if not n.w else 160 * n.w)
     for i in range(60): move(f'st{i}', show=i < n.tick or (n.tick == 0 and n.new < 1 and n.i is not None and i >= int((n.new + .0) * 60)) or (n.i is None and i < n.tick))
-    q = ease(n.f / .45); a = (n.tick - 1 + q) * 6; dip = math.sin(math.pi * min(1, n.f / .45)); move('needle', a=a, tip=-7 * dip, toward=(a + 100) % 360, about=at(a + 10, 222) if False else (0, 0)); move('tail', a=a)
+    q = ease(n.f / .45); a = (n.tick - 1 + q) * 6; dip = math.sin(math.pi * min(1, n.f / .45)); move('needle', a=a, tip=-7 * dip, toward=(a + 100) % 360, about=(0, 0)); move('tail', a=a)
     OLD.outputs[0].default_value = 0. if n.i is None else 1.01 * min(1., max(0., (n.new + .62) / .55)); NEW.outputs[0].default_value = 0. if n.i is None else 1.01 * min(1., max(0., (n.new + .05) / .85))
