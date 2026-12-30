@@ -1,4 +1,4 @@
-{"name": "snow", "clock": "21:42:36", "pictures": [
+{"name": "snow", "clock": "21:42:36", "date": "2025-12-17", "pictures": [
  {"n": "1a", "size": "post", "light": "candle", "case": "gold", "strap": "tan", "face": "Flurry", "tilt": -14, "cam": {"az": -17, "el": 9.5, "dist": 6.55, "sy": -0.105}, "words": {"lines": ["Flurry"], "small": "It always snows here."}},
  {"n": "1b", "size": "post", "light": "moon", "case": "steel", "strap": "navy", "face": "Flurry", "tilt": 20, "cam": {"lens": 90, "sy": -0.02, "blur": 0.06, "az": 28, "el": 20, "dist": 2.75, "x": 0.18, "y": -0.2, "roll": 5}},
  {"n": "1c", "size": "post", "light": "candle", "case": "gold", "strap": "tan", "face": "Flurry", "conf": {"look": 2}, "tilt": 16, "cam": {"az": 17, "el": 12, "dist": 5.2, "sx": -0.02, "sy": -0.02, "roll": -3}},

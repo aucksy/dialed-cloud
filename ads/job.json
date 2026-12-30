@@ -1,1 +1,1 @@
-{"machines": 20, "samples": 80, "percent": 100, "stories": [{"name": "snow"}]}
+{"machines": 10, "samples": 80, "percent": 100, "again": "52620466032", "stills": ["kit-snow-1a", "kit-snow-1b", "kit-snow-1c", "kit-snow-3a", "kit-snow-google-wide", "kit-snow-google-square", "kit-snow-story", "kit-snow-pin"], "stories": [{"name": "snow", "from": 136, "to": 592}]}
