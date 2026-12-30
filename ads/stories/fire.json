@@ -83,7 +83,9 @@
     ],
     "sy": -0.05,
     "blur": 0.06
-   }
+   },
+   "out": "dark",
+   "out_time": 0.4
   },
   {
    "from": 4.8,
@@ -91,8 +93,8 @@
    "light": "candle",
    "case": "gold",
    "strap": "tan",
-   "in": "dissolve",
-   "in_time": 0.8,
+   "in": "dark",
+   "in_time": 0.55,
    "tilt": 0,
    "pool": {
     "x": [
@@ -140,7 +142,7 @@
   },
   {
    "from": 8.0,
-   "face": "Eclipse",
+   "face": "Lantern",
    "light": "candle",
    "case": "graphite",
    "strap": "night",
@@ -184,16 +186,18 @@
     ],
     "sy": -0.04,
     "blur": 0.055
-   }
+   },
+   "out": "dark",
+   "out_time": 0.4
   },
   {
    "from": 12.2,
-   "face": "Eclipse",
+   "face": "Lantern",
    "light": "candle",
    "case": "gold",
    "strap": "tan",
-   "in": "dissolve",
-   "in_time": 0.7,
+   "in": "dark",
+   "in_time": 0.55,
    "aura": "#ffb04a",
    "lamp": [
     [

@@ -195,7 +195,7 @@
   },
   {
    "from": 10.0,
-   "face": "Cockpit",
+   "face": "GT",
    "case": "graphite",
    "night": true,
    "in": "dark",
@@ -257,7 +257,7 @@
   },
   {
    "from": 13.0,
-   "face": "Eclipse",
+   "face": "Midnight",
    "case": "gold",
    "night": true,
    "in": "dark",
@@ -267,8 +267,6 @@
     -0.3,
     0.3
    ],
-   "paint": "#ffb04a",
-   "rest": 0.42,
    "cam": {
     "az": [
      -24,
