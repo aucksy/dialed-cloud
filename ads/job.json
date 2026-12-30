@@ -1,1 +1,1 @@
-{"machines":1,"samples":128,"percent":100,"cut":true,"again":"52689873641","reels":[{"name":"wheel","frames":[0,1]}],"names":["wheel"]}
+{"machines": 5, "samples": 48, "percent": 50, "stills": ["store-1a", "store-1b", "store-2", "store-3", "store-4", "store-5", "store-6", "store-7", "store-8", "store-b1", "store-b2", "store-b3", "store-b4", "store-b5"]}

@@ -396,5 +396,7 @@ import kits
 STILLS.update(kits.stills())
 import popkit
 STILLS.update(popkit.stills())
+import storekit
+STILLS.update(storekit.stills())
 SIZE = {'grand': (1920, 1080), **{n + e: (1920, 1080) for n in STORIES for e in ('.wide', '.wide.b')}}
 SIZE.update(pop.SIZE); SIZE.update(tick.SIZE); SIZE.update(monday.SIZE); SIZE.update(wheel.SIZE)

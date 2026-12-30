@@ -173,6 +173,7 @@ def page(a):
     """One picture of the real app (app/src/test/.../FilmTest.kt), ready for the glass of the phone."""
     import cv2
     p, out = a
+    if p.get('file'): return os.path.join(H, 'phone', p['file'] + '.png')
     take, n = p['take'], int(p['n'])
     if take not in _J:
         rows = json.load(open(os.path.join(TAKES, take + '.json')))
@@ -224,7 +225,7 @@ if __name__ == '__main__':
     for w in work:
         st = state(*w)
         if st.get('phone'):
-            pages['/'.join(map(str, w))] = {k: st['phone'][k] for k in ('take', 'n', 'gone', 'dark') if k in st['phone']}
+            pages['/'.join(map(str, w))] = {k: st['phone'][k] for k in ('file', 'take', 'n', 'gone', 'dark') if k in st['phone']}
         if st['dial'] is None: continue
         key = json.dumps([st['dial'], st['size']], sort_keys=True)
         if key not in seen:
