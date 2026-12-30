@@ -9,19 +9,19 @@ jobs:
   swap:
     runs-on: ubuntu-latest
     timeout-minutes: 120
-    strategy: { fail-fast: false, matrix: { part: [0, 1, 2] } }
+    strategy: { fail-fast: false, matrix: { part: [0, 1] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - name: The old pictures
-        env: { GH_TOKEN: '${{ github.token }}', AGAIN: '52394894767' }
+        env: { GH_TOKEN: '${{ github.token }}', AGAIN: '52404647633' }
         run: |
           mkdir -p frames
           for id in $AGAIN; do rm -rf part; mkdir part; for n in 1 2 3; do gh run download $id -R $GITHUB_REPOSITORY -p 'frames-*' -D part && break || sleep 20; done; find part -type f -name '*.png' -exec mv -f {} frames/ \;; echo "$id: $(ls frames | wc -l)"; done
       - run: pip install -q numpy pillow opencv-python-headless scipy resvg_py
       - name: Another dial behind the glass
-        run: mkdir -p out; time OUT=out PART=${{ matrix.part }}/3 python ads/behind.py frames heart; ls out | wc -l
+        run: mkdir -p out; time OUT=out PART=${{ matrix.part }}/2 python ads/behind.py frames road; ls out | wc -l
       - uses: actions/upload-artifact@v4
         with: { name: 'frames-${{ matrix.part }}', path: out, compression-level: 0, retention-days: 14 }
   film:
@@ -32,11 +32,11 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - name: The old pictures, then the new ones
-        env: { GH_TOKEN: '${{ github.token }}', AGAIN: '52394894767' }
+        env: { GH_TOKEN: '${{ github.token }}', AGAIN: '52404647633' }
         run: |
           mkdir -p frames films
           for id in $AGAIN ${{ github.run_id }}; do rm -rf part; mkdir part; for n in 1 2 3; do gh run download $id -R $GITHUB_REPOSITORY -p 'frames-*' -D part && break || sleep 20; done; find part -type f -name '*.png' -exec mv -f {} frames/ \;; echo "$id: $(ls frames | wc -l)"; done
       - run: pip install -q numpy pillow opencv-python-headless scipy resvg_py; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null; python ads/cards.py frames films
-      - run: python ads/cut.py frames music films heart
+      - run: python ads/cut.py frames music films road
       - uses: actions/upload-artifact@v4
         with: { name: films, path: films, retention-days: 30 }
