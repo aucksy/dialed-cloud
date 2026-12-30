@@ -9,7 +9,7 @@ SHOTS = dict(inlay=LAMPS + turned('hour') + turned('minute') + turned('second', 
              lens=LAMPS + alone('mins', 'hours'),
              radio=LAMPS + glow('hour') + glow('minute') + glow('second', 8),
              shell=LAMPS + alone('pearl') + [dict(out=f'room{h}', room=h) for h in range(1, 13)],
-             knot=LAMPS + alone('bead'),
+             knot=[dict(s, ghost=['knot']) for s in LAMPS] + [dict(out=f'knot{n}', show=['knot'], lamp=d, clear=True) for n, d in enumerate((0, -20, 20))] + alone('bead'),      # ghost: it throws its shadow, but it is not in the picture
              tesla=LAMPS + [s for q in range(4) for p in ('hour', 'minute') for s in glow(f'{p}{q}', 44)],
              velo=LAMPS + turned('riders', 12),
              prism=LAMPS + glow('hour', 90) + glow('minute', 90) + alone('cap'),
@@ -30,9 +30,9 @@ def kit():
     def box(p, more=3):
         P = [o.matrix_world @ Vector(c) for o in things if who(o) == p for c in o.bound_box]; near = [LENS[0] / (LENS[0] + .2 - v.z) if LENS else 1 for v in P]; x, y = [v.x / U * k_ for v, k_ in zip(P, near)], [v.y / U * k_ for v, k_ in zip(P, near)]; b = [math.floor(min(x) - more), math.floor(min(y) - more), math.ceil(max(x) + more), math.ceil(max(y) + more)]; return [max(-240, b[0]), max(-240, b[1]), min(240, b[2]), min(240, b[3])]
     for s in SHOTS[name]:
-        show, keep, clear = s.get('show', []), s.get('keep', []), s.get('clear', False); b = [-240, -240, 240, 240]; q = s.get('box') or (show[0] if clear and show else None)
+        show, keep, clear, ghost = s.get('show', []), s.get('keep', []), s.get('clear', False), s.get('ghost', []); b = [-240, -240, 240, 240]; q = s.get('box') or (show[0] if clear and show else None)
         if q: b = boxes[q] = box(q, s.get('more', 3))
-        for o in things: p = who(o); o.hide_render = bool(p) and p not in show and p not in keep; o.visible_camera = not clear or p in show
+        for o in things: p = who(o); o.hide_render = bool(p) and p not in show and p not in keep and p not in ghost; o.visible_camera = (not clear or p in show) and p not in ghost
         for o, M in lights: o.matrix_world = Matrix.Rotation(math.radians(-s.get('lamp', 0)), 4, 'Z') @ M
         for n in spin: n.inputs['Angle'].default_value = math.radians(s.get('lamp', 0))
         if name == 'shell':
@@ -42,4 +42,5 @@ def kit():
             for o in things: o.hide_render = o.hide_render or (not who(o) and o.name.startswith('g'))      # no hour marks in the picture of a hand
         w_ = s.get('wide', 1); cam.data.sensor_width = 4.8 * w_; r.resolution_x = r.resolution_y = round(px * w_)      # wide = more than the dial, for a floor that moves
         r.film_transparent = clear; im.color_mode = 'RGBA' if clear else 'RGB'; sc.use_nodes = glare and not clear; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = (b[0] + 240) / 480, (b[2] + 240) / 480, (b[1] + 240) / 480, (b[3] + 240) / 480; r.filepath = os.path.abspath(os.path.join(out, s['out'] + '.png')); bpy.ops.render.render(write_still=True); print(f"## {s['out']} {b} {time.time() - t0:.0f}s", flush=True)
+    if name == 'inlay': import shutil; [shutil.copy(os.path.join(prep, q), out) for q in ('inlay-gold.png', 'inlay-map.png')]      # the gold lines and the stones, to draw light on them
     if SHEET in ('', 'none'): json.dump(dict(name=name, look=look, boxes=boxes, spots={k_: list(v) for k_, v in SPOT.items()}), open(os.path.join(out, 'kit.json'), 'w'))

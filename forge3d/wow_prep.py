@@ -97,7 +97,7 @@ def velo(out, look):
 
 # ---------- 4 stones cut like flowers ----------
 def inlay(out, look):
-    n = 2400; k = 2; N = n * k; s = N / 480; ids = Image.new('L', (N, N), 0); g = ImageDraw.Draw(ids); C = lambda x, y: ((x + 240) * s, (240 - y) * s); T = np.linspace(0, 1, 60)
+    n = 2400; k = 2; N = n * k; s = N / 480; ids = Image.new('L', (N, N), 0); g = ImageDraw.Draw(ids); Q = [1.]; C = lambda x, y: ((x * Q[0] + 240) * s, (240 - y * Q[0]) * s); T = np.linspace(0, 1, 60)      # Q: the flowers are a little smaller than the dial, so that words fit in the blue band round them
     def at(a, r, x, y): a = math.radians(a); return C((r + y) * math.sin(a) + x * math.cos(a), (r + y) * math.cos(a) - x * math.sin(a))
     def petal(a, r, L, w, i, tip=1.25, bend=0., tilt=0.):
         """a petal that starts at r and is L long; w = half its width; tip > 1 = pointed"""
@@ -105,12 +105,13 @@ def inlay(out, look):
         for S, tt, ww in [(1, T, W), (-1, T[::-1], W[::-1])]:
             for t, q in zip(tt, ww): X, Y = S * q + bend * t * t * L, t * L; pts.append(at(a, r, X * math.cos(c) + Y * math.sin(c), Y * math.cos(c) - X * math.sin(c)))
         g.polygon(pts, fill=i)
-    def dot(a, r, q, i): x, y = at(a, r, 0, 0); g.ellipse((x - q * s, y - q * s, x + q * s, y + q * s), fill=i)
+    def dot(a, r, q, i): x, y = at(a, r, 0, 0); q *= Q[0]; g.ellipse((x - q * s, y - q * s, x + q * s, y + q * s), fill=i)
     def ring(r0, r1, i, under):
         for q, f in ((r1, i), (r0, under)): g.ellipse((*C(-q, q), *C(q, -q)), fill=f)
     # 1 lapis 2 carnelian 3 malachite 4 mother of pearl 5 yellow jasper 6 black onyx 7 pink agate 8 turquoise
-    ring(228, 236, 1, 0)
-    for h in range(60): dot(h * 6, 232, 1.9 if h % 5 else 3.1, 5 if h % 5 else 4)
+    ring(216, 236, 1, 0)
+    for h in range(60): dot(h * 6, 232.4, 1.35 if h % 5 else 2.5, 5 if h % 5 else 4)
+    Q[0] = .95
     for h in range(12):
         a = h * 30
         petal(a + 15, 150, 62, 7, 3, 1.1, .20, 14); petal(a + 15, 150, 62, 7, 3, 1.1, -.20, -14); petal(a + 15, 168, 46, 6.5, 8, 1.2)
@@ -131,11 +132,15 @@ def inlay(out, look):
     band = np.sin((np.hypot(u - n / 2 + 90 * w1, v - n / 2 + 90 * w2) / n * 480 + off) * 1.15); mal = mix(rgb('#04402f'), rgb('#25a877'), np.clip(.5 + .42 * band + .16 * fine, 0, 1)[..., None])
     car = mix(rgb('#8e1c0c'), rgb('#e5562a'), np.clip(.5 + .33 * cl + .15 * w2, 0, 1)[..., None]); mop = mix(rgb('#dfe9e6'), rgb('#f7e6ea'), np.clip(.5 + .5 * np.sin(6 * w1 + 3 * w2), 0, 1)[..., None])
     yel = mix(rgb('#b87613'), rgb('#f0bd4a'), q); onyx = mix(rgb('#0b0b0e'), rgb('#26262c'), q); pink = mix(rgb('#e2a08e'), rgb('#f6d3c4'), np.clip(.5 + .5 * np.sin(9 * w1 + 2 * fine), 0, 1)[..., None]); tur = mix(rgb('#1a8e96'), rgb('#55c9c4'), q); tur = mix(tur, rgb('#3c2a1c'), (.7 * smooth(.92, 1.0, 1 - np.abs(w1 + .3 * fine) * 1.6))[..., None])
-    vein = np.abs(look_up(fbm(n, 3.2, 11, 7, .58), u + 60 * w1, v + 60 * w2)); base = [dict(a='#f4f2ee', b='#dcdcdb', v='#8f959c'), dict(a='#17181c', b='#0b0c0f', v='#6b6f78'), dict(a='#1c3f98', b='#0e2462', v='#d8b25a'), dict(a='#f0cbbf', b='#dcae9f', v='#a87264')][int(look)]
+    vein = np.abs(look_up(fbm(n, 3.2, 11, 7, .58), u + 60 * w1, v + 60 * w2)); base = [dict(a='#f4f2ee', b='#dcdcdb', v='#8f959c'), dict(a='#17181c', b='#0b0c0f', v='#b98f4a'), dict(a='#f6cfc6', b='#e3aca4', v='#a8605a'), dict(a='#1c43a4', b='#0d2468', v='#7f9fe0')][int(look)]
     mar = mix(rgb(base['a']), rgb(base['b']), np.clip(.35 + .3 * cl, 0, 1)[..., None]); mar = mix(mar, rgb(base['v']), (.62 * (1 - smooth(0, .055, vein)) * np.clip(.5 + .5 * w1, 0, 1) + .18 * (1 - smooth(0, .22, vein)))[..., None])
+    two = lambda a, b, k=q: mix(rgb(a), rgb(b), k); silk = np.clip(.5 + .5 * np.sin(9 * w1 + 2 * fine), 0, 1)[..., None]; milk = np.clip(.5 + .5 * np.sin(6 * w1 + 3 * w2), 0, 1)[..., None]; leaf = np.clip(.5 + .42 * band + .16 * fine, 0, 1)[..., None]
+    if int(look) == 1: lap, car, tur, pink, onyx, mal = two('#2a0b57', '#5a24a4'), two('#8a1558', '#d6428f'), two('#7fd3b0', '#c4f0d8'), two('#e6d8f2', '#fbf4ff', silk), two('#1b2f86', '#2f57c4'), two('#05513a', '#2fbd86', leaf)      # amethyst, rhodolite, pale jade, lilac jade, sapphire
+    if int(look) == 2: lap, car, tur, pink, yel, onyx = two('#4a0718', '#8c1530'), two('#a30f2c', '#dc3448'), two('#a9d9b4', '#d7f0d6'), two('#fffaf4', '#f6e6e2', milk), two('#f2b27c', '#ffd7a8'), two('#3a0512', '#5c0c1e')      # garnet, ruby, pale jade, pearl, peach moonstone
+    if int(look) == 3: lap, car, mal, pink, yel, onyx, tur = two('#033a2e', '#0b6a50', leaf), two('#0f8e97', '#4fd0cb'), two('#1c8f6c', '#63d6a6', leaf), two('#f3efe6', '#ffffff', milk), two('#d8401c', '#ff7d4a'), two('#033a2e', '#0b6a50'), two('#e0a02c', '#ffd873'); mar = mix(mar, rgb('#e3b64e'), (.9 * smooth(1.35, 1.55, sp))[..., None])      # malachite, turquoise, jade, pearl, coral, gold amber
     c = mar
     for i, t in enumerate((lap, car, mal, mop, yel, onyx, pink, tur), 1): c = np.where((I == i)[..., None], t, c)
-    save(out, 'inlay.png', c); save(out, 'inlay-gold.png', gold * 255)
+    save(out, 'inlay.png', c); save(out, 'inlay-gold.png', gold * 255); save(out, 'inlay-map.png', I[::2, ::2] * 20)
 
 
 # ---------- 5 lightning ----------
@@ -166,4 +171,4 @@ def sand(out, look):
 
 
 if __name__ == '__main__':
-    name, look, out = sys.argv[1:4]; os.makedirs(out, exist_ok=True); import wow_prep2, wow_prep3, wow_prep4, wow_prep5, wow_prep6, wow_prep7; (globals().get(name) or getattr(wow_prep2, name, None) or getattr(wow_prep3, name, None) or getattr(wow_prep4, name, None) or getattr(wow_prep5, name, None) or getattr(wow_prep6, name, None) or getattr(wow_prep7, name))(out, look); print('## prep', name, look)
+    name, look, out = sys.argv[1:4]; os.makedirs(out, exist_ok=True); import wow_prep2, wow_prep3, wow_prep4, wow_prep5, wow_prep6, wow_prep7, wow_prep8; (globals().get(name) or getattr(wow_prep2, name, None) or getattr(wow_prep3, name, None) or getattr(wow_prep4, name, None) or getattr(wow_prep5, name, None) or getattr(wow_prep6, name, None) or getattr(wow_prep7, name, None) or getattr(wow_prep8, name))(out, look); print('## prep', name, look)

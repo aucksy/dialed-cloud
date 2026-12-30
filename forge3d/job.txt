@@ -1,4 +1,5 @@
 # max 4
-wows 1200 110 nautilus.1
-wows 1200 110 hifi.0
-wows 1200 110 rosace.0
+wows 640 40 openwork.0 sextant.0
+wows 640 40 eclipse.0 disco.0 shutter.0
+wows 640 40 giant.0 iris.0
+wows 640 40 sector.0 highglass.0

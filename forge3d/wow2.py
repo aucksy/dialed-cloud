@@ -47,10 +47,10 @@ def orrery():
 
 
 def knot():
-    go = mat('go', [GOLD, STEEL, ROSE, GOLD][look], .05, 1.); back = mat('back', ['#07302a', '#efece6', '#26102e', '#5a0f1e'][look], .34, 0., Coat_Weight=.35, Coat_Roughness=.3); lathe('dial', [(0, 0), (226, 0), (240, 8), (262, 12)], back, sharp=0); t = np.linspace(0, 4 * np.pi, 2600, endpoint=False); q = 3.5 * t; r = 166 + 45 * np.cos(q) + 4 * np.cos(2 * q); P = np.stack([r * np.sin(t), r * np.cos(t), 21 + 10.5 * np.sin(q)], 1); tube('knot', P, 8.6, go, 40, True)
+    go = mat('go', [GOLD, STEEL, ROSE, GOLD][look], .05, 1.); back = mat('back', ['#07302a', '#fffcf5', '#34113f', '#620e20'][look], .34, 0., Coat_Weight=.35, Coat_Roughness=.3); lathe('dial', [(0, 0), (226, 0), (240, 8), (262, 12)], back, sharp=0); t = np.linspace(0, 4 * np.pi, 2600, endpoint=False); q = 3.5 * t; r = 166 + 45 * np.cos(q) + 4 * np.cos(2 * q); P = np.stack([r * np.sin(t), r * np.cos(t), 21 + 10.5 * np.sin(q)], 1); part('knot'); tube('knot', P, 8.6, go, 40, True); part()
     e = mat('bead line', [ROSE, GOLD, GOLD, ROSE][look], .08, 1.); white = mat('w', ['#f4e6c4', '#1b1b20', '#ffe3d8', '#ffe9c4'][look], .3); part('words'); text('10:08', 0, 8, 0, 70, white, 'outfit_600', .9, .35); text('WED 30', 0, -36, 0, 19, white, 'outfit_600', .5, .2); text('6.4K', 0, 52, 0, 19, white, 'outfit_600', .5, .2); part()
     for w in range(60): p, q2 = at(w * 6, 225, 1), at(w * 6, 220 if w % 5 else 216, 1); tube('t', [p, q2], .5 if w % 5 else 1.1, go, 8)
-    k = 330; T = P[k + 1] - P[k - 1]; part('bead'); SPOT['bead'] = P[k][:2].tolist(); ball('bead', P[k] + (0, 0, 16), 11, mat('bead', ['#d81e2c', '#1747d1', '#7de0ff', '#f5efe4'][look], .04, 0., Coat_Weight=1.), seg=64); part(); studio(1.2, 13)
+    k = 330; T = P[k + 1] - P[k - 1]; part('bead'); SPOT['bead'] = P[k][:2].tolist(); ball('bead', P[k] + (0, 0, 16), 12, mat('bead', ['#d81e2c', '#1747d1', '#7de0ff', '#f5efe4'][look], .04, 0., Coat_Weight=1.), seg=64); part(); studio(1.45 if look == 1 else 1.2, 13)
 
 
 def fine(me, long=.05):

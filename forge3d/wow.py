@@ -134,8 +134,8 @@ def velo():
 
 def inlay():
     m = mat('stone', '#ffffff', .16, 0., Coat_Weight=1., Coat_Roughness=.03, Coat_IOR=1.55); p = psh(m); c, g = photo(m, 'inlay.png'), photo(m, 'inlay-gold.png', True); x = node(m, 'MixRGB'); link(m, g.outputs[0], x.inputs[0]); link(m, c.outputs[0], x.inputs[1]); x.inputs[2].default_value = (*GOLD, 1); link(m, x.outputs[0], p.inputs['Base Color']); link(m, g.outputs[0], p.inputs['Metallic']); bump(m, g.outputs[0], .012, .55); lathe('dial', [(0, 0), (238, 0)], m, 256); lathe('rim', [(237, 0), (237.5, 5), (239, 6), (260, 6)], mat('rim', GOLD, .12, 1.)); G = mat('hand', GOLD, .06, 1.)
-    K = mat('onyx', '#050506', .08, 0., Coat_Weight=1., Coat_Roughness=.0)
-    for p, A, L, w, z in (('hour', HA, 124, 14.5, 9), ('minute', MA, 190, 11.5, 15)): part(p); hand('g', A, L, w, z, G, 30); hand('k', A, L - 19, w * .60, z + 1.35, K, 14)
+    K = mat('onyx', ['#050506', '#f4eef2', '#0a0205', '#f6f2ea'][look], .08, 0., Coat_Weight=1., Coat_Roughness=.0)      # black onyx on light stone, pearl on dark stone
+    for p, A, L, w, z in (('hour', HA, 122, 16.5, 9), ('minute', MA, 188, 13., 15)): part(p); hand('g', A, L, w, z, G, 30); hand('k', A, L - 19, w * .60, z + 1.35, K, 14)
     part('second'); tube('s', [at(SA, -40, 19), at(SA, 196, 19)], .9, G, 10); part('cap'); lathe('cap', [(0, 24), (5, 23.4), (7.5, 21), (8, 8)], G, 64); part(); studio(1.)
 
 
@@ -161,7 +161,7 @@ def sand():
 
 
 sys.path.insert(0, HERE); 
-for f in ('wow2.py', 'wow3.py', 'wow4.py', 'wow5.py', 'wow6.py', 'wow7.py'): exec(compile(open(os.path.join(HERE, f), encoding='utf8').read(), f, 'exec'), globals())
+for f in ('wow2.py', 'wow3.py', 'wow4.py', 'wow5.py', 'wow6.py', 'wow7.py', 'wow8.py'): exec(compile(open(os.path.join(HERE, f), encoding='utf8').read(), f, 'exec'), globals())
 globals()[name](); TAG = ''; print(f'## built {name} in {time.time() - t0:.0f}s', flush=True)
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); col.objects.link(cam); sc.camera = cam; cam.data.type, cam.data.ortho_scale = 'ORTHO', 4.8; cam.matrix_world = Matrix.Translation((0, 0, 20)); r = sc.render
 if LENS: cam.data.type, cam.data.sensor_width, cam.data.lens = 'PERSP', 4.8, LENS[0]; cam.matrix_world = Matrix.Translation((0, 0, LENS[0] + .2))      # the plane at z = 20 fills the picture
