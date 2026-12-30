@@ -1,5 +1,5 @@
 # max 4
-cloth3 1200 90 selvedge.0 tie.0
-cloth3 1200 90 camel.0 corduroy.0
-cloth3 1200 90 tartan.0 sherwani.0
-cloth3 1200 90 linen.0 waistcoat.0
+cloth3 1200 110 selvedge.0 tie.0
+cloth3 1200 110 camel.0 corduroy.0
+cloth3 1200 110 tartan.0 sherwani.0
+cloth3 1200 110 linen.0 waistcoat.0

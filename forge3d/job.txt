@@ -1,3 +1,2 @@
-# max 2
-logo3 1024 140 ten.0 case.0 new.0 cut.0
-logo3 1024 140 strap.0 chrono.0 many.0 bezel.0
+# max 1
+wows 1200 110 drumhead.0
