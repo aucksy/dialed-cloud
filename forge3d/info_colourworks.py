@@ -78,7 +78,7 @@ def pose(n):
     b = n.i is None; sa = n.tick * 6 + 6 * ease(n.f / .3) - 6 if not b else n.second; step = 6 * (ease(n.new / .35) + .10 * spring(n.new - .3, 3., 6.)) if n.new >= 0 else 0.
     move('hour', n.hour); move('min', n.minute if b else 48 + step); move('sec', sa)
     c0 = n.t * 8 / 5.6 * 360 / RC; move('centre', c0)
-    q = n.t * 68 / 60; beat = (math.floor(q) + ease((q % 1) / .28)) * 3 * 360 / RM; turn = 720 * ease(n.new / 1.5) if n.new > 0 else 0.
+    q = n.t * 68 / 60; beat = (math.floor(q) + ease((q % 1) / .28)) * 3 * 360 / RM; turn = 360 * ease(n.new / 2.4) if n.new > 0 else 0.
     for i, (s, a, t, v, k, z) in enumerate(TR):
         mx, my = at(a, RC + RM)[:2]; x, y = at(a, HUB)[:2]
         r1 = a + 180 - 360 / RM * (.5 - (a - c0) * RC / 360) if s != 'heart' else beat + turn

@@ -3,13 +3,13 @@ exec(open(os.path.join(HERE, 'info_b10_kit.py'), encoding='utf8').read(), global
 LEAN, SWING, GLOW, EXP = 7., 40., .0, .0
 INK, HANDC, CORAL, BLUE, PALE, DEEP = [('#10244a', '#0c1c3e', '#ee6a4c', '#86b9d0', '#fbf6ea', '#0a1a30'), ('#3b1230', '#2f0e28', '#d8a13a', '#b48fb0', '#fdf8f8', '#1c0a1a'), ('#e9d9b0', '#f4ead0', '#e0684a', '#3f6fa8', '#1b3560', '#050c18'), ('#123a34', '#0e2f2b', '#e58a3a', '#8cc0a4', '#fbfaf0', '#08201c')][look]
 CZ = -16.      # the card floats here
-FACTS = [(None, 'WED 17', 0, 166, 36), ('sun', '21°', 45, 168, 41), ('battery', '78%', 90, 168, 34), ('heart', '68', 135, 168, 41), ('steps', '6,432', 180, 166, 39), ('mail', '2', 225, 168, 41), ('drop', '10%', 270, 168, 34), ('event', '12:30', 315, 169, 32)]
+FACTS = [(None, 'WED 17', 0, 166, 36), ('sun', '21°', 45, 168, 41), ('battery', '78%', 90, 168, 34), ('heart', '68', 135, 168, 41), ('steps', '6,432', 180, 166, 39), ('mail', '2', 225, 168, 41), ('drop', '10%', 270, 168, 34), ('event', '12:30', 315, 174, 32)]
 SW, CM = [], []
 
 
 def point(n, a, L, w, r0, h, ma, mb, z):
     """one point of the rose: two sides that meet in a sharp ridge, one light, one dark"""
-    e = lambda x, y, z_: (*(np.array(at(a, y)[:2]) + np.array(at(a + 90, x)[:2])), z + z_); T, C, l, r = e(0, L, .4), e(0, 0, h), e(-w, r0, .5), e(w, r0, .5); lo = [e(0, L, -1), e(-w, r0, -1), e(w, r0, -1)]
+    e = lambda x, y, z_: (*(np.array(at(a, y)[:2]) + np.array(at(a + 90, x)[:2])), z + z_); T, C, l, r = e(0, L, .4), e(0, 0, h), e(-w, r0, .5), e(w, r0, .5); lo = [e(0, L, -5), e(-w, r0, -5), e(w, r0, -5)]
     mesh(n, [C, l, T, lo[0], lo[1]], [(0, 2, 1), (1, 2, 3), (1, 3, 4)], ma, 1); mesh(n, [C, r, T, lo[0], lo[2]], [(0, 1, 2), (2, 1, 4), (2, 4, 3)], mb, 1)
 
 
@@ -34,7 +34,7 @@ def build():
     ink = mat('ink', INK, .8, 0., Specular_IOR_Level=0.); coral = matte('coral', CORAL, .5); sea = matte('sea', '#a9cdd9', .5); nvy = matte('nvy', '#1b3566', .5); pale = matte('pale', '#e9d3a0', .5); palegold = metal('palegold', (1., .84, .56), .30); psh(palegold).inputs['Emission Color'].default_value = hexc('#e8c47e'); psh(palegold).inputs['Emission Strength'].default_value = .18; navy = gloss('navy', INK, .06)
     # the small darts between the fields, then the great rose: from the middle out to the numbers
     for i in range(8): point('dart', 22.5 + i * 45, 196, 4.6, 150, 2.4, palegold, sea, CZ)
-    for i in range(8): point('ray', 22.5 + i * 45, 111, 9., 46, 4., palegold, pale, CZ + .2)
+    for i in range(8): point('ray', 22.5 + i * 45, 111, 9., 46, 2., palegold, pale, CZ + .2)
     lathe('track', [(121.5, CZ - 1), (121.5, CZ + 1.2), (122.1, CZ + 1.8), (129.9, CZ + 1.8), (130.5, CZ + 1.2), (130.5, CZ - 1)], navy, 360, 25)
     for r in (121.2, 130.8): lathe('wire', [(r - .7, CZ), (r - .7, CZ + 1.8), (r, CZ + 2.5), (r + .7, CZ + 1.8), (r + .7, CZ)], brass, 360, 0)
     crm = matte('cream', '#fff6e2', .5)
@@ -42,16 +42,16 @@ def build():
         a = i * 6
         if i % 5: plate('m', [shift(rr(1.8, 5.2, .4), *at(a, 126)[:2], a)], CZ + 1.5, .8, crm, .1)
         elif i % 15: plate('h', [shift(rr(6.4, 18, 1.2), *at(a, 118.5)[:2], a)], CZ + 1.2, 3., navy, .8, 3)
-    for a in (45, 135, 225, 315): point('p2', a, 119, 19, 40, 6.5, sea, pale, CZ + .5)
-    for a in (0, 90, 180, 270): point('p1', a, 139 if a % 180 == 0 else 134, 23, 33, 9., nvy, coral, CZ + .9)
+    for a in (45, 135, 225, 315): point('p2', a, 119, 19, 40, 4.4, sea, pale, CZ + .6)
+    for a in (0, 90, 180, 270): point('p1', a, {0: 137, 180: 130.5}.get(a, 134), 23, 33, 6.4, nvy, coral, CZ + 4.6)
     for s, t, a, r, size in FACTS:
         x, y = at(a, r)[:2]
         if s is None: plate('num', glyphs(t, x, y + 3, size, 'jost_600'), CZ - .1, .9, ink, .15, 2); continue
         d = 21 if a in (90, 270) else 18.5; plate('num', glyphs(t, x, y - 14, size, 'jost_600'), CZ - .1, .9, ink, .15, 2); plate('sign', [shift(p, x, y + d, 0, 25) for p in SIGNS[s]], CZ - .1, .9, ink, .15, 2)
     enam = gloss('enamel', '#fffdf6', .04); psh(enam).inputs['Emission Color'].default_value = hexc('#fff4e0'); psh(enam).inputs['Emission Strength'].default_value = .16; han = gloss('hand', HANDC, .03)
-    for p, L, w, z in (('hour', 88, 25, -4.5), ('min', 126, 20.5, .4)):
-        part(p); T = lambda L, w, t: roundpoly([(-w * .26, -t), (w * .26, -t), (w * .5, L * .62), (0, L), (-w * .5, L * .62)], [2.5, 2.5, 9, .7, 9], 9); plate('rim', [T(L, w + 10., 31)], z, 2.0, han, .7, 3); plate('body', [T(L - 11, w - .6, 25)], z + 1.6, 2.2, enam, .9, 4); lathe('b', [(12.5, z), (12.5, z + 2.8), (11.6, z + 3.8), (0, z + 3.8)], han, 96)
-    part('sec'); q = gloss('needle', '#e2412c', .08); plate('needle', [[(-1.5, -34), (1.5, -34), (1.3, 0), (.55, 127), (-.55, 127), (-1.3, 0)]], 7.4, 1.3, q, .4); plate('ring', [disc(6.2, 0, -34, 48), disc(3.4, 0, -34, 48)], 7.2, 1.7, q, .5); lathe('cap', [(6.4, 5), (6.4, 9.2), (5.6, 10), (0, 10)], brass, 96)
+    for p, L, w, z in (('hour', 88, 25, -3.6), ('min', 126, 20.5, 1.4)):
+        part(p); T = lambda L, w, t: roundpoly([(-w * .26, -t), (w * .26, -t), (w * .5, L * .62), (0, L), (-w * .5, L * .62)], [2.5, 2.5, 9, .7, 9], 9); plate('rim', [T(L, w + 10., 31)], z, 2.0, han, .7, 3); plate('body', [T(L - 11, w - .6, 25)], z + 1.6, 2.2, enam, .9, 4); lathe('b', [(13, z), (13, z + (4.5 if p == 'hour' else 4.4)), (12, z + 5.2), (0, z + 5.2)], han, 96) if p == 'min' else None
+    part('sec'); q = gloss('needle', '#e2412c', .08); plate('needle', [[(-1.5, -34), (1.5, -34), (1.3, 0), (.55, 127), (-.55, 127), (-1.3, 0)]], 8., 1.3, q, .4); plate('ring', [disc(6.2, 0, -34, 48), disc(3.4, 0, -34, 48)], 7.8, 1.7, q, .5); lathe('cap', [(6.4, 5), (6.4, 9.4), (5.6, 10.2), (0, 10.2)], brass, 96)
     part('bubble'); ball('bubble', (0, 0, 0), 5., pane('air', '#f2fbff', 3.2), (1, 1, .7), seg=40); lathe('glint', [(4.7, -1.5), (5.1, -1.2), (4.7, -.9)], addlight('glint', k=.8, color='#ffffff'), 64, 0)
     part(''); sky(('#141d2c', '#2a1a2a', '#0c1220', '#14261f')[look], ('#e6eef8', '#f0e8f2', '#b8c8e4', '#e8f2ea')[look], .85); sun(316, 46, 3.4, (1, .94, .84), .9)
     lamp(320, 43, (4.6, 4.4), 5., (1, .95, .88), see='shine'); lamp(352, 52, (4.5, 2.2), 1.5, see='shine'); lamp(325, 73, (4.4, 2.6), 1.9, (1, .95, .88), see='shine'); lamp(330, 62, (6, .5), 26., see='shine'); lamp(104, 38, (4.6, 2.4), 1.6, (.86, .93, 1), see='shine'); lamp(205, 32, (6, 1.2), 1.1, (1, .9, .78), see='shine')
