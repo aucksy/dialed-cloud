@@ -22,6 +22,7 @@ SHOTS = dict(chateau=turned('hour') + turned('minute') + alone('cap') + LAMPS[:1
 # the faces whose time stands in figures (figkit): SHEET=none draws the bare dial and the small things that move, 0 .. 4 two figures each, sea the water
 FIG = dict(pins=LAMPS, ferro=LAMPS, caravan=LAMPS + [dict(out=f'camels-{k}{e}', show=s, lamp=-22.5 * k, more=34, box='camels') for k in range(16) for e, s in (('', ['camels']), ('-under', []))],
            beach=LAMPS + glow('crab', 20), party=LAMPS + alone('band0', 'band1') + [dict(out='conf', show=['conf'], clear=True)], quill=LAMPS + alone(*[f'flower{q}' for q in range(6)]), melt=LAMPS + glow('drop', 14))
+SHOTS.update(globals().get('MYSHOTS') or {})      # a scene may bring its own list, and each(shot) = what it does before a picture
 if SHEET: SHOTS[name] = FIG[name] if SHEET == 'none' else [dict(out='sea' if SHEET == 'sea' else 'fig' + SHEET)]
 
 
@@ -36,6 +37,7 @@ def kit():
         for o in things: p = who(o); o.hide_render = bool(p) and p not in show and p not in keep and p not in ghost; o.visible_camera = (not clear or p in show) and p not in ghost
         for o, M in lights: o.matrix_world = Matrix.Rotation(math.radians(-s.get('lamp', 0)), 4, 'Z') @ M
         for n in spin: n.inputs['Angle'].default_value = math.radians(s.get('lamp', 0))
+        if globals().get('each'): each(s)
         if name == 'shell':
             C, M_, Z = load('cell.npy'), load('mask.npy'), load('z.npy'); f = [o for o in things if o.name.startswith('shell')][0]; a = SLOT(s['room'] - 13 if 'room' in s else None); f.data.polygons.foreach_set('material_index', a); f.data.update()
         if name == 'prism' and s.get('box'):

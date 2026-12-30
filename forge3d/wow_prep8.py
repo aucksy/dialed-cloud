@@ -52,7 +52,7 @@ def disco(out, look):
         for i in range(m):
             if g.random() < .58: continue
             a = math.radians(360 / m * (i + .5 * (k % 2) + g.uniform(-.12, .12)) + 6 + 5 * k); px, py = R * math.sin(a), R * math.cos(a)
-            if abs(px) < 128 and -232 < py < -118: continue
+            if abs(px) < 128 and -262 < py < -118: continue
             u, v = (x - px) * math.sin(a) + (y - 74 - py) * math.cos(a), (x - px) * math.cos(a) - (y - 74 - py) * math.sin(a); d = (np.abs(u / (4.6 + .014 * R)) ** 2.6 + np.abs(v / (3.9 + .006 * R)) ** 2.6) ** (1 / 2.6); L += (1 - smooth(.55, 1.35, d)) * g.uniform(.35, 1.)
     save(out, 'spots.png', np.clip(L[..., None] * np.array([1., .80, .48]), 0, 1) ** (1 / 2.2) * 255)
 
