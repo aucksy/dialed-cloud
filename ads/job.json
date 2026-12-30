@@ -1,1 +1,1 @@
-{"machines": 5, "samples": 64, "percent": 100, "again": "52394894767", "stories": [{"name": "heart", "from": 0, "to": 360}]}
+{"machines": 1, "samples": 64, "percent": 100, "cut": true, "stories": [{"name": "nine"}], "again": "52432511832 52720207174 52762702161"}
