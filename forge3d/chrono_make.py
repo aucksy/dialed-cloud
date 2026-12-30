@@ -145,7 +145,7 @@ LOOKS = dict(
              dict(n='Reef', ink='#f4f7f5', B='#067a78', acc='#ff5a4e', reh='#04403f', W='#e6e8e4', D='#0b3433', w='#056361', wink='#f4f7f5', off='#063635', sign='#a5e3dc', plate='#eceeea', steps='#e0463a', heart='#ff6a5e', arcink='#f4f7f5'),
              dict(n='Snow', ink='#132345', B='#d9dee3', acc='#ff4a1f', reh='#132345', W='#16294f', D='#f2f5f7', w='#c3cad2', wink='#132345', off='#8f99a6', sign='#4f6184', plate='#16294f', steps='#ff6a3f', heart='#e23a12', arcink='#f2f5f7'),
              dict(n='Storm', ink='#f3f4f4', B='#4a535e', acc='#ffc61f', reh='#22272d', W='#e4e6e6', D='#20252b', w='#3a424b', wink='#f3f4f4', off='#20252b', sign='#c5ccd4', plate='#e9eaea', steps='#b98600', heart='#ffc61f', arcink='#f3f4f4')],
-    cockpit=[dict(n='Ember', bridge='#34363a', ink='#f3ead2', B='#191a1c', ch='#1e1f22', G='lume_cream', fig='lume_cream', reh='#101113', faint='#8f887a', well='#1a1b1e', wink='#f3ead2', acc='#ff7a1f', plate='#08080a', metal='steel', bank='#232427', plane='#fbf5e6', sky='#ff7a1f', gnd='#17140f'),
+    cockpit=[dict(n='Ember', bridge='#63666b', ink='#f3ead2', B='#191a1c', ch='#1e1f22', G='lume_cream', fig='lume_cream', reh='#101113', faint='#8f887a', well='#1a1b1e', wink='#f3ead2', acc='#ff7a1f', plate='#08080a', metal='steel', bank='#232427', plane='#fbf5e6', sky='#ff7a1f', gnd='#17140f'),
              dict(n='Silver', bridge='#f1f3f5', ink='#17191d', B='#d3d6d9', ch='#dfe1e3', G='lume_white', fig='#141619', reh='#24262a', faint='#c9cdd1', well='#1b1c20', wink='#f2f4f5', acc='#dd2027', plate='#0a0a0c', metal='steel', bank='#1d1f23', plane='#e3262c', sky='#e6e9eb', gnd='#1b1d21'),
              dict(n='Ice', bridge='#29446f', ink='#e6f1f8', B='#152744', ch='#1a2e4f', G='lume_ice', fig='lume_ice', reh='#0b1527', faint='#7c93ad', well='#101d34', wink='#e6f1f8', acc='#86d3f7', plate='#060b14', metal='steel', bank='#1a2b49', plane='#ffffff', sky='#86d3f7', gnd='#0c1a33'),
              dict(n='Sand', bridge='#6a7050', ink='#f2e6c8', B='#40462f', ch='#484f36', G='lume_cream', fig='lume_cream', reh='#1b1f13', faint='#9a9676', well='#20241a', wink='#f2e6c8', acc='#e6b872', plate='#0c0e08', metal='bronze', bank='#2b3021', plane='#fff8e4', sky='#dfb473', gnd='#20251a')],
@@ -275,13 +275,13 @@ def bridge_shape(X, Y, W2, holes=True):
     HX, HY, HR = HORIZON; m = lambda a, b, k: np.minimum(a, b) - np.maximum(k - np.abs(a - b), 0) ** 2 / k / 4
     sd = rbox(X, Y, 134, 172, 0, 46, 10)
     for x, y, r in [(HX, HY, 97.5)] + [(x, y, r + 7.5) for x, y, r in W2]: sd = m(sd, np.hypot(X - x, Y - y) - r, 58.)
-    sd = np.maximum(sd, np.hypot(X, Y) - 196.5)
+    sd = np.maximum(sd, np.hypot(X, Y) - 193.)
     if holes: sd = np.maximum(sd, -rbox(X, Y, 116, 58, 0, 96, 5)); sd = np.maximum(sd, 91 - np.hypot(X - HX, Y - HY)); [sd := np.maximum(sd, r + 2 - np.hypot(X - x, Y - y)) for x, y, r in W2]
     return sd
 
 
 def bridge(sc, c, MT, W2):
-    stuff(sc, 'bridge', c.bridge, metal=.85, rough=.36, aniso=.8, brush='sun'); X, Y = grid((-186, -206, 186, 140), .34)
+    stuff(sc, 'bridge', c.bridge, metal=.85, rough=.36, aniso=.8, brush='sun'); X, Y = grid((-186, -206, 186, 140), .26)
     relief(sc, MT, bridge_shape(X, Y, W2), X, Y, roof(1., 1.7, .2), 0., deep=2.4, top='bridge')
 
 

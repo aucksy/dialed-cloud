@@ -96,16 +96,18 @@ def radio(K, lk, base, pic, put, full, files, look):
 
 
 def knot(K, lk, base, pic, put, full, files, look):
-    from scipy.spatial import cKDTree
     t = np.linspace(0, 4 * np.pi, 5200, endpoint=False); q = 3.5 * t; r = 166 + 45 * np.cos(q) + 4 * np.cos(2 * q); P = np.stack([r * np.sin(t), -r * np.cos(t)], 1); up = np.sin(q) > 0; n = 960; v, u = np.mgrid[0:n, 0:n]; X = np.stack([(u.ravel() + .5) / 2 - 240, (v.ravel() + .5) / 2 - 240], 1); D = []
-    for m in (up, ~up): d, i = cKDTree(P[m]).query(X, distance_upper_bound=14); D.append((d.reshape(n, n), np.append(np.sin(q[m]), 0)[i].reshape(n, n), i.reshape(n, n), P[m], np.gradient(P, axis=0)[m]))
+    for m in (up, ~up):                                                            # how far each point is from the line that lies on top, and from the one below
+        p, d, i = P[m], np.full((n, n), 99., np.float32), np.zeros((n, n), np.int32)
+        for j, (a, b) in enumerate(p): x1, y1 = int((a + 240) * 2) - 24, int((b + 240) * 2) - 24; w = np.s_[y1:y1 + 49, x1:x1 + 49]; e = np.hypot((u[w] + .5) / 2 - 240 - a, (v[w] + .5) / 2 - 240 - b); k = e < d[w]; d[w][k] = e[k]; i[w][k] = j
+        D.append((d, np.sin(q[m])[i], i, p, np.gradient(P, axis=0)[m]))
     small = lambda a: np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).resize((480, 480), Image.LANCZOS), np.float32) / 255
     top = small(np.clip(10.2 - D[0][0], 0, 1) * np.clip((D[0][1] - .62) / .2, 0, 1)); x0, y0 = K['boxes']['knot'][0], -K['boxes']['knot'][3]
     for k in range(3):                                                            # the pieces of the line that lie over the other one: a ball that comes below goes under them
         im = half(os.path.join(K['src'], f'knot-{k}.png')); c = np.asarray(im, np.float32).copy(); c[..., 3] *= top[240 + y0:240 + y0 + im.height, 240 + x0:240 + x0 + im.width]; full(f'over{k}', (lambda w: (w.paste(Image.fromarray(c.astype(np.uint8), 'RGBA'), (240 + x0, 240 + y0)), w)[1])(Image.new('RGBA', (480, 480))), 88)
     out = np.zeros((n, n), np.float32)
     for d, _, i, p, g in (D[1], D[0]):                                             # at rest: a tube of dark glass, only its two edges shine
-        ok = d < 8.6; g = g / np.linalg.norm(g, axis=1, keepdims=True); i = np.minimum(i, len(p) - 1); side = ((X.reshape(n, n, 2) - p[i]) * np.stack([g[i][..., 1], -g[i][..., 0]], -1)); lit = np.clip((X.reshape(n, n, 2) - p[i]) @ np.array([-.6, -.8]) / 8.6, -1, 1); e = np.clip((d / 8.6 - .70) / .26, 0, 1) ** 1.5; out = np.where(ok, e * (.42 + .5 * np.clip(lit, 0, 1)), np.where(d < 10.4, 0, out))
+        g = g / np.linalg.norm(g, axis=1, keepdims=True); on = np.abs(((X.reshape(n, n, 2) - p[i]) * g[i]).sum(2)) < .7; ok = (d < 9.) & on; lit = np.clip((X.reshape(n, n, 2) - p[i]) @ np.array([-.6, -.8]) / 8.6, -1, 1); e = np.clip((d / 8.6 - .42) / .50, 0, 1) ** 1.6; out = np.where(ok, e * (.50 + .5 * np.clip(lit * 1.3, 0, 1)), np.where((d < 11.) & on, 0, out))
     full('night', Image.fromarray(((small(out)[..., None] * rgb(('#f0c978', '#dfe6f2', '#f5bfa4', '#f0c978')[look]) * .85)).astype(np.uint8)), 84)
 
 
