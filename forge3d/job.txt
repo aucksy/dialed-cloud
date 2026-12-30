@@ -1,4 +1,3 @@
-# max 3
-wows 640 32 stillwater.0 lightwell.0 nightpool.0
-wows 640 32 metronome.0 drumhead.0 deskfan.0
-wows 640 32 swing.0 ballrun.0 openchrono.0
+# max 2
+logo3 700 48 ten.0 case.0 new.0 cut.0
+logo3 700 48 strap.0 chrono.0 many.0 bezel.0
