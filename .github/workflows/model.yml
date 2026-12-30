@@ -1,5 +1,6 @@
+# A branch model/<x> reads its own forge3d/job-<x>.txt when there is one.
 # Blender draws the watch cases, the 3D figures and the suit cloth dials. Each line of forge3d/job.txt is one machine:
-#   cases orb | ice 0 | puff 01 | rope 012 | suit <dial> <pixels> <samples> [macro,x,y | dark] | chrono <the same> | hero <the same> | wow <face> <look> <pixels> <samples> | wowkit <face> <look> <pixels> <samples> | wows <pixels> <samples> <face>.<look> ... | kit suit|chrono <dial> <look> <pixels> <samples>
+#   cases orb | ice 0 | puff 01 | rope 012 | suit <dial> <pixels> <samples> [macro,x,y | dark] | chrono <the same> | hero <the same> | wow <face> <look> <pixels> <samples> | wowkit <face> <look> <pixels> <samples> | wows <pixels> <samples> <face>.<look> ... | cloth3 <the same> | kit suit|chrono <dial> <look> <pixels> <samples>
 name: model
 on:
   push:
@@ -12,9 +13,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: p
-        run: python3 -c "import json; print('jobs=' + json.dumps([l.strip() for l in open('forge3d/job.txt') if l.strip() and l[0] != '#']))" >> $GITHUB_OUTPUT
+        run: python3 -c "import json, os; J='forge3d/job-${GITHUB_REF_NAME##*/}.txt'; J=J if os.path.exists(J) else 'forge3d/job.txt'; print('jobs=' + json.dumps([l.strip() for l in open(J) if l.strip() and l[0] != '#']))" >> $GITHUB_OUTPUT
       - id: m
-        run: echo "max=$(sed -n 's/^# max //p' forge3d/job.txt | head -1 | grep . || echo 10)" >> $GITHUB_OUTPUT
+        run: J=forge3d/job-${GITHUB_REF_NAME##*/}.txt; [ -f $J ] || J=forge3d/job.txt; echo "max=$(sed -n 's/^# max //p' $J | head -1 | grep . || echo 10)" >> $GITHUB_OUTPUT
   draw:
     needs: plan
     runs-on: ubuntu-latest
@@ -42,6 +43,7 @@ jobs:
           elif [ "$1" = wow ]; then python forge3d/wow_prep.py $2 $3 prep; S=forge3d/wow.py; A="$2 $3 prep out/$2-$3.png $4 $5"
           elif [ "$1" = wows ]; then for q in ${@:4}; do n=${q%.*}; l=${q#*.}; python forge3d/wow_prep.py $n $l prep-$q; ~/blender/blender -b --factory-startup -P forge3d/wow.py -- $n $l prep-$q out/$n-$l.png $2 $3 2>&1 | grep -E '##|Error|error|Traceback|File |line' || true; done; S=
           elif [ "$1" = logo ]; then for q in ${@:4}; do n=${q%.*}; l=${q#*.}; (cd forge3d; python logo_prep.py $n $l ../prep-$q); ~/blender/blender -b --factory-startup -P forge3d/wow_logo.py -- $n $l prep-$q out/$n-$l.png $2 $3 2>&1 | grep -E '##|Error|error|Traceback|File |line' || true; done; S=
+          elif [ "$1" = cloth3 ]; then for q in ${@:4}; do ~/blender/blender -b --factory-startup -P forge3d/cloth3.py -- ${q%.*} ${q#*.} prep out/${q%.*}-${q#*.}.png $2 $3 2>&1 | grep -E '##|Error|error|Traceback|File |line' || true; done; S=
           elif [ "$1" = wowkit ]; then export KIT=1; python forge3d/wow_prep.py $2 $3 prep; S=forge3d/wow.py; A="$2 $3 prep out $4 $5"
           elif [ "$1" = figkit ]; then export KIT=1; for q in none 0 1 2 3 4 $([ "$2" = beach ] && echo sea); do export SHEET=$q; python forge3d/wow_prep.py $2 $3 prep$q; ~/blender/blender -b --factory-startup -P forge3d/wow.py -- $2 $3 prep$q out $4 $5 2>&1 | grep -E '##|Error|error|Traceback|File |line' || true; done; S=
           elif [ "$1" = kit ]; then (cd forge3d; python kit.py $2 $3 $4 ../out); mv out/dial.npz .; S=forge3d/suit_draw.py; A="dial.npz out $5 $6 kit"

@@ -13,27 +13,27 @@ def swell(n, h, waves_, seed, slope):
 # ---------- 1 one drop in black still water ----------
 def stillwater(out, look):
     n = int(2000 * QK); h = 242.; x, y = grid(n, h); r = np.hypot(x, y) + 1e-3; z = np.zeros((n, n))
-    for r0, lam, w, s in ((40, 15., 17, .30), (112, 19., 23, .20), (186, 24., 29, .125)): u = r - r0; z += s * lam / 6.283 * np.cos(u * 6.283 / lam) * np.exp(-(u / w) ** 2)
+    for r0, lam, w, s in ((44, 14., 17, .34), (116, 17., 22, .27), (190, 21., 26, .22)): u = r - r0; z += s * lam / 6.283 * np.cos(u * 6.283 / lam) * np.exp(-(u / w) ** 2)
     z += .10 * fbm(n, 4, 31, 2); seal(out, z, h)
-    f = fbm(n, 3, 12, 4); d = np.hypot(x + 10, y + 40); L = (np.exp(-(d / 150) ** 2) * (.8 + .22 * f))[..., None]; c = np.array([.010, .150, .172]) * L + np.array([.0008, .0065, .0095]); save(out, 'deep.png', np.clip(c, 0, 1) ** (1 / 2.2) * 255)
+    f = fbm(n, 3, 12, 4); d = np.hypot(x + 10, y + 40); L = (np.exp(-(d / 150) ** 2) * (.8 + .22 * f))[..., None]; c = np.array([.004, .085, .100]) * L + np.array([.0008, .0065, .0095]); save(out, 'deep.png', np.clip(c, 0, 1) ** (1 / 2.2) * 255)
 
 
 # ---------- 2 from deep water you look up at the round window of light ----------
 def lightwell(out, look):
-    n = int(2400 * QK); f = 134.; x, y, sx, sy = swell(n, 240., (9, 105, 70), 21, .066); X, Y = x / f, y / f
+    n = int(2400 * QK); f = 134.; x, y, sx, sy = swell(n, 240., (13, 120, 60), 21, .066); X, Y = x / f, y / f
     A = math.radians(48); bx, by = 112 * math.sin(A), 112 * math.cos(A); u, v = (x - bx) * math.cos(A) - (y - by) * math.sin(A), (x - bx) * math.sin(A) + (y - by) * math.cos(A)      # the wake of the boat
     wk = np.exp(-(np.abs(v) - .30 * np.maximum(-u, 0)) ** 2 / 26) * (u < 10) * np.exp(u / 60) * .16; sx = sx + wk * np.sign(v) * math.sin(A); sy = sy + wk * np.sign(v) * math.cos(A)
     q = 1 / np.sqrt(X ** 2 + Y ** 2 + 1); dx, dy, dz = X * q, Y * q, q; m = 1 / np.sqrt(sx ** 2 + sy ** 2 + 1); nx, ny, nz = -sx * m, -sy * m, m; ci = dx * nx + dy * ny + dz * nz; e = 1.333; k = 1 - e * e * (1 - ci ** 2); t = np.sqrt(np.maximum(k, 0)); tx, ty, tz = (e * dx + (t - e * ci) * nx, e * dy + (t - e * ci) * ny, e * dz + (t - e * ci) * nz)
     rs = ((e * ci - t) / (e * ci + t)) ** 2; rp = ((ci - e * t) / (ci + e * t)) ** 2; F = np.where(k > 0, (rs + rp) / 2, 1.); up = np.clip(tz, 0, 1); S = np.array([-.36, .40, .84]); S /= np.linalg.norm(S); g = tx * S[0] + ty * S[1] + tz * S[2]; ang = np.arccos(np.clip(g, -1, 1))
     skyc = np.stack([np.interp(up, [0, .25, .6, 1], c) for c in ((.95, .74, .46, .34), (.98, .88, .74, .66), (.92, .94, .93, .92))], -1); skyc += (np.exp(-(ang / .10) ** 2) * 9 + np.exp(-ang / .26) * .9)[..., None] * np.array([1., .95, .80]); skyc = np.where((k > 0)[..., None], skyc, 0)
-    rz = dz - 2 * ci * nz; low = np.exp(-np.hypot(x + 40, y - 60) / 210); deep = np.stack([.004 + .012 * low, .060 + .15 * low, .085 + .165 * low], -1) * np.clip(1.25 + 1.2 * rz, .25, 1.4)[..., None]; C = skyc * (1 - F)[..., None] + deep * F[..., None]
+    rz = dz - 2 * ci * nz; low = np.exp(-np.hypot(x + 40, y - 60) / 210); deep = np.stack([.002 + .008 * low, .030 + .130 * low, .048 + .150 * low], -1) * np.clip(1.25 + 1.2 * rz, .25, 1.4)[..., None]; C = skyc * (1 - F)[..., None] + deep * F[..., None]
     path = np.exp(-(1 / q - 1)[..., None] * np.array([1.5, .55, .42])) * np.array([.80, .97, 1.]); C = C * path
     px, py = S[0] / 1.333 / math.sqrt(1 - (1 - S[2] ** 2) / 1.777) * f, S[1] / 1.333 / math.sqrt(1 - (1 - S[2] ** 2) / 1.777) * f; print('## sun', px, py)
     lum = np.clip(C.mean(-1) - .62, 0, 2.2) + .55 * np.clip(nd.gaussian_filter(C.mean(-1), 3) - nd.gaussian_filter(C.mean(-1), 26 * QK), 0, 1); R = nd.zoom(lum, .5 / 1., order=1).astype(np.float32); m_ = len(R); gx, gy = np.meshgrid(np.arange(m_), np.arange(m_)); cx, cy = (px + 240) / 480 * m_, (240 - py) / 480 * m_; s = .0045
     for _ in range(7): R = .5 * R + .5 * nd.map_coordinates(R, [cy + (gy - cy) * (1 - s), cx + (gx - cx) * (1 - s)], order=1, mode='nearest'); s *= 2
     R = nd.zoom(R, n / m_, order=1)[:n, :n]; a = np.arctan2(x - px, y - py); G = np.random.default_rng(5); b = np.zeros_like(a)
     for kk in range(3, 40): b += kk ** -.5 * np.cos(kk * a + G.uniform(0, 6.283))
-    b = np.clip(.55 + .55 * b / b.std(), 0, 2.4); far = np.hypot(x - px, y - py); R = R * (.35 + .65 * b) + .055 * b * np.exp(-far / 170); C = C + R[..., None] * np.array([.34, .62, .62]) * 1.0; C = 1 - np.exp(-1.25 * C); C += G.uniform(-.5, .5, C.shape) / 300; save(out, 'up.png', np.clip(C, 0, 1) ** (1 / 2.2) * 255)
+    b = np.clip(.55 + .55 * b / b.std(), 0, 2.4); far = np.hypot(x - px, y - py); R = R * (.35 + .65 * b) + .085 * b ** 1.5 * np.exp(-far / 150); C = C + R[..., None] * np.array([.30, .70, .74]) * 1.7; C = 1 - np.exp(-1.25 * C); C += G.uniform(-.5, .5, C.shape) / 300; save(out, 'up.png', np.clip(C, 0, 1) ** (1 / 2.2) * 255)
 
 
 # ---------- 3 a round pool in the evening, the time lies in tiles on its floor ----------
@@ -54,10 +54,10 @@ def nightpool(out, look):
 
 # ---------- 5 gold dust on a drum shows its sound ----------
 def drumhead(out, look):
-    g = np.random.default_rng(12); R = 181.; k = special.jn_zeros(6, 2)[1] / R; P = []; top = 0.40
-    while len(P) < 15000:
-        r = R * np.sqrt(g.uniform(.10, 1, 60000)); a = g.uniform(0, 2 * np.pi, 60000); u = special.jv(6, k * r) * np.sin(6 * a) / top; w = np.exp(-(u / .055) ** 2) * smooth(52, 92, r) * (1 - .4 * (r > 176)); s = g.uniform(size=60000) < w * .8; P += list(np.stack([r[s] * np.sin(a[s]), r[s] * np.cos(a[s])], 1))
-    np.save(os.path.join(out, 'dust.npy'), np.array(P[:15000], np.float32))
+    g = np.random.default_rng(12); R = 184.; k0, k1 = special.jn_zeros(0, 3)[-1] / R, special.jn_zeros(12, 1)[-1] / R; P = []; U_ = lambda x, y: special.jv(0, k0 * np.hypot(x, y)) + 2. * special.jv(12, k1 * np.hypot(x, y)) * np.cos(12 * np.arctan2(x, y))
+    while len(P) < 17000:
+        r = R * np.sqrt(g.uniform(0, 1, 80000)); a = g.uniform(0, 2 * np.pi, 80000); x, y = r * np.sin(a), r * np.cos(a); e = .5; u = U_(x, y); gr = np.hypot((U_(x + e, y) - u) / e, (U_(x, y + e) - u) / e) + 2e-4; d = np.abs(u) / gr; w = (.90 * np.exp(-(d / 1.5) ** 2) + .16 * np.exp(-d / 4.5)) * (r < 180); s = g.uniform(size=80000) < w; P += list(np.stack([x[s], y[s]], 1))
+    np.save(os.path.join(out, 'dust.npy'), np.array(P[:17000], np.float32))
 
 
 # ---------- 8 a ball that goes from cup to cup ----------
