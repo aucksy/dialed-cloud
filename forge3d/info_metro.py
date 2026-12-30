@@ -23,17 +23,17 @@ def car(x, y, a, L, B, z, m, roof, first=False):
 
 def build():
     global INK
-    e = gloss('enamel', C['plate'], .03); picture(e, 'metro.png'); noise(e, 5., 1.5, (1, 1, 1), .02, .22); ink = INK = gloss('ink', C['ink'], .04); white = gloss('white', '#f7f6f2', .05); steel = brushed('steel', (.80, .80, .78), .24, True); q = {k: gloss(k, C[k], .035) for k in ('red', 'sun', 'green', 'blue', 'violet', 'teal')}
+    e = gloss('enamel', C['plate'], .03); picture(e, 'metro.png'); noise(e, 5., 1.5, (1, 1, 1), .02, .22); ink = INK = gloss('ink', C['ink'], .04); white = gloss('white', '#f7f6f2', .05); pale = gloss('pale', C['plate'], .05); steel = brushed('steel', (.80, .80, .78), .24, True); q = {k: gloss(k, C[k], .035) for k in ('red', 'sun', 'green', 'blue', 'violet', 'teal')}
     lathe('plate', [(.01, 0), (228, 0), (232, -.5), (235.5, -2.4), (238, -6), (239, -12)], e, 360, 60)
     plate('round', [disc(RR + W, n=360), disc(RR - W, n=360)], -.5, 5., ink, 1.8, 4)
     for n, P, _ in LINES: plate(n, [ribbon(route(P, 16), W, True)], -.5, 4.2, q[n.strip('2')], 1.7, 4)
     global LAMPS; LAMPS = light('lamp', C['red'], 1.3)
     for i in range(12):
-        x, y = at(i * 30, RR)[:2]; plate('halt', [disc(6.2, x, y, 48)], 4.2, 1.1, white, .4); part(f'halt{i}'); plate('here', [disc(10.4, x, y, 64)], 4.2, 2.2, white, .7); plate('dot', [disc(6.6, x, y, 48)], 6.2, .8, LAMPS, .3); part('')
+        x, y = at(i * 30, RR)[:2]; plate('halt', [disc(6.2, x, y, 48)], 4.2, 1.1, pale, .4); part(f'halt{i}'); plate('here', [disc(10.4, x, y, 64)], 4.2, 2.2, white, .7); plate('dot', [disc(6.6, x, y, 48)], 6.2, .8, LAMPS, .3); part('')
     for s, c, t, x, y in STOPS:
         plate('stop', [rr(36, 36, 9.5, x, y, 10)], -.5, 7.5, white, 1.6, 4); plate('in', [rr(30.5, 30.5, 7, x, y, 10)], 6.4, 1.6, q[c], .6); sign(s, x, y, 7.8, 21, white, 1., .25); put(t, x + 24, y, 23.5, -.3, 2.8, ink, 'archivo_700', 'L', .6)
     # the date is the name plate of the last station
-    plate('name', [rr(116, 36, 9.5, 94, -105, 10)], -.5, 7.5, ink, 1.6, 4); put('WED 17', 94, -105, 19.5, 6.7, 1.2, white, 'archivo_700', bevel=.3)
+    plate('name', [rr(116, 36, 9.5, 94, -105, 10)], -.5, 7.5, ink, 1.6, 4); put('WED 17', 94, -105, 19.5, 6.7, 1.2, pale, 'archivo_700', bevel=.3)
     for x in (-190, 190): screw(x, 0, steel, ink)
     for i, (t, x) in enumerate(TIME):
         for v in (('old', 'new') if i == 4 else ('',)): part('fig' + v if v else ''); put('9' if v == 'new' else t, x, 0 if t != ':' else -1, 97, -.5, 9., ink, 'archivo_700', bevel=2.2)

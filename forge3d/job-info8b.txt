@@ -1,0 +1,13 @@
+# max 12
+info 640 40 neon.0 f0-29
+info 640 40 neon.0 f30-59
+info 640 40 neon.0 f60-89
+info 640 40 neon.0 f90-119
+info 1200 110 neon.0 s
+info 600 40 neon.1 s
+info 640 40 jewel.0 f0-29
+info 640 40 jewel.0 f30-59
+info 640 40 jewel.0 f60-89
+info 640 40 jewel.0 f90-119
+info 1200 160 jewel.0 s
+info 600 40 jewel.1 s

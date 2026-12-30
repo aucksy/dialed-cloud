@@ -45,9 +45,8 @@ def build():
         if n == 'battery': pass
     # the pen: a post, a long thin arm, a small silver ink cup; on the post an enamel tag with the temperature of now
     X, Y = -150, 88; part('arm'); tx, ty_ = RD * math.sin(math.radians(-18.5)), PEN; tz = RD * math.cos(math.radians(-18.5)) - RD; q = np.linspace(0, 1, 30)[:, None]; A = np.array((X, Y, 17.)) * (1 - q) + np.array((tx, ty_, tz + 5)) * q; A[:, 2] += 9 * np.sin(np.pi * q[:, 0]); tube('arm', A, np.linspace(2.5, 1.2, 30), blue, 12); steel = metal('steel', (.9, .9, .92), .12); d = np.array((tx - X, ty_ - Y)); d /= np.linalg.norm(d); e = np.array((-d[1], d[0])); plate('cup', [[tuple(np.array((tx, ty_)) + d * a_ + e * b_) for a_, b_ in ((2.5, 0), (-7, 5.5), (-15, 5.5), (-15, -5.5), (-7, -5.5))]], tz + 2.5, 7, steel, 1.6); ball('ink', (tx + d[0] * 1.5, ty_ + d[1] * 1.5, tz + 1.2), 2., gloss('ink', ACC, .03))
-    part('tag'); lathe('post', [(9, -80), (9, 14)], brass, 60, 30, (X, Y)); plate('tagrim', [rr(80, 40, 19.9, X, Y, 24)], 21, 5, brass, 1.8); plate('tag', [rr(72.5, 32.5, 16.2, X, Y, 24)], 22, 5.4, enamel, 1.6); text('21°', X + 2, Y - .5, 27.6, 32, black, 'jost_600', .25, .1)
+    part('tag'); lathe('post', [(9, -80), (9, 14)], brass, 60, 30, (X, Y)); plate('tagrim', [rr(80, 40, 19.9, X, Y, 24)], 21, 5, brass, 1.8); plate('tag', [rr(72.5, 32.5, 16.2, X, Y, 24)], 22, 5.4, matte('tagw', WHITE, .5), 1.6); text('21°', X + 2, Y - .5, 27.8, 32, matte('tagb', BLACK, .6), 'jost_600', .25, .1)
     part(''); bz = lathe('bezel', [(229.5, -40), (229.5, 15), (230.6, 20), (233, 23.5), (236.4, 24), (239.4, 21), (240.8, 15), (241, -40)], brass, 480, 0); bz.visible_shadow = False
-    r = np.linspace(0, 230, 40); g = lathe('glass', [(q_, 26 + 700 * (math.sqrt(1 - (q_ / 700) ** 2) - math.sqrt(1 - (230 / 700) ** 2))) for q_ in r[::-1]], pane('glass', shine_=.07), 240, 0); g.visible_shadow = False
     studio(.95, 13, (1, .965, .91), 46)
 
 
