@@ -171,14 +171,13 @@ class ScreensTest {
 
     @Test fun stage() = shots(faces.map { "stage-${it.id.substringAfter('_')}" }) { Stage(it) }
     @Test fun studio() = shots(listOf("soleil", "overprint", "gt", "pulse", "garden", "theatre", "cablecar", "zip", "swirl").map { "studio-$it" }) { Studio(listOf("soleil", "overprint", "gt", "pulse", "garden", "theatre", "cablecar", "zip", "swirl")[it], if (it == 1) shut else all) }
-    /** For the pictures of the store page (docs/store): the first page without the faces that the owner keeps out of all ads, and one face with its colours. Sharper than the other pictures. */
+    /** For the pictures of the store page (docs/store): the first page with only the faces that the owner loves or likes (docs/VERDICTS.md), and one face with its colours. Sharper than the other pictures. */
     @Test @Config(qualifiers = "w412dp-h892dp-480dpi") fun store() {
-        val away = "holo duck bubble plasma medusa marble sequin columns loop aloft beach planets wheels hourglass radio pulse meter orbit water overprint serpent".split(' ').map { "lucent_$it" }
-        val shown = faces.filter { it.id !in away }
-        val inTheMiddle = listOf("gt", "sunray", "tourbillon", "houndstooth", "kaleido", "nightwatch")
-        val withColours = listOf("gt", "gt", "gt", "sunray", "kaleido"); val tones = listOf(2, 3, 4, 0, 0)
-        shots(inTheMiddle.map { "store-wall-$it" } + withColours.mapIndexed { i, it -> "store-studio-$it-${tones[i]}" }) {
-            if (it < inTheMiddle.size) WallScreen(shown, looks, pixel, all, null, the(inTheMiddle[it]), {}, {}, {}, kotlin.random.Random(7)) else StudioScreen(the(withColours[it - inTheMiddle.size]), mapOf((if (it - inTheMiddle.size < 3) "tone" else "look") to "${tones[it - inTheMiddle.size]}"), pixel, all, null, {}, {}, {})
+        val away = "sextant sector dome openwork holo fluff duck bubble eclipse iris giant plasma medusa marble disco sequin columns loop firstsnow beach city planets dominoes wheels hourglass radio mixer pulse pace meter orbit cockpit kintsugi shutter water overprint".split(' ').map { "lucent_$it" }
+        val shown = faces.filter { it.id !in away }; check(shown.size == faces.size - away.size) { "a name in the list is wrong" }
+        val inTheMiddle = listOf("aperture" to 7, "aperture" to 11, "aperture" to 23, "soleil" to 7, "soleil" to 11, "tourbillon" to 7)
+        shots(inTheMiddle.map { "store-wall-${it.first}-${it.second}" } + "store-studio-gt-3") {
+            if (it < inTheMiddle.size) WallScreen(shown, looks, pixel, all, null, the(inTheMiddle[it].first), {}, {}, {}, kotlin.random.Random(inTheMiddle[it].second)) else StudioScreen(the("gt"), mapOf("tone" to "3"), pixel, all, null, {}, {}, {})
         }
     }
     @Test fun locked() = shots(listOf("stage-locked", "stage-free", "stage-locked-noprice", "stage-heart-india")) {
