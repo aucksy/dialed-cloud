@@ -8,7 +8,7 @@ def stick(n, a, r0, r1, w0, w1, z0, z1, m, seg=24): return tube(n, [at(a, r0 + (
 # ---------- 1 one drop in black still water ----------
 def stillwater():
     global GLASS, GLOW, EXP; GLASS = True; GLOW = .2; EXP = .25; w = mat('water', '#000507', .035, 0., Specular_IOR_Level=.62, Coat_Weight=.4, Coat_Roughness=.02); paint(w, 'deep.png', 240., to='Emission Color'); psh(w).inputs['Emission Strength'].default_value = 1.; field('water', m=w, keep=262)
-    si = mat('si', (.90, .95, .96), .16, 1.); wh = mat('wh', '#fbffff', .30, 0., Coat_Weight=.3, Emission_Color='#e9fbfb', Emission_Strength=.30)
+    si = mat('si', (.90, .95, .96), .16, 1.); wh = mat('wh', '#b9c8c9', .34, .25, Coat_Weight=.2)
     for q in range(12): L = 26 if q % 3 == 0 else 18; put(plate('mark', [soft([(-1.9, 218 - L), (1.9, 218 - L), (1.9, 218), (-1.9, 218)], 1.2)], 7, 1.0, 1., wh, 4), 0, 0, q * 30)
     part('hour'); hand('h', HA, 122, 8.4, 16, wh, 30, 4.6); part('minute'); hand('m', MA, 192, 6.8, 23, wh, 34, 4.2); part('drop'); gl = mat('drop', '#ffffff', 0., 0., IOR=1.33, Transmission_Weight=1., Specular_IOR_Level=.8); ball('drop', (0, 0, 40), 16., gl, seg=96).visible_shadow = False; part()
     s2 = shine('small', '#a9dcdc', .8); text('WED 30', 0, -74, 8, 17, s2, 'jost_600', .1, .05)
@@ -95,14 +95,14 @@ def swing():
 
 # ---------- 8 tick: a ball rolls on a round gold railway; it clicks on each of the 60 sleepers ----------
 def ballrun():
-    global EXP; EXP = .55; C = ['#ffc60a', '#ff7a59', '#46b8a6'][look]; wall = mat('wall', C, .34, 0., Specular_IOR_Level=.35, Coat_Weight=.55, Coat_Roughness=.12); lathe('wall', [(0, -3), (150, -3), (152.5, -2.2), (154, 0), (232, 0), (234, 1), (236, 4), (262, 4)], wall, 720, 20); go, pol = mat('go', (1., .73, .36), .10, 1.), mat('pol', (.96, .965, .97), .015, 1.); ink = mat('ink', '#1a130a', .22, 0., Coat_Weight=.8, Coat_Roughness=.04); r0, r1, rb = 180., 208., 20.5
+    global EXP; EXP = .55; C = ['#ffca12', '#ff7a59', '#46b8a6'][look]; wall = mat('wall', C, .34, 0., Specular_IOR_Level=.35, Coat_Weight=.55, Coat_Roughness=.12); lathe('wall', [(0, -3), (150, -3), (152.5, -2.2), (154, 0), (232, 0), (234, 1), (236, 4), (262, 4)], wall, 720, 20); go, pol = mat('go', (1., .73, .36), .10, 1.), mat('pol', (.96, .965, .97), .015, 1.); ink = mat('ink', '#1a130a', .22, 0., Coat_Weight=.8, Coat_Roughness=.04); r0, r1, rb = 180., 208., 22.5
     for R in (r0, r1): lathe('rail', [(R + 2.7 * math.cos(b), 13 + 2.7 * math.sin(b)) for b in np.linspace(0, 6.283, 29)], go, 720, 0)
     for q in range(60):
         big = q % 5 == 0; put(plate('sleeper', [soft([(-(3.4 if big else 1.5), r0 - (9 if big else 4)), ((3.4 if big else 1.5), r0 - (9 if big else 4)), ((3.4 if big else 1.5), r1 + (9 if big else 4)), (-(3.4 if big else 1.5), r1 + (9 if big else 4))], 1.2)], 5, 1.6 if big else 1.0, 1.1, ink if big else go, 4), 0, 0, q * 6)
         if big: [lathe('foot', [(0, 9.6), (2.0, 9.6), (2.6, 8.8), (2.6, 0)], go, 32, 25, xy=at(q * 6, R)[:2]) for R in (r0 - 5.5, r1 + 5.5)]
         else: lathe('foot', [(1.6, 6), (1.6, -1)], go, 16, 25, xy=at(q * 6, (r0 + r1) / 2)[:2])
     part('ball'); ball('ball', at(SA, (r0 + r1) / 2, 13 + math.sqrt((rb + 2.7) ** 2 - 14 ** 2)), rb, pol, seg=192); part(); text('10:08', 0, 12, -2.6, 118, ink, 'jost_600', 1.4, .8); text('WED 30', 0, -58, -2.6, 22, ink, 'jost_600', .6, .3)
-    sky('#cbbf9f', '#ffffff', .60); lamp(312, 38, (.8, .8), 300, (1, .965, .90), see='matt', dist=13); lamp(130, 60, (8, 8), .8, (.92, .96, 1), see='matt'); lamp(320, 44, (4.6, 4.4), 4.0, (1, .98, .94), see='shine'); lamp(335, 66, (6, .7), 9, see='shine'); lamp(104, 38, (4.6, 2.4), 2.2, (.88, .94, 1), see='shine'); lamp(200, 36, (5, 2), 2.4, (1, .92, .84), see='shine')
+    sky('#4a3208', '#f4ead2', .60); lamp(312, 38, (.8, .8), 335, (1, .965, .90), see='matt', dist=13); lamp(130, 60, (8, 8), .8, (.92, .96, 1), see='matt'); lamp(320, 44, (4.6, 4.4), 4.0, (1, .98, .94), see='shine'); lamp(335, 66, (6, .7), 9, see='shine'); lamp(104, 38, (4.6, 2.4), 2.2, (.88, .94, 1), see='shine'); lamp(200, 36, (5, 2), 2.4, (1, .92, .84), see='shine')
 
 
 # ---------- 9 an open chronograph that you read at once ----------

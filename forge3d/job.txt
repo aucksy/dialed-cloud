@@ -1,4 +1,7 @@
-# max 3
-wows 800 36 stillwater.0 lightwell.0
-wows 800 36 ballrun.0 openchrono.0
-wows 800 36 nightpool.0 drumhead.0
+# max 6
+wows 1200 110 stillwater.0 ballrun.0
+wows 1200 110 lightwell.0 metronome.0
+wows 1200 110 nightpool.0
+wows 1200 110 drumhead.0 swing.0
+wows 1200 110 deskfan.0
+wows 1200 110 openchrono.0
