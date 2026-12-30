@@ -1,5 +1,4 @@
 # max 4
-cloth5 b 1200 110 camel.0 camel.1
-cloth5 b 1200 110 camel.2 camel.3
-cloth5 b 1200 110 camel.4 camel.5
-cloth5 b 1200 110 silk.1 silk.2
+cloth5 a 1200 110 linen
+cloth5 a 600 110 linen.12
+cloth5 a 600 110 linen.58
