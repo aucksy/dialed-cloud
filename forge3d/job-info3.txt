@@ -1,0 +1,6 @@
+# max 8
+info 600 40 cupola.0 s w1
+info 600 40 cupola.1 s
+info 600 40 nightsky.0 s w1
+info 600 40 worldtime.0 s w1
+info 600 40 observatory.0 s w1
