@@ -47,12 +47,12 @@ def build():
         if k == 'steps': part('num'); live('6432', x, y - 3, 24, white, 31.7, 'bigshouldersdisplay_800', .8); part('')
         else: put({'temp': '21°', 'batt': '78'}[k], x + (2 if k == 'temp' else 0), y - 3, 24, white, 31.7, 'din')
     # the heart: a needle over cream paper
-    x, y = -108, -132; lathe('hr', [(50, 11), (50, 17), (51.5, 19), (57, 19), (59.5, 16.5), (59.5, 13)], pol, 240, xy=(x, y)); plate('paper', [disc(51, x, y)], 13.5, .8, matte('paper', '#f4ecd8', .6), .1)
+    pen = matte('pen', '#141414', .5); x, y = -108, -132; lathe('hr', [(50, 11), (50, 17), (51.5, 19), (57, 19), (59.5, 16.5), (59.5, 13)], pol, 240, xy=(x, y)); plate('paper', [disc(51, x, y)], 13.5, .8, matte('paper', '#f4ecd8', .6), .1)
     for i in range(29):
-        a = -84 + i * 6; mj = i % 4 == 0; X, Y, _ = at(a, 44.5 if mj else 46); plate('t', [shift(rr(1.4 if mj else .8, 6 if mj else 3, .2), x + X, y + Y - 4, a)], 14.2, .4, ink if a < 48 else red, .05, 1)
-        if mj and i % 8 == 4: X, Y, _ = at(a, 34.5); put(str(40 + i * 5), x + X, y + Y - 4, 9.5, ink, 14.2, 'din', a=0, thick=.4)
+        a = -84 + i * 6; mj = i % 4 == 0; X, Y, _ = at(a, 44.5 if mj else 46); plate('t', [shift(rr(1.4 if mj else .8, 6 if mj else 3, .2), x + X, y + Y - 4, a)], 14.2, .4, pen if a < 48 else red, .05, 1)
+        if mj and i % 8 == 4: X, Y, _ = at(a, 34.5); put(str(40 + i * 5), x + X, y + Y - 4, 9.5, pen, 14.2, 'din', a=0, thick=.4)
     part('needle'); plate('n', [[(x - 1.3, y - 14), (x + 1.3, y - 14), (x + .5, y + 39), (x - .5, y + 39)]], 18, .9, red, .2); part(''); lathe('cap', [(0, 20.4), (3.6, 20.2), (4.8, 19), (4.8, 14)], pol, 60, xy=(x, y - 4))
-    sign('heart', x - 17, y - 25, 14.2, 17, red, .5, .08); put('68', x + 9, y - 25, 20, ink, 14.2, 'din', thick=.5); g = plate('hg', [disc(50.5, x, y)], 21.5, .8, glass, .3); g.visible_shadow = False
+    sign('heart', x - 17, y - 25, 14.2, 17, red, .5, .08); put('68', x + 9, y - 25, 20, pen, 14.2, 'din', thick=.5); g = plate('hg', [disc(50.5, x, y)], 21.5, .8, glass, .3); g.visible_shadow = False
     # the date: a frame counter under a small lens
     window('date', 0, 148, 36, 13.8, pol, glass, black); put('WED', 0, 166, 12.5, matte('or', '#ffb45e', .5), 14.6, 'din', gap=.08); put('17', 0, 142, 27, white, 14.6, 'din')
     # two small windows in the leather
