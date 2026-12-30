@@ -148,7 +148,7 @@ def wall(src, f, size=(W, H)):
 def words(img, f, form):
     t, sq = f / FPS, form == 'square'
     if f < 60:
-        z = 118 if sq else 158; y = 150 if sq else 392
+        z = 118 if sq else 154; y = 150 if sq else 372
         for j, s in enumerate(HOOK):
             def mv(i, n, u):
                 v = (u - .016 * i) / .26; e = go(2.14 - .25 * j - u, .10); return .75 + .25 * back(v, 2.2), 0, 60 * (1 - out(v)), out(v * 2.5) * (1 - e), 0
@@ -175,6 +175,8 @@ def both(a):
     im = T.bloom(im, .06, W)
     up = ease(0, 1, (f - P.UP) / 26); y0 = int(round((CY - 540 - 96) * (1 - up) + (652 - 330) * up)) if f >= 60 else 420
     if f >= P.W1: y0 = int(round(y0 + (420 - y0) * (1 - ease(0, 1, (f - IN[0]) / 13)) * ease(0, 1, (f - P.W1) / 13)))
+    if up > 0:                           # on the last card the strap melts into the wall: a quiet place for the words
+        k = np.clip((np.arange(H, dtype=np.float32) - 985) / 260, 0, 1); k = (k * k * (3 - 2 * k) * up)[:, None, None]; im = im * (1 - k) + cv2.GaussianBlur(im[:, 30:90].mean(1), (1, 61), 20).reshape(H, 1, 3) * k
     sq = im[y0:y0 + W].copy()
     words(im, f, 'tall'); words(sq, f, 'square')
     return [np.clip(T.grain(x, f, .9) + .5, 0, 255).astype(np.uint8) for x in (im, sq)]

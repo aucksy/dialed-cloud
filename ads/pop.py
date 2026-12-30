@@ -13,8 +13,8 @@ RED, GREEN, PINK, SKY, ORANGE, VIOLET, YELLOW, COBALT = '#e3242b', '#0b7a55', '#
 MAIN = [(60, 'NightDrive', {'look': 1}, RED, '#a80f18', DARK), (90, 'Groove', {'look': 1}, GREEN, '#05432e', WARM), (120, 'Fluff', {}, PINK, '#e8459a', SILVER),
         (150, 'Aloft', {}, SKY, '#f4efe6', SILVER), (180, 'Midnight', {}, ORANGE, '#e06a00', DARK), (210, 'Disco', {}, VIOLET, '#3c10b4', DARK), (240, 'Duck', {}, YELLOW, '#1ba7dd', SILVER)]
 # near pictures of the first two seconds: from, face, settings, room, strap, metal, look at, az, el, roll, distance
-NEAR = [(0, 'Fluff', {}, PINK, '#e8459a', SILVER, (-.02, .38), -20, 12, -4, 3.05), (15, 'Marble', {}, SKY, '#3f9fe0', SILVER, (.05, .10), 20, 14, 5, 2.9),
-        (30, 'Disco', {}, VIOLET, '#3c10b4', DARK, (.05, .42), -18, 16, -5, 2.8), (45, 'Holo', {}, YELLOW, '#ffb300', SILVER, (.0, .12), 18, 14, 4, 3.0)]
+NEAR = [(0, 'Fluff', {}, PINK, '#e8459a', SILVER, (-.02, .46), -18, 12, -4, 3.6), (15, 'Marble', {}, SKY, '#3f9fe0', SILVER, (.02, .46), 17, 12, 4, 3.6),
+        (30, 'Disco', {}, VIOLET, '#3c10b4', DARK, (.0, .46), -17, 13, -4, 3.6), (45, 'Holo', {}, YELLOW, '#ffb300', SILVER, (.0, .46), 16, 12, 3, 3.6)]
 W1, W2, LAND = 300, 420, 420          # the camera goes back at 10.0 s; at 14.0 s one tile fills the picture
 MOOD, UP = 450, 480
 CORAL, MINT, TEAL, LILAC, PEACH, CRIMSON, INDIGO = '#ff5a4e', '#25c79c', '#14a3b6', '#b397f3', '#ff9b76', '#c0142f', '#3a2bd0'
