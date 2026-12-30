@@ -1,10 +1,13 @@
 """tools of batch 5: a round sheet of paper that can bend (its print stays on it), prints on it, and two pictures of one stuff that change into each other. exec() it from a face file."""
 
 
+FLIP = False
+
+
 def sheet(n, m, r=239., rings=90, seg=360):
     """a round sheet as one skin; give it new points with bend(). Its print lies on it by uv (0 .. 1 over 480 x 480)"""
     q = np.linspace(0, 1, rings + 1)[1:] * r; a = np.linspace(0, 2 * np.pi, seg, endpoint=False); V = np.concatenate([[[0, 0, 0]], np.stack([np.outer(q, np.sin(a)), np.outer(q, np.cos(a)), np.zeros((rings, seg))], -1).reshape(-1, 3)]); i, j = np.meshgrid(np.arange(rings - 1), np.arange(seg), indexing='ij'); j2 = (j + 1) % seg
-    F = np.stack([1 + i * seg + j, 1 + i * seg + j2, 1 + (i + 1) * seg + j2, 1 + (i + 1) * seg + j], -1).reshape(-1, 4)[:, ::-1]; o = mesh(n, V, F, m, 0); me = o.data; k = np.empty(len(me.loops), np.int32); me.loops.foreach_get('vertex_index', k); u = me.uv_layers.new(name='uv'); u.data.foreach_set('uv', (V[k, :2] / 480 + .5).astype(np.float32).ravel()); return o, V
+    F = np.stack([1 + i * seg + j, 1 + i * seg + j2, 1 + (i + 1) * seg + j2, 1 + (i + 1) * seg + j], -1).reshape(-1, 4); F = np.concatenate([F, np.stack([0 * np.arange(0, seg, 2), 1 + np.arange(2, seg + 2, 2) % seg, 1 + np.arange(1, seg, 2), 1 + np.arange(0, seg, 2)], -1)]); F = F[:, ::-1] if FLIP else F; o = mesh(n, V, F, m, 0); me = o.data; k = np.empty(len(me.loops), np.int32); me.loops.foreach_get('vertex_index', k); u = me.uv_layers.new(name='uv'); u.data.foreach_set('uv', (V[k, :2] / 480 + .5).astype(np.float32).ravel()); return o, V
 
 
 def bend(o, V): me = o.data; me.vertices.foreach_set('co', (V * U).astype(np.float32).ravel()); me.update()

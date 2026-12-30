@@ -67,7 +67,7 @@ def build():
     part(''); words('Lunch', -37, 180, 29, TUBE['event']); words('12:30', 33, 180, 31, TUBE['event']); words('WED 17', 0, -180, 34, TUBE['date'])
     sky('#050506', '#8f939c', .5); lamp(318, 44, (4.4, 4.4), 8.5, (1, .95, .88), see='matt'); lamp(120, 50, (8, 8), .8, (.80, .88, 1), see='matt'); lamp(318, 34, (4, 2.4), 2., (1, .96, .9), see='shine')
     for a in (-6.4, 6.4):
-        for e in (-3.8, 3.8): lamp(322 + a, 57 + e, (1.12, 1.12), 11., (.86, .93, 1), see='shine')
+        for e in (-3.8, 3.8): lamp(322 + a, 57 + e, (1.12, 1.12), 2.1, (.86, .93, 1), see='shine')
 
 
 def pose(n):

@@ -28,7 +28,7 @@ def build():
     part('top'); OBJ, V = sheet('top', TOP[0], 239.2, 110); r = np.hypot(V[:, 0], V[:, 1]); wave = 1.3 * np.sin(V[:, 0] / 66 + .2) * np.sin(V[:, 1] / 71 + 1.2) + .9 * np.sin((V[:, 0] + V[:, 1]) / 37); V[:, 2] = wave * np.clip(r / 200, .25, 1) + 1.6; FLAT = V
     part(''); news = matte('stack', ('#d9ccb1', '#dcae92', '#cdd3d8', '#3a3a36')[look], .8)
     for i in range(5): plate('sheets', [disc(239.6 - .3 * (i % 2), (i % 3 - 1) * .5, (i % 2) * .5, 200)], -4.5 - 1.6 * i, 1.1, news, .2)
-    X = 1.28 * 165 * .7071; branch(-250 - X, 262 + X, 128, 330, 38, 1.15); branch(262 - X, -10 + X, 205, 260, -30, 1.); branch(-262 - X, -90 + X, 150, 200, -40, .9)
+    X = 1.28 * 165 * .7071; branch(-276 - X, 250 + X, 134, 330, 38, 1.15); branch(262 - X, -10 + X, 205, 260, -30, 1.); branch(-262 - X, -90 + X, 150, 200, -40, .9)
     sun(315, 38, 4.4, (1, .93, .80), 2.2); sky('#8d8478', '#dfe8f6', .62); lamp(130, 60, (8, 8), .28, (.85, .92, 1), see='matt')
 
 
@@ -36,6 +36,6 @@ def pose(n):
     q = n.new if n.i is not None else -9.; turn = ease((q + .62) / .86); done = q >= .24; name_ = when(n); V = FLAT
     for (m, a, h, p), v in ((TOP, 'new' if done else 'old'), (LOW, 'new' if q > -1 else 'old')): a.image, h.image, p.image = img(f'page_{v}.png'), img(f'page_{v}_h.png', True), img(f'pic_{name_}.png')
     if 0 < turn < 1 and not done: V = curl(V, 104 - 14 * turn, 250 - 520 * turn, 30 + 22 * turn)                                    # the old edition turns away to the left
-    elif abs(n.w) > .004: s = abs(n.w); V = curl(V, 128 if n.w > 0 else 232, 246 - 128 * s, 24 + 10 * s)                          # a corner rolls up
+    elif abs(n.w) > .004: s = abs(n.w); V = curl(V, 128 if n.w > 0 else 232, 246 - 112 * s, 24 + 10 * s)                          # a corner rolls up
     if n.i is not None and turn == 0: V = V + 0
     bend(OBJ, V); move('top', show=True)

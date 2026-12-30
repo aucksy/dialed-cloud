@@ -36,7 +36,7 @@ def blob(C, k=60):
 
 def stripes(n, color):
     """fine metal with wide soft stripes that catch the light in turn"""
-    m = mat(n, color, .24, .52); c, q, w = node(m, 'TexCoord'), node(m, 'Mapping'), node(m, 'TexWave', wave_type='BANDS', bands_direction='X', wave_profile='TRI'); q.inputs['Rotation'].default_value = (0, 0, math.radians(32)); w.inputs['Scale'].default_value = .86; link(m, c.outputs['Object'], q.inputs[0]); link(m, q.outputs[0], w.inputs['Vector']); bump(m, w.outputs[1], .019, 1.); return m
+    m = mat(n, color, .27, .50); c, q, w = node(m, 'TexCoord'), node(m, 'Mapping'), node(m, 'TexWave', wave_type='BANDS', bands_direction='X', wave_profile='TRI'); q.inputs['Rotation'].default_value = (0, 0, math.radians(32)); w.inputs['Scale'].default_value = .86; link(m, c.outputs['Object'], q.inputs[0]); link(m, q.outputs[0], w.inputs['Vector']); bump(m, w.outputs[1], .0052, 1.); return m
 
 
 def build():
@@ -60,7 +60,7 @@ def build():
     for s, t, x, y in FIELDS: w = {1: 26, 2: 52, 3: 66, 4: 98}[len(t.replace('°', ''))]; g = (24 + 6 + w) / 2; sign(s, x - g + 12, y, z - .2, 26, k, .5, .05); T('8' * len(t.replace('°', '')), x + g - w / 2, y - 6.5, 31, off, dz=-.3); T(t.replace('°', ''), x + g - w / 2, y - 6.5, 31); t[-1] == '°' and plate('deg', [disc(4., x + g + 5, y + 11, 24), disc(2.1, x + g + 5, y + 11, 24)], z - .2, .5, k, .05); s == 'drop' and text('%', x + g + 11, y - 3, z, 23, k, 'sairasemicondensed_600', .25, .05)
     text('WED 17 JUN', 0, 174, z, 28, k, 'sairasemicondensed_600', .25, .05)
     for a in (52, 128, 232, 308): x, y, _ = at(a, 219); lathe('post', [(0, z + 3.6), (3.8, z + 3.4), (5.4, z + 2), (5.4, -20)], edge, 40, 30, (x, y)); plate('slot', [shift(rr(8.5, 1.4, .1), x, y, a + 20)], z + 3.5, .2, dark, .05)
-    sky('#0a0b0d', '#a9adb4', .8); lamp(318, 47, (1.5, 1.5), 21., (1, .965, .92), see='matt'); lamp(130, 60, (7, 7), .9, (.88, .94, 1), see='matt'); lamp(302, 74, (3.4, 4.6), 2.2, (1, .97, .93), see='shine'); lamp(318, 40, (4, 2.6), 3.4, (1, .97, .93), see='shine'); lamp(80, 34, (5, 1.6), 1.8, (.92, .96, 1), see='shine')
+    sky('#0a0b0d', '#b6bac1', .9); lamp(318, 47, (1.5, 1.5), 21., (1, .965, .92), see='matt'); lamp(130, 60, (7, 7), .9, (.88, .94, 1), see='matt'); lamp(302, 70, (5, 5.6), 1.9, (1, .97, .93), see='shine'); lamp(318, 40, (4, 2.6), 3.4, (1, .97, .93), see='shine'); lamp(80, 34, (5, 1.6), 1.8, (.92, .96, 1), see='shine')
 
 
 def pose(n):

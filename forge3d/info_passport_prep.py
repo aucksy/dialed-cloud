@@ -53,7 +53,7 @@ def big(t, a, seed):
     I.line(r(0), 4.6, close=True); I.line(r(7), 1.3, close=True)
     for y, s in ((h - 3.5, 'REPUBLIC OF NOW'), (-h + 3.5, 'ARRIVED ON TIME')):
         L = {'REPUBLIC OF NOW': 84, 'ARRIVED ON TIME': 80}[s]; I.poly([(-L, y - 9), (L, y - 9), (L, y + 9), (-L, y + 9)], 0); I.text(s, 0, y, 19, F2, gap=.9)
-    I.text(t, 0, 0, 156, F, gap=1.5, wide=1.03, fat=.6); return worn(I.out(a), seed, .55)
+    I.text(t, 0, 0, 156, F, gap=1.5, wide=1.03, fat=.6); return np.clip(worn(I.out(a), seed, .25) * 1.18, 0, .985)
 for t, a, n in (('10:08', -3.2, 'old'), ('10:09', 2.4, 'new')): save(big(t, a, 40 if n == 'old' else 60), f'{out}/time_{n}.png')
 allk = np.maximum(1 - stamps.min(-1), 0); save(tex - .10 * blur(allk, 2), f'{out}/page_h.png')
 
@@ -82,7 +82,7 @@ def holo(name, t, w):
     k = min(1, abs(w) * 1.6); n = bird(w * 46, -4 + 14 * abs(w), .22 * w, math.cos(2 * math.pi * w)); on = np.clip(n / 18, 0, 1); d = np.hypot(x_, y_); ang = np.arctan2(x_, y_)
     fine = .5 + .5 * np.sin((x_ * .6 + y_ * .8) * 2.2); hue = n / 90 + (x_ * .8 + y_ * .4) / 150 + 1.9 * w + .06 * fine; col = hsv(hue, .72, 1.); glint = (np.abs((rnd * 3 + 2.6 * w + n / 70) % 1 - .5) < .05) * 1.; band = np.exp(-((((x_ * .85 + y_ * .5) / 330 - 1.15 * w) % 1 - .5) / .16) ** 2)
     ray = np.clip(np.sin(ang * 36 + d / 9 + 9 * w) * 3 - 1.2, 0, 1) * (d < 214) * (d > 60); hr = hsv(ang / 2 / np.pi * 2 + d / 170 + 1.6 * w, .6, 1.)
-    A = np.clip(on * (.10 + .80 * k * (.62 + .38 * band)), 0, .92); B = ray * k * .34 * (.25 + .75 * band) * (1 - on); alpha = A + B; C = (col * (A)[..., None] + hr * B[..., None]) / np.maximum(alpha, 1e-4)[..., None]; C = C * (.86 + .14 * fine[..., None]) + (glint * on * k)[..., None] * .45; rim = np.clip((blur(on, 1.6) - on * .0) * 4, 0, 1) * np.clip(1 - np.abs(blur(on, 1.2) - .5) * 2.4, 0, 1); edge = np.clip(np.hypot(*np.gradient(n)) / 12, 0, 1) * .5; C = C * (1 - rim[..., None] * k) + rim[..., None] * k + edge[..., None] * .25 * k; alpha = np.maximum(alpha, rim * (.16 + .8 * k)); alpha = np.clip(alpha + edge * (.10 + .10 * k), 0, 1); save(np.dstack([C, alpha]), f'{out}/holo_{name}.png')
+    A = np.clip(on * (.05 + .85 * k * (.62 + .38 * band)), 0, .92); B = ray * k * .34 * (.25 + .75 * band) * (1 - on); alpha = A + B; C = (col * (A)[..., None] + hr * B[..., None]) / np.maximum(alpha, 1e-4)[..., None]; C = C * (.86 + .14 * fine[..., None]) + (glint * on * k)[..., None] * .45; rim = np.clip((blur(on, 1.6) - on * .0) * 4, 0, 1) * np.clip(1 - np.abs(blur(on, 1.2) - .5) * 2.4, 0, 1); edge = np.clip(np.hypot(*np.gradient(n)) / 12, 0, 1) * .5; C = C * (1 - rim[..., None] * k) + rim[..., None] * k + edge[..., None] * .25 * k; alpha = np.maximum(alpha, rim * (.08 + .88 * k)); alpha = np.clip(alpha + edge * (.05 + .15 * k), 0, 1); save(np.dstack([C, alpha]), f'{out}/holo_{name}.png')
 
 
 way = lambda i: (lambda x: math.sin(2 * math.pi * (x - .55 * math.sin(2 * math.pi * x) / (2 * math.pi))))(min(1., max(0., (i - 62) / 50)))
