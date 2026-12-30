@@ -1,6 +1,6 @@
 """JEWEL BOX: a round box of green velvet with thin gold walls. In each bed lies one jewel, and each jewel means one number. In the middle the time: hands set with diamonds over dark mother of pearl. One diamond runs round a gold rail: the seconds."""
 exec(open(os.path.join(HERE, 'info_b3kit.py'), encoding='utf8').read(), globals())
-LEAN, SWING, GLOW, EXP, GLASS = 6., 40., .3, .22, True
+LEAN, SWING, GLOW, EXP, GLASS = 6., 40., .3, .28, True
 VEL, GOLDC, IVORY, INKC = [('#0c4a38', (1., .75, .42), '#f8f1df', '#0b3026'), ('#5c1230', (1., .70, .54), '#fff3ea', '#4d0f28'), ('#14235c', (.95, .94, .92), '#f2f4f8', '#111c48'), ('#4a3a66', (1., .78, .48), '#fbf3ea', '#33264a')][look]
 STONES, SPARKS, JIG = [], [], {}
 
@@ -40,8 +40,8 @@ def spark(p, x, y, z, s, home=None):
 
 def card(x, y, t, w=62, size=25, t2=None):
     global TAG; old = TAG; TAG = 'words'
-    if t2: text(t, x, y + 11, -13, 22, PAPER, 'jost_600', .7, .35); text(t2, x, y - 11, -13, 26, PAPER, 'jost_600', .7, .35)
-    else: text(t, x, y - .3, -13, size + (5 if len(t) < 6 else 2), PAPER, 'jost_600', .7, .35)
+    if t2: text(t, x, y + 11, -13, 22, PAPER, 'jost_600', .7, .10); text(t2, x, y - 11, -13, 26, PAPER, 'jost_600', .7, .10)
+    else: text(t, x, y - .3, -13, size + (5 if len(t) < 6 else 2), PAPER, 'jost_600', .7, .10)
     TAG = old
 
 
@@ -94,16 +94,20 @@ def build():
         lathe('b', [(w + 3, z), (w + 3, z + 3), (w + 1.6, z + 4.2), (0, z + 4.2)], wg, 64)
     hd('hour', 56, 6.6, 1, 4.6, 6, 14); hd('min', 90, 5.4, 7, 3.7, 11, 18); part('hub'); gem('hub', ROUND, 0, 0, 13, 6, dia, 14); bezel(ROUND, 0, 0, 13, 6, AU, 1.6)
     part('sec'); gem('sec', ROUND, 0, 103, .6, 5.4, dia, 14, foil=True); bezel(ROUND, 0, 103, .6, 5.4, AU, 1.2); spark('sec', 0, 103, 5, 18, 'sec')
-    studio(.95, 13., (1, .97, .93), 44)
+    studio(.9, 13., (1, .97, .93), 44); lamp(312, 24, (2.4, 2.4), 13., (1, .95, .86), see='matt'); lamp(130, 14, (9, 2), 1.6, (1, .9, .75), see='shine'); lamp(225, 16, (7, 2), 1.4, (1, .9, .75), see='shine')
     for a, e in ((20, 66), (75, 58), (140, 64), (215, 60), (265, 68), (310, 76)): lamp(a, e, (.55, .55), 26., (1, .97, .92), see='shine')
+
+
+BIG = dict(sun=(0, 187, 1.16), ring=(131, 136, 1.18), heart=(170, 17, 1.2), mail=(124, -106, 1.14), shoe=(0, -147, 1.22), drop=(-124, -82, 1.07), moon=(-170, 16, 1.14), cloud=(-170, 14, 1.14), key=(-134, 144, 1.2))
 
 
 def pose(n):
     move('hour', n.hour); move('min', n.minute); move('sec', n.tick * 6 + 6 * ease((n.f - .0) / .35) - 6 if n.i is not None else n.second); sa = n.tick * 6 + 6 * ease(n.f / .35) - 6 if n.i is not None else n.second
-    dr = 15 * late(n, .16) + 1.2 * math.sin(n.t * 2.1); move('drop', dr, about=JIG['drop']); move('key', 7 * late(n, .1), about=(-140, 146)); move('moon', x=3.2 * late(n, .12)); move('sun', 9 * late(n, .05), about=(0, 187)); move('ring', 10 * late(n, .1), about=(131, 136))
+    dr = 15 * late(n, .16) + 1.2 * math.sin(n.t * 2.1); [move(p, dict(drop=dr, key=7 * late(n, .1), sun=9 * late(n, .05), ring=10 * late(n, .1)).get(p, 0.), 3.2 * late(n, .12) if p == 'moon' else 0., about=q[:2], k=q[2]) for p, q in BIG.items()]
     for q, m, (x, y), home, ph in SPARKS:
         v = max(0., math.cos(2.6 * n.w * 2.2 + ph + n.t * .35)) ** 14 * (.35 + .65 * min(1., abs(n.w) * 2)); r = math.hypot(x, y)
         if n.new > -.05: v = max(v, math.exp(-((n.new * 230 - r - 5) / 34) ** 2))
         if home == 'sec': v = max(v * 0, .45 + .4 * math.sin(n.t * 5.)); move(q, sa)
         elif home == 'drop': move(q, dr, about=JIG['drop'])
+        else: c = min(BIG.values(), key=lambda c: math.hypot(c[0] - x, c[1] - y)); near = math.hypot(c[0] - x, c[1] - y) < 40; move(q, 0, (x - c[0]) * (c[2] - 1) * near, (y - c[1]) * (c[2] - 1) * near)
         fade(m, min(1., v)); [setattr(o, 'hide_render', v < .02) for o in of(q)]

@@ -45,6 +45,7 @@ def build():
         part(f'cap{i}'); Y = mix(lo, hi, v); m = gloss(f'cap{i}', CAPS[i], .12); loft('cap', [(rr(29, 19, 3.4, x, Y), 11), (rr(29, 19, 3.4, x, Y), 14), (rr(26.6, 15.5, 3., x, Y), 23), (rr(25.4, 14.2, 2.6, x, Y), 24.4), (rr(24, 13, 2.2, x, Y), 24.8)], m, dish=2., sharp=35); plate('capl', [rr(24.6, 2., .5, x, Y)], 23.4, 1.5, matte('capw', '#fffaf0' if i != 4 else '#e4572e', .4), .2); plate('neck', [rr(4, 8, 1, x, Y)], -4, 16, chrome, .3)
     # the row of small lamps: one more lights up every five seconds
     global LEDS; LEDS = []
+    part('')
     for i in range(12): x = -165 + i * 30; m = light(f'led{i}', (1., .16, .05) if i > 9 else (1., .55, .12), .1); LEDS.append(m); lathe('ledr', [(3.6, 7), (3.6, 9.4), (4.6, 9.8), (5.6, 8.8), (5.8, 7)], chrome, 40, 40, (x, -36.5)); ball('led', (x, -36.5, 8.2), 3.4, m, (1, 1, .6), seg=20)
     # words on tape: the next event above, the day below
     plate('tape', [shift(rr(132, 26, .8), 0, 194, -1.)], 8, .5, tape, .1); text('LUNCH 12:30', 0, 193.5, 8.5, 25, ink, 'marker_400', .08, .02); plate('tape', [shift(rr(82, 24, .8), 0, -208, 1.2)], 8, .5, tape, .1); text('WED 17', 0, -208.5, 8.5, 24, ink, 'marker_400', .08, .02)
