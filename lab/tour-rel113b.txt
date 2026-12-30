@@ -1,0 +1,120 @@
+# The ten new faces of 1.13.0, second half (30 Dec 2026)
+# name | FaceDir | overrides | options
+warm-a | Zz-Probe | | aod=0
+warm-b | Zz-Probe | | aod=0
+warm-c | Zz-Probe | | aod=0
+warm-d | Zz-Probe | | aod=0
+warm-e | Zz-Probe | | aod=0
+warm-f | Zz-Probe | | aod=0
+palace-own0 | Lucent-Palace |  | wait=9
+palace-own1 | Lucent-Palace | look=1 | time=07:52:30 batt=17 wait=11 tilt=0:6:7.7
+palace-own2 | Lucent-Palace | look=2 | time=01:37:10 batt=100 wait=11 tilt=0:6:7.7
+palace-own3 | Lucent-Palace | look=3 | time=04:22:40 batt=64 wait=11 tilt=0:6:7.7
+palace-left | Lucent-Palace |  | tilt=-5:5:6.7 wait=11 aod=0
+palace-right | Lucent-Palace |  | tilt=5:5:6.7 wait=11 aod=0
+palace-up | Lucent-Palace |  | tilt=0:9:3.8 wait=11 aod=0
+palace-down | Lucent-Palace |  | tilt=0:-3:9.3 wait=11 aod=0
+palace-text0 | Lucent-Palace | slots=ABCD | wait=12 tilt=0:6:7.7
+palace-text1 | Lucent-Palace | look=1 slots=BCDEF | time=12:35:10 wait=12 tilt=0:6:7.7
+palace-text2 | Lucent-Palace | look=2 slots=CFABH | time=05:00:30 wait=12 aod=0 tilt=0:6:7.7
+palace-range3 | Lucent-Palace | look=3 slots=EFHCE* | time=20:58:10 wait=12 tilt=0:6:7.7
+palace-long0 | Lucent-Palace | slots=GGGGG | wait=12 aod=0 tilt=0:6:7.7
+palace-taken0 | Lucent-Palace |  | take=STEPS,HEART,DATA wait=12 aod=0 tilt=0:6:7.7
+knot-own0 | Lucent-Knot |  | wait=9
+knot-own1 | Lucent-Knot | look=1 | time=22:47:20 batt=17 wait=11 tilt=0:6:7.7
+knot-own2 | Lucent-Knot | look=2 | time=07:36:50 batt=100 wait=11 tilt=0:6:7.7
+knot-own3 | Lucent-Knot | look=3 | time=00:00:20 batt=64 wait=11 tilt=0:6:7.7
+knot-left | Lucent-Knot |  | tilt=-5:5:6.7 wait=11 aod=0
+knot-right | Lucent-Knot |  | tilt=5:5:6.7 wait=11 aod=0
+knot-up | Lucent-Knot |  | tilt=0:9:3.8 wait=11 aod=0
+knot-down | Lucent-Knot |  | tilt=0:-3:9.3 wait=11 aod=0
+knot-text0 | Lucent-Knot | slots=ABCD | wait=12 tilt=0:6:7.7
+knot-text1 | Lucent-Knot | look=1 slots=BCDEF | time=12:35:10 wait=12 tilt=0:6:7.7
+knot-text2 | Lucent-Knot | look=2 slots=CFABH | time=05:00:30 wait=12 aod=0 tilt=0:6:7.7
+knot-range3 | Lucent-Knot | look=3 slots=EFHCE* | time=20:58:10 wait=12 tilt=0:6:7.7
+knot-long0 | Lucent-Knot | slots=GGGGG | wait=12 aod=0 tilt=0:6:7.7
+knot-taken0 | Lucent-Knot |  | take=STEPS,HEART,DATA wait=12 aod=0 tilt=0:6:7.7
+prism-own0 | Lucent-Prism |  | wait=9
+prism-own1 | Lucent-Prism | look=1 | time=08:18:45 batt=17 wait=11 tilt=0:6:7.7
+prism-own2 | Lucent-Prism | look=2 | time=03:43:15 batt=100 wait=11 tilt=0:6:7.7
+prism-own3 | Lucent-Prism | look=3 | time=09:17:20 batt=64 wait=11 tilt=0:6:7.7
+prism-left | Lucent-Prism |  | tilt=-5:5:6.7 wait=11 aod=0
+prism-right | Lucent-Prism |  | tilt=5:5:6.7 wait=11 aod=0
+prism-up | Lucent-Prism |  | tilt=0:9:3.8 wait=11 aod=0
+prism-down | Lucent-Prism |  | tilt=0:-3:9.3 wait=11 aod=0
+prism-text0 | Lucent-Prism | slots=ABCD | wait=12 tilt=0:6:7.7
+prism-text1 | Lucent-Prism | look=1 slots=BCDEF | time=12:35:10 wait=12 tilt=0:6:7.7
+prism-text2 | Lucent-Prism | look=2 slots=CFABH | time=05:00:30 wait=12 aod=0 tilt=0:6:7.7
+prism-range3 | Lucent-Prism | look=3 slots=EFHCE* | time=20:58:10 wait=12 tilt=0:6:7.7
+prism-long0 | Lucent-Prism | slots=GGGGG | wait=12 aod=0 tilt=0:6:7.7
+prism-taken0 | Lucent-Prism |  | take=STEPS,HEART,DATA wait=12 aod=0 tilt=0:6:7.7
+chateau-own0 | Lucent-Chateau |  | wait=9
+chateau-own1 | Lucent-Chateau | look=1 | time=09:15:10 batt=17 wait=11 tilt=0:6:7.7
+chateau-own2 | Lucent-Chateau | look=2 | time=03:46:05 batt=100 wait=11 tilt=0:6:7.7
+chateau-own3 | Lucent-Chateau | look=3 | time=02:44:50 batt=64 wait=11 tilt=0:6:7.7
+chateau-left | Lucent-Chateau |  | tilt=-5:5:6.7 wait=11 aod=0
+chateau-right | Lucent-Chateau |  | tilt=5:5:6.7 wait=11 aod=0
+chateau-up | Lucent-Chateau |  | tilt=0:9:3.8 wait=11 aod=0
+chateau-down | Lucent-Chateau |  | tilt=0:-3:9.3 wait=11 aod=0
+chateau-text0 | Lucent-Chateau | slots=ABCD | wait=12 tilt=0:6:7.7
+chateau-text1 | Lucent-Chateau | look=1 slots=BCDEF | time=12:35:10 wait=12 tilt=0:6:7.7
+chateau-text2 | Lucent-Chateau | look=2 slots=CFABH | time=05:00:30 wait=12 aod=0 tilt=0:6:7.7
+chateau-range3 | Lucent-Chateau | look=3 slots=EFHCE* | time=20:58:10 wait=12 tilt=0:6:7.7
+chateau-long0 | Lucent-Chateau | slots=GGGGG | wait=12 aod=0 tilt=0:6:7.7
+chateau-taken0 | Lucent-Chateau |  | take=STEPS,HEART,DATA wait=12 aod=0 tilt=0:6:7.7
+fluff-own0 | Lucent-Fluff |  | wait=9
+fluff-own1 | Lucent-Fluff | look=1 | time=22:47:20 batt=17 wait=11 tilt=0:6:7.7
+fluff-own2 | Lucent-Fluff | look=2 | time=07:36:50 batt=100 wait=11 tilt=0:6:7.7
+fluff-own3 | Lucent-Fluff | look=3 | time=00:00:20 batt=64 wait=11 tilt=0:6:7.7
+fluff-left | Lucent-Fluff |  | tilt=-5:5:6.7 wait=11 aod=0
+fluff-right | Lucent-Fluff |  | tilt=5:5:6.7 wait=11 aod=0
+fluff-up | Lucent-Fluff |  | tilt=0:9:3.8 wait=11 aod=0
+fluff-down | Lucent-Fluff |  | tilt=0:-3:9.3 wait=11 aod=0
+fluff-text0 | Lucent-Fluff | slots=ABCD | wait=12 tilt=0:6:7.7
+fluff-text1 | Lucent-Fluff | look=1 slots=BCDEF | time=12:35:10 wait=12 tilt=0:6:7.7
+fluff-text2 | Lucent-Fluff | look=2 slots=CFABH | time=05:00:30 wait=12 aod=0 tilt=0:6:7.7
+fluff-range3 | Lucent-Fluff | look=3 slots=EFHCE* | time=20:58:10 wait=12 tilt=0:6:7.7
+fluff-long0 | Lucent-Fluff | slots=GGGGG | wait=12 aod=0 tilt=0:6:7.7
+fluff-taken0 | Lucent-Fluff |  | take=STEPS,HEART,DATA wait=12 aod=0 tilt=0:6:7.7
+firstsnow-own0 | Lucent-FirstSnow |  | wait=9
+firstsnow-own1 | Lucent-FirstSnow | look=1 | time=10:36:30 batt=17 wait=11 tilt=0:6:7.7
+firstsnow-own2 | Lucent-FirstSnow | look=2 | time=22:47:20 batt=100 wait=11 tilt=0:6:7.7
+firstsnow-own3 | Lucent-FirstSnow | look=3 | time=06:52:40 batt=64 wait=11 tilt=0:6:7.7
+firstsnow-left | Lucent-FirstSnow |  | tilt=-5:5:6.7 wait=11 aod=0
+firstsnow-right | Lucent-FirstSnow |  | tilt=5:5:6.7 wait=11 aod=0
+firstsnow-up | Lucent-FirstSnow |  | tilt=0:9:3.8 wait=11 aod=0
+firstsnow-down | Lucent-FirstSnow |  | tilt=0:-3:9.3 wait=11 aod=0
+firstsnow-text0 | Lucent-FirstSnow | slots=ABCD | wait=12 tilt=0:6:7.7
+firstsnow-text1 | Lucent-FirstSnow | look=1 slots=BCDEF | time=12:35:10 wait=12 tilt=0:6:7.7
+firstsnow-text2 | Lucent-FirstSnow | look=2 slots=CFABH | time=05:00:30 wait=12 aod=0 tilt=0:6:7.7
+firstsnow-range3 | Lucent-FirstSnow | look=3 slots=EFHCE* | time=20:58:10 wait=12 tilt=0:6:7.7
+firstsnow-long0 | Lucent-FirstSnow | slots=GGGGG | wait=12 aod=0 tilt=0:6:7.7
+firstsnow-taken0 | Lucent-FirstSnow |  | take=STEPS,HEART,DATA wait=12 aod=0 tilt=0:6:7.7
+cockpit-own0 | Lucent-Cockpit |  | wait=9
+cockpit-own1 | Lucent-Cockpit | look=1 | time=22:47:20 batt=17 wait=11 tilt=0:6:7.7
+cockpit-own2 | Lucent-Cockpit | look=2 | time=09:16:15 batt=100 wait=11 tilt=0:6:7.7
+cockpit-own3 | Lucent-Cockpit | look=3 | time=03:30:44 batt=64 wait=11 tilt=0:6:7.7
+cockpit-left | Lucent-Cockpit |  | tilt=-5:5:6.7 wait=11 aod=0
+cockpit-right | Lucent-Cockpit |  | tilt=5:5:6.7 wait=11 aod=0
+cockpit-up | Lucent-Cockpit |  | tilt=0:9:3.8 wait=11 aod=0
+cockpit-down | Lucent-Cockpit |  | tilt=0:-3:9.3 wait=11 aod=0
+cockpit-text0 | Lucent-Cockpit | slots=ABCD | wait=12 tilt=0:6:7.7
+cockpit-text1 | Lucent-Cockpit | look=1 slots=BCDEF | time=12:35:10 wait=12 tilt=0:6:7.7
+cockpit-text2 | Lucent-Cockpit | look=2 slots=CFABH | time=05:00:30 wait=12 aod=0 tilt=0:6:7.7
+cockpit-range3 | Lucent-Cockpit | look=3 slots=EFHCE* | time=20:58:10 wait=12 tilt=0:6:7.7
+cockpit-long0 | Lucent-Cockpit | slots=GGGGG | wait=12 aod=0 tilt=0:6:7.7
+cockpit-taken0 | Lucent-Cockpit |  | take=STEPS,HEART,DATA wait=12 aod=0 tilt=0:6:7.7
+velodrome-own0 | Lucent-Velodrome |  | wait=9
+velodrome-own1 | Lucent-Velodrome | look=1 | time=22:47:20 batt=17 wait=11 tilt=0:6:7.7
+velodrome-own2 | Lucent-Velodrome | look=2 | time=07:36:50 batt=100 wait=11 tilt=0:6:7.7
+velodrome-own3 | Lucent-Velodrome | look=3 | time=00:00:20 batt=64 wait=11 tilt=0:6:7.7
+velodrome-left | Lucent-Velodrome |  | tilt=-5:5:6.7 wait=11 aod=0
+velodrome-right | Lucent-Velodrome |  | tilt=5:5:6.7 wait=11 aod=0
+velodrome-up | Lucent-Velodrome |  | tilt=0:9:3.8 wait=11 aod=0
+velodrome-down | Lucent-Velodrome |  | tilt=0:-3:9.3 wait=11 aod=0
+velodrome-text0 | Lucent-Velodrome | slots=ABCD | wait=12 tilt=0:6:7.7
+velodrome-text1 | Lucent-Velodrome | look=1 slots=BCDEF | time=12:35:10 wait=12 tilt=0:6:7.7
+velodrome-text2 | Lucent-Velodrome | look=2 slots=CFABH | time=05:00:30 wait=12 aod=0 tilt=0:6:7.7
+velodrome-range3 | Lucent-Velodrome | look=3 slots=EFHCE* | time=20:58:10 wait=12 tilt=0:6:7.7
+velodrome-long0 | Lucent-Velodrome | slots=GGGGG | wait=12 aod=0 tilt=0:6:7.7
+velodrome-taken0 | Lucent-Velodrome |  | take=STEPS,HEART,DATA wait=12 aod=0 tilt=0:6:7.7
