@@ -12,7 +12,7 @@ def turn(P, a): c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); ret
 
 
 # ---- one endless line ----
-def round_off(P, w=9.):
+def round_off(P, w=14.):
     """a closed line with softer turns: every point becomes the mean of its neighbours along the line"""
     n = len(P); C = np.r_[P, P[:1]]; s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; q = np.linspace(0, s[-1], n, endpoint=False); Q = np.stack([np.interp(q, s, C[:, i]) for i in (0, 1)], 1); f = np.fft.fftfreq(n, s[-1] / n); return np.fft.ifft(np.fft.fft(Q, axis=0) * np.exp(-2 * (np.pi * f * w) ** 2)[:, None], axis=0).real
 
@@ -67,7 +67,7 @@ def sun(n=24, R=156., gap=(66, 78), cut=(100, 7.)):
     return M + [(0, 'disc', (0, 0, gap[1])), (1, 'disc', (0, 0, gap[0]))]
 
 
-LINE = dict(q=7, p=3, a=99., b=57.); BEAD = (360 / 7, 0, 18.)      # the bead: angle, distance, size
+LINE = dict(q=7, p=3, a=100., b=61.); BEAD = (360 / 7, 0, 18.)      # the bead: angle, distance, size
 SKY = dict(R=172., m=64., mx=49., my=-28., cy=-56., h=106., hx=93., hy=-170.); STARS = [(-64, 18, 10), (-104, -33, 6.), (-22, 60, 6.)]
 
 
