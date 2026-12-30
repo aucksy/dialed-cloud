@@ -1,0 +1,3 @@
+# max 2
+logo3 700 48 ten.0 case.0 new.0 cut.0
+logo3 700 48 strap.0 chrono.0 many.0 bezel.0
