@@ -30,18 +30,18 @@ def main(src, out, only=''):
         a = pic(src, face, 1080, 1440, .94, cy, night)
         for i, s in enumerate(words): write(a, s, 540, y + i * z * 1.02, fit(s, z, 1080), WHITE if night else INK, still, 0)
         return a
-    save('1-1', post('Fluff', ['Pick a number,', '2 to 8.'], z=138, y=166, cy=900))
-    for n, f in enumerate(('Harbor', 'Elixir', 'Midnight', 'Canyon', 'Whale', 'Lantern', 'Disco')): save(f'1-{n + 2}', post(f, [SAY[f]], f == 'Disco', y=164))
+    save('1-1', post('Aloft', ['Pick a number,', '2 to 8.'], z=138, y=166, cy=900))
+    for n, f in enumerate(('Harbor', 'Elixir', 'Midnight', 'Canyon', 'Whale', 'Lantern', 'Facet')): save(f'1-{n + 2}', post(f, [SAY[f]], f == 'Facet', y=164))
     save('2-1', post('Aperture', ['Look closer.'], y=164))
     q = []
-    for f in ('FirstSnow', 'Zip', 'Insomnia', 'Giant'): a = pic(src, f, 540, 720, .94, 440); write(a, SAY[f], 270, 78, fit(SAY[f], 78, 540), INK, still, 0); q.append(a)
+    for f in ('Theatre', 'Zip', 'Insomnia', 'Horizon'): a = pic(src, f, 540, 720, .94, 440); write(a, SAY[f], 270, 78, fit(SAY[f], 78, 540), INK, still, 0); q.append(a)
     save('3-1', np.vstack([np.hstack(q[:2]), np.hstack(q[2:])]))
     for w in (0, 1):
-        t = ' with words' if w else ''; a = pic(src, 'Fluff', 1200, 628, 1.0, None, name='wheelw', cx=846)
+        t = ' with words' if w else ''; a = pic(src, 'Aloft', 1200, 628, 1.0, None, name='wheelw', cx=846)
         if w: [write(a, s, 64, 232 + i * 92, 84, INK, still, 0, align='l') for i, s in enumerate(('One tap.', 'New mood.'))]
         save('google-wide' + t, a)
         a = pic(src, 'Harbor', 1200, 1200, 1.68 if w else 1.92, 712 if w else None, name='wheelw'); write(a, 'Book the trip.', 600, 146, 124, INK, still, 0) if w else None; save('google-square' + t, a)
-        a = pic(src, 'Disco', 1200, 1500, .94, 880 if w else 750, True); write(a, 'Dance.', 600, 190, 200, WHITE, still, 0) if w else None; save('google-tall' + t, a)
+        a = pic(src, 'Facet', 1200, 1500, .94, 880 if w else 750, True); write(a, 'Shine.', 600, 190, 200, WHITE, still, 0) if w else None; save('google-tall' + t, a)
     a = pic(src, 'Midnight', 1080, 1920, .945, 1096); write(a, SAY['Midnight'], 540, 424, fit(SAY['Midnight'], 150, 1080), INK, still, 0); save('story', a)
     a = pic(src, 'Canyon', 1000, 1500, .94, 890); write(a, SAY['Canyon'], 500, 190, fit(SAY['Canyon'], 150, 1000), INK, still, 0); save('pin', a)
 

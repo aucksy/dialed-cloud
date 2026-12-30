@@ -1,5 +1,5 @@
 """ads.wheel: "Pause anywhere. That is your day." (film 24, a game). One watch in a yellow room. Behind its glass the faces turn like a wheel, one each beat, and over it turns a small wish.
-Who stops the film gets a watch and a wish. The last one is "Dance.": the room goes dark, and the mirror ball on the wrist throws its lights on the wall.
+Who stops the film gets a watch and a wish. The last one is "Shine.": the room goes dark, and the cut stone on the wrist throws its colours on the wall.
 Blender draws the wall and the watch TWICE only, with a dark screen (`wheel` picture 0 = day, 1 = night; `wheelw` = the same, wide). cut_wheel.py turns the wheel; the music (scores/wheel.py) clicks at STEPS."""
 import shots
 import pop as P
@@ -13,9 +13,9 @@ WW, HW, XW = 1800, 942, 1270                           # the wide picture, and w
 ROOM, STRAP, NIGHT = '#ffc93a', '#f2503b', '#7048e8'
 CLOCK = 10 * 3600 + 8 * 60 + 29
 # the wish, the face, its colour (over the first three stands the title)
-WISH = [('', 'Aloft', 0), ('', 'Aperture', 0), ('', 'Facet', 0), ('Sleep early.', 'Insomnia', 0), ('Drink water.', 'Elixir', 0), ('Keep the secret.', 'Zip', 0), ('Get lost.', 'Sextant', 0), ('Eat first.', 'Fluff', 0),
-        ('Keep it simple.', 'Sector', 0), ('Look up.', 'Horizon', 0), ('Be bold.', 'Bloc', 0), ('Make a scene.', 'Theatre', 0), ('Start again.', 'Kintsugi', 0), ('Take off.', 'Cockpit', 0), ('Take it slow.', 'Whale', 0), ('Make plans.', 'Weave', 0),
-        ('Walk the dog.', 'Lantern', 0), ('Go outside.', 'Canyon', 3), ('Make your own way.', 'FirstSnow', 0), ('Think big.', 'Giant', 1), ('Catch the sun.', 'Soleil', 0), ('Stay curious.', 'Midnight', 0), ('Book the trip.', 'Harbor', 0), ('Dance.', 'Disco', 1)]
+WISH = [('', 'Aloft', 0), ('', 'Aperture', 0), ('', 'Swirl', 0), ('Sleep early.', 'Insomnia', 0), ('Drink water.', 'Elixir', 0), ('Keep the secret.', 'Zip', 0), ('Write it down.', 'Paper', 0), ('Walk the dog.', 'Lantern', 0),
+        ('Be bold.', 'Bloc', 0), ('Take off.', 'Runway', 0), ('Look up.', 'Horizon', 0), ('Dress up.', 'Velvet', 0), ('Say it.', 'Words', 0), ('Buy flowers.', 'Garden', 0), ('Take it slow.', 'Whale', 0), ('Make a scene.', 'Theatre', 0),
+        ('Make plans.', 'Weave', 0), ('Aim high.', 'Summit', 0), ('Enjoy the view.', 'CableCar', 0), ('Go outside.', 'Canyon', 3), ('Catch the sun.', 'Soleil', 0), ('Stay curious.', 'Midnight', 0), ('Book the trip.', 'Harbor', 0), ('Shine.', 'Facet', 0)]
 RUN, SLOW, DANCE = 3.0, 12.5, 15.0                     # from RUN one step each beat; it slows down; it stops
 STEPS = [1.0, 2.0] + [RUN + BEAT * k for k in range(18)] + [SLOW, 13.5, DANCE]      # the moments when a new face clicks into its place
 assert len(WISH) == len(STEPS) + 1 and len({f for _, f, _ in WISH}) == len(WISH)       # his order of 30 December: no face comes two times in one film

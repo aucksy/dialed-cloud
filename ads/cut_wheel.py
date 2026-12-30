@@ -53,7 +53,7 @@ def wall(src, name='wheel'):
 
 
 SPOT = [(math.radians(-82 + 164 * ((i * .6180340) % 1)), -1 + 2 * ((i * .7548777) % 1), i) for i in range(150)]
-TINT = np.float32([(1, .90, .66), (1, .62, .84), (1, .80, .46), (.66, .84, 1)])
+TINT = np.float32([(1, .52, .62), (.40, .90, .80), (.70, .50, 1), (1, .74, .50)])          # the colours of the cut stone
 
 
 def lights(im, t, src, name='wheel', a=1.):
