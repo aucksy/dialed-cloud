@@ -1,7 +1,7 @@
 """TOP PLATE: the top of a fine camera. Satin chrome, black leather, knurled wheels with engraved scales. The time stands on four figure wheels in a window. Each wheel, needle and window does a job."""
 exec(compile(open(os.path.join(HERE, 'info_b1_kit.py'), encoding='utf8').read(), 'info_b1_kit.py', 'exec'), globals())
 LEAN, SWING, EXP = 8., 46., .1
-CHROME, LEATHER, INK, RED = [((.80, .80, .79), '#1c1a17', '#141414', '#d8261c'), ((.10, .10, .105), '#4a1f14', '#f3ecdc', '#ff5a2a'), ((.83, .70, .48), '#1f2a24', '#17150f', '#c8301c'), ((.62, .60, .57), '#5b3a22', '#141414', '#c8301c')][look]
+CHROME, LEATHER, INK, RED = [((.80, .80, .79), '#262320', '#141414', '#d8261c'), ((.10, .10, .105), '#4a1f14', '#f3ecdc', '#ff5a2a'), ((.83, .70, .48), '#1f2a24', '#17150f', '#c8301c'), ((.62, .60, .57), '#5b3a22', '#141414', '#c8301c')][look]
 S = json.load(open(os.path.join(HERE, 'info_data', 'b1_shapes.json')))
 WX = (-117., -48., 48., 117.)
 
@@ -18,7 +18,7 @@ def window(p, x, y, R, z, rim, glass, back):
 
 
 def build():
-    ch = cut('chrome', CHROME, .34, .08, 'blast', 0, .26, .9); dark = cut('dark', (.030, .030, .032), .34, .14, 'blast', 0, .2); pol = metal('polish', STEEL, .09); ink, white, red = matte('ink', INK, .5), matte('white', '#f8f3e6', .5), gloss('red', RED, .1); black = gloss('black', '#0b0b0c', .06); glass = pane('pane', shine_=.45)
+    ch = cut('chrome', CHROME, .34, .08, 'blast', 0, .26, .9); dark = cut('dark', (.030, .030, .032), .34, .14, 'blast', 0, .2); pol = metal('polish', STEEL, .09); ink, white, red = matte('ink', INK, .5), matte('white', '#f8f3e6', .5), gloss('red', RED, .1); black = mat('black', '#060607', .6, 0., Specular_IOR_Level=.15); glass = pane('pane', shine_=.45)
     le = mat('leather', LEATHER, .5, 0., Coat_Weight=.25, Coat_Roughness=.3); c, v, b2 = node(le, 'TexCoord'), node(le, 'TexVoronoi', feature='SMOOTH_F1'), None; link(le, c.outputs['Object'], v.inputs['Vector']); v.inputs['Scale'].default_value = 17.; bump(le, v.outputs['Distance'], .035, .75)
     plate('leather', [disc(237, n=240)], -10, 8, le, .4)
     well = [rr(306, 108, 15)]
@@ -61,11 +61,11 @@ def build():
     x, y = 0, -152; lathe('seat', [(33.6, 14), (39, 14), (39.8, 14.6), (39.8, 12)], spun('seat', (.05, .05, .052), x, y, .3), 180, xy=(x, y))
     for i in range(60): a = i * 6; X, Y, _ = at(a, 44.5); plate('t', [shift(rr(1.3 if i % 5 == 0 else .7, 5 if i % 5 == 0 else 3, .2), x + X, y + Y, a)], 14, .4, ink, .05, 1)
     part('crank'); knurl('ck', x, y, 32, 12, 24, pol, 48, 1.5); lathe('ct', [(0, 24.3), (28, 24.3), (29, 23.6)], spun('ct', CHROME, x, y, .22), 180, xy=(x, y)); plate('arm', [shift([(-6.5, -9), (6.5, -9), (5, 22), (-5, 22)], x, y)], 25, 4.5, ch, 1.2, 3); lathe('knob', [(0, 40), (5, 39.6), (6.6, 37.5), (5.2, 33), (6, 29)], dark, 60, xy=(x, y + 19)); lathe('screw', [(0, 31.4), (4, 31.2), (5, 30), (5, 29)], pol, 60, xy=(x, y)); plate('slot', [shift(rr(8.4, 1.4, .3), x, y, 40)], 31.2, .5, dark, .1); plate('tip', [shift([(-2, 25), (2, 25), (0, 30.5)][::-1], x, y)], 24.2, 1, red, .2); part('')
-    studio(.88, 14.5, (1, .97, .93), 42); lamp(330, 79, (5, 3), .9, (1, .97, .93), see='shine')
+    glints(7., 130.); studio(.88, 14.5, (1, .97, .93), 42); lamp(330, 79, (5, 3), .9, (1, .97, .93), see='shine')
 
 
 def pose(n):
-    new = max(0., n.new); k = ease(new / .32) + .05 * spring(new - .16, 3., 6.); D4 = (1, 0, 0, 8 + (k if n.i is not None else 0)); hang = lambda by: 1.0 * late(n, by) if n.i is not None else 0.
+    glint(n); new = max(0., n.new); k = ease(new / .32) + .05 * spring(new - .16, 3., 6.); D4 = (1, 0, 0, 8 + (k if n.i is not None else 0)); hang = lambda by: 1.0 * late(n, by) if n.i is not None else 0.
     for i, v in enumerate(D4): move(f'w{i}', tip=36. * v, toward=0, about=(0, 0, 11 - 160))
     move('steps', a=-64.3 * 3.6, about=(-108, 132)); move('temp', a=-(21 + 10) / 5 * 36, about=(108, 132)); move('batt', a=-78 * 3.6, about=(108, -132)); say('num', str(n.steps)); x, y = -108, -132
     move('needle', a=-84 + 28 * 6 * (68 - 40) / 140 + 5.5 * n.pulse + 7 * (late(n, .06) if n.i is not None else 0), about=(x, y - 4)); move('crank', a=n.second, about=(0, -152))

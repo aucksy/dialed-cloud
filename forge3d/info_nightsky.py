@@ -33,16 +33,24 @@ def small(p, r=RS):
     ring('foot', [(r + 3.4, -14), (r + 3.4, -1), (r + 2.4, .6), (r + .8, .9), (r, .2), (r - .4, -2.6)], WGM, p); ring('turned', [(r, -2.6), (r - 11, -2.6)], TURN, p); ring('step', [(r - 11, -2.6), (r - 11.6, -3.6), (0, -3.6)], SILK, p)
 
 
+def rays(n, c, k):
+    """silver with cut rays (k = how many) or with fine turned rings (k = 0), round the middle of its own dial"""
+    m = mat(n, c, .34, .75); x, s = node(m, 'TexCoord'), node(m, 'Math', operation='SINE'); u = node(m, 'Math', operation='MULTIPLY')
+    if k: p, a = node(m, 'SeparateXYZ'), node(m, 'Math', operation='ARCTAN2'); link(m, x.outputs['Object'], p.inputs[0]); link(m, p.outputs[0], a.inputs[0]); link(m, p.outputs[1], a.inputs[1]); link(m, a.outputs[0], u.inputs[0]); u.inputs[1].default_value = k
+    else: a = node(m, 'VectorMath', operation='LENGTH'); link(m, x.outputs['Object'], a.inputs[0]); link(m, a.outputs['Value'], u.inputs[0]); u.inputs[1].default_value = 210.
+    link(m, u.outputs[0], s.inputs[0]); bump(m, s.outputs[0], .010 if k else .003, .7 if k else .35); return m
+
+
 def build():
     global WGM, TURN, SILK, SP, TW, STREAK
-    WGM = metal('wg', WG, .11); TURN = brushed('turn', (.90, .91, .93), .30, True, .55, 1.4); SILK = mat('silk', PALE, .36, .55); grain(SILK, 160, .08); au = metal('gold', GOLDY, .16); ink = gloss('ink', BLUED, .08); dark = matte('dark', ('#101a3a', '#06251f', '#30091f', '#16181d')[look], .5); handm = brushed('handm', WG, .16, k=.05)
-    g = gloss('glass', '#0a1a48', .03); picture(g, 'glass.png', 430); i = image(g, 'sparks.png', 430, data=True); s = node(g, 'SeparateColor'); link(g, i.outputs[0], s.inputs[0]); SP = []; last = None
+    WGM = metal('wg', WG, .11); TURN = rays('turn', (.93, .94, .96), 60); SILK = rays('silk', (.95, .955, .965), 0); au = metal('gold', GOLDY, .16); ink = gloss('ink', BLUED, .08); dark = matte('dark', ('#101a3a', '#06251f', '#30091f', '#16181d')[look], .5); handm = metal('handm', WG, .13); psh(handm).inputs['Emission Color'].default_value = hexc('#dfe4ee'); psh(handm).inputs['Emission Strength'].default_value = .10; psh(au).inputs['Emission Color'].default_value = hexc('#ffbf6a'); psh(au).inputs['Emission Strength'].default_value = .30
+    g = mat('glass', '#0a1a48', .4, 0., Coat_Weight=.4, Coat_Roughness=.22); picture(g, 'glass.png', 430); i = image(g, 'sparks.png', 430, data=True); s = node(g, 'SeparateColor'); link(g, i.outputs[0], s.inputs[0]); SP = []; last = None
     for c in range(3): u = node(g, 'Math', operation='MULTIPLY'); u.inputs[1].default_value = 1.; link(g, s.outputs[c], u.inputs[0]); SP.append(u); last = u.outputs[0] if last is None else (lambda a: (link(g, last, a.inputs[0]), link(g, u.outputs[0], a.inputs[1]), a.outputs[0])[2])(node(g, 'Math', operation='ADD'))
     psh(g).inputs['Emission Color'].default_value = hexc(SPARK); u = node(g, 'Math', operation='MULTIPLY'); u.inputs[1].default_value = 2.1; link(g, last, u.inputs[0]); link(g, u.outputs[0], psh(g).inputs['Emission Strength']); part('plate'); plate('glass', [disc(214)], -22, 4, g, .2)
     part('sky'); f = lambda q: at(-q[0] * 15 + 150, (90 - q[1]) * 1.90, -13.)
     for st, li in SKY.values():
         P = [f(q) for q in st]
-        for a, b in li.split(): p, q = np.array(P[int(a)]), np.array(P[int(b)]); d = (q - p) / np.linalg.norm(q - p); e = lambda k: st[k][2] * .55 + 1.6; tube('line', np.linspace(p + d * e(int(a)), q - d * e(int(b)), 3), .52, au, 6)
+        for a, b in li.split(): p, q = np.array(P[int(a)]), np.array(P[int(b)]); d = (q - p) / np.linalg.norm(q - p); e = lambda k: st[k][2] * .55 + 1.6; tube('line', np.linspace(p + d * e(int(a)), q - d * e(int(b)), 3), .66, au, 6)
         for p, q in zip(P, st):
             if q[2]: r = 1.15 + .62 * q[2]; k = 10; o = [(p[0] + (r if j % 2 == 0 else r * .52) * math.sin(j * math.pi / k), p[1] + (r if j % 2 == 0 else r * .52) * math.cos(j * math.pi / k)) for j in range(2 * k)]; loft('star', [(o, -13.6), (o, -12.6)], au, -1., 1, 1)
     part('twinkle'); TW = beam('tw', '#fff2d8', 3.); q = f(SKY['lyre'][0][0]); plate('tw', [[(q[0] + r * math.sin(a), q[1] + r * math.cos(a)) for j in range(16) for a, r in [(j * math.pi / 8, (9 if j % 4 == 0 else 4 if j % 4 == 2 else 1.3))]]], -11.4, .3, TW, .05)
@@ -58,9 +66,10 @@ def build():
     part('power'); o = leaf('pw', 38, 2.3, ink, 1.8, 11, 0, 1.1); lathe('cap', [(3.8, 0), (3.8, 2.4), (2.6, 3.2), (0, 3.4)], WGM, 48); 
     part('moon'); ring('foot', [(RS + 3.4, -14), (RS + 3.4, -1), (RS + 2.4, .6), (RS + .8, .9), (RS, .2), (RS - .4, -13), (0, -14)], WGM, MOON); deep = gloss('deep', ('#050c26', '#021510', '#17040f', '#060609')[look], .03); ring('deep', [(RS - .3, -11), (0, -11)], deep, MOON); [ball('st', (MOON[0] + x, MOON[1] + y, -10.6), r, au, seg=10) for x, y, r in ((-33, 12, 1.4), (-25, 28, 1.), (-38, -3, .9), (33, 16, 1.2), (24, 31, 1.5), (38, 0, 1.), (-12, 39, 1.1), (10, 40, .9))]
     pearl = gloss('pearl', '#f2eee6', .06); picture(pearl, 'moon.png', 54, 54, MOON[0], MOON[1] + 6); psh(pearl).inputs['Emission Color'].default_value = hexc('#fff3da'); psh(pearl).inputs['Emission Strength'].default_value = .16; ball('moon', (MOON[0], MOON[1] + 6, -12), 25.5, pearl, (1, 1, .42), seg=96)
-    cl = brushed('cloud', GOLDY, .24, k=.06)
-    for x, y, r, z in ((-32, -20, 13, 0), (-16, -27, 14, 1.4), (2, -31, 14, 0), (18, -27, 14, 1.4), (33, -20, 12.5, 0), (-26, -34, 12, 3), (-6, -39, 12, 3), (13, -38, 12, 3), (27, -33, 10, 3)):
-        pts = [(MOON[0] + x + r * math.cos(t), MOON[1] + y + r * math.sin(t)) for t in np.linspace(0, 2 * np.pi, 64, endpoint=False)]; ok = [(a, b) if math.hypot(a - MOON[0], b - MOON[1]) < RS - .6 else tuple(np.array(MOON) + (np.array((a, b)) - MOON) * (RS - .6) / math.hypot(a - MOON[0], b - MOON[1])) for a, b in pts]; c = np.array(ok).mean(0); loft('puff', [(ok, -9 + z), (ok, -5.6 + z), ([tuple(c + (np.array(p) - c) * .93) for p in ok], -4.6 + z)], cl, -1.6, 8, 40)
+    cl = metal('cloud', GOLDY, .24); psh(cl).inputs['Emission Color'].default_value = hexc('#ffb45a'); psh(cl).inputs['Emission Strength'].default_value = .10; RR = RS - .7
+    for z, B in ((-10.5, [(-37, -13, 12), (-20, -14, 13), (-2, -20, 12), (15, -15, 13), (35, -12, 13)]), (-8., [(-40, -22, 11), (-26, -23, 11), (-9, -27, 12), (8, -26, 11), (25, -23, 12), (40, -22, 11)]), (-5.5, [(-30, -34, 11), (-15, -34, 10), (1, -36, 11), (17, -34, 11), (31, -33, 10)])):
+        X = np.linspace(-RR + .3, RR - .3, 200); top = np.max([np.where(np.abs(X - a) < r, b + np.sqrt(np.maximum(r * r - (X - a) ** 2, 0)), -99) for a, b, r in B], 0); low = -np.sqrt(RR * RR - X * X); ok = np.where(top > low + .8)[0]; ok = ok[(top[ok] < -low[ok])]; O = lambda d: [(MOON[0] + X[i], MOON[1] + max(top[i] - d, low[i] + .3)) for i in ok] + [(MOON[0] + X[i], MOON[1] + low[i]) for i in ok[::-1]]
+        plate('cloud', [O(0)], z, 2.2, cl, .7, 3); plate('cloud', [O(2.6)], z + 1.2, 1.9, cl, .6, 3)
     part('windows')
     for x, s, t, dx in ((-106, 'steps', '6,432', 9), (106, 'heart', '68', 9)):
         w = 88 if x < 0 else 66; plate('frame', [rr(w, 32, 16, x, -110), rr(w - 6, 26, 13, x, -110)], -14, 14, WGM, 1.2, 4); plate('in', [rr(w - 5, 27, 13, x, -110)], -14, 9, SILK, .2); sign(s, x - (28 if x < 0 else 16), -110, -4.9, 17, ink, .3, .05); text(t, x + dx, -110, -4.9, 24, ink, 'jost_600', .12, .04)

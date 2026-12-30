@@ -62,7 +62,7 @@ ring_line = lambda r, w: np.clip(w / 2 + .5 - np.abs(RR - r), 0, 1)
 def camel(s):
     """base0 = no light in the horn; lit = the ring with light all round, clear outside the ring; a soft wedge (camel.py) uncovers a part of it"""
     b, l = over(s.get('base0')), over(s.get('lit')); s.put('base0', b, q=86)
-    a = ramp(RR, 184.5, 187.5); s.put('lit', np.dstack([l * (a > 0)[..., None], a]), q=84, a=60)
+    a = ramp(RR, 184.5, 187.5); s.put('lit', np.dstack([l * (a > 0)[..., None] * np.array([1., .97, .85], np.float32), a]), q=84, a=60)
     m = over(s.get('marks')); w = np.clip(1 - np.abs(RR - 211) / 21, 0, 1) ** .7
     glow = np.clip(l * np.array([1.12, .98, .8], np.float32) - .12, 0, 1) * (w * .42)[..., None]                       # in the night the horn glows, only softly
     line = (ring_line(188.6, 1.1) * .55 + ring_line(236.6, 1.1) * .40)[..., None] * rgb(s.metal); s.put('night', np.maximum(np.maximum(m * .92, line), 0), q=88); v = glow.max(-1, keepdims=True); s.put('ember', pic(np.dstack([nd.gaussian_filter(glow / np.maximum(v, 1e-3), (3, 3, 0)), v])).resize((240, 240), Image.LANCZOS), -120, -120, q=86, a=80); s.hands()
@@ -76,7 +76,7 @@ def tartan(s):
     b = over(s.get('base0')); s.put('base0', b, q=88); y, x = np.mgrid[0:304, 0:304] - 151.5; r = np.hypot(x, y); D = [s.get(f'disc-{k}')[..., :3] for k in range(6)]; lum = np.array([.3, .59, .11], np.float32)
     crisp = lambda a: (a + .5 * (a - nd.gaussian_filter(a, (.8, .8, 0)))).clip(0, 1); D = [crisp(d) for d in D]; mean = np.mean(D, 0); top = (mean * (np.max([d @ lum for d in D], 0) / np.maximum(mean @ lum, .004))[..., None]).clip(0, 1); edge = ramp(r, 148.2, 147.2)   # a turning picture gets a little soft on the watch: the threads are sharpened before
     two = [small(s.P(f'disc-{k}'), k=s.k // 2)[..., :3] for k in range(6)]; t = np.mean(two, 0); gain = np.max([d @ lum for d in D], 0) / np.maximum(mean @ lum, .004); t = (t + .6 * (t - nd.gaussian_filter(t, (1.6, 1.6, 0)))) * np.kron(nd.gaussian_filter(gain, .5), np.ones((2, 2)))[..., None]; e2 = np.kron(edge, np.ones((2, 2)))
-    s.put('disc', np.dstack([t.clip(0, 1) * (e2 > 0)[..., None], e2]), -152, -152, 75, 70)   # twice as large as it is shown: it turns, and the colour of each thread stays
+    s.put('disc', pic(np.dstack([t.clip(0, 1), e2])).resize((456, 456), Image.LANCZOS), -152, -152, 78, 70)   # half as large again as it is shown: it turns, and the colour of each thread stays
     if s.n == 0:
         for k, d in enumerate(D): v = (1 - (d @ lum) / np.maximum(top @ lum, .004)).clip(0, 1) * (r < 147.6); o = np.zeros((304, 304, 4)); o[..., 3] = v; s.put(f'shade{k}', o, -152, -152, 60, 60)
     q = s.get('ring'); a = q[..., 3]; dark = np.clip(nd.shift(nd.gaussian_filter(a, 2.4), (3.4, 2.8), order=1) * 1.0 + .5 * nd.gaussian_filter(a, 1.6), 0, .62) * (r < 147); o = a + dark * (1 - a); s.put('ring', np.dstack([q[..., :3] * (a / np.maximum(o, 1e-4))[..., None], o]), -152, -152, 88)
@@ -85,7 +85,9 @@ def tartan(s):
     def lines(img, X, Y, soft=1.7):                                                # the metal threads alone, for the night
         v = img @ lum; g = np.clip((v - .75 * nd.gaussian_filter(v, 5)) * 3.2, 0, 1); near = np.maximum.reduce([np.clip(soft - np.abs(X - c), 0, 1) for c in CHECK[0]] + [np.clip(soft - np.abs(Y - c), 0, 1) for c in CHECK[1]]); return g * near
     m = over(s.get('marks')); out = lines(b, X, Y) * ramp(RR, 149, 151) * ramp(RR, 232, 230); rings = ring_line(148, 1.3) * .62 + ring_line(236.6, 1.1) * .42
-    s.put('night', np.maximum(m * .92, np.maximum(out * .62, rings)[..., None] * rgb(s.metal)), q=88); v = lines(np.mean(D, 0), x, y) * (r < 146); o = np.ones((304, 304, 4)); o[..., :3] = rgb(s.metal); o[..., 3] = v * .62; s.put('nightdisc', o, -152, -152, 80, 80); s.hands(second=False)
+    if s.n == 0:                                                                   # for the night: once, in grey; the watch gives it the colour of the metal
+        g = np.maximum(m.max(-1) * .95, np.maximum(out * .62, rings)); s.put('night', np.repeat(g[..., None], 3, -1), q=88); v = lines(np.mean(D, 0), x, y) * (r < 146); o = np.ones((304, 304, 4)); o[..., 3] = v * .62; s.put('nightdisc', o, -152, -152, 80, 80)
+    s.hands(second=False)
 
 
 def silk(s, N=8):
