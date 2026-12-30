@@ -118,15 +118,12 @@
    "out": "dark",
    "out_time": 0.4,
    "conf": {
-    "look": 0
+    "look": 3
    }
   },
   {
    "from": 8.2,
-   "face": "Record",
-   "conf": {
-    "look": 2
-   },
+   "face": "Groove",
    "light": "candle",
    "case": "gold",
    "strap": "tan",
@@ -177,14 +174,14 @@
     "blur": 0.075
    },
    "out": "dark",
-   "out_time": 0.4
+   "out_time": 0.4,
+   "conf": {
+    "look": 3
+   }
   },
   {
    "from": 12.2,
-   "face": "Record",
-   "conf": {
-    "look": 2
-   },
+   "face": "Groove",
    "light": "candle",
    "case": "gold",
    "strap": "tan",
@@ -338,6 +335,9 @@
       0.06
      ]
     ]
+   },
+   "conf": {
+    "look": 3
    }
   }
  ],
