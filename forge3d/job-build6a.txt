@@ -1,0 +1,9 @@
+# max 8
+kit6a corduroy 0 1440 90
+kit6a corduroy 1 1440 90
+kit6a corduroy 2 1440 90
+kit6a corduroy 3 1440 90
+kit6a linen 0 960 24
+kit6a linen 1 960 24
+kit6a linen 2 960 24
+kit6a linen 3 960 24
