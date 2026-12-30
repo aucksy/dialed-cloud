@@ -11,7 +11,7 @@ KEY = dict(inlay='palace', lens='aperture', shell='pearlshell', tesla='lightning
 L = lambda *rows, **same: [dict(zip(('n', 'ink', 'soft'), r), **same) for r in rows]
 LOOKS = dict(
     inlay=L(('Taj', '#f0c978'), ('Night garden', '#f0c978'), ('Rose garden', '#f3c9a8'), ('Green palace', '#f0c978')),
-    lens=L(('Black', '#f7f4ec', '#ff7a1a'), ('Silver', '#101114', '#e0242c'), ('Green', '#f7f4ec', '#ffc21a'), ('Graphite', '#f7f4ec', '#39c6ff')),
+    lens=L(('Black', '#f7f4ec', '#ff7a1a'), ('Silver', '#101114', '#e0242c'), ('Green', '#f7f4ec', '#ffc21a'), ('Blue', '#f7f4ec', '#39c6ff')),
     radio=L(('Amber', '#ffdf9c'), ('Green', '#d5ffd9'), ('Red', '#ffd2c4'), ('Blue hour', '#cfe6ff')),
     knot=L(('Green', '#f4e6c4', '#cdb98a'), ('White', '#1b1b20', '#6b6a70'), ('Plum', '#ffe3d8', '#cfa7a0'), ('Wine', '#ffe9c4', '#d9b98a')),
     shell=L(('Sunset', '#ffd9a8'), ('Rose', '#ffc6d8'), ('Blue lagoon', '#bfe9ff'), ('Gold', '#ffdf9c')),
@@ -22,7 +22,7 @@ LOOKS = dict(
     caravan=[dict(n=n, ink='#fff1dc', line=l) for n, l in (('Desert', '#ffcf94'), ('White desert', '#fff0dc'), ('Red desert', '#ff9a66'), ('Moonlight', '#b9c8ff'))],
     astro=L(('Gold', '#f2d79a'), ('Steel', '#e8edf5'), ('Rose gold', '#f5cbb2'), ('Black', '#f2d79a')),
     pond=L(('Green', '#fff6e8', '#ffd7e6'), ('Night', '#fff6e8', '#cfe0ff'), ('Dusk', '#fff6e8', '#ffd2a8'), ('Blue', '#fff6e8', '#cfeef2')),
-    aloft=[dict(n=n, ink=i, soft=s, line=l) for n, i, s, l in (('Summer', '#12355b', '#ff5a3c', '#fff3e0'), ('Candy', '#5a3b8c', '#e0507c', '#ffe3e8'), ('Sky', '#101b44', '#2f6bff', '#dfe9ff'), ('Meadow', '#10302c', '#0f8a6a', '#fff0d2'))],
+    aloft=[dict(n=n, ink=i, soft=s, badge=b, line=l) for n, i, s, b, l in (('Summer', '#12355b', '#e8452a', '#12355b', '#fff3e0'), ('Spring', '#2b1f63', '#2b1f63', '#2b1f63', '#ffe08a'), ('Autumn', '#fff0d6', '#f6bd3c', '#3a1c3f', '#ffe6bd'), ('Winter', '#ffffff', '#ffd873', '#13295c', '#ffffff'))],
     melt=L(('Dawn', '#f3e6ff'), ('Sea', '#dff8ff'), ('Sunset', '#ffe6d0'), ('Night', '#e6ecff')), party=L(('Pink', '#ffffff'), ('Blue', '#ffffff'), ('Green', '#ffffff'), ('Night', '#ffffff')),
     beach=[dict(n=n, ink=i, line=l) for n, i, l in (('Day', '#8a5730', '#f4dcae'), ('Pink sand', '#8f4a3c', '#ffd2d2'), ('Night', '#35dcff', '#35dcff'), ('White sand', '#8c7248', '#ffeccb'))], quill=L(('White', '#ffffff'), ('Night', '#ffffff'), ('Rose', '#ffffff'), ('Mint', '#ffffff')),
     lock=L(('Brass', '#f0cf8a'), ('Steel', '#dfe6f2'), ('Rose gold', '#f3c3a6'), ('Green vault', '#f0cf8a')))
@@ -73,7 +73,10 @@ def inlay(K, lk, base, pic, put, full, files, look): full('night', colours(base[
 
 
 def lens(K, lk, base, pic, put, full, files, look):
-    y, x = np.mgrid[0:480, 0:480] - 239.5; r = np.hypot(x, y); a = np.asarray(base[0], np.float32) / 255; v = a.max(2); eye = (r < 108) * np.clip((v - .12) / .2, 0, 1) * .55; mark = (np.abs(x) < 10) & (y < -196) & (y > -218); full('night', Image.fromarray((np.clip(a * np.maximum(eye, mark * np.clip((v - .3) * 4, 0, 1))[..., None], 0, 1) * 255).astype(np.uint8)), 80)
+    y, x = np.mgrid[0:480, 0:480] - 239.5; r = np.hypot(x, y); a = np.asarray(base[0], np.float32) / 255; v = a.max(2)
+    g = np.dstack([a * 255, np.clip(94.2 - r + .5, 0, 1) * 255]).astype(np.uint8); im, x0, y0 = trim(Image.fromarray(g, 'RGBA'), -240, -240); put('glass', im, x0, y0, 92)      # the glass turns with the lamp: all in it is round, only the light is not
+    for n, im in enumerate(base): b = np.asarray(im, np.uint8).copy(); b[r < 92] = 0; full(f'base{n}', Image.fromarray(b), (90, 84)[n > 0])
+    s = (v - a.min(2)) / np.maximum(v, 1e-3); eye = (r < 93) * np.clip((v - .14) / .22, 0, 1) * np.maximum(np.clip((s - .12) / .25, 0, 1), np.clip((v - .45) * 5, 0, 1)) * .58; mark = (np.abs(x) < 10) & (y < -196) & (y > -218); full('night', Image.fromarray((np.clip(a * np.maximum(eye, mark * np.clip((v - .3) * 4, 0, 1))[..., None], 0, 1) * 255).astype(np.uint8)), 80)
 
 
 def radio(K, lk, base, pic, put, full, files, look):
@@ -185,7 +188,17 @@ def caravan(K, lk, base, pic, put, full, files, look):
     for k, im in enumerate(ims): put(f'camels{k}', im.crop(b), x0 + int(b[0]), -y1 + int(b[1]), 84)
 
 
-def aloft(K, lk, base, pic, put, full, files, look): pass
+def aloft(K, lk, base, pic, put, full, files, look):
+    import wow_prep, wow_prep4; land = flat(pic('land')); m = (land.width - 480) // 2; put('land', land, -240 - m, -240 - m, 82)      # wider than the dial: it moves below the balloons
+    n = 480; f = wow_prep.fbm(n, 2.2, 71, 5) * .8 + wow_prep.fbm(n, 7, 72, 4) * .25; y, x = np.mgrid[0:n, 0:n] / n - .5; al = np.clip((f - .15) / 1.1, 0, 1) ** 1.2 * np.clip((.5 - np.hypot(x, y * 1.35)) / .22, 0, 1) * .62; c = np.zeros((n, n, 4), np.uint8); c[..., :3] = rgb(wow_prep4.SEASON[look]['haze']) * .4 + 153; c[..., 3] = al * 255; put('cloud', Image.fromarray(c, 'RGBA').resize((240, 240), Image.LANCZOS), -120, -120, 70)
+    for q in range(6):                                                                # the night: each balloon is a lantern, bright at its edge, black where the words stand
+        x0, y0, x1, y1 = K['boxes'][f'b{q}']; im = pic(f'b{q}'); a = np.asarray(im, np.float32) / 255; ys, xs = np.where(a[..., 3] > .5); cx, cy, r = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2, (xs.max() - xs.min() + ys.max() - ys.min()) / 4; yy, xx = np.mgrid[0:im.height, 0:im.width]; d = np.hypot(xx - cx, yy - cy) / r
+        v = a[..., :3].max(2, keepdims=True); tone = a[..., :3] / np.maximum(v, .05) * np.clip(v / np.percentile(v[a[..., 3] > .9], 80), 0, 1.1) ** 1.6; k = (.03 + .62 * np.clip((d - .70) / .30, 0, 1) ** 1.8) if q == 0 else (.05 + .50 * np.clip((d - .34) / .60, 0, 1) ** 1.5); k = k * np.clip((d - (.10 if q == 0 else .0 if q == 5 else .38)) * 20, 0, 1)
+        g = np.dstack([np.clip(tone * k[..., None], 0, 1), a[..., 3]]); g, gx, gy = trim(Image.fromarray((g * 255).astype(np.uint8), 'RGBA'), x0, -y1); put(f'b{q}night', g, gx, gy, 84)
+    g = np.random.default_rng(12); L = Image.new('RGB', (1920, 1920)); d = ImageDraw.Draw(L)      # the land at night: only the lamps of the farms
+    for a_, b_, w in [(-176, 96, 9), (-164, 88, 6), (-186, 84, 5), (150, -168, 8), (163, -160, 5), (60, 206, 6), (-70, -205, 7), (214, 96, 4), (-60, 150, 3), (190, -40, 4), (-200, -110, 5), (120, 170, 3), (-120, 205, 3)]:
+        for _ in range(w): u, v_ = a_ + g.normal(0, 7), b_ + g.normal(0, 6); r = g.choice([.55, .7, 1.0], p=[.5, .35, .15]); q = ((240 + u) * 4, (240 - v_) * 4); d.ellipse((q[0] - r * 4, q[1] - r * 4, q[0] + r * 4, q[1] + r * 4), fill=[(255, 196, 110), (255, 220, 160), (255, 170, 84)][g.integers(0, 3)])
+    a = np.asarray(L.resize((480, 480), Image.LANCZOS), np.float32) + 1.6 * np.asarray(L.filter(ImageFilter.GaussianBlur(9)).resize((480, 480), Image.LANCZOS), np.float32); full('night', Image.fromarray(np.clip(a * .8, 0, 255).astype(np.uint8)), 84)
 
 
 def pond(K, lk, base, pic, put, full, files, look):

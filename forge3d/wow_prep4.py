@@ -45,7 +45,7 @@ def beach(out, look):
 SEASON = [dict(pal='#6d8a45 #7f9b4e #a7ae5e #cfbf74 #c2a464 #557a42 #93a85e #d9cc92 #8a7a50 #b6bf78 #e0c84a', p=[.13, .12, .11, .12, .09, .13, .11, .07, .05, .05, .02], row=(.03, .13), hedge='#3a5230', lane='#d9ceb2', wood='#33472c', tree=('#35582f', '#8fae5a', '#8fae5a'), bank='#5d7a48', river='#7fb4c4', haze='#fff1e2'),
           dict(pal='#e8304a #ff6fae #ffd030 #7c45c4 #ff7d2e #6f9e48 #f8dfe8 #cf2380 #86b053 #5f8f45 #ff9cc4', p=[.13, .12, .13, .10, .09, .10, .06, .08, .07, .06, .06], row=(.10, .22), leaf='#4f8a3c', hedge='#3c6a34', lane='#e6dcc4', wood='#2f5a34', tree=('#2f6a35', '#9ccc5a', '#ffc4dc'), bank='#6a9a4c', river='#5fb4dc', haze='#ffeef6'),
           dict(pal='#c98834 #dca63e #b4602a #e6bd5a #8a5632 #a5422a #cfa257 #97773a #85884a #edcf80 #b8382a', p=[.12, .13, .12, .12, .08, .10, .10, .06, .07, .06, .04], row=(.06, .18), hedge='#6a3a1e', lane='#ead7b0', wood='#5a2c18', tree=('#8a2f14', '#f29a2c', '#e2502a'), bank='#8a6a34', river='#4f9aa8', haze='#ffe6c4'),
-          dict(pal='#eef4fa #dde8f3 #f8fbfd #cbd9e8 #e6eef6 #d3e0ec #bccbdb #f2f7fb #b4c2cc #e9f0f5 #a8b4a4', p=[.15, .13, .15, .09, .13, .11, .06, .09, .03, .05, .01], row=(.02, .09), hedge='#4c5f66', lane='#b9b3ac', wood='#23413f', tree=('#1c3f40', '#eef6fb', '#7fa8a4'), bank='#c4d4e2', river='#5f9fc4', haze='#f2f7ff')]
+          dict(pal='#eef4fa #dde8f3 #fdf3ea #cbd9e8 #e6eef6 #d3e0ec #bccbdb #fbe6da #b4c2cc #e9f0f5 #a8b4a4', p=[.15, .13, .15, .09, .13, .11, .06, .09, .03, .05, .01], row=(.02, .09), hedge='#4c5f66', lane='#b9b3ac', wood='#23413f', tree=('#1c3f40', '#eef6fb', '#7fa8a4'), bank='#c4d4e2', river='#5f9fc4', haze='#f2f7ff')]
 
 
 def aloft(out, look):
