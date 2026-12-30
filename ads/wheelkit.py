@@ -32,7 +32,7 @@ def main(src, out, only=''):
         return a
     save('1-1', post('Fluff', ['Pick a number,', '2 to 8.'], z=138, y=166, cy=900))
     for n, f in enumerate(('Harbor', 'Elixir', 'Midnight', 'Canyon', 'Whale', 'Lantern', 'Disco')): save(f'1-{n + 2}', post(f, [SAY[f]], f == 'Disco', y=164))
-    save('2-1', post('Fluff', [SAY['Fluff']], y=164))
+    save('2-1', post('Aperture', ['Look closer.'], y=164))
     q = []
     for f in ('FirstSnow', 'Zip', 'Insomnia', 'Giant'): a = pic(src, f, 540, 720, .94, 440); write(a, SAY[f], 270, 78, fit(SAY[f], 78, 540), INK, still, 0); q.append(a)
     save('3-1', np.vstack([np.hstack(q[:2]), np.hstack(q[2:])]))
