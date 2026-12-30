@@ -121,7 +121,7 @@ def ferro():
 def velo():
     t = mat('track', '#ffffff', .30, 0., Coat_Weight=.45, Coat_Roughness=.10); link(t, photo(t, 'velo.png').outputs[0], psh(t).inputs['Base Color']); q = np.linspace(0, 1, 40); lathe('track', [(0, 0), (127, 0)] + [(128 + 104 * k, 54 * k ** 1.55) for k in q], t, 720, 0); lathe('fence', [(232, 54), (232, 62), (234.5, 63.5), (237, 62), (237, 50), (262, 40)], mat('white', '#f2f2ee', .35, 0., Coat_Weight=.5), 360); lathe('rail', [(233 + 1.5 * math.cos(b), 70 + 1.5 * math.sin(b)) for b in np.linspace(0, 6.283, 13)], mat('steel', STEEL, .12, 1.), 360, 0)
     for k in range(48): p = at(k * 7.5, 233.5); tube('post', [(p[0], p[1], 60), (p[0], p[1], 70)], .8, mat('steel2', STEEL, .2, 1.), 8)
-    skin, blk, wh = mat('skin', '#b9794f', .5), mat('tyre', '#0b0b0c', .35), mat('lid', '#ffffff', .12, 0., Coat_Weight=1.); suit = mat('suit', ['#e02a22', '#f5b81e', '#f4f4f0', '#2f7dff'][look], .45, 0., Sheen_Weight=.3); short = mat('short', '#14161c', .5)
+    skin, blk, wh = mat('skin', '#b9794f', .5), mat('tyre', '#0b0b0c', .35), mat('lid', '#ffffff', .12, 0., Coat_Weight=1.); suit = mat('suit', ['#e02a22', '#f5b81e', '#f4f4f0', '#ff6a1e'][look], .45, 0., Sheen_Weight=.3); short = mat('short', '#14161c', .5)
     def rider(a, r, phase, k=1.22):
         h = 54 * ((r - 128) / 104) ** 1.55; sl = math.atan(54 * 1.55 / 104 * ((r - 128) / 104) ** .55); A = math.radians(a); er, et = np.array([math.sin(A), math.cos(A), 0]), np.array([math.cos(A), -math.sin(A), 0]); lean = sl * .9; x = er * math.cos(lean) + np.array([0, 0, math.sin(lean)]); z = np.cross(x, et); z = z if z[2] > 0 else -z; M = (np.stack([x, et, z], 1) * k, er * r + np.array([0, 0, h])); b = lambda n, p, s, m: ball(n, (0, 0, 0), 1., m, s, (M[0], M[0] @ np.array(p, float) + M[1])); T = lambda n, P, rr, m: tube(n, np.array(P, float) @ M[0].T + M[1], rr, m, 10)
         for y in (-11, 11): w = np.linspace(0, 6.283, 40); T('wheel', [(0, y + 7 * math.cos(v), 7.2 + 7 * math.sin(v)) for v in w], .62, blk)
@@ -140,7 +140,7 @@ def inlay():
 
 
 def tesla():
-    global GLOW; GLOW = 1.; T = load('tesla.npz'); C = [('#7a5cff', '#cfc4ff'), ('#25b6ff', '#d6f3ff'), ('#ff4fa0', '#ffe0ef'), ('#ffb03c', '#fff0cf')][look]; dark = mat('base', '#3a3650', .30, 1., Coat_Weight=.6, Coat_Roughness=.05); noise(dark, 3, 2, (1, 1, 1), .003, .3); lathe('plate', [(0, 0), (212, 0), (222, 6), (238, 14), (262, 18)], dark, sharp=0); cu, br = mat('cu', COPPER, .14, 1.), mat('br', BRASS, .10, 1.)
+    global GLOW; GLOW = 1.; T = load('tesla.npz'); C = [('#7a5cff', '#cfc4ff'), ('#25b6ff', '#d6f3ff'), ('#ff4fa0', '#ffe0ef'), ('#ffb03c', '#fff0cf')][look]; dark = mat('base', ['#3a3650', '#16414f', '#4d1a3c', '#40220f'][look], .30, 1., Coat_Weight=.6, Coat_Roughness=.05); noise(dark, 3, 2, (1, 1, 1), .003, .3); lathe('plate', [(0, 0), (212, 0), (222, 6), (238, 14), (262, 18)], dark, sharp=0); cu, br = mat('cu', COPPER, .14, 1.), mat('br', [BRASS, STEEL, ROSE, COPPER][look], .10, 1.)
     for r, z, w in ((203, 13, 6.5), (121, 10, 5.)): lathe('ring', [(r + w * math.cos(b), z + w * math.sin(b)) for b in np.linspace(0, 6.2832, 25)], br, 360, 0)
     for k in range(60):
         a = k * 6; p = at(a, 203, 21 if k % 5 == 0 else 19); ball('e', p, 8. if k % 5 == 0 else 2.8, br, seg=32)

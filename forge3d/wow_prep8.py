@@ -12,32 +12,29 @@ def seal(out, z, h): np.save(os.path.join(out, 'z.npy'), z.astype(np.float32)); 
 
 
 def openwork(out, look):
-    # the ground plate: rows of round polished spots, each lies on the one before
-    n = int(2000 * QK); x, y = grid(n, 240.); s = 15.; R = 11.6; best = np.full((n, n), -1.); d0 = np.zeros((n, n), np.float32); a0 = np.zeros((n, n), np.float32); j0 = np.round(y / (s * .87)).astype(int)
-    for dj in (-1, 0, 1):
-        j = j0 + dj; off = (j % 2) * s / 2; i0 = np.round((x - off) / s).astype(int)
-        for di in (-1, 0, 1): i = i0 + di; X, Y = x - i * s - off, y - j * s * .87; d = np.hypot(X, Y); idx = -j * 1000. + i + 1e6; hit = (d < R) & (idx > best); best = np.where(hit, idx, best); d0 = np.where(hit, d, d0); a0 = np.where(hit, np.arctan2(X, Y), a0)
-    v = .5 + .10 * np.sin(d0 * 7.) + .34 * np.cos(2 * a0 + 1.2) * (d0 / R) ** .5 - .3 * smooth(R - .9, R, d0); save(out, 'perl.png', np.repeat(np.clip(v, 0, 1)[..., None], 3, 2) * 255)
-    p = Print(); [p.tick(i * 6, 226, 233, 1.0) for i in range(60) if i % 5]; p.save(out, 'ink.png')
+    p = Print(); [p.tick(i * 6, 226, 233, .8) for i in range(60) if i % 5]; p.save(out, 'ink.png')
 
 
 def sextant(out, look):
-    p = Print(); [p.put(str(i or 12), i * 30, 199, 25, 'jost_600', up=True) for i in range(12)]
-    for i in range(60): p.tick(i * 6, 219, 233 if i % 5 == 0 else 228, 2. if i % 5 == 0 else 1.)
-    for i in range(300): i % 5 and p.tick(i * 1.2, 219, 223.5, .45)
-    p.ring(218.6, .7); p.save(out, 'ink.png')
-    # blue enamel over an engraved sea: rings of waves that cross
-    n = int(1700 * QK); h = 242.; x, y = grid(n, h); r = np.hypot(x, y); a = np.degrees(np.arctan2(x, y)); row = np.floor(r / 5.2); f = r / 5.2 - row; w = np.sin(np.radians(a * 48) + row * math.pi); z = 1.0 * np.sin(np.pi * np.clip(f + .30 * w * np.sin(np.pi * f), 0, 1)) ** .7; seal(out, z - 1.2, h)
+    """a court of pale stone: rings of cut stones round a flat middle"""
+    n = int(1900 * QK); h = 242.; x, y = grid(n, h); r = np.hypot(x, y); a = np.degrees(np.arctan2(x, y)) % 360; J = np.full((n, n), 9., np.float32); idc = np.zeros((n, n)); g = np.random.default_rng(3); E = [0, 40, 78, 116, 160, 172, 226, 262]; N = [1, 12, 24, 24, 36, 120, 60, 72]
+    for k in range(len(E) - 1):
+        b = (r >= E[k]) & (r < E[k + 1]); m = N[k]; off = 0 if k in (4, 5) else 180 / m; q = (a + off) / 360 * m; d = np.minimum(q % 1, 1 - q % 1) / m * 2 * math.pi * r if m > 1 else 9 + 0 * r; d = np.minimum(d, np.minimum(r - E[k] if k else 9 + 0 * r, E[k + 1] - r)); J = np.where(b, d, J); idc = np.where(b, k * 200 + np.floor(q % m), idc)
+    t = g.uniform(-1, 1, 2000)[idc.astype(int)]; f1, f2, f3 = fbm(n, 5, 21, 4), fbm(n, 40, 22, 4), fbm(n, 180, 23, 2); band = ((r > 160) & (r < 172)); z = -.9 * (1 - smooth(.25, .9, J)) + .05 * f2 + .05 * f3 + .06 * t; z += 2.2 * smooth(226, 227.5, r); seal(out, nd.gaussian_filter(z, .7), h)
+    c = mix(rgb('#f3e8d4'), rgb('#e4d3b6'), np.clip(.40 + .26 * t + .20 * f1 + .10 * f2, 0, 1)[..., None]); c = mix(c, rgb('#46618a'), (band * .92 * (.85 + .1 * f2))[..., None]); c *= (1 + .025 * f3 - .30 * (1 - smooth(.2, .9, J)))[..., None]; save(out, 'stone.png', c)
 
 
 def eclipse(out, look):
-    n = int(2400 * QK); x, y = grid(n, 240.); r = np.hypot(x, y) + 1e-3; a = np.degrees(np.arctan2(x, y)) % 360; R = 126.; t = np.clip((r - R) / (252 - R), 0, 1); rows, cols = 320, 6000; g = np.random.default_rng(8)
+    n = int(2400 * QK); x, y = grid(n, 240.); r = np.hypot(x, y) + 1e-3; a = np.degrees(np.arctan2(x, y)) % 360; R = 104.; t = np.clip((r - R) / (252 - R), 0, 1); rows, cols = 320, 6000; g = np.random.default_rng(8)
     big = waves(rows, cols, range(2, 12), .8, .6, 1); mid = waves(rows, cols, range(14, 90), .55, 1.1, 2); fine = waves(rows, cols, range(90, 700, 2), .45, 1.5, 3); bend = polar(waves(rows, cols, range(2, 9), 1., .8, 4), a, t) * 3.2 * t ** 1.2 + polar(waves(rows, cols, range(9, 30), 1., .8, 5), a, t) * 1.0 * t; A = a + bend; B, M, F = polar(big, A, t), polar(mid, A, t), polar(fine, A, t)
-    reach = .36 + .22 * np.clip(B, -1.2, 2.4); I = np.exp(-(r - R) / (126 * np.clip(reach, .12, 1))) * (1 + .34 * M * smooth(0, .12, t) + .24 * F * smooth(0, .06, t) * (1 - .3 * t)); I = np.clip(I, 0, None) * (r > R - 3); I *= 1 - .75 * smooth(205, 240, r); inner = np.exp(-(np.maximum(r - R, 0)) / 7.)
-    C = [('#fffaf0', '#ffe6c0', '#a99cff', '#2f4ac8'), ('#ffffff', '#cfe4ff', '#7aa8ff', '#1f3a9a'), ('#fff2dc', '#ffc070', '#ff7a30', '#7a1c10')][min(int(look), 2)]; q = np.clip(t * 1.25, 0, .999) * 3; i = q.astype(int); P = np.stack([rgb(c) / 255 for c in C]) ** 2.2; col = P[i] * (1 - (q - i))[..., None] + P[np.minimum(i + 1, 3)] * (q - i)[..., None]; L = col * (I ** 1.25)[..., None] * 1.05 + inner[..., None] * np.array([1., .93, .82]) * (r > R - 2)[..., None] * .8
-    for k, (pa, s, q_) in enumerate(((112, 9, 1.), (121, 5, .8), (205, 7, .9), (262, 11, 1.), (271, 4, .8), (338, 6, .9))):              # rose flames on the edge
+    reach = .30 + .24 * np.clip(B, -1.0, 2.4); I = np.exp(-(r - R) / (120 * np.clip(reach, .12, 1))) * (1 + .20 * M * smooth(0, .12, t) + .11 * F * smooth(0, .06, t) * (1 - .3 * t)); I = np.clip(I, 0, None) * (r > R - 3); I *= 1 - .75 * smooth(205, 240, r); inner = np.exp(-(np.maximum(r - R, 0)) / 7.)
+    C = [('#ffffff', '#f6efe4', '#cfd6ea', '#6a7cb0'), ('#ffffff', '#cfe4ff', '#7aa8ff', '#1f3a9a'), ('#fff2dc', '#ffc070', '#ff7a30', '#7a1c10')][min(int(look), 2)]; q = np.clip(t * 1.25, 0, .999) * 3; i = q.astype(int); P = np.stack([rgb(c) / 255 for c in C]) ** 2.2; col = P[i] * (1 - (q - i))[..., None] + P[np.minimum(i + 1, 3)] * (q - i)[..., None]; L = col * (I ** 1.25)[..., None] * .80 + inner[..., None] * np.array([1., .93, .82]) * (r > R - 2)[..., None] * .8
+    for k, (pa, s, q_) in enumerate(((112, 9, 1.), (121, 5, .8), (205, 7, .9), (262, 11, 1.), (271, 4, .8), (338, 6, .9))[:3]):              # rose flames on the edge
         X, Y = (a - pa) * math.pi / 180 * r, r - R; loop = np.exp(-((np.hypot(X, Y * 1.0) - s) / (s * .22)) ** 2) + .8 * np.exp(-((np.hypot(X + s * .5, Y) - s * .5) / (s * .18)) ** 2) + .5 * np.exp(-(X / s) ** 2 - (Y / (s * .5)) ** 2); L += (loop * q_ * (Y > -2))[..., None] * np.array([1., .10, .22]) * .9
     st = g.uniform(0, 1, (n, n)); sky_ = nd.gaussian_filter((st > 1 - 260 / (n * n)).astype(np.float32) * g.uniform(.2, 1, (n, n)) ** 2, 1.0 * QK + .3) * 6; L += (sky_ * (r > 170) * (I < .12))[..., None] * np.array([.9, .95, 1.]); L += np.random.default_rng(1).uniform(-.5, .5, L.shape) / 400
+    m = 1000; X, Y = grid(m, 150.); q = np.hypot(X, Y) + 1e-3; b = np.arctan2(X, Y) + math.radians(20); fl = 1.6 * np.exp(-(q / 5.) ** 2) + .50 * np.exp(-q / 9.) + .10 * np.exp(-q / 34.)
+    for k, (L_, wd) in enumerate(((95, 1.), (60, .8), (95, 1.), (60, .8), (95, 1.), (60, .8))): A_ = k * math.pi / 6; u_, v_ = X * math.sin(A_) + Y * math.cos(A_), X * math.cos(A_) - Y * math.sin(A_); fl += .55 * np.exp(-np.abs(u_) / (L_ * .22)) * np.exp(-(v_ / (wd * (1 - np.clip(np.abs(u_) / L_, 0, .9)))) ** 2)
+    fl *= 1 - smooth(110, 148, q); save(out, 'flare.png', np.clip(fl[..., None] * np.array([1., .95, .86]), 0, 1) ** (1 / 2.2) * 255)
     save(out, 'corona.png', np.clip(L, 0, 1) ** (1 / 2.2) * 255)
     # the moon: seas and hundreds of round holes
     n = int(1300 * QK); h = 130.; x, y = grid(n, h); r = np.hypot(x, y); z = 1.3 * fbm(n, 4, 9, 6, .55)
@@ -47,17 +44,21 @@ def eclipse(out, look):
     seal(out, z * .75 * np.sqrt(np.clip(1 - (r / 128) ** 2, 0, 1)) + 26 * (np.sqrt(np.clip(1 - (r / 128) ** 2, 0, 1)) - 1) + 4, h)
 
 
-def disco(out, look): pass
-def iris(out, look): pass
+def disco(out, look):
+    """a dark wall with a few soft spots of light that the ball throws"""
+    n = int(2000 * QK); x, y = grid(n, 240.); X, Y = x, y - 74; r = np.hypot(X, Y); f = fbm(n, 5, 3, 4); base = [('#1c1424', '#120d1a'), ('#141a2c', '#0c101c'), ('#241a14', '#16100c')][min(int(look), 2)]; save(out, 'wall.png', mix(rgb(base[0]), rgb(base[1]), smooth(60, 260, r)[..., None]) * (1 + .04 * f)[..., None]); L = np.zeros((n, n, 3), np.float32); g = np.random.default_rng(6); C = [np.array(c) for c in ((1., .80, .62), (1., .62, .52), (.74, .70, 1.), (1., .90, .80))]
+    for k, R in enumerate((118, 156, 198, 244, 294)):
+        m = (11, 14, 17, 20, 23)[k]
+        for i in range(m):
+            if g.random() < .42: continue
+            a = math.radians(360 / m * (i + .5 * (k % 2)) + 6 + 7 * k); px, py = R * math.sin(a), R * math.cos(a); e = np.array([math.sin(a), math.cos(a)]); u, v = (x - px) * e[0] + (y - 74 - py) * e[1], (x - px) * e[1] - (y - 74 - py) * e[0]; su, sv = 7.5 + .022 * R, 5.2 + .008 * R; d = (np.abs(u / su) ** 3 + np.abs(v / sv) ** 3) ** (1 / 3); L += ((1 - smooth(.62, 1.35, d)) * g.uniform(.10, .42) * (.45 if abs(px) < 125 and -215 < py < -135 else 1))[..., None] * C[int(g.integers(0, 4))]
+    save(out, 'spots.png', np.clip(L, 0, 1) ** (1 / 2.2) * 255)
 
 
 def giant(out, look):
-    n = int(2400 * QK); x, y = grid(n, 240.); r = np.hypot(x, y); a = np.degrees(np.arctan2(x, y)) % 360; g = np.random.default_rng(5); q = np.linspace(0, 245, 6000); w = np.zeros(6000)
-    for s, k in ((120, .30), (40, .26), (12, .20), (4, .14), (1.5, .10)): w += k * nd.gaussian_filter(g.standard_normal(6000), s) * math.sqrt(s) * 1.9
-    env = np.interp(q, [110, 116, 132, 142, 143.5, 169, 170.5, 180, 200, 208, 209, 212, 213, 234, 235, 237], [0, .45, .60, .75, .02, .02, .62, .95, 1., .85, .05, .05, .75, .60, .0, 0]); d = np.clip(env * (.80 + .5 * w), 0, 1.15); D = np.interp(r, q, d); T = np.interp(r, q, np.clip(.5 + .7 * nd.gaussian_filter(w, 25), 0, 1)); PAL = [('#8a6a4c', '#f4dcb4', '#d9a878'), ('#4a5a80', '#dfeaff', '#8aa4d8')][min(int(look), 1)]; c = mix(rgb(PAL[0]), rgb(PAL[1]), np.clip(D, 0, 1)[..., None]); c = mix(c, rgb(PAL[2]), (.55 * T)[..., None]); f = fbm(n, 180, 3, 2); c = c * (D * (1 + .07 * f))[..., None]; save(out, 'ring.png', c)
-    # the planet from above its pole: belts of cloud round a six sided wind
-    n = int(1700 * QK); h = 100.; x, y = grid(n, h); f1, f2, f3, f4 = fbm(n, 4, 31, 5), fbm(n, 4, 32, 5), fbm(n, 14, 33, 5), fbm(n, 14, 34, 5); X, Y = x + .55 * f1 + .7 * f3, y + .55 * f2 + .7 * f4; r = np.hypot(X, Y); a = np.arctan2(X, Y); hexa = r / (1 + .035 * np.cos(6 * a) * np.exp(-((r - 56) / 18) ** 2)); lat = np.degrees(np.arcsin(np.clip(hexa / 96, 0, 1))); swirl = np.sin(hexa * .9 + 3 * f3 + 5 * a * 0) ; g = np.random.default_rng(9); q = np.linspace(0, 90, 900); b = sum(k * nd.gaussian_filter(g.standard_normal(900), s) * math.sqrt(s) * 1.9 for s, k in ((30, .45), (11, .42), (4, .34), (1.6, .2))); t = np.interp(lat, q, .5 + .34 * b) + .10 * f3 * (.5 + .5 * f1) + .03 * swirl
-    P = [('#8a4a22', '#d98c4a', '#f7dcaa', '#fff4dc'), ('#1c3a7a', '#3f7fd0', '#a8d4f4', '#f2fbff')][min(int(look), 1)]; N_ = [('#0a2440', '#14506e', '#3f93a0'), ('#241c6a', '#5a4ac0', '#b8a8f4')][min(int(look), 1)]; u = np.clip(t, 0, .999) * 3; i = u.astype(int); S = np.stack([rgb(c_) for c_ in P]); c = S[i] * (1 - (u - i))[..., None] + S[np.minimum(i + 1, 3)] * (u - i)[..., None]; u = np.clip(t * 1.1, 0, .999) * 2; i = u.astype(int); S = np.stack([rgb(c_) for c_ in N_]); p = S[i] * (1 - (u - i))[..., None] + S[np.minimum(i + 1, 2)] * (u - i)[..., None]; c = mix(p, c, smooth(36, 44, lat)[..., None]); c *= (1 - .35 * np.exp(-((hexa - 57) / 1.2) ** 2))[..., None]; save(out, 'planet.png', c); np.save(os.path.join(out, 'half.npy'), np.array([h], np.float32))
+    n = int(2600 * QK); H = 440.; x, y = grid(n, H); r = np.hypot(x, y); g = np.random.default_rng(5); q = np.linspace(0, 450, 9000); w = np.zeros(9000)
+    for sd, k in ((160, .30), (50, .26), (16, .22), (5, .16)): f = nd.gaussian_filter(g.standard_normal(9000), sd); w += k * f / f.std()
+    env = np.interp(q, [212, 222, 268, 274, 276, 330, 348, 350, 362, 364, 392, 396, 398, 418, 424], [0, .22, .40, .55, .82, 1., .92, .04, .04, .62, .72, .55, .05, .30, 0]); d = np.clip(env * (.86 + .32 * w), 0, 1); D = np.interp(r, q, d); T = np.interp(r, q, np.clip(.5 + .5 * w, 0, 1)); P = [('#cdb592', '#fff3dc'), ('#9ab0cc', '#f2f8ff')][min(int(look), 1)]; save(out, 'ring.png', mix(rgb(P[0]), rgb(P[1]), T[..., None])); save(out, 'alpha.png', np.repeat(D[..., None], 3, 2) * 255)
 
 
 def sector(out, look):
@@ -72,13 +73,13 @@ def sector(out, look):
     n = int(1900 * QK); h = 242.; x, y = grid(n, h); r = np.hypot(x, y); d = np.hypot(x, y + 98); z = 4.5 * smooth(206, 200.5, r) * 1. + 0 * r; z = np.where(r < 146, 4.5 - 3.2 * smooth(146, 142.5, r), z); s = 3.4 * smooth(47.5, 44, d) + 1.6 * smooth(32.5, 30.5, d); z = z - s; z += .06 * fbm(n, 22, 7, 2); z = np.where(r > 236, 1.6 * smooth(236, 241, r), z); seal(out, nd.gaussian_filter(z, .8), h)
 
 
-def dome_(out, look): pass
 def highglass(out, look):
-    n = int(1900 * QK); h = 242.; x, y = grid(n, h); r = np.hypot(x, y) + 1e-3; a = np.degrees(np.arctan2(x, y)); N = 36; z = np.zeros((n, n), np.float32)
-    # a rose engine: rings that swing in and out, turned a little from ring to ring, so the light makes a flower
-    ph = np.radians(a * N); R_ = r + 2.2 * np.sin(ph + r * .055) * smooth(16, 60, r) + 1.2 * np.sin(np.radians(a * 12)) * (r / 100); s = 3.1 + .012 * r; f = (R_ / s) % 1; z = 1.35 * (1 - np.abs(2 * f - 1) ** 1.7); z = np.where(r > 176, -.4, z); z += 13 * (r / 236) ** 2.6; seal(out, z, h)
-    p = Print(); [p.dot(i * 6, 206, 1.1) for i in range(60) if i % 5]; p.save(out, 'ink.png')
+    """a pale morning sky with a few soft clouds; the sun stands behind the glass, top left"""
+    n = int(1800 * QK); x, y = grid(n, 262.); f = fbm(n, 2.2, 41, 6, .55); f2 = fbm(n, 5, 42, 6, .55); c = np.clip(.5 + .55 * f + .22 * f2, 0, 1); cl = smooth(.56, .95, c); s_ = np.exp(-np.hypot(x + 105, y - 110) / 120); b = mix(rgb('#8fb6e2'), rgb('#d3e4f4'), np.clip(.35 + (x - y) * -.0016 + .55 * s_, 0, 1)[..., None]); b = mix(b, rgb('#fffaf2'), (cl * .88)[..., None]); b = mix(b, rgb('#fff2d8'), np.clip(s_ * .75, 0, 1)[..., None]); save(out, 'sky.png', b)
 
 
 def shutter(out, look):
-    p = Print(); [p.tick(i * 6, 227, 234 if i % 5 else 231, 1. if i % 5 else 0) for i in range(60)]; p.save(out, 'ink.png')
+    p = Print(); [p.tick(i * 6, 221, 231 if i % 5 == 0 else 227, 2.2 if i % 5 == 0 else .9) for i in range(60)]; p.save(out, 'ink.png')
+    # the sea before the day: a low sun, a quiet path of light on the water
+    n = int(1800 * QK); x, y = grid(n, 240.); hz = -38.; f = fbm(n, 3, 51, 6, .5); t = np.clip((y - hz) / 190, 0, 1); C = np.stack([rgb(c) for c in ('#ffd9ae', '#f6b99a', '#b9a3b8', '#7f93bd', '#5a7db0')]); q = np.clip(t * 1.05, 0, .999) * 4; i = q.astype(int); sky_ = C[i] * (1 - (q - i))[..., None] + C[np.minimum(i + 1, 4)] * (q - i)[..., None]; sx, sy = 44., hz + 15; d = np.hypot(x - sx, y - sy); st = nd.gaussian_filter1d(f, 30 * QK, axis=1); band = smooth(.35, 1.1, st) * np.exp(-((y - hz - 46) / 26) ** 2); sky_ = mix(sky_, rgb('#ffe9d2'), (.40 * band)[..., None]); sky_ = mix(sky_, rgb('#fff0cf'), (np.exp(-d / 34) * .85)[..., None]); sky_ = mix(sky_, rgb('#fffbea'), (1 - smooth(10.5, 11.8, d))[..., None])
+    dep = np.clip((hz - y) / 110, 0, 1); wv = np.sin(900 / (dep * 26 + 1.6) + 2.2 * fbm(n, 9, 52, 4)) * .5 + .5 * fbm(n, 60, 53, 2) * dep ** .5; sea = mix(rgb('#a9a0b4'), rgb('#2f5078'), (dep ** .6)[..., None]) * (1 + .07 * wv)[..., None]; pth = np.exp(-((x - sx) / (9 + 46 * dep)) ** 2) * np.clip(.55 + .75 * wv, 0, 1) * (1 - .45 * dep); sea = mix(sea, rgb('#ffe2b4'), np.clip(pth, 0, 1)[..., None]); save(out, 'sea.png', np.where((y > hz)[..., None], sky_, sea))

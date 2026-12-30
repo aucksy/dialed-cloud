@@ -83,10 +83,11 @@ def velo(out, look):
     n = 2400; v, u = np.mgrid[0:n, 0:n].astype(np.float32); x, y = (u + .5) / n * 480 - 240, 240 - (v + .5) / n * 480; r = np.hypot(x, y); a = np.arctan2(y, x); g = np.random.default_rng(8)
     pw = 2.6; row = np.floor(r / pw).astype(int); R = np.clip(row, 0, 99); off = g.uniform(0, 6.28, 100); cnt = np.maximum(6, (np.arange(100) * pw * 6.28 / 58).astype(int)); q = ((a + off[R]) % 6.28319) / 6.28319 * cnt[R]; pl = np.floor(q).astype(int); tone = g.normal(0, 1, (100, 60))[R, pl % 60]
     gr = fbm(n, 60, 3, 3); polar = look_up(fbm(1200, 14, 5, 5), (a + 3.2) * 170, (r * 26) % 1199)
-    wood = mix(rgb('#c98745')[None, None], rgb('#f4c886')[None, None], np.clip(.52 + .17 * tone + .10 * polar + .03 * gr, 0, 1)[..., None])
+    W0, W1, B0, B1, B2 = [('#c98745', '#f4c886', '#1477d4', '#d42a2f', '#1f57c8'), ('#4a2a1a', '#94603a', '#e3a21a', '#f5b81e', '#e9e4d8'), ('#dcbf90', '#fdeccd', '#8c1732', '#b01c3c', '#3a0d1a'), ('#0f4c55', '#2a8f92', '#1a1b20', '#ff6a1e', '#f4efe2')][int(look)]      # the boards, the apron, the two lines
+    wood = mix(rgb(W0)[None, None], rgb(W1)[None, None], np.clip(.52 + .17 * tone + .10 * polar + .03 * gr, 0, 1)[..., None])
     seam = np.minimum(np.abs((r / pw) % 1 - .5) * 2, 1); joint = np.abs(q % 1 - .5) * 2; wood *= (1 - .30 * smooth(.80, 1., seam) - .30 * smooth(.985, 1., joint) * (r > 100))[..., None]
     def band(c, r0, r1, col, k=1.): t = smooth(r0 - .3, r0 + .3, r) * (1 - smooth(r1 - .3, r1 + .3, r)) * k; return mix(c, rgb(col)[None, None], (t * (.93 + .07 * np.clip(tone, -1, 1)))[..., None])
-    c = band(wood, 128, 143, '#1477d4'); c = band(c, 148, 150.2, '#17181c'); c = band(c, 162, 164.4, '#d42a2f'); c = band(c, 189, 191.4, '#1f57c8')
+    c = band(wood, 128, 143, B0); c = band(c, 148, 150.2, '#17181c'); c = band(c, 162, 164.4, B1); c = band(c, 189, 191.4, B2)
     for k in range(60):                                                                                               # the minutes: white strokes over the black line
         A = k * math.pi / 30; w = np.abs((a - (math.pi / 2 - A) + math.pi) % (2 * math.pi) - math.pi) * r; big = k % 5 == 0; t = (1 - smooth(.55 if not big else 1.1, .95 if not big else 1.6, w)) * smooth(130.5, 131, r) * (1 - smooth(*((140, 140.5) if big else (136, 136.5)), r)); c = mix(c, rgb('#ffffff')[None, None], t[..., None])
     L = [dict(floor='#0f3d33', ink='#f6efe0'), dict(floor='#14213f', ink='#ffffff'), dict(floor='#4a0f22', ink='#fff0e4'), dict(floor='#131316', ink='#ffffff')][int(look)]
