@@ -1,4 +1,3 @@
 # max 4
-info 600 40 typist.0 s w-1 w1
-info 400 24 typist.0 f56-66
-info 600 32 typist.1 s
+info 600 40 typist.0 s w1
+info 300 16 typist.0 f0-4 f58-66 f70 f78 f87 f96
