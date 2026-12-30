@@ -1,4 +1,4 @@
-"""ads.cut_wheel: the faces turn like a wheel behind the glass of the still watch, the wishes turn over it, the last card."""
+"""ads.cut_wheel: the faces turn like a wheel behind the glass of the still watch, the wishes turn over it. At "Dance." the room goes dark and the mirror ball throws its lights on the wall. The last card."""
 import math, os
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
@@ -7,7 +7,7 @@ import numpy as np
 import shots
 import wheel as K, words as T
 from cut_story import pipe, jpg
-from cut_pop import write, back, out, go, INK
+from cut_pop import write, back, out, go, INK, WHITE
 from cut_tick import tone, untone, points, GLASS
 from dials import bare, lin, srgb
 from shots import ease
@@ -31,14 +31,46 @@ def turn(t):
 def hit(t): return max([math.exp(-(t - a) * 11) for a in K.STEPS if t >= a - 1e-6] or [0])
 
 
+def dark(t): return ease(0, 1, (t - K.DANCE + .42) / .62)          # the lamp of the room goes out just as the wheel stops
+
+
 @lru_cache(None)
-def plate(src):
-    st = K.state(0); w, h = K.SIZE['wheel']; p = os.path.join(src, 'wheel-0000.png')
+def plate(src, n=0, name='wheel'):
+    st = K.REELS[name][0](n); w, h = K.SIZE[name]; p = os.path.join(src, f'{name}-{n:04d}.png')
     im = np.full((h, w, 3), rgb(st['set']), np.float32) if not os.path.exists(p) else cv2.cvtColor(cv2.imread(p), cv2.COLOR_BGR2RGB).astype(np.float32)
     if im.shape[1] != w: im = cv2.resize(im, (w, h), interpolation=cv2.INTER_CUBIC)
     q = points(st, w, h); x0, y0 = np.floor(q.min(0)).astype(int) - 8; x1, y1 = np.ceil(q.max(0)).astype(int) + 8; s = int(min(int(os.environ.get('DIAL', 1000)), q[1][0] - q[0][0])); e = s / 2
     M = cv2.getPerspectiveTransform(np.float32([(0, 0), (s, 0), (s, s), (0, s)]) - .5, q - np.float32([x0, y0]) - .5); yy, xx = np.ogrid[:s, :s]
     return im, (x0, y0, x1, y1), untone(lin(im[y0:y1, x0:x1] / 255)), M, s, np.clip(e * .997 - np.hypot(xx - e + .5, yy - e + .5) + .5, 0, 1).astype(np.float32)
+
+
+@lru_cache(None)
+def wall(src, name='wheel'):
+    """1 where the wall is, 0 where the watch stands: only the wall is another colour by day and by night."""
+    a, b = (cv2.GaussianBlur(plate(src, n, name)[0], (0, 0), 2) + 4 for n in (0, 1)); f = lambda x: x / x.sum(-1, keepdims=True); d = np.abs(f(a) - f(b)).sum(-1); m = (d < .55 * np.median(d[: d.shape[0] // 4, : d.shape[1] // 5])).astype(np.uint8)
+    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31)); m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, k); c, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); o = np.zeros_like(m); big = [x for x in c if cv2.contourArea(x) > .02 * m.size]; cv2.drawContours(o, big, -1, 1, -1)
+    return 1 - cv2.GaussianBlur(o.astype(np.float32), (0, 0), 2.2)
+
+
+SPOT = [(math.radians(-82 + 164 * ((i * .6180340) % 1)), -1 + 2 * ((i * .7548777) % 1), i) for i in range(150)]
+TINT = np.float32([(1, .96, 1), (1, .55, .85), (.55, .85, 1), (1, .90, .62)])
+
+
+def lights(im, t, src, name='wheel', a=1.):
+    """The lights of the mirror ball. They come from the middle of the wrist and run over the wall, slowly in the middle and faster at the edge, and they get long there."""
+    if a <= 0: return im
+    h, w = im.shape[:2]; q = points(K.REELS[name][0](1), w, h); cx, cy = q.mean(0); R = (q[1][0] - q[0][0]) / 2; k = 2; L = np.zeros((h // k, w // k, 3), np.float32)
+    for th, v, i in SPOT:
+        u = (th + .24 * (t - K.DANCE) + math.radians(82)) % math.radians(164) - math.radians(82); D = 1.05 * R; x = cx + D * math.tan(u); far = 1 / math.cos(u); y = cy + D * far * v * 1.9
+        if not (-60 < x < w + 60 and -60 < y < h + 60): continue
+        z = R * .030 * (1 + .25 * (i % 3)); g = min(1, (math.radians(82) - abs(u)) * 5) * (.55 + .45 * math.cos(u)) * (.72 + .28 * math.sin(t * 1.3 + i * 2.1)); c = TINT[i % 4] * g
+        ang = math.degrees(math.atan2(y - cy, x - cx))
+        r = int(z * 4 / k) + 3; X, Y = int(x / k), int(y / k); x0, x1, y0, y1 = max(0, X - r), min(w // k, X + r), max(0, Y - r), min(h // k, Y + r)
+        if x0 >= x1 or y0 >= y1: continue
+        yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32); dx, dy = xx - x / k, yy - y / k; ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang)); p = np.hypot((dx * ca + dy * sa) / (z * min(2.6, far) / k), (-dx * sa + dy * ca) / (z / k))
+        L[y0:y1, x0:x1] += (np.clip((1.12 - p) / .30, 0, 1) ** 1.5)[..., None] * c
+    L = cv2.resize(L, (w, h), interpolation=cv2.INTER_LINEAR); L = L + .55 * cv2.resize(cv2.GaussianBlur(cv2.resize(L, (w // 8, h // 8), interpolation=cv2.INTER_AREA), (0, 0), 3), (w, h)); L *= (wall(src, name) * a)[..., None]
+    b = lin(im / 255); return 255 * srgb(np.clip(b * (1 + 2.2 * L) + .20 * L, 0, 1))
 
 
 def dial(i, t, s):
@@ -58,25 +90,29 @@ def screen(t, s):
     return o
 
 
-def scene(src, t):
-    im, (x0, y0, x1, y1), base, M, s, m = plate(src); d = cv2.warpPerspective(np.dstack([screen(t, s) * m[..., None], m]), M, (x1 - x0, y1 - y0), flags=cv2.INTER_LINEAR)
-    im = im.copy(); im[y0:y1, x0:x1] = 255 * srgb(np.clip(tone(base + GLASS * d[..., :3]), 0, 1)); return im
+def scene(src, t, name='wheel', show=None):
+    n = dark(t); s = plate(src, 0, name)[4]; d = screen(t, s) if show is None else show(s); R = []
+    for k, w in ((0, 1 - n), (1, n)):
+        if w <= 0: continue
+        im, (x0, y0, x1, y1), base, M, s, m = plate(src, k, name); q = cv2.warpPerspective(np.dstack([d * m[..., None], m]), M, (x1 - x0, y1 - y0), flags=cv2.INTER_LINEAR)
+        im = im.copy(); im[y0:y1, x0:x1] = 255 * srgb(np.clip(tone(base + GLASS * q[..., :3]), 0, 1)); R.append((w, im))
+    im = R[0][1] if len(R) == 1 else 255 * srgb(sum(w * lin(i / 255) for w, i in R)); return lights(im, t, src, name, n)
 
 
 def look(f, src):
-    t = f / FPS; s = scene(src, t); z = (1.0 + .06 * ease(0, 1, (t - 3) / 9) + .10 * ease(0, 1, (t - 13.6) / 1.4) - .12 * ease(0, 1, (t - K.NAME + .1) / .8)) * (1 + .010 * hit(t)); k = z / 1.5; cy = 1096 + 9 * hit(t) + 40 * ease(0, 1, (t - K.NAME + .1) / .8)
+    t = f / FPS; s = scene(src, t); z = (1.0 + .06 * ease(0, 1, (t - 3) / 9) + .08 * ease(0, 1, (t - 13.6) / 1.4) - .12 * ease(0, 1, (t - K.NAME + .1) / .8)) * (1 + .010 * hit(t)); k = z / 1.5; cy = 1096 + 9 * hit(t) + 40 * ease(0, 1, (t - K.NAME + .1) / .8)
     return cv2.warpAffine(s, np.float32([[k, 0, 540 - k * K.CX * 1.5], [0, k, cy - k * K.CY * 1.5]]), (W, H), flags=cv2.INTER_AREA if k < .8 else cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
 
 def words(im, f, form):
-    t, sq = f / FPS, form == 'square'; y, z = (122, 116) if sq else (424, 158)
+    t, sq = f / FPS, form == 'square'; y, z = (122, 116) if sq else (424, 158); C = tuple(np.float32(INK) + (np.float32(WHITE) - np.float32(INK)) * dark(t))
     def say(s, a, b, y, z):
         if not a - .02 <= t < b: return
         def mv(i, n, u): v = (u - .014 * i) / .24; e = go(b - a - u, .14); return (.8 + .2 * back(v, 2.4)) * (1 - .15 * e), 0, 34 * (1 - out(v)) - 30 * e, out(v * 2) * (1 - e), 0
-        write(im, s, 540, y, z, INK, mv, t - a)
+        write(im, s, 540, y, z, C, mv, t - a)
     if t < 1.5:                                             # it is there from the first picture
         def mv(i, n, u): e = go(1.5 - u, .14); return 1 - .15 * e, 0, -30 * e, 1 - e, 0
-        write(im, 'Pause anywhere.', 540, y, z * .86, INK, mv, t)
+        write(im, 'Pause anywhere.', 540, y, z * .86, C, mv, t)
     say('That is your day.', 1.6, 2.98, y, z * .86)
     if 3.0 <= t < K.ASK:                                    # the wish turns with the wheel
         a, b = turn(t), turn(t - .5 / FPS)
@@ -84,13 +120,13 @@ def words(im, f, form):
             d = a - j
             if j < 3 or abs(d) > .8: continue
             s = K.WISH[(K.FIRST + j) % L][0]; size = min(z, .93 * W / T.width(s, 'strong', 100, -.022) * 100); g = go(K.ASK - t, .14)
-            write(im, s, 540, y, round(size), INK, lambda i, n, u: (1 - .12 * min(1, abs(turn(t + u) - j)), 0, (turn(t + u) - j) * z * 1.5 - 30 * g, max(0, 1 - 1.7 * abs(turn(t + u) - j)) * (1 - g), 0), 0)
+            write(im, s, 540, y, round(size), C, lambda i, n, u: (1 - .12 * min(1, abs(turn(t + u) - j)), 0, (turn(t + u) - j) * z * 1.5 - 30 * g, max(0, 1 - 1.7 * abs(turn(t + u) - j)) * (1 - g), 0), 0)
     say('Which one', K.ASK, K.NAME, y - z * .46, z * .92); say('did you get?', K.ASK + .12, K.NAME + .06, y + z * .50, z * .92)
     if t >= K.NAME:
         a = K.NAME; k = .74 if sq else 1; y = 112 if sq else 350; q = lambda d: ease(0, 1, (t - a - d) / .5)
         def mv(i, n, u): v = (u - .05 * i) / .4; return 1, 0, 40 * (1 - out(v)), out(v * 2), 0
-        write(im, 'DIALED', 540, y, 128 * k, INK, mv, t - a, k='mark', track=.20)
-        for s, d, e, font, dl in (('Living watch faces', 74, 40, 'strong', .3), ('For watches with Wear OS 6 or later.', 138, 30, 'text', .45), ('Free to start, with in-app purchases.', 180, 30, 'text', .55)): T.line(im, s, 540, y + d * k, font, round(e * (.86 if sq else 1)), color=INK, align='c', alpha=q(dl))
+        write(im, 'DIALED', 540, y, 128 * k, C, mv, t - a, k='mark', track=.20)
+        for s, d, e, font, dl in (('Living watch faces', 74, 40, 'strong', .3), ('For watches with Wear OS 6 or later.', 138, 30, 'text', .45), ('Free to start, with in-app purchases.', 180, 30, 'text', .55)): T.line(im, s, 540, y + d * k, font, round(e * (.86 if sq else 1)), color=C, align='c', alpha=q(dl))
 
 
 def both(a):
@@ -108,7 +144,7 @@ def film(src, mus, dst, only=None):
     with ProcessPoolExecutor(n) as ex:
         for f, (a, b) in enumerate(ex.map(both, [(f, src) for f in range(N)], chunksize=6)):
             A.stdin.write(a.tobytes()); B.stdin.write(b.tobytes())
-            if f == 30: jpg(os.path.join(dst, 'wheel-cover.jpg'), a, 96)
+            if f == 8: jpg(os.path.join(dst, 'wheel-cover.jpg'), a, 96)
             if len(tiles) < 40 and f == round((len(tiles) + .5) * N / 40): tiles.append(small(a, 6))
     for p in (A, B): p.stdin.close(); assert p.wait() == 0
     jpg(os.path.join(dst, 'wheel-sheet.jpg'), np.vstack([np.hstack(tiles[k:k + 10]) for k in range(0, 40, 10)]), 92); print('wheel', N, 'frames')
