@@ -29,7 +29,7 @@ def day(k=1., key=11., el=34, warm=(1, .955, .89), fill=.55, small=1.5, top='#e9
 
 def night(k=1., warm=(1, .95, .86)):
     """a jeweller's table: a large light from the upper left that fades, thin ones for the edges"""
-    sky('#07070a', '#8b8d96', .75); lamp(318, 36, (2, 2), 80 * k, warm, see='matt', dist=12); lamp(120, 55, (8, 8), 1.1 * k, (.8, .88, 1), see='matt')
+    sky('#07070a', '#72757f', .65); lamp(318, 36, (2, 2), 80 * k, warm, see='matt', dist=12); lamp(120, 55, (8, 8), 1.1 * k, (.8, .88, 1), see='matt')
     for q, w in ((1., .5), (.75, .6), (.5, .7), (.28, .9)): lamp(320, 52, (7 * q, 6 * q), 2.2 * w * k, warm, dist=11 + q * .02, see='shine')
     lamp(150, 36, (7, 1.6), 1.8 * k, (1, .84, .62), see='shine'); lamp(180, 58, (8, 3), 1. * k, (1, .88, .7), see='shine'); lamp(62, 24, (.9, 7), 4. * k, (1, .92, .80), see='shine'); lamp(236, 24, (.8, 6), 3. * k, (1, .88, .72), see='shine')
 
@@ -58,7 +58,7 @@ def ginkgo():
     lean, q = -16., 760; u = np.linspace(-1, 1, 1500); v = np.linspace(.0, 1, 260) ** .8; Uu, Vv = np.meshgrid(u, v, indexing='ij'); x, y = marks.leaf_at(Uu, Vv); a = math.radians(lean); X, Y = x * math.cos(a) + y * math.sin(a) + 8, -x * math.sin(a) + y * math.cos(a) + 6
     sm = lambda a_, b_, t: np.clip((t - a_) / (b_ - a_), 0, 1) ** 2 * (3 - 2 * np.clip((t - a_) / (b_ - a_), 0, 1)); tri = lambda t: np.abs((t % 1) * 2 - 1); fine = tri(Uu * 19) ** 1.4 * (1 - sm(.55, .75, Vv)) + tri(Uu * 38) ** 1.4 * sm(.55, .75, Vv)      # the veins divide in two, as in the real leaf
     H = 7 + 13 * Vv ** 1.6 * (.35 + .65 * np.abs(Uu) ** 1.6) + 3.2 * np.sin(Uu * 9.5 + .6) * Vv ** 2.4 + 1.15 * fine * sm(.02, .3, Vv) - 3.4 * np.exp(-(1 - Vv) / .010) - 3. * np.exp(-(1 - np.abs(Uu)) / .012); n, k = Uu.shape; i, j = np.meshgrid(np.arange(n - 1), np.arange(k - 1), indexing='ij'); mesh('leaf', np.stack([X, Y, H], -1).reshape(-1, 3), np.stack([i * k + j, (i + 1) * k + j, (i + 1) * k + j + 1, i * k + j + 1], -1).reshape(-1, 4), gold(rough=.23), 0)
-    s = np.linspace(0, 1, 60); S = marks.turn([(30 * t ** 2, -66 - 92 * t) for t in s], lean); tube('stem', [(p[0] + 8, p[1] + 6, 8.5 + 5 * t * (1 - t) - 5 * np.exp(-t / .03)) for p, t in zip(S, s)], np.minimum(5.9 - 1.7 * s, 1. + 60 * s), gold('g2', .18), 24); ball('end', (S[-1][0] + 8, S[-1][1] + 6, 7), 3.5, gold('g3', .18))
+    s = np.linspace(0, 1, 60); S = marks.turn([(30 * t ** 2, -54 - 104 * t) for t in s], lean); tube('stem', [(p[0] + 8, p[1] + 6, 8.5 + 5 * t * (1 - t) - 7 * np.exp(-(t / .10) ** 2)) for p, t in zip(S, s)], np.minimum(5.9 - 1.7 * s, 1.2 + 34 * s), gold('g2', .18), 24); ball('end', (S[-1][0] + 8, S[-1][1] + 6, 7), 3.5, gold('g3', .18))
     floor(ground(['#083f30', '#7c0f14'][look % 2], .34, .8, .10)); night(1.1)
 
 

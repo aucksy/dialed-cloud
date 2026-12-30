@@ -67,8 +67,8 @@ def sun(n=24, R=156., gap=(66, 78), cut=(100, 7.)):
     return M + [(0, 'disc', (0, 0, gap[1])), (1, 'disc', (0, 0, gap[0]))]
 
 
-LINE = dict(q=7, p=3, a=100., b=61.); BEAD = (360 / 7, 0, 18.)      # the bead: angle, distance, size
-SKY = dict(R=172., m=64., mx=49., my=-28., cy=-56., h=106., hx=93., hy=-170.); STARS = [(-64, 18, 10), (-104, -33, 6.), (-22, 60, 6.)]
+LINE = dict(q=7, p=3, a=95., b=58.); BEAD = (360 / 7, 0, 18.)      # the bead: angle, distance, size
+SKY = dict(R=172., m=64., mx=49., my=-22., cy=-50., h=106., hx=93., hy=-164.); SKY = {k: v * .91 for k, v in SKY.items()}; STARS = [(-58, 16, 9.2), (-95, -30, 5.6), (-20, 55, 5.6)]
 
 
 def bead(P): d = np.array(at(BEAD[0], 1.)); return P[np.argmax(P @ d)]
