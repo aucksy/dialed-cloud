@@ -1,0 +1,2 @@
+# max 8
+info 600 40 stones.0 s w1
