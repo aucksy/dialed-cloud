@@ -14,7 +14,7 @@ private val WAITING = setOf(
     "beach", "duck", "water",
     "city", "planets", "medusa",
     "wheels", "hourglass", "radio", "mixer", "dominoes",
-    "eclipse", "disco", "plasma", "holo", "meter", "orbit",
+    "disco", "plasma", "holo", "meter", "orbit",
     "columns", "loop", "pulse", "pace",
     "bubble", "marble",
     "kintsugi", "shutter", "overprint", "iris", "giant",
@@ -23,8 +23,8 @@ private val WAITING = setOf(
 /** The groups with many new faces: they carry the word "New" on the first page. */
 private val FRESH = setOf("group_wrist", "group_sport", "group_orb")
 
-/** The faces that are new, or were made again, in 1.13.0: the line below them says "new". */
-private val NEW = setOf("cockpit", "palace", "straw", "prism", "knot", "peacock", "opal", "chateau", "velodrome", "skyline", "firstsnow", "turbine", "flip", "lightning", "fluff", "donut", "ramen", "buddy", "keys", "crane", "tunnel", "rope")
+/** The faces that are new, or were made again, in 1.13: the line below them says "new". */
+private val NEW = setOf("cockpit", "palace", "straw", "prism", "knot", "peacock", "opal", "chateau", "velodrome", "skyline", "firstsnow", "turbine", "flip", "lightning", "eclipse", "donut", "ramen", "buddy", "keys", "crane", "tunnel", "rope")
 
 /** The groups in store order. In a group the star stands first, and it is locked; the free face stands second. All faces, in this order, must match tools/line.json (LineTest checks it). */
 object FaceCatalog {
@@ -132,7 +132,7 @@ object FaceCatalog {
             face("serpent", "Serpent", "One long snake", "The head of the snake is the minute. The end of its tail is the hour.", R.drawable.preview_lucent_serpent),
             face("lightning", "Lightning", "Two bolts", "Two bolts jump from the middle. The short one finds the hour, the long one the minute.", R.drawable.preview_lucent_lightning),
             face("circuit", "Circuit", "Running track", "Your steps paint the track. One full lap is 10,000. The light runs just for fun.", R.drawable.preview_lucent_circuit),
-            face("eclipse", "Eclipse", "The black sun", "The bright bead is not the time. Your wrist rolls it along the edge of the black sun.", R.drawable.preview_lucent_eclipse),
+            face("eclipse", "Eclipse", "The black sun", "The bright spark is the minute. Turn your wrist, and the crown of light moves.", R.drawable.preview_lucent_eclipse),
             face("disco", "Disco", "Mirror ball", "Move your hand just a little. Other small mirrors wake up and shine.", R.drawable.preview_lucent_disco),
             face("plasma", "Plasma", "Lightning in glass", "Lightning runs to the low side. Tilt your hand, and you lead the storm.", R.drawable.preview_lucent_plasma),
             face("holo", "Holo", "Rainbow foil", "Hold still, and it sleeps. Move, and a rainbow runs over every little disc.", R.drawable.preview_lucent_holo),
@@ -152,7 +152,7 @@ object FaceCatalog {
             face("pace", "Pace", "Big and quick", "Your steps fill the long arc, up to 10,000. The small bead runs along it once a minute.", R.drawable.preview_lucent_pace),
         ),
         group("group_orb", "Just for Fun", "They make you smile", free = "donut",
-            face("fluff", "Fluff", "Furry friend", "It holds the time in its laugh. Turn your wrist, and it laughs more and looks that way.", R.drawable.preview_lucent_fluff),
+            face("fluff", "Fluff", "Furry friend", "It holds the time in its mouth. Tip your wrist, and its eyes roll that way.", R.drawable.preview_lucent_fluff),
             face("donut", "Donut", "Sweet icing", "The time is in the hole. Turn your wrist, and the shine runs round the icing.", R.drawable.preview_lucent_donut),
             face("ramen", "Ramen", "Hot noodle soup", "The two chopsticks are the hands. Turn your wrist, and everything swims in the soup.", R.drawable.preview_lucent_ramen),
             face("buddy", "Buddy", "Small cat", "The cat winks and wags its tail. Tip your wrist, and it walks to the low side.", R.drawable.preview_lucent_buddy),

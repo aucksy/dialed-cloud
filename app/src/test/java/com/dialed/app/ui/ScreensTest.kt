@@ -434,7 +434,7 @@ class ScreensTest {
         WallScreen(faces, looks, wrist, shut, null, the(key), onRest, onFace, onGroups, random, onSetup = onSetup, unfinished = unfinished)
 
     /** The newest faces where people meet them: on the wall, in their groups, on the stage, and in all their colours. */
-    private val young = listOf("palace", "fluff", "firstsnow")
+    private val young = listOf("palace", "fluff", "eclipse")
     @Composable private fun Newest(it: Int) = when (it) {
         0, 1, 2 -> Wall(young[it])
         3, 4, 5 -> the(young[it - 3]).let { f -> FaceCatalog.groupOf(f).let { g -> HomeScreen(looks, pixel, shut, null, {}, {}, {}, {}, {}, rememberLazyListState(groups.indexOf(g)), spots = hashMapOf(g.id to g.faces.indexOf(f))) } }
