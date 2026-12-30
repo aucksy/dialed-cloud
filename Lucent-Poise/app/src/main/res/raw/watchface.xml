@@ -14,7 +14,7 @@
     </ColorConfiguration>
     <BooleanConfiguration id="seconds" displayName="@string/cfg_seconds" defaultValue="TRUE"/>
   </UserConfigurations>
-  <Scene backgroundColor="#ff000000">
+  <Scene backgroundColor="#ff000000"><Group name="handX" x="239" y="239" width="2" height="2" pivotX="0.5" pivotY="0.5"><Transform target="angle" value="[ACCELEROMETER_ANGLE_X]"><Animation duration="0.2" interpolation="LINEAR"/></Transform><Reference name="handX" source="angle" defaultValue="0"/><PartDraw x="0" y="0" width="2" height="2"><Rectangle x="0" y="0" width="2" height="2"><Fill color="#ff000000"/></Rectangle></PartDraw></Group><Group name="handY" x="239" y="239" width="2" height="2" pivotX="0.5" pivotY="0.5"><Transform target="angle" value="[ACCELEROMETER_ANGLE_Y]"><Animation duration="0.2" interpolation="LINEAR"/></Transform><Reference name="handY" source="angle" defaultValue="0"/><PartDraw x="0" y="0" width="2" height="2"><Rectangle x="0" y="0" width="2" height="2"><Fill color="#ff000000"/></Rectangle></PartDraw></Group><Group name="restY" x="239" y="239" width="2" height="2" pivotX="0.5" pivotY="0.5"><Transform target="angle" value="[ACCELEROMETER_ANGLE_Y]"><Animation duration="1.5" interpolation="LINEAR"/></Transform><Reference name="restY" source="angle" defaultValue="0"/><PartDraw x="0" y="0" width="2" height="2"><Rectangle x="0" y="0" width="2" height="2"><Fill color="#ff000000"/></Rectangle></PartDraw></Group>
     <Group name="room" x="0" y="0" width="480" height="480">
       <Variant mode="AMBIENT" target="alpha" value="0" duration="1.0" startOffset="0.0" interpolation="EASE_IN_OUT"/>
       <PartImage x="0" y="0" width="480" height="480" tintColor="[CONFIGURATION.room.0]">
@@ -24,16 +24,16 @@
         <Image resource="pits"/>
       </PartImage>
       <Group name="lineS" x="0" y="0" width="480" height="480">
-        <Transform target="x" value="9 + clamp([ACCELEROMETER_ANGLE_X], -45, 45) * 0.2"/>
+        <Transform target="x" value="9 + clamp([REFERENCE.handX] + 1.2 * ([REFERENCE.handY] - [REFERENCE.restY]), -45, 45) * 0.2"/>
         <PartImage x="232" y="0" width="17" height="244">
           <Image resource="line_far"/>
         </PartImage>
       </Group>
       <Group name="plumbSL" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
-        <Transform target="angle" value="clamp([ACCELEROMETER_ANGLE_X], -45, 45) * 0.30"/>
+        <Transform target="angle" value="clamp([REFERENCE.handX] + 1.2 * ([REFERENCE.handY] - [REFERENCE.restY]), -45, 45) * 0.30"/>
         <Group name="plumbS" x="0" y="0" width="480" height="480">
-          <Transform target="x" value="7.44 + clamp([ACCELEROMETER_ANGLE_X], -45, 45) * 0.192"/>
-          <Transform target="y" value="12 + clamp([ACCELEROMETER_ANGLE_Y], -45, 45) * 0.192"/>
+          <Transform target="x" value="7.44 + clamp([REFERENCE.handX] + 1.2 * ([REFERENCE.handY] - [REFERENCE.restY]), -45, 45) * 0.192"/>
+          <Transform target="y" value="12 + clamp([REFERENCE.handY] * 0.56 + ([REFERENCE.handY] - [REFERENCE.restY]) * 0.64, -45, 45) * 0.192"/>
           <Group name="plumbST" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
             <Transform target="angle" value="floor([SECOND] / 2) % 2 == 0 ? 1.6 : -1.6">
               <Animation duration="2" interpolation="EASE_IN_OUT"/>
@@ -45,8 +45,8 @@
         </Group>
       </Group>
       <Group name="hourS" x="0" y="0" width="480" height="480">
-        <Transform target="x" value="10.54 + clamp([ACCELEROMETER_ANGLE_X], -45, 45) * 0.272"/>
-        <Transform target="y" value="17 + clamp([ACCELEROMETER_ANGLE_Y], -45, 45) * 0.272"/>
+        <Transform target="x" value="10.54 + clamp([REFERENCE.handX] + 1.2 * ([REFERENCE.handY] - [REFERENCE.restY]), -45, 45) * 0.272"/>
+        <Transform target="y" value="17 + clamp([REFERENCE.handY] * 0.56 + ([REFERENCE.handY] - [REFERENCE.restY]) * 0.64, -45, 45) * 0.272"/>
         <Group name="hourST" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
           <Transform target="angle" value="[HOUR_0_11_MINUTE] * 30"/>
           <PartImage x="187" y="75" width="106" height="229">
@@ -55,8 +55,8 @@
         </Group>
       </Group>
       <Group name="minuteS" x="0" y="0" width="480" height="480">
-        <Transform target="x" value="14.88 + clamp([ACCELEROMETER_ANGLE_X], -45, 45) * 0.384"/>
-        <Transform target="y" value="24 + clamp([ACCELEROMETER_ANGLE_Y], -45, 45) * 0.384"/>
+        <Transform target="x" value="14.88 + clamp([REFERENCE.handX] + 1.2 * ([REFERENCE.handY] - [REFERENCE.restY]), -45, 45) * 0.384"/>
+        <Transform target="y" value="24 + clamp([REFERENCE.handY] * 0.56 + ([REFERENCE.handY] - [REFERENCE.restY]) * 0.64, -45, 45) * 0.384"/>
         <Group name="minuteST" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
           <Transform target="angle" value="[MINUTE_SECOND] * 6"/>
           <PartImage x="205" y="27" width="70" height="289">
@@ -69,8 +69,8 @@
       <BooleanOption id="TRUE">
         <Group name="secS" x="0" y="0" width="480" height="480">
           <Group name="secondS" x="0" y="0" width="480" height="480">
-            <Transform target="x" value="17.98 + clamp([ACCELEROMETER_ANGLE_X], -45, 45) * 0.464"/>
-            <Transform target="y" value="29 + clamp([ACCELEROMETER_ANGLE_Y], -45, 45) * 0.464"/>
+            <Transform target="x" value="17.98 + clamp([REFERENCE.handX] + 1.2 * ([REFERENCE.handY] - [REFERENCE.restY]), -45, 45) * 0.464"/>
+            <Transform target="y" value="29 + clamp([REFERENCE.handY] * 0.56 + ([REFERENCE.handY] - [REFERENCE.restY]) * 0.64, -45, 45) * 0.464"/>
             <Group name="secondST" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
               <Transform target="angle" value="(([SECOND] + 1) * 6 + 0) % 360">
                 <Animation duration="1" interpolation="LINEAR" angleDirection="CLOCKWISE"/>
@@ -90,7 +90,7 @@
         <Image resource="line"/>
       </PartImage>
       <Group name="plumbL" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
-        <Transform target="angle" value="clamp([ACCELEROMETER_ANGLE_X], -45, 45) * 0.30"/>
+        <Transform target="angle" value="clamp([REFERENCE.handX] + 1.2 * ([REFERENCE.handY] - [REFERENCE.restY]), -45, 45) * 0.30"/>
         <Group name="plumbN" x="1" y="3" width="480" height="480">
           <Group name="plumbNT" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
             <Transform target="angle" value="floor([SECOND] / 2) % 2 == 0 ? 1.6 : -1.6">
@@ -120,7 +120,7 @@
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="EMPTY">
         <Group name="swing" x="0" y="0" width="64" height="64">
-          <Transform target="x" value="-1.89 * clamp([ACCELEROMETER_ANGLE_X], -45, 45) * 0.30"/>
+          <Transform target="x" value="-1.89 * clamp([REFERENCE.handX] + 1.2 * ([REFERENCE.handY] - [REFERENCE.restY]), -45, 45) * 0.30"/>
           <Group name="swingb" x="0" y="0" width="64" height="64">
             <Transform target="x" value="floor([SECOND] / 2) % 2 == 0 ? -3.02 : 3.02">
               <Animation duration="2" interpolation="EASE_IN_OUT"/>
@@ -135,7 +135,7 @@
       </Complication>
       <Complication type="SHORT_TEXT">
         <Group name="swing2" x="0" y="0" width="64" height="64">
-          <Transform target="x" value="-1.89 * clamp([ACCELEROMETER_ANGLE_X], -45, 45) * 0.30"/>
+          <Transform target="x" value="-1.89 * clamp([REFERENCE.handX] + 1.2 * ([REFERENCE.handY] - [REFERENCE.restY]), -45, 45) * 0.30"/>
           <Group name="swing2b" x="0" y="0" width="64" height="64">
             <Transform target="x" value="floor([SECOND] / 2) % 2 == 0 ? -3.02 : 3.02">
               <Animation duration="2" interpolation="EASE_IN_OUT"/>

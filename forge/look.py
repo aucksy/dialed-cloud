@@ -667,9 +667,9 @@ class Look:
         yy, xx = np.mgrid[0:shape[0], 0:shape[1]] + 0.5
         x, y = inv[0, 0] * xx + inv[0, 1] * yy + inv[0, 2], inv[1, 0] * xx + inv[1, 1] * yy + inv[1, 2]
         w, h = g('width'), g('height')
-        if b.tag == 'BoundingArc':
+        if b.tag == 'BoundingArc':  # its outer edge is the circle itself, the thickness goes inward (lab, 30 Dec 2026)
             r, t = np.hypot(x - g('centerX'), y - g('centerY')), np.degrees(np.arctan2(x - g('centerX'), g('centerY') - y))
-            ok = (np.abs(r - w / 2) <= g('thickness') / 2) & ((t - g('startAngle')) % 360 <= g('endAngle') - g('startAngle'))
+            ok = (r <= w / 2) & (r >= w / 2 - g('thickness')) & ((t - g('startAngle')) % 360 <= g('endAngle') - g('startAngle'))
         elif b.tag == 'BoundingOval':
             ok = ((x - g('x') - w / 2) / (w / 2)) ** 2 + ((y - g('y') - h / 2) / (h / 2)) ** 2 <= 1
         else:

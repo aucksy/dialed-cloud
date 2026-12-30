@@ -15,7 +15,7 @@ CX, CY = 540, 1063                       # the middle of the watch
 INK, WHITE = (26, 20, 17), (255, 252, 246)
 TW, TH = P.SIZE['popt']
 HOOK = ('How do you', 'feel today?')
-WORDS = [(60, 90, 'Fast.'), (90, 120, 'Fancy.'), (120, 150, 'Fluffy.'), (150, 180, 'Floaty.'), (180, 210, 'Fierce.'), (210, 240, 'Funky.'), (255, 298, 'Duck.'), (420, 450, 'One tap.'), (450, 482, 'New mood.')]
+WORDS = [(60, 90, 'Fast.'), (90, 120, 'Fancy.'), (120, 150, 'Fluffy.'), (150, 180, 'Floaty.'), (180, 210, 'Fierce.'), (210, 240, 'Funky.'), (255, 298, 'Hungry.'), (420, 450, 'One tap.'), (450, 482, 'New mood.')]
 OUT, IN, TAP, NOTE = (299, 314), (407, 420), 405, 338          # the camera goes back; it goes in; the finger; the tile with words
 
 
@@ -74,13 +74,13 @@ def mood(word, L):
     def funky(i, n, t):
         b = t / .25; j = math.floor(b); q = out((b - j) * 2.2, 3); a, c = (1 if (i + j) % 2 else -1), (1 if (i + j - 1) % 2 else -1); h = c + (a - c) * q; h = h if j > 0 else a * q; e = go(L - t)
         return back(t / .2, 1.6) * (1 - .3 * e), 0, 21 * h, (1 - e) * (t > 0), 6.5 * h
-    def duck(i, n, t):
-        h = sum(math.sin(min(1, max(0, (t - a) / .2)) * math.pi) for a in (0.02, .77)); e = go(L - t, .1); return 1 + .05 * h, 0, -20 * h, (t > -.005) * (1 - e), (5 if i % 2 else -5) * h      # it is just there; it hops when it squeaks
+    def hungry(i, n, t):
+        h = sum(math.sin(min(1, max(0, (t - a) / .2)) * math.pi) for a in (0.02, .77)); e = go(L - t, .1); return 1 + .05 * h, 0, -20 * h, (t > -.005) * (1 - e), (5 if i % 2 else -5) * h      # it is just there; it hops at each pop
     def tap(i, n, t):
         u = (t - (.0 if i < 3 else .09)) / .2; e = go(L - t); return .6 + .4 * back(u, 2.6), 0, 0, out(u * 3) * (1 - e), 0
     def new(i, n, t):
         u = (t - .022 * i) / .3; e = go(L - t, .16); return 1, 0, 150 * (1 - back(u, 1.5)) - 90 * e, out(u * 2.5) * (1 - e), 0
-    return dict(fast=fast, fancy=fancy, fluffy=fluffy, floaty=floaty, fierce=fierce, funky=funky, duck=duck, one=tap, new=new)[word.split('.')[0].split()[0].lower()]
+    return dict(fast=fast, fancy=fancy, fluffy=fluffy, floaty=floaty, fierce=fierce, funky=funky, hungry=hungry, one=tap, new=new)[word.split('.')[0].split()[0].lower()]
 
 
 # ---------- pictures ----------

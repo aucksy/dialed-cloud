@@ -10,25 +10,25 @@ DARK = dict(color=(.10, .10, .105), rough=.10, side=.24)
 RED, GREEN, PINK, SKY, ORANGE, VIOLET, YELLOW, COBALT = '#e3242b', '#0b7a55', '#ff6fb1', '#5fbdf6', '#ff8a14', '#6d35f5', '#ffcf1a', '#1f3be0'
 
 # from this picture on: face, settings, room, strap, metal
-MAIN = [(60, 'NightDrive', {'look': 1}, RED, '#a80f18', DARK), (90, 'Groove', {'look': 1}, GREEN, '#05432e', WARM), (120, 'Fluff', {}, PINK, '#e8459a', SILVER),
-        (150, 'Aloft', {}, SKY, '#f4efe6', SILVER), (180, 'Midnight', {}, ORANGE, '#e06a00', DARK), (210, 'Disco', {}, VIOLET, '#3c10b4', DARK), (240, 'Duck', {}, YELLOW, '#1ba7dd', SILVER)]
+MAIN = [(60, 'Velodrome', {}, RED, '#a80f18', DARK), (90, 'Palace', {'look': 3}, GREEN, '#05432e', WARM), (120, 'Buddy', {}, PINK, '#e8459a', SILVER),
+        (150, 'Aloft', {}, SKY, '#f4efe6', SILVER), (180, 'Lightning', {'look': 3}, ORANGE, '#e06a00', DARK), (210, 'Tunnel', {'look': 2}, VIOLET, '#3c10b4', DARK), (240, 'Donut', {}, YELLOW, '#ff7ab8', SILVER)]
 # near pictures of the first two seconds: from, face, settings, room, strap, metal, look at, az, el, roll, distance
-NEAR = [(0, 'Fluff', {}, PINK, '#e8459a', SILVER, (-.02, .46), -18, 12, -4, 3.6), (15, 'Marble', {}, SKY, '#3f9fe0', SILVER, (.02, .46), 17, 12, 4, 3.6),
-        (30, 'Disco', {}, VIOLET, '#3c10b4', DARK, (.0, .46), -17, 13, -4, 3.6), (45, 'Holo', {}, YELLOW, '#ffb300', SILVER, (.0, .46), 16, 12, 3, 3.6)]
+NEAR = [(0, 'Opal', {}, PINK, '#e8459a', SILVER, (-.02, .46), -18, 12, -4, 3.6), (15, 'Crane', {'look': 2}, SKY, '#3f9fe0', WARM, (.02, .46), 17, 12, 4, 3.6),
+        (30, 'Skyline', {}, VIOLET, '#3c10b4', DARK, (.0, .46), -17, 13, -4, 3.6), (45, 'Keys', {}, YELLOW, '#ffb300', SILVER, (.0, .46), 16, 12, 3, 3.6)]
 W1, W2, LAND = 300, 420, 420          # the camera goes back at 10.0 s; at 14.0 s one tile fills the picture
 MOOD, UP = 450, 480
 CORAL, MINT, TEAL, LILAC, PEACH, CRIMSON, INDIGO = '#ff5a4e', '#25c79c', '#14a3b6', '#b397f3', '#ff9b76', '#c0142f', '#3a2bd0'
-WALL = {0: [(0, 'Weave', {}, CORAL, '#d23a30', SILVER), (315, 'Marble', {}, '#1d63c4', '#0d3f8a', SILVER), (360, 'Kintsugi', {}, '#f0562f', '#b83a1b', WARM)],
-        1: [(0, 'Dome', {'look': 4}, COBALT, '#142aa6', SILVER), (330, 'Theatre', {}, CRIMSON, '#860a1d', WARM), (375, 'Paper', {}, MINT, '#118a69', SILVER)],
-        2: [(0, 'Elixir', {}, MINT, '#118a69', SILVER), (315, 'Holo', {}, LILAC, '#7f5fd6', SILVER), (366, 'Summit', {}, '#f7b500', '#1b1a18', DARK)],
-        3: [(0, 'Facet', {}, VIOLET, '#4516c8', SILVER), (330, 'Beach', {}, TEAL, '#0b7482', SILVER), (381, 'Plasma', {}, '#4a16d6', '#2b0a92', DARK)],
-        4: [(0, 'Duck', {}, YELLOW, '#1ba7dd', SILVER), (345, 'Fluff', {'look': 1}, SKY, '#1d7fc0', SILVER), (390, 'Bloc', {}, RED, '#15140f', DARK)],
-        5: [(0, 'Swirl', {}, PINK, '#e0468f', SILVER), (330, 'Sequin', {}, INDIGO, '#2417a0', DARK), (378, 'Harbor', {}, '#ffae17', '#0f6db8', SILVER)],
-        6: [(0, 'Horizon', {}, SKY, '#2b8fd0', SILVER), (315, 'Columns', {}, PEACH, '#e56a40', SILVER), (366, 'FirstSnow', {}, '#3e7bfa', '#1c50c4', SILVER)],
-        7: [(0, 'Overprint', {}, ORANGE, '#d9660a', SILVER), (330, 'City', {}, '#ffc23d', '#17263f', DARK), (384, 'CableCar', {}, '#12a07a', '#0a6b51', SILVER)],
-        8: [(0, 'Midnight', {'look': 1}, GREEN, '#05432e', DARK), (315, 'Sector', {}, RED, '#a80f18', SILVER), (372, 'Pulse', {}, '#c01fd2', '#7f0f8d', DARK)]}
+WALL = {0: [(0, 'Rope', {}, CORAL, '#d23a30', DARK), (330, 'Poise', {}, '#1d63c4', '#0d3f8a', SILVER)],
+        1: [(0, 'Magnolia', {'look': 2}, COBALT, '#142aa6', SILVER), (360, 'Flip', {'look': 1}, CRIMSON, '#860a1d', SILVER)],
+        2: [(0, 'Turbine', {'look': 3}, MINT, '#118a69', SILVER), (315, 'Garden', {'look': 1}, LILAC, '#7f5fd6', SILVER), (375, 'Words', {}, '#f7b500', '#1b1a18', DARK)],
+        3: [(0, 'Straw', {'look': 3}, VIOLET, '#4516c8', SILVER), (345, 'Knot', {}, TEAL, '#0b7482', WARM)],
+        4: [(0, 'Donut', {}, YELLOW, '#ff7ab8', SILVER)],
+        5: [(0, 'Ribbon', {'look': 1}, PINK, '#e0468f', SILVER), (345, 'Chateau', {}, '#ffae17', '#2f7d32', WARM)],
+        6: [(0, 'Map', {'look': 1}, SKY, '#2b8fd0', SILVER), (315, 'Spiral', {}, PEACH, '#e56a40', SILVER)],
+        7: [(0, 'Circuit', {'look': 3}, ORANGE, '#d9660a', SILVER), (360, 'Prism', {'look': 3}, INDIGO, '#2417a0', SILVER)],
+        8: [(0, 'Pleat', {'look': 1}, GREEN, '#05432e', WARM), (330, 'Ramen', {}, RED, '#a80f18', SILVER)]}
 PICK = 5                               # the tile that is touched
-END = (MOOD, 'Dome', {'look': 3}, COBALT, '#0f2196', SILVER)
+END = (MOOD, 'Peacock', {'look': 1}, COBALT, '#0f2196', SILVER)
 
 
 def turn(x, x1):
@@ -81,11 +81,11 @@ def near(f):
 
 def pop(f):
     if f < 60: return near(f)
-    if f < 330:                       # until the wall is there, the duck
+    if f < 330:                       # until the wall is there, the donut
         rows = [(0, *NEAR[-1][1:6])] + MAIN
         if f < 240: return scene(rows, f, 1080)
         st = scene(rows, f, 1080, calm=.4); t = (f - 250) / 30
-        if f > 250:                   # the hand rocks a little: the duck floats
+        if f > 250:                   # the hand rocks a little: the light runs round the icing
             y = 11 * math.sin(t * 2.6) * min(1, t / .5); st['watch'] = st['disc'] = {**st['watch'], 'yaw': st['watch']['yaw'] + y}; st['move'] = None; st['dial']['tilt'] = round(-(st['watch']['yaw']) * 2.6 * 2) / 2
         return st
     rows = WALL[PICK] + [END]

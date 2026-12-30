@@ -7,15 +7,15 @@ from pop import YELLOW, RED, GREEN, PINK, SKY, ORANGE, VIOLET, COBALT, LILAC, CO
 CREAM = '#fff1dc'
 SIZES = {'post': (1080, 1440), 'story': (1080, 1920), 'pin': (1000, 1500), 'wide': (1200, 628), 'square': (1200, 1200), 'tall': (1200, 1500)}
 # name, form, face, settings, room, strap, metal, lean of the hand, turn, distance, words, small words
-K = [('1a', 'post', 'Duck', {}, YELLOW, '#1ba7dd', SILVER, 16, -8, 7.7, ['Duck.'], None), ('1b', 'post', 'Duck', {'look': 1}, '#ff9ccc', '#ff5fae', SILVER, -14, 8, 7.7, ['Pink duck.'], None),
-     ('1c', 'post', 'Duck', {'look': 2}, '#ff9b76', '#f0693c', SILVER, 14, -8, 7.7, ['Mint duck.'], None), ('1d', 'post', 'Duck', {'look': 3}, COBALT, '#142aa6', DARK, 0, 7, 7.7, ['Cool duck.'], None),
-     ('2', 'post', 'Fluff', {'look': 1}, SKY, '#ff7a1a', SILVER, 12, -9, 7.7, ['Someone', 'is hungry.'], None),
-     ('3a', 'post', 'Fluff', {}, PINK, '#e8459a', SILVER, -10, 8, 8.3, ['How do you', 'feel today?'], None), ('3b', 'post', 'NightDrive', {'look': 1}, RED, '#a80f18', DARK, 8, -8, 7.7, ['Fast.'], None),
-     ('3c', 'post', 'Groove', {'look': 1}, GREEN, '#05432e', WARM, -8, 9, 7.7, ['Fancy.'], None), ('3d', 'post', 'Midnight', {}, ORANGE, '#e06a00', DARK, 0, -7, 7.7, ['Fierce.'], None),
-     ('3e', 'post', 'Disco', {}, VIOLET, '#3c10b4', DARK, 6, 8, 7.7, ['Funky.'], None),
-     ('google-wide', 'wide', 'Duck', {}, YELLOW, '#1ba7dd', SILVER, 16, -10, 6.6, ['How do', 'you feel', 'today?'], None), ('google-square', 'square', 'Disco', {}, VIOLET, '#3c10b4', DARK, 6, 8, 9.0, ['A face for', 'every mood.'], None),
-     ('google-tall', 'tall', 'Aloft', {}, SKY, '#f4efe6', SILVER, 0, -8, 8.2, ['One tap.', 'New mood.'], None), ('story', 'story', 'Fluff', {}, PINK, '#e8459a', SILVER, -12, 9, 7.6, ['How do you', 'feel today?'], None),
-     ('pin', 'pin', 'Groove', {'look': 1}, GREEN, '#05432e', WARM, -8, 9, 8.2, ['Feeling', 'fancy?'], None)]
+K = [('1a', 'post', 'Donut', {}, YELLOW, '#ff7ab8', SILVER, 16, -8, 7.7, ['Strawberry.'], None), ('1b', 'post', 'Donut', {'look': 1}, '#ffd9a8', '#6b3a1e', WARM, -14, 8, 7.7, ['Chocolate.'], None),
+     ('1c', 'post', 'Donut', {'look': 2}, CORAL, '#5fbdf6', SILVER, 14, -8, 7.7, ['Blueberry.'], None), ('1d', 'post', 'Donut', {'look': 3}, LILAC, '#8bc34a', SILVER, 0, 7, 7.7, ['Pistachio.'], None),
+     ('2', 'post', 'Buddy', {}, SKY, '#ff7a1a', SILVER, 12, -9, 7.7, ['Someone', 'missed you.'], None),
+     ('3a', 'post', 'Buddy', {'look': 2}, PINK, '#e8459a', SILVER, -10, 8, 8.3, ['How do you', 'feel today?'], None), ('3b', 'post', 'Velodrome', {}, RED, '#a80f18', DARK, 8, -8, 7.7, ['Fast.'], None),
+     ('3c', 'post', 'Palace', {'look': 3}, GREEN, '#05432e', WARM, -8, 9, 7.7, ['Fancy.'], None), ('3d', 'post', 'Lightning', {'look': 3}, ORANGE, '#e06a00', DARK, 0, -7, 7.7, ['Fierce.'], None),
+     ('3e', 'post', 'Tunnel', {'look': 2}, VIOLET, '#3c10b4', DARK, 6, 8, 7.7, ['Funky.'], None),
+     ('google-wide', 'wide', 'Donut', {}, YELLOW, '#ff7ab8', SILVER, 16, -10, 6.6, ['How do', 'you feel', 'today?'], None), ('google-square', 'square', 'Tunnel', {'look': 2}, VIOLET, '#3c10b4', DARK, 6, 8, 9.0, ['A face for', 'every mood.'], None),
+     ('google-tall', 'tall', 'Aloft', {}, SKY, '#f4efe6', SILVER, 0, -8, 8.2, ['One tap.', 'New mood.'], None), ('story', 'story', 'Buddy', {'look': 2}, PINK, '#e8459a', SILVER, -12, 9, 7.6, ['How do you', 'feel today?'], None),
+     ('pin', 'pin', 'Palace', {'look': 3}, GREEN, '#05432e', WARM, -8, 9, 8.2, ['Feeling', 'fancy?'], None)]
 
 
 def state(k):
