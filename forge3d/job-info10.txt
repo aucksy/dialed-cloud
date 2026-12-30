@@ -12,4 +12,3 @@ info 640 40 lighthouse.0 f80-89
 info 640 40 lighthouse.0 f90-99
 info 640 40 lighthouse.0 f100-109
 info 640 40 lighthouse.0 f110-119
-info 640 40 lighthouse.1 s

@@ -8,4 +8,3 @@ info 640 40 windrose.0 f60-74
 info 640 40 windrose.0 f75-89
 info 640 40 windrose.0 f90-104
 info 640 40 windrose.0 f105-119
-info 640 40 windrose.1 s
