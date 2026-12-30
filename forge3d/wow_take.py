@@ -10,10 +10,10 @@ KEY = dict(inlay='palace', lens='aperture', shell='pearlshell', tesla='lightning
 # the looks: name, ink (words, and the edge of the hands at night), soft (small words), and what a face needs of its own
 L = lambda *rows, **same: [dict(zip(('n', 'ink', 'soft'), r), **same) for r in rows]
 LOOKS = dict(
-    inlay=L(('Taj', '#f0c978'), ('Night garden', '#f0c978'), ('Rose garden', '#f3c9a8'), ('Green palace', '#f0c978')),
+    inlay=[dict(n=n, ink=i, gilt=g) for n, i, g in (('White marble', '#f0c978', '#ffdf9a'), ('Black marble', '#f0c978', '#ffe3a6'), ('Rose marble', '#f6cda6', '#ffdcae'), ('Lapis', '#f0c978', '#ffe3a6'))],
     lens=L(('Black', '#f7f4ec', '#ff7a1a'), ('Silver', '#101114', '#e0242c'), ('Green', '#f7f4ec', '#ffc21a'), ('Blue', '#f7f4ec', '#39c6ff')),
     radio=L(('Amber', '#ffdf9c'), ('Green', '#d5ffd9'), ('Red', '#ffd2c4'), ('Blue hour', '#cfe6ff')),
-    knot=L(('Green', '#f4e6c4', '#cdb98a'), ('White', '#1b1b20', '#6b6a70'), ('Plum', '#ffe3d8', '#cfa7a0'), ('Wine', '#ffe9c4', '#d9b98a')),
+    knot=L(('Green', '#f4e6c4', '#cdb98a'), ('White', '#1b1b20', '#55555e'), ('Plum', '#ffe3d8', '#cfa7a0'), ('Wine', '#ffe9c4', '#d9b98a')),
     shell=L(('Sunset', '#ffd9a8'), ('Rose', '#ffc6d8'), ('Blue lagoon', '#bfe9ff'), ('Gold', '#ffdf9c')),
     velo=L(('Wood', '#f4efe2', '#9fd0c4'), ('Night race', '#f4efe2', '#9fb4d8'), ('Burgundy', '#f4efe2', '#f0c0b0'), ('Black', '#f4efe2', '#b9b9c4')),
     prism=L(('Black', '#ffffff'), ('Plum', '#ffffff'), ('Midnight', '#ffffff'), ('Forest', '#ffffff')),
@@ -64,12 +64,15 @@ def take(scene, folders):
                 for n, im in enumerate(ims): put(f'{part}{n}', im.crop(c), a, b, 88)
                 if part in ('hour', 'minute'): im, a, b = trim(outline(first, lk['ink'], 1.2), *at); put(part + 'night', im, a, b, 90)
             else: first = pic(part); im, a, b = trim(first, *at); put(part, im, a, b, 92)
-            if part not in ('mins', 'hours', 'cap'): im, a, b = trim(first, *at); q = shadow(im, a, b, *dict(hour=(3.4, .55), minute=(4.2, .50), second=(3.0, .42), riders=(3.0, .55)).get(part, (3.2, .55))); put(part + 'shade', q[0], q[1], q[2], 60)
+            if part not in ('mins', 'hours', 'cap', 'knot'): im, a, b = trim(first, *at); q = shadow(im, a, b, *dict(hour=(3.4, .55), minute=(4.2, .50), second=(3.0, .42), riders=(3.0, .55)).get(part, (3.2, .55))); put(part + 'shade', q[0], q[1], q[2], 60)
         if scene in MORE: MORE[scene](K, lk, base, pic, put, full, files, look)
         json.dump(dict(name=scene, looks=lk, wells=[], spots=K['spots'], art=out), open(os.path.join(d, 'art.json'), 'w')); print(key, look, sum(os.path.getsize(os.path.join(d, f)) for f in os.listdir(d)) // 1024, 'KB', len(out), 'pictures', flush=True)
 
 
-def inlay(K, lk, base, pic, put, full, files, look): full('night', colours(base[0], .50), 80)
+def inlay(K, lk, base, pic, put, full, files, look):
+    raw = lambda q: Image.open(os.path.join(K['src'], q)).convert('L'); g = np.asarray(raw('inlay-gold.png').resize((480, 480), Image.LANCZOS), np.float32) / 255; m = np.asarray(raw('inlay-map.png'), np.int32) // 20; part = lambda *q: np.asarray(Image.fromarray((np.isin(np.asarray(m), q) * 255).astype(np.uint8)).resize((480, 480), Image.LANCZOS), np.float32) / 255
+    y, x = np.mgrid[0:480, 0:480] - 239.5; r = np.hypot(x, y); w = np.zeros((480, 480, 4), np.uint8); w[..., :3] = 255; w[..., 3] = np.clip(g * 1.15, 0, 1) * 255; full('gold', Image.fromarray(w, 'RGBA'), 80)      # only the gold: the light of the wrist runs on it
+    a = np.asarray(base[0], np.float32) / 255; line = rgb(lk['ink']) / 255; o = line * (np.clip(g - .15, 0, 1) * (r < 214) * .62)[..., None] + a * (part(5) * (1 - g) * .60)[..., None]; full('night', Image.fromarray((np.clip(o, 0, 1) * 255).astype(np.uint8)), 84)      # at rest: the drawing of gold, and the hearts of the flowers
 
 
 def lens(K, lk, base, pic, put, full, files, look):
@@ -92,7 +95,18 @@ def radio(K, lk, base, pic, put, full, files, look):
     full('night', crush(base[0], .42, .62), 80)
 
 
-def knot(K, lk, base, pic, put, full, files, look): full('night', crush(base[0], .46, .8) if look != 1 else colours(base[0], .7, .22, 214), 80)
+def knot(K, lk, base, pic, put, full, files, look):
+    from scipy.spatial import cKDTree
+    t = np.linspace(0, 4 * np.pi, 5200, endpoint=False); q = 3.5 * t; r = 166 + 45 * np.cos(q) + 4 * np.cos(2 * q); P = np.stack([r * np.sin(t), -r * np.cos(t)], 1); up = np.sin(q) > 0; n = 960; v, u = np.mgrid[0:n, 0:n]; X = np.stack([(u.ravel() + .5) / 2 - 240, (v.ravel() + .5) / 2 - 240], 1); D = []
+    for m in (up, ~up): d, i = cKDTree(P[m]).query(X, distance_upper_bound=14); D.append((d.reshape(n, n), np.append(np.sin(q[m]), 0)[i].reshape(n, n), i.reshape(n, n), P[m], np.gradient(P, axis=0)[m]))
+    small = lambda a: np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).resize((480, 480), Image.LANCZOS), np.float32) / 255
+    top = small(np.clip(10.2 - D[0][0], 0, 1) * np.clip((D[0][1] - .62) / .2, 0, 1)); x0, y0 = K['boxes']['knot'][0], -K['boxes']['knot'][3]
+    for k in range(3):                                                            # the pieces of the line that lie over the other one: a ball that comes below goes under them
+        im = half(os.path.join(K['src'], f'knot-{k}.png')); c = np.asarray(im, np.float32).copy(); c[..., 3] *= top[240 + y0:240 + y0 + im.height, 240 + x0:240 + x0 + im.width]; full(f'over{k}', (lambda w: (w.paste(Image.fromarray(c.astype(np.uint8), 'RGBA'), (240 + x0, 240 + y0)), w)[1])(Image.new('RGBA', (480, 480))), 88)
+    out = np.zeros((n, n), np.float32)
+    for d, _, i, p, g in (D[1], D[0]):                                             # at rest: a tube of dark glass, only its two edges shine
+        ok = d < 8.6; g = g / np.linalg.norm(g, axis=1, keepdims=True); i = np.minimum(i, len(p) - 1); side = ((X.reshape(n, n, 2) - p[i]) * np.stack([g[i][..., 1], -g[i][..., 0]], -1)); lit = np.clip((X.reshape(n, n, 2) - p[i]) @ np.array([-.6, -.8]) / 8.6, -1, 1); e = np.clip((d / 8.6 - .70) / .26, 0, 1) ** 1.5; out = np.where(ok, e * (.42 + .5 * np.clip(lit, 0, 1)), np.where(d < 10.4, 0, out))
+    full('night', Image.fromarray(((small(out)[..., None] * rgb(('#f0c978', '#dfe6f2', '#f5bfa4', '#f0c978')[look]) * .85)).astype(np.uint8)), 84)
 
 
 def shell(K, lk, base, pic, put, full, files, look):

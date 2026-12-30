@@ -9,7 +9,7 @@ SHOTS = dict(inlay=LAMPS + turned('hour') + turned('minute') + turned('second', 
              lens=LAMPS + alone('mins', 'hours'),
              radio=LAMPS + glow('hour') + glow('minute') + glow('second', 8),
              shell=LAMPS + alone('pearl') + [dict(out=f'room{h}', room=h) for h in range(1, 13)],
-             knot=[dict(s, ghost=['knot']) for s in LAMPS] + [dict(out=f'knot{n}', show=['knot'], lamp=d, clear=True) for n, d in enumerate((0, -20, 20))] + alone('bead'),      # ghost: it throws its shadow, but it is not in the picture
+             knot=[dict(s, ghost=['knot']) for s in LAMPS] + [dict(out=f'knot-{n}', show=['knot'], lamp=d, clear=True) for n, d in enumerate((0, -20, 20))] + alone('bead'),      # ghost: it throws its shadow, but it is not in the picture
              tesla=LAMPS + [s for q in range(4) for p in ('hour', 'minute') for s in glow(f'{p}{q}', 44)],
              velo=LAMPS + turned('riders', 12),
              prism=LAMPS + glow('hour', 90) + glow('minute', 90) + alone('cap'),

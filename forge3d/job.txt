@@ -1,5 +1,5 @@
 # max 4
-wows 640 40 openwork.0 sextant.0
-wows 640 40 eclipse.0 disco.0 shutter.0
-wows 640 40 giant.0 iris.0
-wows 640 40 sector.0 highglass.0
+wows 720 40 openwork.0 sextant.0
+wows 720 40 eclipse.0 disco.0 shutter.0
+wows 720 40 giant.0 iris.0
+wows 720 40 sector.0 highglass.0
