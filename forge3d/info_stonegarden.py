@@ -31,6 +31,13 @@ def maple(k, x, y, z, a, m, curl=2.2, vein=None, up=1):
         for b, L in [(0, .93), (40, .86), (-40, .86), (82, .68), (-82, .68), (127, .34), (-127, .34)]: tube('vein', [pt(at(b, L * k * q)[:2], curl * (L * q) ** 2 + .35) for q in np.linspace(0, 1, 6)], np.linspace(.028, .008, 6) * k, vein, 6)
 
 
+def moss(C):
+    """low soft cushions of moss: 9,000 tiny tips, dark at the foot, lighter on the top, thin at the edge"""
+    g = np.random.default_rng(4); c = np.array([at(a, r)[:2] for a, r, *_ in C]); R = np.array([q[2] for q in C]); H = np.array([q[3] for q in C]); p = g.uniform(-34, 34, (26000, 2)) + c[g.integers(0, len(C), 26000)]; d = np.sqrt(((p[:, None] - c[None]) ** 2).sum(-1)) / R; h = (H * np.sqrt(np.clip(1 - d ** 2, 0, 1))).max(1); m = d.min(1); keep = (np.hypot(*p.T) < 242) & (m < 1.12 + g.normal(size=len(p)) * .07) & (g.random(len(p)) < np.clip((1.25 - m) / .4, .1, 1)); p, h, m = p[keep][:9000], h[keep][:9000], m[keep][:9000]
+    n, k = 6, 4; u, v = np.meshgrid(np.linspace(0, 2 * np.pi, n, endpoint=False), np.linspace(0, np.pi, k)); S = np.stack([np.sin(v) * np.cos(u), np.sin(v) * np.sin(u), 1.5 * np.cos(v)], -1).reshape(-1, 3); i, j = np.meshgrid(np.arange(k - 1), np.arange(n), indexing='ij'); j2 = (j + 1) % n; F = np.stack([i * n + j, (i + 1) * n + j, (i + 1) * n + j2, i * n + j2], -1).reshape(-1, 4); kind = g.choice(3, len(p), p=[.45, .33, .22]); s = g.uniform(.5, .95, len(p)) * np.clip(1.35 - .5 * m, .6, 1.2); z = h + .8 + g.uniform(-.5, .5, len(p))
+    for q, col_ in enumerate(('#46521f', '#5b6628', '#333f17')): w = np.flatnonzero(kind == q); V = S[None] * s[w][:, None, None] + np.column_stack([p[w], z[w]])[:, None]; mesh('moss', V.reshape(-1, 3), (F[None] + (np.arange(len(w)) * len(S))[:, None, None]).reshape(-1, 4), matte(f'moss{q}', col_, .95, .4), 0)
+
+
 def gravel(m):
     global GH, GI, GO, GR; h = np.load(os.path.join(prep, 'gravel.npy')); N = len(h); v = ((np.arange(N) + .5) / N - .5) * 500; X, Y = np.meshgrid(v, v); keep = X * X + Y * Y < 247 ** 2; I = np.full((N, N), -1, np.int32); I[keep] = np.arange(keep.sum()); V = np.stack([X[keep], Y[keep], h[keep]], -1); q = np.stack([I[:-1, :-1], I[:-1, 1:], I[1:, 1:], I[1:, :-1]], -1).reshape(-1, 4); q = q[(q >= 0).all(1)]; GO = mesh('gravel', V, q, m, 0); GR = np.hypot(V[:, 0], V[:, 1]); GH = V.astype(np.float32); print('gravel', len(V))
 
@@ -50,13 +57,8 @@ def build():
         if i % 5: ball('peb', (*at(a, 122)[:2], 2.6), 1.75, peb, (1, 1, .8), seg=14)
         else: plate('bar', [shift(rr(4.6, 16, 2.2), *at(a, 122)[:2], a)], 0, 5.2, brass, 1.6, 4)
     # moss at the lower left edge
-    g = np.random.default_rng(4); mm = [grain(matte(f'moss{i}', c, .9, .3), 90, .8, .03) for i, c in enumerate(('#5c7f2c', '#7a9a38', '#456b27'))]
-    B = [(236, 236, 24), (222, 243, 15), (250, 243, 14)]
-    for i in range(1500):
-        a, r, R = B[i % 7 % 3] if i % 7 > 3 else B[0]; q, u = g.random() * 6.283, math.sqrt(g.random()); p = at(a, r)[:2]; x, y = p[0] + R * u * math.cos(q), p[1] + R * u * math.sin(q)
-        if math.hypot(x, y) > 243: continue
-        s = g.uniform(1.1, 2.1); ball('moss', (x, y, .5 + 7 * (1 - u * u) + 1.6 * math.sin(x * .55) * math.cos(y * .5)), s, mm[i % 3], (1, 1, 1.1), seg=8)
-    red = mat('maple', LEAFC, .42, 0., Sheen_Weight=.3, Subsurface_Weight=.0); noise(red, 9., 5., (1, 1, 1), .012, .4); vein = matte('vein', '#7d0f0a', .5); part('leaf'); maple(24, 0, 0, 0, 0, red, 3.4, vein)
+    moss([(238, 240, 21, 6.5), (228, 243, 15, 5), (247, 246, 13, 4.5), (220, 246, 11, 3.6), (233, 224, 9, 3.4), (252, 249, 9, 3)])
+    red = mat('maple', LEAFC, .42, 0., Sheen_Weight=.3, Subsurface_Weight=.0); noise(red, 9., 5., (1, 1, 1), .012, .4); vein = matte('vein', '#7d0f0a', .5); part('leaf'); maple(32, 0, 0, 0, 0, red, 4.6, vein)
     # the ladybird
     part('bug'); bc = gloss('bug', BUGC, .04); bk = gloss('black', '#0b0b0c', .1); ball('body', (0, 0, 2.6), 5.8, bc, (1, 1.12, .72), seg=32); ball('head', (0, 6.4, 2.2), 2.8, bk, (1.1, .8, .8), seg=20); plate('seam', [rr(.6, 12, .2, 0, -.3)], 6.0, .95, bk, .1)
     for x, y in ((2.5, 2.5), (-2.5, 2.5), (2.9, -2.1), (-2.9, -2.1)): ball('dot', (x, y, 2.6 + 4.2 * math.sqrt(max(0, 1 - (x / 5.8) ** 2 - (y / 6.5) ** 2)) - .3), 1.25, bk, (1, 1, .5), seg=12)
@@ -79,10 +81,10 @@ def pose(n):
     if n.i is not None and n.new < 0: st = 48.
     if n.i is None: st = n.M * 6.
     move('hour', n.hour); move('min', st); r = 224; x, y = at(a, r)[:2]; ph = t * 2.2 * math.pi; on = math.exp(-((((a - 236 + 180) % 360) - 180) / 9.) ** 2); move('bug', a + 90 + 7 * math.sin(ph), x, y, 1.6 + .25 * abs(math.sin(ph)) + 5.5 * on)
-    move('leaf', -38 + 16 * late(n, .25) + 1.2 * math.sin(t * 1.12), *(lambda p: (p[0] + 9 * late(n, .25), p[1] - 2.5 * late(n, .25)))(at(247, 212)), 4.2); q = 2 * math.pi * (i if i is not None else 0) / 112; move('branch', 1.4 * math.sin(q), 4 * math.sin(q + .6), 3 * math.sin(2 * q), 92, about=(-330, 40))
+    move('leaf', -38 + 16 * late(n, .25) + 1.2 * math.sin(t * 1.12), *(lambda p: (p[0] + 9 * late(n, .25), p[1] - 2.5 * late(n, .25)))(at(247, 201)), 4.6); q = 2 * math.pi * (i if i is not None else 0) / 112; move('branch', 1.4 * math.sin(q), 4 * math.sin(q + .6), 3 * math.sin(2 * q), 92, about=(-330, 40))
     # the new minute: a fresh wave runs out through the raked lines
     k = n.new if i is not None else -1
-    if 0 <= k < 1.7: V = GH.copy(); R = 10 + 150 * ease(k / 1.7) ** .9; V[:, 2] += 4.2 * (1 - k / 1.7) ** .6 * np.exp(-((GR - R) / 8.) ** 2) * (GR < 150); wr(V); FRESH = True
+    if 0 <= k < 1.7: V = GH.copy(); R = 10 + 150 * ease(k / 1.7) ** .9; V[:, 2] += 6. * (1 - k / 1.7) ** .6 * np.exp(-((GR - R) / 8.) ** 2) * (GR < 150); wr(V); FRESH = True
     elif FRESH: wr(GH); FRESH = False
 
 
