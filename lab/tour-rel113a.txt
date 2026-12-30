@@ -1,0 +1,138 @@
+# The twelve reserve faces of 1.13.0 (30 Dec 2026)
+# name | FaceDir | overrides | options
+warm-a | Zz-Probe | | aod=0
+warm-b | Zz-Probe | | aod=0
+warm-c | Zz-Probe | | aod=0
+warm-d | Zz-Probe | | aod=0
+warm-e | Zz-Probe | | aod=0
+warm-f | Zz-Probe | | aod=0
+warm-g | Zz-Probe | | aod=0
+warm-h | Zz-Probe | | aod=0
+warm-i | Zz-Probe | | aod=0
+warm-j | Zz-Probe | | aod=0
+warm-k | Zz-Probe | | aod=0
+warm-l | Zz-Probe | | aod=0
+warm-m | Zz-Probe | | aod=0
+warm-n | Zz-Probe | | aod=0
+warm-o | Zz-Probe | | aod=0
+warm-p | Zz-Probe | | aod=0
+crane-own0 | Lucent-Crane | | wait=9
+crane-own1 | Lucent-Crane | look=1 | time=12:00:20 batt=17 wait=11 tilt=0:6:7.7
+crane-own2 | Lucent-Crane | look=2 | time=22:47:20 batt=100 wait=11 tilt=0:6:7.7
+crane-own3 | Lucent-Crane | look=3 | time=06:20:50 batt=8 wait=11 tilt=0:6:7.7
+crane-left | Lucent-Crane | | tilt=-5:5:6.7 wait=11 aod=0
+crane-right | Lucent-Crane | look=1 | tilt=5:5:6.7 wait=11 aod=0
+crane-text0 | Lucent-Crane | slots=AB | wait=12 tilt=0:6:7.7
+crane-text1 | Lucent-Crane | look=1 slots=CF | time=12:35:10 wait=12 aod=0 tilt=0:6:7.7
+crane-long0 | Lucent-Crane | look=2 slots=GG | wait=12 tilt=0:6:7.7
+crane-taken0 | Lucent-Crane | look=3 | take=STEPS,HEART,DATA wait=12 aod=0 tilt=0:6:7.7
+peacock-own0 | Lucent-Peacock | | wait=9
+peacock-own1 | Lucent-Peacock | look=1 | time=12:00:20 batt=17 wait=11 tilt=0:6:7.7
+peacock-own2 | Lucent-Peacock | look=2 | time=22:47:20 batt=100 wait=11 tilt=0:6:7.7
+peacock-own3 | Lucent-Peacock | look=3 | time=06:20:50 batt=8 wait=11 tilt=0:6:7.7
+peacock-left | Lucent-Peacock | | tilt=-5:5:6.7 wait=11 aod=0
+peacock-right | Lucent-Peacock | look=1 | tilt=5:5:6.7 wait=11 aod=0
+peacock-text0 | Lucent-Peacock | slots=AB | wait=12 tilt=0:6:7.7
+peacock-text1 | Lucent-Peacock | look=1 slots=CF | time=12:35:10 wait=12 aod=0 tilt=0:6:7.7
+peacock-long0 | Lucent-Peacock | look=2 slots=GG | wait=12 tilt=0:6:7.7
+peacock-taken0 | Lucent-Peacock | look=3 | take=STEPS,HEART,DATA wait=12 aod=0 tilt=0:6:7.7
+opal-own0 | Lucent-Opal | | wait=9
+opal-own1 | Lucent-Opal | look=1 | time=12:00:20 batt=17 wait=11 tilt=0:6:7.7
+opal-own2 | Lucent-Opal | look=2 | time=22:47:20 batt=100 wait=11 tilt=0:6:7.7
+opal-own3 | Lucent-Opal | look=3 | time=06:20:50 batt=8 wait=11 tilt=0:6:7.7
+opal-left | Lucent-Opal | | tilt=-5:5:6.7 wait=11 aod=0
+opal-right | Lucent-Opal | look=1 | tilt=5:5:6.7 wait=11 aod=0
+opal-text0 | Lucent-Opal | slots=AB | wait=12 tilt=0:6:7.7
+opal-text1 | Lucent-Opal | look=1 slots=CF | time=12:35:10 wait=12 aod=0 tilt=0:6:7.7
+opal-long0 | Lucent-Opal | look=2 slots=GG | wait=12 tilt=0:6:7.7
+opal-taken0 | Lucent-Opal | look=3 | take=STEPS,HEART,DATA wait=12 aod=0 tilt=0:6:7.7
+straw-own0 | Lucent-Straw | | wait=9
+straw-own1 | Lucent-Straw | look=1 | time=12:00:20 batt=17 wait=11 tilt=0:6:7.7
+straw-own2 | Lucent-Straw | look=2 | time=22:47:20 batt=100 wait=11 tilt=0:6:7.7
+straw-own3 | Lucent-Straw | look=3 | time=06:20:50 batt=8 wait=11 tilt=0:6:7.7
+straw-left | Lucent-Straw | | tilt=-5:5:6.7 wait=11 aod=0
+straw-right | Lucent-Straw | look=1 | tilt=5:5:6.7 wait=11 aod=0
+straw-text0 | Lucent-Straw | slots=AB | wait=12 tilt=0:6:7.7
+straw-text1 | Lucent-Straw | look=1 slots=CF | time=12:35:10 wait=12 aod=0 tilt=0:6:7.7
+straw-long0 | Lucent-Straw | look=2 slots=GG | wait=12 tilt=0:6:7.7
+straw-taken0 | Lucent-Straw | look=3 | take=STEPS,HEART,DATA wait=12 aod=0 tilt=0:6:7.7
+turbine-own0 | Lucent-Turbine | | wait=9
+turbine-own1 | Lucent-Turbine | look=1 | time=12:00:20 batt=17 wait=11 tilt=0:6:7.7
+turbine-own2 | Lucent-Turbine | look=2 | time=22:47:20 batt=100 wait=11 tilt=0:6:7.7
+turbine-own3 | Lucent-Turbine | look=3 | time=06:20:50 batt=8 wait=11 tilt=0:6:7.7
+turbine-left | Lucent-Turbine | | tilt=-5:5:6.7 wait=11 aod=0
+turbine-right | Lucent-Turbine | look=1 | tilt=5:5:6.7 wait=11 aod=0
+turbine-text0 | Lucent-Turbine | slots=AB | wait=12 tilt=0:6:7.7
+turbine-text1 | Lucent-Turbine | look=1 slots=CF | time=12:35:10 wait=12 aod=0 tilt=0:6:7.7
+turbine-long0 | Lucent-Turbine | look=2 slots=GG | wait=12 tilt=0:6:7.7
+turbine-taken0 | Lucent-Turbine | look=3 | take=STEPS,HEART,DATA wait=12 aod=0 tilt=0:6:7.7
+flip-own0 | Lucent-Flip | | wait=9
+flip-own1 | Lucent-Flip | look=1 | time=12:00:20 batt=17 wait=11 tilt=0:6:7.7
+flip-own2 | Lucent-Flip | look=2 | time=22:47:20 batt=100 wait=11 tilt=0:6:7.7
+flip-own3 | Lucent-Flip | look=3 | time=06:20:50 batt=8 wait=11 tilt=0:6:7.7
+flip-left | Lucent-Flip | | tilt=-5:5:6.7 wait=11 aod=0
+flip-right | Lucent-Flip | look=1 | tilt=5:5:6.7 wait=11 aod=0
+flip-text0 | Lucent-Flip | slots=AB | wait=12 tilt=0:6:7.7
+flip-text1 | Lucent-Flip | look=1 slots=CF | time=12:35:10 wait=12 aod=0 tilt=0:6:7.7
+flip-long0 | Lucent-Flip | look=2 slots=GG | wait=12 tilt=0:6:7.7
+flip-taken0 | Lucent-Flip | look=3 | take=STEPS,HEART,DATA wait=12 aod=0 tilt=0:6:7.7
+donut-own0 | Lucent-Donut | | wait=9
+donut-own1 | Lucent-Donut | look=1 | time=12:00:20 batt=17 wait=11 tilt=0:6:7.7
+donut-own2 | Lucent-Donut | look=2 | time=22:47:20 batt=100 wait=11 tilt=0:6:7.7
+donut-own3 | Lucent-Donut | look=3 | time=06:20:50 batt=8 wait=11 tilt=0:6:7.7
+donut-left | Lucent-Donut | | tilt=-5:5:6.7 wait=11 aod=0
+donut-right | Lucent-Donut | look=1 | tilt=5:5:6.7 wait=11 aod=0
+donut-text0 | Lucent-Donut | slots=AB | wait=12 tilt=0:6:7.7
+donut-text1 | Lucent-Donut | look=1 slots=CF | time=12:35:10 wait=12 aod=0 tilt=0:6:7.7
+donut-long0 | Lucent-Donut | look=2 slots=GG | wait=12 tilt=0:6:7.7
+donut-taken0 | Lucent-Donut | look=3 | take=STEPS,HEART,DATA wait=12 aod=0 tilt=0:6:7.7
+ramen-own0 | Lucent-Ramen | | wait=9
+ramen-own1 | Lucent-Ramen | look=1 | time=12:00:20 batt=17 wait=11 tilt=0:6:7.7
+ramen-own2 | Lucent-Ramen | look=2 | time=22:47:20 batt=100 wait=11 tilt=0:6:7.7
+ramen-own3 | Lucent-Ramen | look=3 | time=06:20:50 batt=8 wait=11 tilt=0:6:7.7
+ramen-left | Lucent-Ramen | | tilt=-5:5:6.7 wait=11 aod=0
+ramen-right | Lucent-Ramen | look=1 | tilt=5:5:6.7 wait=11 aod=0
+ramen-text0 | Lucent-Ramen | slots=AB | wait=12 tilt=0:6:7.7
+ramen-text1 | Lucent-Ramen | look=1 slots=CF | time=12:35:10 wait=12 aod=0 tilt=0:6:7.7
+ramen-long0 | Lucent-Ramen | look=2 slots=GG | wait=12 tilt=0:6:7.7
+ramen-taken0 | Lucent-Ramen | look=3 | take=STEPS,HEART,DATA wait=12 aod=0 tilt=0:6:7.7
+buddy-own0 | Lucent-Buddy | | wait=9
+buddy-own1 | Lucent-Buddy | look=1 | time=12:00:20 batt=17 wait=11 tilt=0:6:7.7
+buddy-own2 | Lucent-Buddy | look=2 | time=22:47:20 batt=100 wait=11 tilt=0:6:7.7
+buddy-own3 | Lucent-Buddy | look=3 | time=06:20:50 batt=8 wait=11 tilt=0:6:7.7
+buddy-left | Lucent-Buddy | | tilt=-5:5:6.7 wait=11 aod=0
+buddy-right | Lucent-Buddy | look=1 | tilt=5:5:6.7 wait=11 aod=0
+buddy-text0 | Lucent-Buddy | slots=AB | wait=12 tilt=0:6:7.7
+buddy-text1 | Lucent-Buddy | look=1 slots=CF | time=12:35:10 wait=12 aod=0 tilt=0:6:7.7
+buddy-long0 | Lucent-Buddy | look=2 slots=GG | wait=12 tilt=0:6:7.7
+buddy-taken0 | Lucent-Buddy | look=3 | take=STEPS,HEART,DATA wait=12 aod=0 tilt=0:6:7.7
+keys-own0 | Lucent-Keys | | wait=9
+keys-own1 | Lucent-Keys | look=1 | time=12:00:20 batt=17 wait=11 tilt=0:6:7.7
+keys-own2 | Lucent-Keys | look=2 | time=22:47:20 batt=100 wait=11 tilt=0:6:7.7
+keys-own3 | Lucent-Keys | look=3 | time=06:20:50 batt=8 wait=11 tilt=0:6:7.7
+keys-left | Lucent-Keys | | tilt=-5:5:6.7 wait=11 aod=0
+keys-right | Lucent-Keys | look=1 | tilt=5:5:6.7 wait=11 aod=0
+keys-text0 | Lucent-Keys | slots=AB | wait=12 tilt=0:6:7.7
+keys-text1 | Lucent-Keys | look=1 slots=CF | time=12:35:10 wait=12 aod=0 tilt=0:6:7.7
+keys-long0 | Lucent-Keys | look=2 slots=GG | wait=12 tilt=0:6:7.7
+keys-taken0 | Lucent-Keys | look=3 | take=STEPS,HEART,DATA wait=12 aod=0 tilt=0:6:7.7
+tunnel-own0 | Lucent-Tunnel | | wait=9
+tunnel-own1 | Lucent-Tunnel | look=1 | time=12:00:20 batt=17 wait=11 tilt=0:6:7.7
+tunnel-own2 | Lucent-Tunnel | look=2 | time=22:47:20 batt=100 wait=11 tilt=0:6:7.7
+tunnel-own3 | Lucent-Tunnel | look=3 | time=06:20:50 batt=8 wait=11 tilt=0:6:7.7
+tunnel-left | Lucent-Tunnel | | tilt=-5:5:6.7 wait=11 aod=0
+tunnel-right | Lucent-Tunnel | look=1 | tilt=5:5:6.7 wait=11 aod=0
+tunnel-text0 | Lucent-Tunnel | slots=AB | wait=12 tilt=0:6:7.7
+tunnel-text1 | Lucent-Tunnel | look=1 slots=CF | time=12:35:10 wait=12 aod=0 tilt=0:6:7.7
+tunnel-long0 | Lucent-Tunnel | look=2 slots=GG | wait=12 tilt=0:6:7.7
+tunnel-taken0 | Lucent-Tunnel | look=3 | take=STEPS,HEART,DATA wait=12 aod=0 tilt=0:6:7.7
+rope-own0 | Lucent-Rope | | wait=9
+rope-own1 | Lucent-Rope | look=1 | time=12:00:20 batt=17 wait=11 tilt=0:6:7.7
+rope-own2 | Lucent-Rope | look=2 | time=22:47:20 batt=100 wait=11 tilt=0:6:7.7
+rope-own3 | Lucent-Rope | look=3 | time=06:20:50 batt=8 wait=11 tilt=0:6:7.7
+rope-left | Lucent-Rope | | tilt=-5:5:6.7 wait=11 aod=0
+rope-right | Lucent-Rope | look=1 | tilt=5:5:6.7 wait=11 aod=0
+rope-text0 | Lucent-Rope | slots=AB | wait=12 tilt=0:6:7.7
+rope-text1 | Lucent-Rope | look=1 slots=CF | time=12:35:10 wait=12 aod=0 tilt=0:6:7.7
+rope-long0 | Lucent-Rope | look=2 slots=GG | wait=12 tilt=0:6:7.7
+rope-taken0 | Lucent-Rope | look=3 | take=STEPS,HEART,DATA wait=12 aod=0 tilt=0:6:7.7
