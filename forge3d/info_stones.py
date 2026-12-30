@@ -1,6 +1,6 @@
 """EIGHT STONES: eight polished slabs of real stone, laid edge to edge with thin gold between them, like a poster of 1960. Each stone carries one number. A gold ball runs round the edge: the seconds. When the wrist turns, one stone after the other answers the light in its own way."""
 exec(open(os.path.join(HERE, 'info_b3kit.py'), encoding='utf8').read(), globals())
-LEAN, SWING, GLOW, EXP = 5., 34., .06, .12
+LEAN, SWING, GLOW, EXP = 5., 34., .06, .34
 GOLDC, CR, BK = [((1., .765, .40), '#fff3da', '#14100c'), ((.95, .94, .92), '#ffffff', '#101216'), ((1., .70, .54), '#fff0e6', '#1a0f0c'), ((1., .78, .46), '#fff3da', '#14100c')][look]
 WHEN = dict(mal=-.95, ros=-.72, ony=-.5, lap=-.25, tig=0., mar=.25, car=.62, tur=.9, mal2=.95); KN = {}; V = {}
 
@@ -37,29 +37,29 @@ def icon(s, x, y, size, dark=False): sign(s, x, y, -.4, size * 1.05, AU, 2., .5)
 
 def build():
     global AU, CREAM, INKM
-    AU = metal('gold', GOLDC, .13); noise(AU, 7., 2., (1, 1, 1), .006, .12); CREAM = mat('cream', '#cbbf9f', .4, 0., Coat_Weight=.6); psh(CREAM).inputs['Emission Color'].default_value = hexc(CR); psh(CREAM).inputs['Emission Strength'].default_value = .52; INKM = mat('ink', BK, .25, 0., Coat_Weight=1., Coat_Roughness=.03)
+    AU = metal('gold', GOLDC, .13); CASE = metal('case', GOLDC, .10); CREAM = mat('cream', '#cbbf9f', .4, 0., Coat_Weight=.6); psh(CREAM).inputs['Emission Color'].default_value = hexc(CR); psh(CREAM).inputs['Emission Strength'].default_value = .52; INKM = mat('ink', BK, .6, 0.); psh(INKM).inputs['Specular IOR Level'].default_value = .25
     S = json.load(open(os.path.join(prep, 'shapes.json'))); line = metal('line', GOLDC, .16); p = psh(line); p.inputs['Emission Color'].default_value = hexc('#fff0c4'); c, l = node(line, 'TexCoord'), node(line, 'VectorMath', operation='LENGTH'); link(line, c.outputs['Object'], l.inputs[0]); link(line, mth(line, 'MULTIPLY', bell(line, l.outputs['Value'], value(line, 'run', -1.), .20), value(line, 'runk', 0.)), p.inputs['Emission Strength'])
-    part('dial'); plate('back', [disc(210)], -9, 2, AU, .1); O = [q for s in S.values() for q in s]; plate('lines', [disc(209, n=300)] + [shift(q) for q in O], -5, 5.5, line, .55, 3)
+    part('dial'); plate('lines', [disc(216, n=300)], -9, 8.3, line, .1)
     for n, s in S.items():
         m = slab(n)
         for q in s: plate(n, [q], -7, 6.6, m, .9, 4)
-    part('ring'); en = mat('enamel', '#f4ead2', .3, 0., Coat_Weight=1., Coat_Roughness=.03); lathe('track', [(208.6, -4), (208.6, 1.2), (209.4, 2.), (222.4, 2.), (223, 1.4), (223, -4)], en, 360, 30); lathe('lip', [(206.6, -3), (206.6, 2.2), (207.3, 3.), (208.3, 3.), (209, 2.2), (209, -3)], AU, 360, 30)
-    lathe('case', [(222, -2), (222, 3.4), (223.2, 5.2), (225, 6.), (226.6, 5.6), (227.4, 4.4)] + [(233.6 + 6.4 * math.sin(t), 2.2 + 6.4 * math.cos(t)) for t in np.linspace(-1.35, 1.5, 22)] + [(240.5, -12)], AU, 360, 38)
-    for i in range(60): plate('min', [shift(rr(*((2.6, 9) if i % 5 == 0 else (1.3, 6.2)), .3, 0, 215.4 + (0 if i % 5 == 0 else 1.4)), 0, 0, i * 6)], 1.9, .35, INKM, .05)
+    part('ring'); en = mat('enamel', '#f4ead2', .3, 0., Coat_Weight=1., Coat_Roughness=.03); lathe('track', [(215.6, -4), (215.6, 1.2), (216.4, 2.), (229.4, 2.), (230, 1.4), (230, -4)], en, 360, 30); lathe('lip', [(213.6, -3), (213.6, 2.2), (214.3, 3.), (215.3, 3.), (216, 2.2), (216, -3)], AU, 360, 30)
+    lathe('case', [(229, -2), (229, 3.4), (229.8, 4.8), (230.8, 5.2), (231.8, 4.8), (232.4, 3.8)] + [(236.2 + 3.9 * math.sin(t), 2.2 + 4.4 * math.cos(t)) for t in np.linspace(-1.35, 1.5, 22)] + [(240.5, -12)], CASE, 360, 38)
+    for i in range(60): plate('min', [shift(rr(*((2.6, 9) if i % 5 == 0 else (1.3, 6.2)), .3, 0, 222.6 + (0 if i % 5 == 0 else 1.4)), 0, 0, i * 6)], 1.9, .35, INKM, .05)
     for i in range(12):
-        for dx in ((-4.6, 4.6) if i == 0 else (0,)): q = lambda w, L: [shift([p], 0, 0, i * 30)[0] for p in rr(w, L, .4, dx, 194)]; loft('bar', [(q(6.8, 17), -1), (q(6.8, 17), 2.6), (q(2., 13), 5.2)], AU, 0., 1, 1)
+        for dx in ((-4.6, 4.6) if i == 0 else (0,)): q = lambda w, L: [shift([p], 0, 0, i * 30)[0] for p in rr(w, L, .5, dx * 1.25, 197.5)]; loft('bar', [(q(9., 24), -1), (q(9., 24), 2.4), (q(6.4, 21.4), 4.6)], AU, 0., 1, 1); plate('barin', [q(5.4, 20.4)], 4.2, .9, CREAM, .2)
     part('facts'); T = words
-    icon('sun', -38, 146, 32, True); T(18, 146, '21°', 40, True); icon('steps', -134, 82, 31); T(-134, 42, '6,432', 37); icon('mail', -55, 72, 21); T(-30, 72, '2', 33); icon('heart', 92, 36, 30); T(138, 36, '68', 42); icon('battery', 72, -62, 32, True); T(130, -62, '78%', 39, True); T(-131, -52, 'WED 17', 30, True); T(-42, -87, 'Lunch', 25); T(-42, -118, '12:30', 36); icon('drop', -72, -167, 30); T(-22, -166, '10%', 37)
+    icon('sun', -36, 148, 34, True); T(20, 148, '21°', 39, True); icon('steps', -139, 88, 33); T(-139, 46, '6,432', 38); icon('mail', -56, 72, 20); T(-33, 72, '2', 36); icon('heart', 96, 36, 32); T(143, 36, '68', 39); icon('battery', 76, -64, 33, True); T(136, -64, '78%', 39, True); T(-137, -36, 'WED', 27, True); T(-141, -68, '17', 39, True); T(-42, -87, 'Lunch', 27); T(-42, -119, '12:30', 38); icon('drop', -72, -170, 31); T(-20, -169, '10%', 38)
 
     def hd(p, L, w0, w1, z, tail):
         part(p); O = lambda d: [(-w0 + d, -tail + d), (-w1 + d, L - 15), (0, L - d * 1.5), (w1 - d, L - 15), (w0 - d, -tail + d)]; loft('hand', [(O(0), z), (O(0), z + 1.8), (O(2.5), z + 4.4)], AU, 0., 1, 1); a, b = 22, L - 17; q = lambda y: mix(w0, w1, (y + tail) / (L - 15 + tail)) - 4.3; plate('lume', [[(-q(a), a), (-q(b), b), (0, b + 6.5), (q(b), b), (q(a), a)]], z + 3.6, 1.3, CREAM, .2)
     hd('hour', 112, 7., 10.6, 8, 26); hd('min', 184, 6., 8.6, 15, 30); part('hub'); lathe('hub', [(13, 14), (13, 21), (11.8, 22.4), (7.6, 22.8), (7., 24), (5.8, 24.8), (0, 25)], AU, 96, 30)
-    part('sec'); ball('ball', (0, 215.6, 8.2), 6.6, AU, seg=48)
-    sky('#141210', '#8d8a84', .8); lamp(316, 44, (2.4, 2.4), 23., (1, .965, .90), see='matt'); lamp(150, 60, (9, 8), 2.1, (.90, .95, 1), see='matt')
+    part('sec'); ball('ball', (0, 222.8, 9.), 7.2, AU, seg=48)
+    sky('#141210', '#c4bba8', .8); lamp(316, 44, (2.4, 2.4), 27., (1, .965, .90), see='matt'); lamp(150, 60, (9, 8), 2.1, (.90, .95, 1), see='matt')
     for az, el, w, h, k, c in ((318, 56, 8, .9, 12, (1, .97, .9)), (322, 68, 5, 1.1, 3.4, (1, .95, .86)), (140, 48, 8, .5, 9, (1, .93, .8)), (60, 34, 5, .9, 6, (1, .95, .86)), (236, 30, 5, .9, 6, (1, .9, .74)), (10, 26, 5, 1., 6, (1, .97, .92)), (190, 62, 4, .5, 7, (.9, .95, 1))): lamp(az, el, (w, h), k, c, see='shine')
     # a tall window, far away: four panes lie as a faint shine in the polish
     for dx in (-.42, .42):
-        for dy in (-.55, .55): d = bpy.data.lights.new('win', 'AREA'); d.shape, d.size, d.size_y, d.energy, d.color = 'RECTANGLE', .74, 1., 2.1 * math.pi * .74, (1, .98, .95); o = bpy.data.objects.new('win', d); col.objects.link(o); o.location = (-1.35 + dx, 1.5 + dy, 10.5); o.visible_diffuse = o.visible_camera = False
+        for dy in (-.55, .55): d = bpy.data.lights.new('win', 'AREA'); d.shape, d.size, d.size_y, d.energy, d.color = 'RECTANGLE', .74, 1., 1.25 * math.pi * .74, (1, .98, .95); o = bpy.data.objects.new('win', d); col.objects.link(o); o.location = (-1.35 + dx, 1.5 + dy, 10.5); o.visible_diffuse = o.visible_camera = False
 
 
 def pose(n):
@@ -67,8 +67,8 @@ def pose(n):
     sa = n.tick * 6 + 6 * ease(n.f / .3) - 6 if not b else n.second; mi = math.floor(n.minute / 6 + 1e-6) * 6; step = 6 * (ease(n.new / .35) + .10 * spring(n.new - .3, 3., 6.)) - 6 if n.new >= 0 else 0.
     move('hour', n.hour); move('min', n.minute + (0 if b else (-(n.minute - 48) if n.new < 0 else 54 - n.minute + step))); move('sec', sa)
     for k, w0 in WHEN.items():
-        a = math.exp(-((n.w - w0) / .30) ** 2) * min(1., abs(n.w) * 4); base = dict(mal=.10, mal2=.10, mar=.06, car=.16, tur=.05, ros=.08, ony=.02).get(k, 0.); gain = dict(mal=.42, mal2=.42, mar=.22, car=.55, tur=.30, ros=.34, ony=.5).get(k, 0.)
-        if k == 'tig': set_('tig', .62 + .25 * abs(n.w)); set_('tigw', .36 + .52 * n.w + .02 * math.sin(n.t * 1.3))
+        a = math.exp(-((n.w - w0) / .30) ** 2) * min(1., abs(n.w) * 4); base = dict(mal=.10, mal2=.10, mar=.06, car=.16, tur=.05, ros=.08, ony=.02).get(k, 0.); gain = dict(mal=.75, mal2=.75, mar=.30, car=.95, tur=.50, ros=.55, ony=.9).get(k, 0.)
+        if k == 'tig': set_('tig', .72 + .45 * abs(n.w)); set_('tigw', .40 + .42 * n.w + .02 * math.sin(n.t * 1.3))
         elif k == 'lap': set_('lap', .05); set_('lapw', .55 + .5 * n.w + .04 * math.sin(n.t * 2.))
         else: set_(k, base + gain * a)
     q = n.new - .05; set_('run', q * 2.6 if 0 < q < 1.2 else -1.); set_('runk', 5. * (1 - ease((q - .5) / .5)) if 0 < q < 1.2 else 0.)

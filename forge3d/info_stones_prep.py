@@ -5,15 +5,15 @@ from PIL import Image
 from scipy import ndimage as nd
 from skimage import measure
 look, out = int(sys.argv[1]), sys.argv[2]; os.makedirs(out, exist_ok=True); N, K = 1800, 1800 / 480
-y, x = np.mgrid[:N, :N].astype(np.float32); x = (x + .5) / K - 240; y = 240 - (y + .5) / K; R0 = 207.
+y, x = np.mgrid[:N, :N].astype(np.float32); x = (x + .5) / K - 240; y = 240 - (y + .5) / K; R0 = 214.
 C = lambda a, b, r: np.hypot(x - a, y - b) < r
 NAMES = ['mal', 'mar', 'car', 'tur', 'ros', 'lap', 'tig', 'ony', 'mal2']
 L = np.zeros((N, N), int); D, B = C(112, -10, 148), C(-42, -214, 152)
-L[(x > -70) & (y > 0)] = 1; L[(y < -22) & (x < -70)] = 4; L[(x > -70) & (y < 94) & (x < 40)] = 7; L[(x > 60) & (y < -10)] = 8; L[D] = 2; L[D & (y < -10)] = 3; L[B] = 5; L[B & (y < -142)] = 6
+L[(x > -70) & (y > 0)] = 1; L[(y < -8) & (x < -70)] = 4; L[(x > -70) & (y < 94) & (x < 40)] = 7; L[(x > 60) & (y < -10)] = 8; L[D] = 2; L[D & (y < -10)] = 3; L[B] = 5; L[B & (y < -142)] = 6
 S = {}
 for i, n in enumerate(NAMES):
     d = nd.distance_transform_edt((L == i) & C(0, 0, R0 + 3)) / K; lab, q = nd.label(d > .5); S[n] = []
-    for c in measure.find_contours(np.pad(nd.gaussian_filter(d, 1.5), 2), 1.15):
+    for c in measure.find_contours(np.pad(nd.gaussian_filter(d, 1.5), 2), 1.35):
         c = c[:-1] - 2
         if len(c) > 300: p = measure.approximate_polygon(np.r_[c, c[:1]], .22)[:-1]; S[n].append([(round(float((b + .5) / K - 240), 2), round(float(240 - (a + .5) / K), 2)) for a, b in p])
     print(n, [len(q) for q in S[n]])
@@ -38,7 +38,7 @@ put(0, *malachite([(-196, 128, 1, 0), (-108, 176, .8, 14), (-88, 30, 1.1, 20), (
 def vein(seed, w, a=0.): f = one(nd.gaussian_filter(fbm(2.9, seed, low=3.), 7)) + a * (x * .8 + y * .6) / 100; g = np.hypot(*np.gradient(f)) * K + 1e-4; return np.exp(-(np.abs(f) / g / w) ** 1.2)
 s3, m3 = np.roll(soft, 640, 1), np.roll(soft2, 380, 0); f = (x * .75 + y * .66) + 17 * s3 + 5 * m3 + .8 * mid; f2 = (x * .95 - y * .30) + 14 * m3 + 6 * s3
 def cut(f, P): return sum(k * np.exp(-(np.abs(f - q) / (w * (.35 + s1(-1.2, 1.6, np.roll(mid, 90 * i, 1))))) ** 1.15) for i, (q, w, k) in enumerate(P))
-v1, v2 = cut(f, [(64, 2.2, 1.), (76, .7, .6), (131, 1.4, .8), (168, .8, .5), (34, .9, .6)]).clip(0, 1), cut(f2, [(-22, .7, .8), (58, .6, .8)]).clip(0, 1); pre = 1.; c = mix(ramp(.5 + .22 * smooth + .1 * mid, [(0, '#d9d6d0'), (.5, '#f3efe8'), (1, '#fffdf8')]), h('#8f8b88'), .72 * v1); c = mix(c, h('#b58f4e'), .7 * v2); put(1, c, c * np.array([1.05, 1., .92]))
+v1, v2 = cut(f, [(88, 2.4, 1.), (99, .7, .6), (141, 1.2, .8), (186, .8, .5), (52, .8, .5)]).clip(0, 1), cut(f2, [(-40, .8, .9), (92, .7, .8)]).clip(0, 1); pre = 1.; c = mix(ramp(.5 + .22 * smooth + .1 * mid, [(0, '#e4e1db'), (.5, '#f8f5ef'), (1, '#fffdf8')]), h('#8f8b88'), .72 * v1); c = mix(c, h('#b58f4e'), .7 * v2); put(1, c, c * np.array([1.05, 1., .92]))
 
 # carnelian: clear orange red, with soft layers that lie one behind the other
 t = (y * .55 - x * .35) / 17 + 1.5 * soft + .5 * soft2; lay = .5 + .5 * np.sin(t) * .6 + .2 * np.sin(t * 2.7 + 1) + .10 * np.sin(t * 9); c = ramp(lay * .72 + .10 + .07 * fine * .4, [(0, '#5c0f05'), (.3, '#a32408'), (.6, '#dc4612'), (.85, '#f57a2c'), (1, '#ffb066')]); put(2, c, ramp(.45 + .3 * mid + .2 * lay, [(0, '#7a1404'), (.5, '#ff5a18'), (1, '#ffb860')]))
@@ -49,7 +49,7 @@ wx, wy = x + 7 * soft2 + .7 * fine, y + 7 * np.roll(soft2, 700, 1) + .7 * np.rol
 c = ramp(.5 + .20 * smooth + .10 * mid + .03 * fine, [(0, '#138b91'), (.45, '#2cb3b2'), (.8, '#63d2c8'), (1, '#9ae6da')]); c = mix(c, h('#4c7f63'), halo); c = mix(c, h('#3a2415'), .92 * net); put(3, c, c * 1.12)
 
 # rose quartz: milk in pink glass, some fine cracks inside
-c = ramp(.5 + .24 * smooth + .13 * mid, [(0, '#c86a80'), (.4, '#e497a4'), (.75, '#f6bfc3'), (1, '#ffe3e0')]); v = vein(31, .5, 1.2) * s1(-.2, 1., mid); c = mix(c, h('#fff2ee'), .75 * v); put(4, c, ramp(.6 + .3 * np.roll(mid, 400, 0), [(0, '#e88a9c'), (1, '#fff0ea')]))
+c = ramp(.5 + .24 * smooth + .13 * mid, [(0, '#bd5871'), (.4, '#e08a9b'), (.75, '#f7bcc3'), (1, '#ffe3e0')]); v = vein(31, .5, 1.2) * s1(-.2, 1., mid); c = mix(c, h('#fff2ee'), .75 * v); put(4, c, ramp(.6 + .3 * np.roll(mid, 400, 0), [(0, '#e88a9c'), (1, '#fff0ea')]))
 
 # lapis: deep blue, clouds of violet, a breath of white, and gold dust that follows hidden cracks
 c = ramp(.46 + .20 * smooth + .14 * mid + .07 * fine, [(0, '#060d3c'), (.35, '#11248a'), (.65, '#1f3fc4'), (1, '#4f74ea')]); c = mix(c, h('#a9b7e6'), .5 * vein(41, 1.1, .5) * s1(.3, 1.6, np.roll(mid, 250, 1))); r = np.random.default_rng(7); dens = .10 + 1.5 * vein(43, 5., .4) + .8 * vein(47, 3.5, -.5); m = np.zeros((N, N), np.float32); ph = np.zeros((N, N), np.float32)
