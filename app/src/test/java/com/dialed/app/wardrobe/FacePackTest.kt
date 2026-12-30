@@ -74,6 +74,6 @@ class FacePackTest {
         // The bundled default face and faces of the old store are not ours to show.
         assertNull(Wardrobe.faceOf("com.dialedfaces.app.watchfacepush.dialed.classic"))
         assertNull(Wardrobe.faceOf("com.dialedfaces.app.watchfacepush.vakt.gt"))
-        FaceCatalog.faces.forEach { assertSame(it, Wardrobe.faceOf(it.packageName + ".v000")) }
+        FaceCatalog.every.forEach { assertSame(it, Wardrobe.faceOf(it.packageName + ".v000")) }
     }
 }

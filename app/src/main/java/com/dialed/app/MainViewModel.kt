@@ -52,7 +52,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
-/** What brought a person to the shop: a [face] they want to wear, a [group], or all the first faces (both null). */
+/** What brought a person to the shop: a [face] they want to wear, a [group], or everything (both null). */
 data class Wish(val group: Group?, val face: Face? = null)
 
 /** What the phone said when it opened something on the watch. */

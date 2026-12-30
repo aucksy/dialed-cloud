@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import com.dialed.app.catalog.Face
+import com.dialed.app.catalog.FaceCatalog
 import com.dialed.app.ui.home.Watches
 import com.dialed.app.ui.live.Lean
 import com.dialed.app.ui.live.LocalStill
@@ -80,8 +81,8 @@ import kotlin.math.roundToInt
 private val LEAST = 132.dp
 private val MOST = 312.dp
 
-/** The free faces for the end of the setup. The first of [all] is on the watch already then, so it comes last. */
-internal fun firstChoice(all: List<Face>) = all.filter { it.free && it != all[0] } + all[0]
+/** The free faces for the end of the setup. Soleil is on the watch already then, so it comes last. */
+internal fun firstChoice(all: List<Face>) = all.filter { it.free && it != FaceCatalog.first } + FaceCatalog.first
 
 /**
  * The end of the setup: the free faces on a tray that turns, one large living watch in the middle. Everything stands on one page.

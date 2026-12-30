@@ -56,14 +56,14 @@ object Voice {
         "magnolia", "butterfly", "necklace", "pearls", "blossom", "ribbon", "velvet", "pleat" -> sign(R.font.bodonimoda_400, 46f)
         "horizon", "city" -> sign(R.font.jost_300, 50f)
         "filament", "scales" -> sign(R.font.jost_300, 50f, 0.04f)
-        "poise", "garden", "circuit", "swirl", "facet", "elixir",
+        "poise", "garden", "circuit", "swirl", "facet", "elixir", "straw", "peacock", "opal", "turbine", "flip", "donut", "ramen", "buddy", "keys", "crane", "tunnel", "rope",
         "zip", "insomnia", "midnight", "lantern", "serpent", "sequin", "betta", "raven", "nightdrive" -> sign(R.font.jost_500, 46f)
-        "planets", "hourglass", "pace", "orbit", "dome", "columns", "pebbles", "groove", "firstsnow", "aloft" -> sign(R.font.outfit_300, 46f, -0.01f)
+        "planets", "hourglass", "pace", "orbit", "dome", "columns", "pebbles", "groove", "firstsnow", "aloft", "prism", "knot", "chateau", "skyline", "lightning" -> sign(R.font.outfit_300, 46f, -0.01f)
         "tape", "mixer", "radio" -> sign(R.font.ibm_plex_mono_medium, 42f, -0.03f)
-        "record", "cockpit" -> sign(R.font.barlow_condensed_bold, 50f, 0.01f)
+        "record" -> sign(R.font.barlow_condensed_bold, 50f, 0.01f)
         "overprint", "bloc", "meter", "paper" -> sign(R.font.archivo_black, 44f, -0.02f)
         "pulse", "loop" -> sign(R.font.spacegrotesk_500, 46f, -0.02f)
-        "abyss", "gt", "summit", "aperture" -> sign(R.font.sairasemicondensed_600, 48f)
+        "abyss", "gt", "summit", "aperture", "palace", "velodrome", "cockpit" -> sign(R.font.sairasemicondensed_600, 48f)
         "beach", "theatre", "cablecar", "dominoes", "pendulums", "wheels", "map", "water", "shutter", "kintsugi", "weave" -> sign(R.font.archivo_700, 42f, -0.015f)
         else -> Head
     }

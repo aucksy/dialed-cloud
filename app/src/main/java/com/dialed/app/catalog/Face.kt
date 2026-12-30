@@ -14,9 +14,11 @@ data class Face(
     val free: Boolean = false,
     /** It is new this month. */
     val fresh: Boolean = false,
+    /** It is made better first: see HIDE_WAITING. */
+    val waits: Boolean = false,
 )
 
-/** Faces that belong together and are bought together. The first one is free. */
+/** Faces that belong together and are bought together. One of them is free. */
 data class Group(
     /** Also the id of the product in Play Console. It can never change. */
     val id: String,
@@ -26,5 +28,6 @@ data class Group(
     /** It is new this month. */
     val fresh: Boolean = false,
 ) {
+    val free: Face get() = faces.first { it.free }
     val paid: List<Face> get() = faces.filter { !it.free }
 }

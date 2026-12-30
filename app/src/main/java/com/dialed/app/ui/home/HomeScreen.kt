@@ -173,7 +173,7 @@ fun HomeScreen(
     val loved = remember { mutableStateOf<String?>(null) }
     // First try, then buy: until some faces were on the wrist, a group says "1 free" and not what it costs. A tap on a locked face still
     // opens the shop, with every price. A person who bought something before sees the prices at once.
-    val tried = (wrist.ever - FaceCatalog.faces[0].id).size
+    val tried = (wrist.ever - FaceCatalog.first.id).size
     val priced = tried >= TRY || locks.rights.owned.isNotEmpty()
     // Not for a watch that cannot wear them.
     val offered = offer && tried >= TRY && !locks.rights.full && !wrist.status.isUnsupported
@@ -306,7 +306,7 @@ private fun Tray(
             }
             if (group.id != LOVED) {
                 if (priced || locks.rights.has(group)) Price(locks.rights.has(group), locks.counter[group.id], group) { onGroup(group) }
-                else OneFree(group) { onFace(faces[0]) }
+                else OneFree(group) { onFace(group.free) }
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -409,14 +409,14 @@ internal fun FaceNews(face: Face, worn: Boolean, locked: Boolean) {
     }
 }
 
-/** Before the prices: the first face of each group is free, and a tap opens it. */
+/** Before the prices: one face of each group is free, and a tap opens it. */
 @Composable
 private fun OneFree(group: Group, onClick: () -> Unit) {
     val touch = remember { MutableInteractionSource() }
     val hand = rememberTouch()
     Box(
         Modifier.gives(touch, 0.92f).clip(CircleShape).clickable(touch, ripple(color = Room.Ink), role = Role.Button) { hand.press(); onClick() }.defaultMinSize(minHeight = 48.dp)
-            .semantics { contentDescription = "1 face of ${group.name} is free: ${group.faces[0].name}" },
+            .semantics { contentDescription = "1 face of ${group.name} is free: ${group.free.name}" },
         contentAlignment = Alignment.Center,
     ) {
         Text("1 free", Modifier.border(1.dp, Room.Gold.copy(alpha = 0.6f), CircleShape).padding(horizontal = 16.dp, vertical = 8.dp).clearAndSetSemantics { }, style = Voice.Button, color = Room.Gold, maxLines = 1)

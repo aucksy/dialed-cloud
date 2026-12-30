@@ -59,17 +59,29 @@ fun LiveFace(
     val context = LocalContext.current
     val day24 = remember(context) { DateFormat.is24HourFormat(context) }
 
+    val state by rememberUpdatedState { t: Long ->
+        val x = (lean?.x ?: 0f) * -WRIST
+        val y = (lean?.y ?: 0f) * WRIST
+        // Lean counts from the rest position already: all of it is a turn
+        FaceState(epochMillis = t + shift(), tiltX = x, tiltY = y, turnX = x, turnY = y, choices = choices, ambient = asleep().coerceIn(0f, 1f), is24h = day24)
+    }
+
     var beat by remember { mutableIntStateOf(0) }
     if (living != null && running && !still) LaunchedEffect(living, everyFrames) {
         // Sixty pictures a second at the most, also on a phone that can show 120: more is only heat.
         val gap = 11_000_000L + (everyFrames - 1) * 16_666_667L
         var last = 0L
+        var moved = true
         while (true) {
             val t = now()
+            // Fluff blinks for a third of a second and is still for six: between short moves one picture a second is enough. After a move there is one more picture, of its end.
+            val moves = sleep() <= 0.99f && living.player.movesSmoothly && living.player.movesNow(state(t))
+            val every = moves || moved
+            moved = moves
             when {
                 sleep() > 0.99f -> { delay(160); if (now() / 60_000 != t / 60_000) beat++ }
-                living.player.movesSmoothly -> withFrameNanos { if (it - last >= gap) { last = it; beat++ } }
-                else -> { delay((1003 - t % 1000).coerceAtMost(250)); if (now() / 1000 != t / 1000) beat++ }
+                every -> withFrameNanos { if (it - last >= gap || !moves) { last = it; beat++ } }
+                else -> { delay((1000 - Math.floorMod(t + shift(), 1000L)).coerceIn(1, 250)); if (Math.floorDiv(now() + shift(), 1000L) != Math.floorDiv(t + shift(), 1000L)) beat++ }
             }
         }
     }
@@ -81,12 +93,7 @@ fun LiveFace(
         if (shown.value < 1f) Image(painterResource(face.previewRes), null, Modifier.fillMaxSize().clip(CircleShape))
         if (living != null) Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = shown.value }) {
             beat // drawn again at each beat
-            val state = FaceState(
-                epochMillis = now() + shift(), tiltX = (lean?.x ?: 0f) * -WRIST, tiltY = (lean?.y ?: 0f) * WRIST,
-                turnY = (lean?.y ?: 0f) * WRIST, // Lean counts from the rest position already: all of it is a turn
-                choices = choices, ambient = asleep().coerceIn(0f, 1f), is24h = day24,
-            )
-            drawIntoCanvas { living.player.draw(it.nativeCanvas, size.minDimension, state) }
+            drawIntoCanvas { living.player.draw(it.nativeCanvas, size.minDimension, state(now())) }
         }
     }
 }
