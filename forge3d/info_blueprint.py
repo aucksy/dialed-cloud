@@ -1,8 +1,8 @@
 """BLUEPRINT: the working drawing of a watch on blue paper. The dimensions are the facts: steps are the width, the heart is a diameter, 21 degrees is an angle of 21 degrees. The lower half has already become a real watch of brass and steel. Turn the wrist: the rest becomes real too, the parts lift off the paper one over the other, and throw shadows. A brass pencil draws each new minute."""
 exec(compile(open(os.path.join(HERE, 'info_b5_kit.py'), encoding='utf8').read(), 'info_b5_kit.py', 'exec'), globals())
-LEAN, SWING, GLOW, EXP = 11., 34., .12, .40
+LEAN, SWING, GLOW, EXP = 9.5, 34., .12, .40
 LINE = ('#f6fbff', '#1b2f66', '#fff3e8', '#f2fff8')[look]; KNOBS = []; HM, HH = 122, 84
-LIFT = {1: (2.0, 26), 2: (5.5, 52), 3: (9, 78), 4: (12, 104), 5: (16.5, 134)}                                 # height of the layers: at rest and with the wrist turned
+LIFT = {1: (2.0, 20), 2: (5.5, 38), 3: (9, 56), 4: (12, 74), 5: (16.5, 90)}                                 # height of the layers: at rest and with the wrist turned
 
 
 def drawn(n, f, color, rough, metal_=1., line=None):
@@ -28,7 +28,7 @@ def build():
     part('spring'); x, y = PIV['balance'][:2]; a = np.linspace(0, 5.5 * 2 * np.pi, 420); r = 7 + 18 * a / a[-1]; tube('spring', np.stack([x + r * np.sin(a), y + r * np.cos(a), 0 * a + 8.6], -1), .55, drawn('spring', None, (.05, .14, .55), .2), 6)
     white = mat('hand', LINE, .22, 0., Coat_Weight=1., Coat_Roughness=.06, Emission_Color=LINE, Emission_Strength=.10)
     def baton(L, w, t): tip = 15; return [(-w * .62, -t), (w * .62, -t), (w, 0), (w, L - tip), (0, L), (-w, L - tip), (-w, 0)]
-    part('hour'); plate('h', [baton(HH, 7.4, 20), rr(3.6, HH - 38, 1.7, 0, HH / 2 + 2)], 0, 5, white, 1.); part('minute'); plate('m', [baton(HM, 5.4, 24), rr(2.8, HM - 42, 1.3, 0, HM / 2 + 3)], 0, 4.4, white, .9); part('cap'); lathe('cap', [(9.5, 0), (9.5, 9), (8.3, 11), (0, 11)], white, 90); lathe('pin', [(3.8, 11), (3.4, 12.2), (0, 12.4)], metal('pin', brass, .15), 60)
+    part('hour'); plate('h', [baton(HH, 8.6, 20), rr(3.6, HH - 38, 1.7, 0, HH / 2 + 2)], 0, 5, white, 1.); part('minute'); plate('m', [baton(HM, 6.3, 24), rr(2.8, HM - 42, 1.3, 0, HM / 2 + 3)], 0, 4.4, white, .9); part('cap'); lathe('cap', [(9.5, 0), (9.5, 9), (8.3, 11), (0, 11)], white, 90); lathe('pin', [(3.8, 11), (3.4, 12.2), (0, 12.4)], metal('pin', brass, .15), 60)
     # the edge: a steel ruler bent round, with sixty engraved lines; a bright line is drawn along it with the seconds
     part(''); rule = brushed('rule', (.80, .82, .85), .24, True, .3); lathe('rule', [(230.5, -3), (230.5, 3.4), (231.3, 4.4), (238.8, 4.4), (240.6, 2.6), (240.8, -8)], rule, 360); dark = matte('cut', '#0a1c38', .6)
     for i in range(60): plate('cut', [shift(rr(1.7 if i % 5 == 0 else .8, 5.6 if i % 5 == 0 else 3.6, .3, 0, 235 + (.0 if i % 5 == 0 else 1)), a=i * 6)], 4.3, .25, dark, .05)
@@ -51,7 +51,7 @@ def pose(n):
     for p, (x, y, l) in PIV.items():
         a = turn.get(p, turn['balance'] if p[:5] == 'screw' else 0.); move(p, a=a, z=z[l], about=(*PIV['balance'][:2], 0) if p[:5] == 'screw' else (x, y, 0))
     move('spring', a=turn['balance'] * .5, z=z[4], about=(*PIV['balance'][:2], 0), k=(1 + .04 * beat, 1 + .04 * beat, 1))
-    top = mix(21.5, 158, up); move('hour', a=n.hour, z=top); long_, ang = 1., n.M * 6
+    top = mix(21.5, 112, up); move('hour', a=n.hour, z=top); long_, ang = 1., n.M * 6
     if -.62 < q < .5: long_ = mix(1, .16, ease((q + .5) / .3)) if q < -.16 else mix(.16, 1, ease((q + .12) / .34)); ang = 48. if q < -.14 else 54.
     move('minute', a=ang, z=top + 6.5 + 14 * up, k=(1, long_, 1)); move('cap', z=top - 2 + 14 * up)
     r = HM * long_; far = 1 - ease((q + .85) / .34) + ease((q - .24) / .36); move('pencil', x=r * math.sin(math.radians(ang)) + 300 * far, y=r * math.cos(math.radians(ang)) - 170 * far, z=top + 12 + 14 * up + 120 * far, tip=64, toward=112, show=-.85 < q < .62)

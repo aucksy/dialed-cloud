@@ -52,7 +52,7 @@ axis((0, 152), (0, 164)); axis((-150, 98), (150, 98)) if 0 else None
 def arrow(x, y, a, s=9): K.poly([(x, y), (x - s * S(a) + 2.4 * C(a), y - s * C(a) - 2.4 * S(a)), (x - s * S(a) - 2.4 * C(a), y - s * C(a) + 2.4 * S(a))])
 y = 180                                                                                                   # steps = the width
 for d in (-1, 1): K.line([(d * 111, y - 8), (d * 111, y + 8)], .9); K.line([(d * 65, y), (d * 111, y)], 1.1); arrow(d * 111, y, d * 90)
-K.sign('steps', -47, y, 25); K.text('6,432', 14, y, 35, F)
+K.sign('steps', -50, y, 25); K.text('6,432', 16, y, 34, F)
 for d in (-1, 1): a = 90 + d * 10.5; K.line([(146 * S(a), 146 * C(a)), (219 * S(a), 219 * C(a))], .9); arrow(151 * S(a), 151 * C(a), a + 90 * d - d * 3, 8)      # 21 degrees = a true angle of 21 degrees
 K.ring(0, 0, 151, 1.1, a0=79.5, a1=100.5); K.text('21°', 189, -8, 36, F); K.sign('sun', 187, 17, 21)
 K.ring(-200, -8, 8.5, 2.1); K.line([(-209, -19), (-191, 3)], 2.1); K.sign('heart', -183, 17, 20); K.text('68', -167.5, -8, 34, F)            # heart = the diameter of the balance wheel, which beats
@@ -62,5 +62,5 @@ K.text('10%', -130, -119, 34, F); K.sign('drop', -112, -150, 25); K.text('+24', 
 K.line([(-94, -164), (94, -164)], 1.4); K.text('WED 17 JUN', 0, -179, 28, F, gap=.2); K.line([(-94, -164), (-94, -193), (94, -193), (94, -164)], 1.4); K.text('SHEET 25 / 52', 0, -205, 18.5, F, gap=.3)
 K.ring(0, 0, 227, .7)
 ink = np.maximum(bite(K.out(), 5, .12, 4), grid); wear = np.clip(.97 - .16 * np.clip(cloud((N, N), 200, 6), 0, 1), 0, 1); save(lay(paper, LINE, ink * wear), f'{out}/base.png')
-for n in ('case', 'barrel', 'crown', 'third', 'centre', 'fourth', 'escape', 'balance', 'ring'): I = Ink(Q); draw(I, n, 1.7); save(lay(paper + .035, LINE, np.maximum(bite(I.out(), 6, .10, 4), grid * .6)), f'{out}/p_{n}.png')
+for n in ('case', 'barrel', 'crown', 'third', 'centre', 'fourth', 'escape', 'balance', 'ring'): I = Ink(Q); draw(I, n, 1.25); save(lay(paper + .035, LINE, np.maximum(bite(I.out(), 6, .10, 4), grid * .6)), f'{out}/p_{n}.png')
 I = Ink(Q); draw(I, 'ring', .1); save(I.out(), f'{out}/ticks.png')

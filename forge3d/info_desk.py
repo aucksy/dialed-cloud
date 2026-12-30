@@ -1,10 +1,10 @@
 """MIXING DESK: the desk of a sound engineer from above, cream, walnut and brushed metal. Two meters with warm light show the heart and the way to the goal; five faders stand at the values of the day; the time is in the lit window. When the minute changes the last figure rolls and the faders greet it by themselves. The wrist throws the needles."""
-LEAN, SWING, GLOW, EXP = 9., 34., .22, .35
-BODY, DARK = [('#e9dfca', '#1a1613'), ('#2b2d31', '#0e0f11'), ('#c3cdc6', '#16191a'), ('#c65a3a', '#1c1310')][look]
+LEAN, SWING, GLOW, EXP = 9., 34., .2, .5
+BODY, DARK = [('#f3ead6', '#1a1613'), ('#2b2d31', '#0e0f11'), ('#c3cdc6', '#16191a'), ('#c65a3a', '#1c1310')][look]
 CAPS = ['#e4572e', '#f0a830', '#2f6fb2', '#3f8f6b', '#e9e4da']
 #         word    number  place 0..1  x
 STRIPS = [('SUN', '21°', .56, -136), ('RAIN', '10%', .10, -68), ('STEPS', '6432', .64, 0), ('BATT', '78', .78, 68), ('MAIL', '2', .22, 136)]
-WX = (-143, -65, 65, 143); WY, WH = 27., 104.                                       # the window of the time
+WX = (-135, -57, 57, 135); WY, WH = 27., 104.                                       # the window of the time
 VU = ((-73, 128), (73, 128)); RO, GAP = 231., 0.
 
 
@@ -25,13 +25,13 @@ def build():
     body = grain(mat('body', BODY, .40, 0., Coat_Weight=.3, Coat_Roughness=.2), 150, .10); dark, ink = gloss('dark', DARK, .12), matte('ink', '#1c1714', .5); alu = brushed('alu', (.84, .83, .80), .26); nut = wood('nut', '#3b1f10', '#8a5229', 90, 1.2, .8); tape = grain(matte('tape', '#f6f0e0', .7), 120, .2); black = matte('black', '#0a0908', .6); amber = light('amber', (1., .50, .12), 3.); chrome = metal('chrome', (.9, .9, .92), .12)
     plate('floor', [disc(236)], -26, 3, black, .3); holes = [rr(392, WH, 9, 0, WY)] + [rr(120, 74, 8, *c) for c in VU] + [rr(6.4, ends(x)[0] - ends(x)[1] + 16, 3.1, x, sum(ends(x)) / 2) for *_, x in STRIPS]
     plate('body', [cell((-202, 202, -240, 240), 0, 6)] + holes, -18, 26, body, 1.6, 4)
-    for b in ((-240, -203, -240, 240), (203, 240, -240, 240)): plate('cheek', [cell(b, .4, 5)], -18, 31, nut, 3.2, 5)
+    for b in ((-240, -203, -240, 240), (203, 240, -240, 240)): plate('cheek', [cell(b, 0, 1.4)], -18, 31, nut, 1.3, 4)
     lathe('frame', [(231.5, -20), (231.5, 10), (233, 13), (237, 13.6), (240.4, 11), (241, 6), (241, -20)], brushed('frame', (.60, .55, .47), .28, True), 360)
     # the time, black on lit paper; the last figure is on a drum
     plate('win', [rr(396, WH + 3, 9, 0, WY)], -15, 1, lit('winp', 'time.png', 400, 112, 0, WY, 1.12), .1); plate('winrim', [rr(399, WH + 7, 12, 0, WY), rr(392, WH, 9, 0, WY)], 7, 3.2, dark, 1.2)
-    for c, x in zip('100', WX): text(c, x, WY - 2, -13.8, 132, ink, 'jost_600', .3, .05)
+    for c, x in zip('100', WX): text(c, x, WY - 2, -13.8, 138, ink, 'jost_600', .3, .05)
     for y in (20, -22): plate('colon', [disc(7.4, 0, WY + y, 40)], -13.8, .5, ink, .1)
-    for p, c in (('old', '8'), ('new', '9')): part(p); text(c, WX[3], WY - 2, -13.8, 132, ink, 'jost_600', .3, .05)
+    for p, c in (('old', '8'), ('new', '9')): part(p); text(c, WX[3], WY - 2, -13.8, 138, ink, 'jost_600', .3, .05)
     part('')
     # the meters
     for j, ((x, y), f, s, t) in enumerate(zip(VU, ('heart.png', 'goal.png'), ('heart', 'flag'), ('68', '64%'))):
@@ -48,7 +48,7 @@ def build():
     for i in range(12): x = -165 + i * 30; m = light(f'led{i}', (1., .16, .05) if i > 9 else (1., .55, .12), .1); LEDS.append(m); lathe('ledr', [(3.6, 7), (3.6, 9.4), (4.6, 9.8), (5.6, 8.8), (5.8, 7)], chrome, 40, 40, (x, -36.5)); ball('led', (x, -36.5, 8.2), 3.4, m, (1, 1, .6), seg=20)
     # words on tape: the next event above, the day below
     plate('tape', [shift(rr(132, 26, .8), 0, 194, -1.)], 8, .5, tape, .1); text('LUNCH 12:30', 0, 193.5, 8.5, 25, ink, 'marker_400', .08, .02); plate('tape', [shift(rr(82, 24, .8), 0, -208, 1.2)], 8, .5, tape, .1); text('WED 17', 0, -208.5, 8.5, 24, ink, 'marker_400', .08, .02)
-    studio(.62, 13, (1, .95, .87), 42)
+    studio(.74, 15, (1, .95, .87), 42)
 
 
 def pose(n):

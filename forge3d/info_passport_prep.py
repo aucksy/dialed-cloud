@@ -53,7 +53,7 @@ def big(t, a, seed):
     I.line(r(0), 4.6, close=True); I.line(r(7), 1.3, close=True)
     for y, s in ((h - 3.5, 'REPUBLIC OF NOW'), (-h + 3.5, 'ARRIVED ON TIME')):
         L = {'REPUBLIC OF NOW': 84, 'ARRIVED ON TIME': 80}[s]; I.poly([(-L, y - 9), (L, y - 9), (L, y + 9), (-L, y + 9)], 0); I.text(s, 0, y, 19, F2, gap=.9)
-    I.text(t, 0, 0, 156, F, gap=1.5, wide=1.03, fat=.6); return worn(I.out(a), seed, .55)
+    I.text(t, 0, 0, 156, F, gap=1.5, wide=1.03, fat=.6); return np.clip(worn(I.out(a), seed, .4) * 1.16, 0, .985)
 for t, a, n in (('10:08', -3.2, 'old'), ('10:09', 2.4, 'new')): save(big(t, a, 40 if n == 'old' else 60), f'{out}/time_{n}.png')
 allk = np.maximum(1 - stamps.min(-1), 0); save(tex - .10 * blur(allk, 2), f'{out}/page_h.png')
 

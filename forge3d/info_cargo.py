@@ -91,9 +91,9 @@ def build():
 def pose(n):
     move('truck', n.second - 0.)
     u = n.new if n.i is not None else -9; X = PLACE[3][1] + SEG['ll'][0] - SLOT[0]; hold = u >= -.12
-    x = X * ease((u + 2.9) / 1.7) if u < .55 else X * (1 - ease((u - .55) / 1.7)); up = 24 * (1 - ease((u + 1.15) / .95)) if u < -.05 else 34 * ease((u + .05) / .7) - 14 * ease((u - 1.9) / .6)
+    x = X * ease((u + 1.55) / .85) if u < .3 else X * (1 - ease((u - .3) / .95)); up = 24 * (1 - ease((u + .8) / .6)) if u < -.05 else 34 * ease((u + .05) / .4) - 14 * ease((u - 1.5) / .6)
     if n.i is None: x, up = 0., 26.
-    w = late(n, .22); sx, sy = 15 * w * (1. if n.i is None or u > 1.2 else .4), 0.; sy = 3.5 * spring(u - .55, .9, 1.) - (3 * math.sin(2 * math.pi * .5 * n.t) if u > 1.6 else 0)
+    w = late(n, .22); sx, sy = 15 * w * (1. if n.i is None or u > 1. else .4), 0.; sy = 3.5 * spring(u - .3, .9, 1.) - (3 * math.sin(2 * math.pi * .5 * n.t) if u > 1.6 else 0)
     move('crane', x=x); move('spreader', x=x); move('hook', x=x + sx, y=sy, z=up + HI, a=6 * w + .5 * sy, about=SLOT); move('ropes', x=x + sx * .5, y=sy * .5, z=up + HI + 2, k=(1, 1, max(.1, (62 - up - HI - 2) / 40)), about=(*SLOT, 0))
     lx, ly = PLACE[3][1] + SEG['ll'][0], SEG['ll'][1]
     if hold: move('load', x=x - X + sx, y=sy, z=up, a=6 * w + .5 * sy, about=(lx, ly))

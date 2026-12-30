@@ -24,7 +24,7 @@ def floor_stuff():
 
 
 def water():
-    m = pane('water', P['sea'], 1.); t = m.node_tree.nodes; b = node(m, 'Bump'); c, z = node(m, 'TexCoord'), node(m, 'TexNoise', noise_dimensions='4D'); z.inputs['Scale'].default_value, z.inputs['Detail'].default_value = 4.2, 3.; W['skin'] = z.inputs['W']; link(m, c.outputs['Object'], z.inputs['Vector']); b.inputs['Distance'].default_value, b.inputs['Strength'].default_value = .05, .9; link(m, z.outputs[0], b.inputs['Height'])
+    m = pane('water', P['sea'], .65); t = m.node_tree.nodes; b = node(m, 'Bump'); c, z = node(m, 'TexCoord'), node(m, 'TexNoise', noise_dimensions='4D'); z.inputs['Scale'].default_value, z.inputs['Detail'].default_value = 4.2, 3.; W['skin'] = z.inputs['W']; link(m, c.outputs['Object'], z.inputs['Vector']); b.inputs['Distance'].default_value, b.inputs['Strength'].default_value = .05, .9; link(m, z.outputs[0], b.inputs['Height'])
     for q in t:
         if q.bl_idname in ('ShaderNodeBsdfGlossy', 'ShaderNodeFresnel'): link(m, b.outputs[0], q.inputs['Normal'])
     return m
@@ -50,7 +50,7 @@ def swim(p, x, y, z, a, f, k=1., show=True, arms=None):
 
 
 def build():
-    ink, cor, white = matte('ink', P['ink'], .4), gloss('coral', P['cor'], .12), gloss('white', '#f7f5ef', .12); block = grain(gloss('block', '#f8f6f0', .2), 90, .05); chrome = metal('chrome', (.9, .92, .94), .1)
+    ink = matte('ink', P['ink'], .8); psh(ink).inputs['Specular IOR Level'].default_value = .1; cor, white = gloss('coral', P['cor'], .12), gloss('white', '#f7f5ef', .12); block = grain(gloss('block', '#f8f6f0', .2), 90, .05); chrome = metal('chrome', (.9, .92, .94), .1)
     blue = gloss('blue', '#1f58b8', .12); f = floor_stuff()
     mesh('floor', [(-260, -150, DEEP), (260, -150, DEEP), (260, 150, DEEP), (-260, 150, DEEP)], [(0, 1, 2, 3)], f, 0); mesh('water', [(-260, -150, SEA), (260, -150, SEA), (260, 150, SEA), (-260, 150, SEA)], [(0, 1, 2, 3)], water(), 0)
     tile = gloss('tile', '#2f9fb4', .1); dk = grain(matte('deck', '#e9dfcd', .7), 70, .08); picture(dk, 'deck.png'); stone = grain(matte('stone', '#f4eee2', .55), 70, .08)
@@ -85,7 +85,7 @@ def pose(n):
     L, x0 = 84., -198.; q = n.s / 30; up = q < 1; y = -L + 2 * L * q if up else L - 2 * L * (q - 1); a = 0. if up else 180.; turn = ease((n.s if up else n.s - 30) / .5)
     if turn < 1: a = a - 180 * (1 - turn)
     swim('one', x0, y, SEA + .6, a, t * .85); move('wake', a=a, x=x0, y=y, z=SEA + .5, k=(1, max(.15, turn), 1))
-    u = n.new if n.i is not None else -9.; W['new'].default_value = ease((u + .02) / .3); W['bend'].default_value = .055 + .19 * math.exp(-((u - .25) / .3) ** 2)
+    u = n.new if n.i is not None else -9.; W['new'].default_value = ease((u + .02) / .3); W['bend'].default_value = .036 + .05 * abs(w) + .11 * math.exp(-((u - .25) / .3) ** 2)
     # the diver: runs over the deck, jumps from the fourth block, glides over the floor and away under the edge
     X4 = X[3]; k = [(-1.5, 150, 262, 19, 0), (-.72, 128, 160, 20, 0), (-.5, X4, 132, 30, 0), (-.25, X4, 100, 34, 1), (0., X4, 64, -6, 1), (.3, X4, 40, -22, 1), (1.9, X4, -150, -26, 1)]; T = [v[0] for v in k]; g = [float(np.interp(u, T, [v[j] for v in k])) for j in range(1, 5)]
     swim('two', g[0], g[1], g[2], 180. + 6 * (1 - g[3]), u * 1.6, show=-1.5 < u < 1.8, arms=1. if u > -.5 else None)
