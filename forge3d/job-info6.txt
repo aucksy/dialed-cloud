@@ -1,0 +1,21 @@
+# max 10
+info 640 40 pinball.0 f0-29
+info 640 40 pool.0 f0-29
+info 640 40 cargo.0 f0-29
+info 640 40 metro.0 f0-29
+info 640 40 pinball.0 f30-59
+info 640 40 pool.0 f30-59
+info 640 40 cargo.0 f30-59
+info 640 40 metro.0 f30-59
+info 640 40 pinball.0 f60-89
+info 640 40 pool.0 f60-89
+info 640 40 cargo.0 f60-89
+info 640 40 metro.0 f60-89
+info 640 40 pinball.0 f90-119
+info 640 40 pool.0 f90-119
+info 640 40 cargo.0 f90-119
+info 640 40 metro.0 f90-119
+info 1200 110 pinball.0 s
+info 1200 110 pool.0 s
+info 1200 110 cargo.0 s
+info 1200 110 metro.0 s
