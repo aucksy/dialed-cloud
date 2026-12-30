@@ -62,7 +62,7 @@ def m_new():
 
 
 def m_strap():
-    R = 106.; w = 46.; e = 160.; s = rnd(Polygon([(-w - 5, -20), (w + 5, -20), (w - 2, e), (-w + 2, e)]), 9); s = U([s, scale(s, 1, -1, origin=(0, 0))]); h, m = turn(baton(58, 11, 21, 0), H), turn(baton(84, 10, 19, 0), M); c = crown(R - 2, 18, 44)
+    R = 103.; w = 47.; e = 164.; s = rnd(Polygon([(-w - 5, -20), (w + 5, -20), (w - 2, e), (-w + 2, e)]), 9); s = U([s, scale(s, 1, -1, origin=(0, 0))]); h, m = turn(baton(58, 11, 21, 0), H), turn(baton(84, 10, 19, 0), M); c = crown(R - 2, 18, 44)
     tw = U([LineString([(-90, k - 63), (90, k + 63)]).buffer(3.1, cap_style=2) for k in range(-200, 201, 25)]); q = s - disc(R + 8)
     return dict(strap=q, body=disc(R), hour=h, minute=m, crown=c), lambda p: U([q - tw, disc(R) - h - m - disc(11), c])
 
@@ -81,8 +81,10 @@ def m_cut():
 
 
 def m_many():
-    R = 122.; q = 37.; x = 26.; D = [disc(R, x - q * i, 0) for i in range(3)]; g = 8.; h, m = translate(turn(baton(68, 12, 25, 26, 2), H), x, 0), translate(turn(baton(104, 11, 22, 30, 2), M), x, 0); c = translate(crown(R - 2, 18, 46), x, 0)
-    A = [D[i] - D[i - 1].buffer(g) for i in (1, 2)]; return dict(front=D[0], hour=h, minute=m, crown=c, d1=D[1], d2=D[2]), lambda p: U([D[0] - h - m, c] + A)
+    """three watches, one behind the other; each has its own marks, so they stay dials and never look like a moon"""
+    R = 112.; q = 50.; x = 41.; D = [disc(R, x - q * i, 0) for i in range(3)]; g = 7.; at0 = lambda a, i, x=x: translate(a, x - q * i, 0); h, m = at0(turn(baton(60, 12, 24, 0), H), 0), at0(turn(baton(88, 11, 21, 0), M), 0); c = at0(crown(R - 2, 18, 44), 0)
+    f = U([at0(turn(bar(-5, R - 30, 5, R - 10, 2), a), 0) for a in (0, 90, 180, 270)]); b1 = U([at0(disc(7, *at(a, R - 22)), 1) for a in (225, 247.5, 270, 292.5, 315)]); b2 = U([at0(turn(bar(-4.5, R - 34, 4.5, R - 11, 2), a), 2) for a in (225, 247.5, 270, 292.5, 315)])
+    A = [D[1] - D[0].buffer(g) - b1, D[2] - D[1].buffer(g) - b2]; return dict(crown=c), lambda p: U([D[0] - h - m - at0(disc(12), 0) - f, c] + A)
 
 
 def m_bezel(n=72):

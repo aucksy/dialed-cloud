@@ -207,9 +207,9 @@ def pearl(n, k=2.4):
 def leather(n, c='#8a5227', rough=.42): m = mat(n, c, rough, 0., Specular_IOR_Level=.45, Coat_Weight=.15, Coat_Roughness=.3); noise(m, 26, 5, (1, 1, 1), .012, .5); return m
 
 
-def daylight(key=15., low=30, k=1., warm=(1, .955, .89), size=2.6, fill=.7):
+def daylight(key=15., low=30, k=1., warm=(1, .955, .89), size=2.6, fill=.6):
     """low sun from the upper left over the cloth; long soft windows for the metal"""
-    sky('#0b0b0d', '#c4c9d2', fill * k); lamp(316, low, (size, size), key * k * (4.4 / size) ** 2 * .60, warm, see='matt', dist=12); lamp(120, 58, (8, 8), .8 * k, (.84, .91, 1), see='matt'); lamp(318, 43, (4.8, 4.4), 4.4 * k, warm, see='shine'); lamp(296, 27, (4.5, 2.6), 1.2 * k, warm, see='shine'); lamp(352, 52, (4.5, 2.2), 1.6 * k, see='shine'); lamp(325, 73, (4.4, 2.6), 1.8 * k, warm, see='shine'); lamp(330, 62, (6, .5), 11 * k, see='shine'); lamp(104, 38, (4.6, 2.4), 1.3 * k, (.86, .93, 1), see='shine'); lamp(205, 32, (6, 1.2), .9 * k, (1, .9, .78), see='shine')
+    sky('#0b0b0d', '#c4c9d2', fill * k); lamp(316, low, (size, size), key * k * (4.4 / size) ** 2 * 1.45, warm, see='matt', dist=12); lamp(300, 80, (5, 5), 1.5 * k, warm, see='shine'); lamp(120, 58, (8, 8), .8 * k, (.84, .91, 1), see='matt'); lamp(318, 43, (4.8, 4.4), 4.4 * k, warm, see='shine'); lamp(296, 27, (4.5, 2.6), 1.2 * k, warm, see='shine'); lamp(352, 52, (4.5, 2.2), 1.6 * k, see='shine'); lamp(325, 73, (4.4, 2.6), 1.8 * k, warm, see='shine'); lamp(330, 62, (6, .5), 11 * k, see='shine'); lamp(104, 38, (4.6, 2.4), 1.3 * k, (.86, .93, 1), see='shine'); lamp(205, 32, (6, 1.2), .9 * k, (1, .9, .78), see='shine')
 
 
 EXP = 0.

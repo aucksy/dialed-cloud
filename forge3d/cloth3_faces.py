@@ -20,7 +20,7 @@ def selvedge():
 
 def camel():
     """a camel overcoat, crossed over, with horn buttons and a white roll neck"""
-    n = 80; W = Weave(twill(n, n), np.zeros(n, int), np.ones(n, int), ['#c0935f', '#cda26d'], 6., 10, 5, slub=.10, mel=.22, twist=.04, soft=.75); K = 48; j, i = IJ(K, K); Kn = Weave((i % 4) < 2, np.zeros(K, int), np.ones(K, int), ['#efe8da', '#e4dccb'], 5.4, 12, 6, twist=.2, ply=1.5, slub=.08)
+    n = 80; W = Weave(twill(n, n), np.zeros(n, int), np.ones(n, int), ['#cba276', '#d8b083'], 6., 10, 5, slub=.10, mel=.22, twist=.04, soft=.75); K = 48; j, i = IJ(K, K); Kn = Weave((i % 4) < 2, np.zeros(K, int), np.ones(K, int), ['#efe8da', '#e4dccb'], 5.4, 12, 6, twist=.2, ply=1.5, slub=.08)
     m, kn = woolmat('camel', W, .9, .55), woolmat('knit', Kn, .85, .4)
     roll = lambda s: [(s * -78, -244), (s * -78, -40), (s * -76, -14), (s * -66, 8)]                  # the front edge
     neck = curve([(-66, 8), (-36, 64), (2, 124), (40, 184), (76, 250)], 12); lap = curve([(-66, 8), (-22, 34), (38, 66), (98, 104), (150, 140), (184, 170)], 12)
@@ -34,10 +34,10 @@ def camel():
     for S, w, c in ((A, -1.75, 60000), (B, -1.1, 60000), (D, -1.45, 170000), (E, -2.1, 70000)): fuzz(S, c * 2, (5, 11), .13, lambda x, y, w=w: w + .35 * np.sin(x / 40) * np.cos(y / 33), .35, (.02, .22), .10, k=1.35, seed=int(c % 97) + int(w * 9 + 50))
     ho, th = horn('horn'), yarnmat('th', '#5a3517')
     for x in (-50, 50):
-        for y in (-70, -142): button(x, y, 13.5, 18.5, ho, th)
+        for y in (-70, -142): button(x, y, 13.5, 21, ho, th)
     G, Dk = mat('gold', GOLD, .12, 1.), mat('dark', '#1c0f08', .12, 0., Coat_Weight=1., Coat_Roughness=.03); bars(G, 200, 226, 6.5, 26, 3.4); 
     for a, L, w, z in ((HA, 126, 9.5, 36), (MA, 190, 7.6, 41)): needle(a, DAUPHINE(L, w), z, G, 2.4); needle(a, DAUPHINE(L - 12, w * .66, 15), z + 1.1, Dk, 2.4, .1)
-    cap(G, 44, 6.5); date(0, -106, 15.5, G, mat('pl', '#24130a', .3), mat('ink', '#f6e6c6', .4), w=58, h=23, size=13.5); rim(horn('rimh', '#1d0e06', '#7a4a20', 1.6), 231, top=30); daylight(15, 30)
+    cap(G, 44, 6.5); date(0, -106, 15.5, G, mat('pl', '#24130a', .3), mat('ink', '#f6e6c6', .4), w=56, h=23, size=13.5); rim(horn('rimh', '#1d0e06', '#7a4a20', 1.6), 231, top=30); daylight(15, 30)
 
 
 def corduroy():
@@ -57,7 +57,7 @@ def corduroy():
 def tie():
     """a navy silk tie with a perfect knot; the gold bar carries the date"""
     n = 240; k = np.arange(n); j, i = IJ(n, n); D = (i + j) % 60; T = np.where(D < 5, (i - j) % 4 < 1, (i - j) % 4 < 3); Wt = Weave(T, np.zeros(n, int), np.where(D < 5, 1, 2), ['#132660', '#dcbb74', '#1b3277'], 1.7, 9, 3, slub=.05, mel=.06, twist=.03, thin=.05, wob=.05)
-    n = 200; Ws = Weave(plain(n, n), (np.arange(n) % 8 < 1).astype(int), np.full(n, 2), ['#dfe9f6', '#4f78b4', '#eaf1fa'], 2.4, 8, 8, slub=.08, mel=.08, twist=.05); ms, mt = woolmat('shirt', Ws, .75, .15), woolmat('silk', Wt, .34, .25, spec=.7, an=.4, bumpk=.5)
+    n = 200; Ws = Weave(plain(n, n), (np.arange(n) % 8 < 1).astype(int), np.full(n, 2), ['#dfe9f6', '#4f78b4', '#eaf1fa'], 2.4, 8, 8, slub=.08, mel=.08, twist=.05); ms, mt = woolmat('shirt', Ws, .75, .15), woolmat('silk', Wt, .30, .35, spec=.9, an=.3, bumpk=.4, coat=.12)
     S = Cloth('shirt', Ws, ms, None, lambda X, Y: 2.2 * np.sin(X / 30 + Y / 75) * np.exp(-((np.abs(X) - 120) / 60) ** 2), amp=.8)
     blade = curve([(20, 120), (31, 70), (45, 0), (58, -90), (70, -180), (80, -250)], 10); B = np.vstack([blade, blade[::-1] * (-1, 1)]); knot = curve([(-40, 196), (-20, 203), (20, 203), (40, 196), (36, 176), (24, 122), (14, 115), (-14, 115), (-24, 122), (-36, 176)], 8, True)
     def lie(X, Y): w = np.interp(-Y, -blade[:, 1], blade[:, 0]); u = np.clip(np.abs(X) / w, 0, 1); dim = np.exp(-(X / (6 + .10 * (118 - Y))) ** 2) * np.clip((Y + 20) / 130, 0, 1) ** 1.3; return 11 + 8 * np.sqrt(np.clip(1 - u ** 2.6, 0, 1)) - 11 * dim + 2.5 * np.exp(-((np.abs(X) - 13 - .12 * (118 - Y)) / 6) ** 2) * np.clip((Y + 10) / 120, 0, 1)
@@ -67,7 +67,7 @@ def tie():
     G = mat('gold', GOLD, .10, 1.); slab([rr(150, 25, 4, 0, -96)], 21, 6, 1.6, G, 5); slab([rr(142, 17, 2.2, 0, -96), rr(140, 15, 1.4, 0, -96)], 25.6, 1.8, .3, mat('gd', (.75, .5, .2), .3, 1.)); text('WED 17', 0, -96.2, 26.8, 17., mat('ink', '#0b1331', .35), 'outfit_600', .3, .15)
     N_ = mat('navy', '#0c1a49', .10, 0., Coat_Weight=1., Coat_Roughness=.02); bars(N_, 196, 224, 6.6, 3, 4., skip=(0, 6))
     for a, L, w, z in ((HA, 126, 9.6, 42), (MA, 190, 7.8, 47)): needle(a, DAUPHINE(L, w), z, G, 3.)
-    needle(SA, [(-40, 1.3), (0, .9), (192, .45)], 51, G, .6, .8); cap(G, 50, 7); rim(G, top=14); daylight(14, 32)
+    needle(SA, [(-40, 1.3), (0, .9), (192, .45)], 51, G, .6, .8); cap(G, 50, 7); rim(G, top=34); daylight(14, 32)
 
 
 def tartan():
@@ -91,11 +91,11 @@ def tartan():
 
 def sherwani():
     """ivory silk woven with gold thread, fabric buttons down the middle, a band collar"""
-    p = 1.7; n = 300; g = (np.arange(n) + .5) * p; X, Y = np.meshgrid(g, g); gx, gy = 85., 127.5; M = np.zeros((n, n), bool)
+    p = 1.25; n = 408; g = (np.arange(n) + .5) * p; X, Y = np.meshgrid(g, g); gx, gy = 85., 127.5; M = np.zeros((n, n), bool)
     def bud(X, Y, s=1.):
         q = np.zeros(X.shape, bool)
         for a, L, w, y0 in ((0, 25, 6.4, -3), (36, 23, 5.4, -4), (-36, 23, 5.4, -4), (76, 19, 4.6, -7), (-76, 19, 4.6, -7)):
-            b = radians(a); u, v = X * cos(b) - (Y - y0) * sin(b), X * sin(b) + (Y - y0) * cos(b); t = np.clip(v / (L * s), 0, 1); w_ = w * s * np.sin(pi * t ** .8) ** .8; q |= (np.abs(u) < w_) & (v > 0) & (v < L * s) & ~((np.abs(u) < 1.0) & (v < L * s * .72) & (v > L * s * .2) & (w > 5))
+            b = radians(a); u, v = X * cos(b) - (Y - y0) * sin(b), X * sin(b) + (Y - y0) * cos(b); t = np.clip(v / (L * s), 0, 1); w_ = w * s * np.sin(pi * t ** .72) ** .75; q |= (np.abs(u) < w_) & (v > 0) & (v < L * s) & ~((np.abs(u) < 1.0) & (v < L * s * .72) & (v > L * s * .2) & (w > 5))
         q |= (np.abs(X - 3.5 * np.sin((Y + 8) / 7)) < 1.2) & (Y < -6) & (Y > -27); return q | (np.hypot(X, Y + 30) < 2.4)
     for cx in range(-1, 8):
         for cy in range(-1, 6):
@@ -103,8 +103,8 @@ def sherwani():
     og = gx / 4 + gx / 4 * np.cos(2 * pi * Y / gy) * 1.; 
     for s in (0, gx / 2): d = np.abs((X - s + gx / 4) % gx - gx / 2 - 0); M |= False
     A_ = gx / 4 * (1 + .0) ; w1 = (X - gx / 4 - gx / 4 * np.sin(2 * pi * Y / gy + pi / 2) * .92) % gx; w2 = (X + gx / 4 + gx / 4 * np.sin(2 * pi * Y / gy + pi / 2) * .92) % gx
-    for w in (w1, w2): e = np.minimum(w, gx - w); M |= (e < 1.3) | ((e > 3.6) & (e < 6.) & (np.floor(Y / 5.1) % 2 == 0))
-    j, i = IJ(n, n); T = np.where(M, (i - j) % 6 == 0, (i * 2 + j) % 5 != 0); W = Weave(T, np.zeros(n, int), np.where(True, 1, 1) * np.ones(n, int), ['#f7eed9', '#e2ad52'], p, 9, 4, slub=.05, mel=.07, twist=.05, thin=.06, wob=.06, gold=(1,)); W.metal *= np.repeat(np.repeat(M, 9, 0), 9, 1); H = W.c; k = (np.repeat(np.repeat(M, 9, 0), 9, 1) == 0) & (W.c[..., 2] < .35 * W.c[..., 0]); W.c[k] = W.c[k] * 0 + C3('#e6d9bb') ; W.h += .55 * W.metal
+    for w in (w1, w2): e = np.minimum(w, gx - w); M |= (e < 1.25) | (np.hypot(e - 5., (Y + 2.65) % 5.3125 - 2.65) < 1.35)
+    j, i = IJ(n, n); T = np.where(M, (i - j) % 6 == 0, (i * 2 + j) % 5 != 0); W = Weave(T, np.zeros(n, int), np.where(True, 1, 1) * np.ones(n, int), ['#f7eed9', '#e2ad52'], p, 8, 4, slub=.05, mel=.07, twist=.05, thin=.06, wob=.06, gold=(1,)); W.metal *= np.repeat(np.repeat(M, 8, 0), 8, 1); H = W.c; k = (np.repeat(np.repeat(M, 8, 0), 8, 1) == 0) & (W.c[..., 2] < .35 * W.c[..., 0]); W.c[k] = W.c[k] * 0 + C3('#e6d9bb') ; W.h += .55 * W.metal
     m = woolmat('jac', W, .46, .3, spec=.5, bumpk=.45, metal_rough=.30); pn = 200; Wp = Weave((IJ(pn, pn)[1] * 2 + IJ(pn, pn)[0]) % 5 != 0, np.zeros(pn, int), np.ones(pn, int), ['#f8f0dd', '#efe3c9'], 1.7, 9, 6, slub=.05, mel=.06, twist=.04, thin=.05); mp = woolmat('sat', Wp, .42, .3, spec=.5)
     U_ = Cloth('left', W, m, None, lambda X, Y: 1.5 * np.sin(X / 55) * np.cos(Y / 90), amp=.6, shift=(255, 60)); G, th = mat('gold', GOLD, .13, 1.), mat('zari', (.95, .68, .30), .30, 1.)
     P = Cloth('placket', Wp, mp, rbox(40, 520, 1, 4, 0), lambda X, Y: 6 + 2.2 * np.sqrt(np.clip(1 - ((X - 4) / 21) ** 2, 0, 1)), (3, 6), .5, box=(-18, -244, 26, 244), pits=[(0, y, 13, 2) for y in (168, 112, 56, -56, -112 + 400, -168)])
@@ -125,11 +125,11 @@ def sherwani():
 
 def linen():
     """sky blue linen, twelve pearl buttons, a pocket with a white square"""
-    n = 132; W = Weave(plain(n, n), np.zeros(n, int), np.ones(n, int), ['#7fb0d8', '#bcd6e8'], 3.8, 12, 4, slub=.26, mel=.20, thin=.42, wob=.16, twist=.10); m = woolmat('lin', W, .8, .3, glow=.10); n = 120; Ww = Weave(plain(n, n), np.zeros(n, int), np.zeros(n, int), ['#f6f4ee'], 3.2, 10, 9, slub=.14, mel=.1, thin=.25); mw = woolmat('white', Ww, .8, .3, glow=.06)
-    R = [at(k * 30, 207)[:2] for k in range(12)]; S = Cloth('linen', W, m, None, lambda X, Y: 1.8 * np.sin(X / 48 + Y / 120) + 1.4 * np.sin(Y / 37 - X / 80), amp=1.5, pits=[(*q, 13, 2) for q in R]); fuzz(S, 9000, (4, 11), .08, lift=(.05, .4), k=1.3)
-    y0 = -76; P = np.vstack([[(-76, y0), (76, y0)], curve([(76, y0), (73, -140), (60, -170), (30, -181), (0, -183), (-30, -181), (-60, -170), (-73, -140), (-76, y0)], 8)[1:-1]]); w_ = yarnmat('thr', '#f4f1e8')
-    for k, (dz, up, tn, x1, x2) in enumerate(((3., 23, 1.6, -62, 60), (6.5, 15.5, -.9, -60, 62))):      # a white square, folded straight, with a blue line sewn along its edge
-        a = math.tan(radians(tn)); c = [(x1, y0 - 10), (x1, y0 + up + a * x1), (x2, y0 + up + a * x2), (x2, y0 - 10)]; C_ = Cloth('square', Ww, mw, poly(c), lambda X, Y, dz=dz: dz + 1.0 * np.sin(X / 23 + dz) , (2.4, 3.), .7, turn=tn, box=(-80, -92, 80, 0)); stitches(C_, [(x1 + 2, y0 + up - 4.6 + a * x1), (x2 - 2, y0 + up - 4.6 + a * x2)], yarnmat('hem', '#1c4fa8'), 4.6, 1.8, .8, .5)
+    n = 132; W = Weave(plain(n, n), np.zeros(n, int), np.ones(n, int), ['#7fb0d8', '#bcd6e8'], 3.8, 12, 4, slub=.16, mel=.18, thin=.38, wob=.16, twist=.10); m = woolmat('lin', W, .8, .3, glow=.10); n = 120; Ww = Weave(plain(n, n), np.zeros(n, int), np.zeros(n, int), ['#f6f4ee'], 3.2, 10, 9, slub=.14, mel=.1, thin=.25); mw = woolmat('white', Ww, .8, .3, glow=.06)
+    R = [at(k * 30, 207)[:2] for k in range(12)]; S = Cloth('linen', W, m, None, lambda X, Y: 1.2 * np.sin(X / 58 + Y / 120) + .9 * np.sin(Y / 47 - X / 80), amp=1.5, pits=[(*q, 13, 2) for q in R]); fuzz(S, 9000, (4, 11), .08, lift=(.05, .4), k=1.3)
+    y0 = -76; P = np.vstack([[(-76, y0), (76, y0)], curve([(76, y0), (73, -140), (60, -170), (30, -181), (0, -183), (-30, -181), (-60, -170), (-73, -140), (-76, y0)], 8)[1:-1]]); w_, hm = yarnmat('thr', '#f4f1e8'), yarnmat('hem', '#1c4fa8')
+    for ax, ay, wl, wr, dz, tn in ((-36, -36, 34, 44, 3., 48), (34, -34, 46, 36, 5.5, 40), (-2, -17, 48, 46, 8.5, 45)):      # a white square, folded to three points, a blue line sewn along its edge
+        c = [(ax, ay), (ax + wr, y0 - 12), (ax - wl, y0 - 12)]; C_ = Cloth('square', Ww, mw, lambda X, Y, c=c: np.minimum(poly(c)(X, Y), 66 - np.abs(X)), lambda X, Y, ax=ax, dz=dz: dz + 2.6 * np.exp(-((X - ax) / 15) ** 2), (2.6, 3.4), .6, turn=tn, box=(-80, -92, 80, 0)); I_ = np.array([(ax - wl * .80, y0 - 6), (ax, ay - 7.5), (ax + wr * .80, y0 - 6)]); [stitches(C_, np.array(q), hm, 4.4, 1.7, .75, .5, 1.) for q in (I_[:2], I_[1:])]
     B = Cloth('pocket', W, m, poly(P), lambda X, Y: 9.5 - .02 * (Y - y0) * 0 + 1.6 * np.exp(-((Y - y0 + 13) / 7) ** 2) - 1.2 * np.exp(-((Y - y0 + 22) / 1.6) ** 2), (4, 8), 1.5, shift=(2.4, 1.1), box=(-78, -186, 78, y0 + 1)); q = np.array([(x * .935, (y + 120) * .925 - 121) for x, y in P[1:]] + [(-76 * .935, -80)]); stitches(B, np.vstack([[(70.5, y0 - 4)], q[1:-1], [(-70.5, y0 - 4)]]), w_, 6.5, 3, .9, .9); stitches(B, [(-71, y0 - 22), (71, y0 - 22)], w_, 6.5, 3, .9, .9)
     nv = yarnmat('mono', '#17377c', .45, .4); em = nv.node_tree; wv = node(nv, 'TexWave', wave_type='BANDS', bands_direction='DIAGONAL'); wv.inputs['Scale'].default_value = 5.5; c = node(nv, 'TexCoord'); link(nv, c.outputs['Object'], wv.inputs['Vector']); bump(nv, wv.outputs[0], .02, 1.); Lb = Cloth('label', Ww, mw, rbox(82, 30, 1.5, 0, -132), lambda X, Y: 13.2 - 1.6 * np.exp(-((np.abs(X) - 41) / 3) ** 2), (1.2, 2), .5, box=(-44, -150, 44, -114), step=.4); [stitches(Lb, [(x, -146), (x, -118)], nv, 3.4, 1.6, .6, .5) for x in (-37.5, 37.5)]; text('WED 17', 0, -132.3, 13.9, 18.5, mat('prt', '#17377c', .7), 'jost_600', .12, .05)
     pe, bl = pearl('pearl'), yarnmat('bl', '#1c3f86')
@@ -141,14 +141,14 @@ def linen():
 
 def waistcoat():
     """grey flannel, a gold chain from pocket to pocket and a small pocket watch"""
-    n = 128; W = Weave(twill(n, n), np.zeros(n, int), np.ones(n, int), ['#7b7a78', '#8b8a87'], 3.8, 10, 4, slub=.12, mel=.34, soft=.5); m = woolmat('fl', W, .88, .5); G = mat('gold', GOLD, .10, 1.); wx = lambda s, x: s * x
+    n = 172; W = Weave(twill(n, n), np.zeros(n, int), np.ones(n, int), ['#7b7a78', '#8b8a87'], 2.8, 10, 4, slub=.08, mel=.34, soft=.75); m = woolmat('fl', W, .88, .5); G = mat('gold', GOLD, .10, 1.); wx = lambda s, x: s * x
     A = Cloth('under', W, m, None, lambda X, Y: 1.6 * np.sin(np.abs(X) / 55) * np.cos(Y / 85) - 3.5 * np.exp(-((np.abs(X) - 96 - .10 * Y) / 1.8) ** 2), amp=1., turn=1); O = Cloth('over', W, m, lambda X, Y: np.minimum(X + 19, 243 - np.hypot(X, Y)), lambda X, Y: 7 + 1.6 * np.sin(np.abs(X) / 55) * np.cos(Y / 85) - 3.5 * np.exp(-((np.abs(X) - 96 - .10 * Y) / 1.8) ** 2) - .9 * np.exp(-((X + 12.5) / 1.6) ** 2), (4.5, 8), 1., turn=-1, box=(-20, -244, 244, 244), pits=[(2, y, 13, 2.2) for y in (176, 126)]); stitches(O, [(-12.5, -240), (-12.5, 240)], yarnmat('t', '#8d8c89'), 4.5, 3.5, .5, .3)
     for s, S in ((-1, A), (1, O)):
         P = [(s * 78, 34), (s * 174, 46), (s * 174, 22), (s * 78, 10)]; w = Cloth('welt', W, m, poly(P), lambda X, Y, s=s: (13 if s > 0 else 6) + 1.2 * np.sin(X / 30), (3, 6), 1., turn=s * -7, shift=(9, 5), box=(min(s * 76, s * 176), 8, max(s * 76, s * 176), 48))
         for d in (3.,): stitches(w, [(s * 80, 13 + d * .3), (s * 172, 25 + d * .3)], yarnmat('t2', '#8d8c89'), 4, 3, .5, .3)
-    for S, c in ((A, 60000), (O, 60000)): fuzz(S, c * 2, (4, 9), .10, None, pi, (.02, .3), .2, k=1.25)
+    for S, c in ((A, 120000), (O, 120000)): fuzz(S, c * 2, (4, 9), .10, None, pi, (.02, .3), .2, k=1.25)
     ho = horn('horn', '#17181c', '#5a5148', 2.4)
-    for y in (176, 126): button(2, y, 8, 14.5, ho, yarnmat('bt', '#3a3d45'))
+    for y in (176, 126): button(2, y, 8, 16.5, ho, yarnmat('bt', '#3a3d45'))
     q = np.linspace(-1, 1, 400); ch = lambda s, xe: np.column_stack([s * (10 + (xe - 10) * t) if False else s * (4 + (xe - 4) * t) for t in [0]]) if False else None
     for s in (-1, 1):                                                                  # the chain: from the pocket to the ring of the watch
         t = np.linspace(0, 1, 300); x = s * (5 + 121 * t); y = -72 + (t ** 2.1) * 108 - 26 * np.sin(pi * t) * .55; z = 17 + 5 * np.sin(pi * t) * 0 + (0 if s < 0 else 4) * t; C = np.column_stack([x, y, z]); Q, T = walk(C, 5.6)

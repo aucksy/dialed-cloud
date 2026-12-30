@@ -12,8 +12,8 @@ def swell(n, h, waves_, seed, slope):
 
 # ---------- 1 one drop in black still water ----------
 def stillwater(out, look):
-    n = int(2000 * QK); h = 242.; x, y = grid(n, h); f0 = fbm(n, 2.2, 14, 2); r = np.hypot(x, y) + 1e-3; q = r + 1.5 * f0 * smooth(20, 120, r); z = np.zeros((n, n))
-    for r0, lam, w, s in ((40, 13., 19, .30), (104, 17., 27, .21), (176, 23., 34, .135)): u = q - r0; z += s * lam / 6.283 * np.cos(u * 6.283 / lam) * np.exp(-(np.abs(u) / w) ** 1.8) * (1 + .22 * np.roll(f0, n // 5, 0))
+    n = int(2000 * QK); h = 242.; x, y = grid(n, h); f0, f1 = fbm(n, 2.2, 14, 2), fbm(n, 2.6, 15, 2); r = np.hypot(x, y) + 1e-3; q = r + 1.5 * f0 * smooth(20, 120, r); z = np.zeros((n, n))
+    for r0, lam, w, s in ((40, 13., 19, .30), (104, 17., 27, .21), (176, 23., 34, .135)): u = q - r0; z += s * lam / 6.283 * np.cos(u * 6.283 / lam) * np.exp(-(np.abs(u) / w) ** 1.8) * (1 + .22 * f1)
     z += .16 * fbm(n, 5, 31, 2) + .03 * fbm(n, 22, 32, 2); seal(out, z, h); np.save(os.path.join(out, 'z.npy'), z.astype(np.float32))
     f = fbm(n, 3, 12, 4); d = np.hypot(x + 10, y + 40); L = (np.exp(-(d / 150) ** 2) * (.8 + .22 * f))[..., None]; c = np.array([.003, .066, .080]) * L + np.array([.0006, .0050, .0075]); save(out, 'deep.png', np.clip(c, 0, 1) ** (1 / 2.2) * 255)
     u, v = np.meshgrid((np.arange(1024) + .5) / 1024, 1 - (np.arange(512) + .5) / 512); az = np.pi / 2 - (.5 - u) * 2 * np.pi; el = np.degrees((v - .5) * np.pi); k = np.cos(az - math.radians(318)); b = np.exp(-(np.maximum(el - 58, 0) / 15) ** 2 - (np.maximum(58 - el, 0) / 30) ** 2) * (el > 0); L = b * (.05 + 1.0 * np.clip(k, 0, 1) ** 2.2 + .30 * np.clip(-k, 0, 1) ** 4); c = L[..., None] * np.array([.70, .95, 1.]) + .004; np.save(os.path.join(out, 'env.npy'), c.astype(np.float32))      # moonlight: a soft glow in the sky, no hard edge
