@@ -55,7 +55,10 @@ jobs:
         run: |
           mkdir -p frames
           for id in $AGAIN ${{ needs.draw.result == 'success' && github.run_id || '' }}; do rm -rf part; mkdir part; for n in 1 2 3; do gh run download $id -R $GITHUB_REPOSITORY -p 'frames-*' -D part && break || sleep 20; done; find part -type f -name '*.png' -exec mv -f {} frames/ \;; echo "$id: $(ls frames | wc -l)"; done
-      - run: pip install -q numpy pillow opencv-python-headless; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null; ls frames | wc -l; python ads/cards.py frames films
+      - run: pip install -q numpy pillow opencv-python-headless scipy resvg_py; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null; ls frames | wc -l; mkdir -p films
+      - name: Another dial behind the glass
+        run: time python ads/behind.py frames deep
+      - run: python ads/cards.py frames films
       - if: ${{ needs.plan.outputs.film == '1' }}
         run: python ads/cut.py frames music films $(python ads/plan.py names)
       - uses: actions/upload-artifact@v4
