@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lucent · Canyon</string>
+    <string name="cfg_look">Colours</string>
+    <string name="look_0">Sunrise</string>
+    <string name="look_1">Pine</string>
+    <string name="look_2">Night</string>
+    <string name="look_3">Desert</string>
+    <string name="slot_1">Battery</string>
+    <string name="slot_2">Steps</string>
+</resources>
