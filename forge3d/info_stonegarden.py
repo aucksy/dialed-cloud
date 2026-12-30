@@ -40,7 +40,7 @@ def build():
     O = json.load(open(os.path.join(prep, 'stones.json')))
     for i, (P, (s, t, size)) in enumerate(zip(O, FACTS)):
         P = np.array(P); c = P.mean(0); m = riverstone(f'stone{i}', TONE[i]); w = np.ptp(P, 0) / 2
-        ins = lambda d: c + (P - c) * (1 - d / np.hypot(*(P - c).T))[:, None]; H = [(2.0, -2), (.4, 1.5), (0, 4), (.5, 7), (1.8, 9.4), (3.8, 11.2), (6.4, 12.3), (9.5, 12.8)]; part('ground'); loft(f'stone{i}', [(ins(d), z) for d, z in H], m, .0, 6, 0); top = 12.8
+        ins = lambda d: c + (P - c) * (1 - d / np.hypot(*(P - c).T))[:, None]; H = [(2.0, -2), (.4, 1.5), (0, 4), (.5, 7), (1.8, 9.4), (3.8, 11.2), (6.4, 12.3), (9.5, 12.8)]; part('ground'); loft(f'stone{i}', [(ins(d), z * 1.35) for d, z in H], m, .0, 6, 0); top = 17.28
         G = glyphs(t, c[0], c[1] + (0 if s is None else -12.5), size, 'jost_600'); plate('words', G, top - .8, 1.25, gold, .3, 2)
         if s: plate('sign', [shift(p, c[0], c[1] + 18, 0, 22) for p in SIGNS[s]], top - .8, 1.25, gold, .3, 2)
     # the hours: twelve brass bars in the smooth ring, the minutes: small black pebbles
@@ -64,9 +64,9 @@ def build():
         for y, e in ((3, 5), (0, 0), (-3, -4.6)): tube('leg', [(u * 4, y, 2), (u * 7.2, e, 2.4), (u * 8., e * 1.15, 0)], .42, bk, 6)
     # the hands: black lacquer with a brass line and a brass end
     lac = gloss('lacquer', LAC, .03)
-    for p, L, w, z in (('hour', 80, 16, 9.5), ('min', 120, 12.5, 14.5)):
-        part(p); T = [(-w / 2 * .82, -24), (w / 2 * .82, -24), (w / 2, 0), (w / 2 * .86, L - 8), (w * .1, L), (-w * .1, L), (-w / 2 * .86, L - 8), (-w / 2, 0)]; P = roundpoly(T, [4, 4, 2, 6, 1, 1, 6, 2], 9); plate(p, [P], z, 4., lac, 1.7, 5); plate('line', [rr(w * .17, L - 38, w * .08, 0, (L + 12) / 2)], z + 3.4, .95, gold, .25, 2)
-    part('hub'); lathe('hub', [(9.5, 6), (9.5, 19.4), (8.6, 20.4), (6.6, 20.6), (6.2, 20.2), (0, 20.2)], brass, 96)
+    for p, L, w, z in (('hour', 80, 16, 9.5), ('min', 120, 13.5, 14.5)):
+        part(p); T = [(-w / 2 * .82, -24), (w / 2 * .82, -24), (w / 2, 0), (w / 2 * .86, L - 8), (w * .1, L), (-w * .1, L), (-w / 2 * .86, L - 8), (-w / 2, 0)]; P = roundpoly(T, [4, 4, 2, 6, 1, 1, 6, 2], 9); plate(p, [P], z, 4., lac, 1.7, 5); plate('line', [rr(w * .15, L * .52, w * .07, 0, L * .62)], z + 3.4, .95, gold, .25, 2)
+    part('hub'); lathe('hub', [(13, 13), (13, 20), (12.4, 21), (11.4, 21.2), (11, 20.6)], brass, 96); lathe('pebble', [(11.2, 20)] + [(11.2 * math.cos(t), 20.4 + 3.6 * math.sin(t)) for t in np.linspace(.05, 1.57, 14)], lac, 96, 0); ball('dot', (0, 0, 23.6), 2.6, gold, (1, 1, .5), seg=20)
     # the branch that is only seen as a shadow
     part('branch'); bl = matte('branch', '#000000'); g = np.random.default_rng(12); tube('twig', [(-330, 40, 0), (-230, 62, 0), (-165, 44, 6), (-110, 58, 2)], [4, 3, 2, 1], bl, 6); tube('twig', [(-230, 62, 0), (-190, 105, 4), (-140, 128, 4)], [2.5, 1.7, .8], bl, 6)
     for x, y, k, a in ((-122, 56, 34, 70), (-160, 22, 30, 140), (-188, 78, 33, 10), (-140, 134, 34, 50), (-196, 128, 32, -30), (-222, 34, 24, 170), (-236, 92, 25, -10), (-262, 60, 26, 80)): maple(k, x, y, g.uniform(-8, 8), a, bl, 2)
@@ -82,7 +82,7 @@ def pose(n):
     move('leaf', -38 + 16 * late(n, .25) + 1.2 * math.sin(t * 1.12), *(lambda p: (p[0] + 9 * late(n, .25), p[1] - 2.5 * late(n, .25)))(at(247, 212)), 4.2); q = 2 * math.pi * (i if i is not None else 0) / 112; move('branch', 1.4 * math.sin(q), 4 * math.sin(q + .6), 3 * math.sin(2 * q), 92, about=(-330, 40))
     # the new minute: a fresh wave runs out through the raked lines
     k = n.new if i is not None else -1
-    if 0 <= k < 1.7: V = GH.copy(); R = 10 + 150 * ease(k / 1.7) ** .9; V[:, 2] += 4.2 * (1 - k / 1.7) ** .6 * np.exp(-((GR - R) / 8.) ** 2) * (GR < 150); wr(V); FRESH = True
+    if 0 <= k < 1.7: V = GH.copy(); R = 10 + 150 * ease(k / 1.7) ** .9; V[:, 2] += 6. * (1 - k / 1.7) ** .6 * np.exp(-((GR - R) / 8.) ** 2) * (GR < 150); wr(V); FRESH = True
     elif FRESH: wr(GH); FRESH = False
 
 
