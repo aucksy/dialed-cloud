@@ -1,0 +1,5 @@
+# max 4
+kit6a linen 0 1440 90
+kit6a linen 1 1440 90
+kit6a linen 2 1440 90
+kit6a linen 3 1440 90
