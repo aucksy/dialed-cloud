@@ -1,7 +1,6 @@
 """ads.behind: another face behind the glass of a picture that is there already. No Blender: the metal, the strap and the light stay, only the dial changes.
 python ads/behind.py <pictures> <film> [frames]     Old = ads/old/<film>.json (a story) or OLD_SIDES in shots.py; new = the film as it is now. Pictures with the same dial stay as they are."""
 import json, math, os, sys, time
-from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H, os.path.join(os.path.dirname(H), 'forge')]
 import cv2
@@ -150,7 +149,7 @@ def tasks(src, film, only):
 if __name__ == '__main__':
     J = tasks(sys.argv[1], sys.argv[2], [int(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 else None); print(len(J), 'pictures get another dial', flush=True); cv2.setNumThreads(1)
     free = lambda: next((l.split()[1][:-3] + ' MB free' for l in open('/proc/meminfo') if l.startswith('MemAvail')), '') if os.path.exists('/proc/meminfo') else ''
-    import multiprocessing      # a fresh process after some pictures: the drawing keeps many large pictures in memory, and the machine of 09 stopped
-    with ProcessPoolExecutor(int(os.environ.get('CORES') or os.cpu_count()), mp_context=multiprocessing.get_context('spawn'), max_tasks_per_child=10) as ex:
-        for i, r in enumerate(ex.map(one, J)):
+    import multiprocessing      # a fresh process after some pictures: the drawing keeps many large pictures in memory. Pool, not ProcessPoolExecutor: that one stands still for ever when its workers end (a fault of Python 3.12)
+    with multiprocessing.get_context('spawn').Pool(int(os.environ.get('CORES') or os.cpu_count()), maxtasksperchild=int(os.environ.get('FRESH') or 10)) as ex:
+        for i, r in enumerate(ex.imap(one, J)):
             if i % 10 == 0 or len(J) < 30: print(r, free(), flush=True)
