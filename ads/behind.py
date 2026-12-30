@@ -127,6 +127,7 @@ def one(a):
 
 
 def tasks(src, film, only):
+    part = [int(x) for x in (os.environ.get('PART') or '0/1').split('/')]      # 1/3: the second of three machines
     have = lambda n, f: os.path.exists(os.path.join(src, f'{n}-{f:04d}.png')); L = []
     if story and film in story.names():
         O = json.load(open(os.path.join(H, 'old', film + '.json'), encoding='utf-8')); story.GIVEN[film + '@old'] = O
@@ -136,12 +137,12 @@ def tasks(src, film, only):
     else:
         for f in range(shots.REELS[film][1]):
             if have(film, f):
-                new = shots.REELS[film][0](f); keep, shots.SIDES = shots.SIDES, shots.OLD_SIDES; old = shots.REELS[film][0](f); shots.SIDES = keep; L.append((film, f, old, new))
+                new = shots.REELS[film][0](f); keep = shots.SIDES, shots.NEAR0; shots.SIDES, shots.NEAR0 = shots.OLD_SIDES, shots.OLD_NEAR0; old = shots.REELS[film][0](f); shots.SIDES, shots.NEAR0 = keep; L.append((film, f, old, new))
     dark = lambda st: st['glow'] < .001 or (st['dial'].get('day') == 0 and st['dial'].get('lume') == 0)
     for n, f, o, w in L:
         if o['cam'] != w['cam'] and (o['cam'] != w['cam']): w['cam'] = o['cam']
         w['size'] = max(w['size'], o['size'])
-    return [(src, n, f, o, w) for n, f, o, w in L if o['dial'] and w['dial'] and o['dial'] != w['dial'] and not (dark(o) and dark(w)) and (not only or f in only)]
+    return [(src, n, f, o, w) for n, f, o, w in L if o['dial'] and w['dial'] and o['dial'] != w['dial'] and not (dark(o) and dark(w)) and (not only or f in only)][part[0]::part[1]]
 
 
 if __name__ == '__main__':

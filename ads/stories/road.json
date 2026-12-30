@@ -79,10 +79,7 @@
   },
   {
    "from": 4.2,
-   "face": "Rally",
-   "conf": {
-    "look": 3
-   },
+   "face": "NightDrive",
    "case": "graphite",
    "strap": "tan",
    "in": "dark",
