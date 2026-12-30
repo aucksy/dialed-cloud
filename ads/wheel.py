@@ -29,7 +29,7 @@ def state(n, wide=False):
     st['watch'] = st['disc'] = dict(at=(0, 0, 0), yaw=0, pitch=0, about=(0, 0, -.2)); st['move'] = None; st['dial'].update(time='10:08:31', tilt=0); st['glow'] = 1.0 if n >= 100 else 0.0
     st['cam'] = {**st['cam'], 'el': 3, 'az': 0, 'dist': 13.2 if wide else 6.3, 'at': (0, 0, 0), 'focus': (0, 0, 0), 'blur': .012, 'shift': ((XW - WW / 2) / WW, 0) if wide else (0, -(CY - H / 2) / W)}
     if n % 10 == 1:                                     # night in a small club: pink from the left, blue from the right
-        st.update(sun=.24, air=.10, room=.12, tint=hexc('#b7a4ff'), key=((-4.4, 2.0, 3.0), (0, 0, 0), (1.1, 8), hexc('#ff5ab4'), 6.0), rim=((4.4, .6, 2.2), (0, 0, 0), (1.0, 8), hexc('#4fc3ff'), 6.0),
+        st.update(sun=.36, air=.12, room=.12, tint=hexc('#b7a4ff'), key=((-4.4, 2.0, 3.0), (0, 0, 0), (1.1, 8), hexc('#ff5ab4'), 6.0), rim=((4.4, .6, 2.2), (0, 0, 0), (1.0, 8), hexc('#4fc3ff'), 6.0),
                   top=((0, 5.4, 2.6), (0, .6, 0), (6, 1.3), hexc('#b9a2ff'), 3.0), low=((.4, -5.4, 2.4), (0, -.5, 0), (6, 1.2), hexc('#ff7ac0'), 1.4))
     return st
 

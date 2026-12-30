@@ -21,7 +21,7 @@ def turn(t):
     """How far the wheel is, in faces. Each step takes a fifth of a second (the last ones longer), goes a little too far and falls back, like a wheel with teeth."""
     p = 0.
     for i, a in enumerate(K.STEPS):
-        long = .20 if i < len(K.STEPS) - 3 else (.32, .46, .70)[i - len(K.STEPS) + 3]; u = (t - a + long) / long          # it ARRIVES at the moment a
+        long = .17 if i < len(K.STEPS) - 3 else (.32, .46, .70)[i - len(K.STEPS) + 3]; u = (t - a + long) / long          # it ARRIVES at the moment a
         if u >= 1: p = i + 1.; v = t - a; p += .045 * math.exp(-v * 16) * math.sin(v * 46) if v < .4 else 0
         elif u > 0: p = i + (u * u * (3 - 2 * u) if long < .3 else 1 - (1 - u) ** 2.2 if long > .5 else ease(0, 1, u)); break
         else: break
@@ -53,7 +53,7 @@ def wall(src, name='wheel'):
 
 
 SPOT = [(math.radians(-82 + 164 * ((i * .6180340) % 1)), -1 + 2 * ((i * .7548777) % 1), i) for i in range(150)]
-TINT = np.float32([(1, .96, 1), (1, .55, .85), (.55, .85, 1), (1, .90, .62)])
+TINT = np.float32([(1, .90, .66), (1, .62, .84), (1, .80, .46), (.66, .84, 1)])
 
 
 def lights(im, t, src, name='wheel', a=1.):
@@ -100,7 +100,7 @@ def scene(src, t, name='wheel', show=None):
 
 
 def look(f, src):
-    t = f / FPS; s = scene(src, t); z = (1.0 + .06 * ease(0, 1, (t - 3) / 9) + .08 * ease(0, 1, (t - 13.6) / 1.4) - .12 * ease(0, 1, (t - K.NAME + .1) / .8)) * (1 + .010 * hit(t)); k = z / 1.5; cy = 1096 + 9 * hit(t) + 40 * ease(0, 1, (t - K.NAME + .1) / .8)
+    t = f / FPS; s = scene(src, t); z = (.945 + .035 * ease(0, 1, (t - 3) / 9) + .055 * ease(0, 1, (t - 13.6) / 1.4) - .085 * ease(0, 1, (t - K.NAME + .1) / .8)) * (1 + .010 * hit(t)); k = z / 1.5; cy = 1096 + 9 * hit(t) + 40 * ease(0, 1, (t - K.NAME + .1) / .8)
     return cv2.warpAffine(s, np.float32([[k, 0, 540 - k * K.CX * 1.5], [0, k, cy - k * K.CY * 1.5]]), (W, H), flags=cv2.INTER_AREA if k < .8 else cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
 
