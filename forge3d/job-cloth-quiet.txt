@@ -1,0 +1,5 @@
+# max 4
+quiet 1200 110 linen corduroy
+quiet 1200 110 denim camel
+quiet 1200 110 flannel tartan
+quiet 1200 110 silk
