@@ -80,7 +80,7 @@ jobs:
           key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
 
       # The switch HIDE_WAITING and its list decide too which faces are packed.
-      - run: echo "HIDDEN=$(sed -n '/^const val HIDE_WAITING/,/^)/p;/^private val NOT_READY/p' app/src/main/java/com/dialed/app/catalog/FaceCatalog.kt | sha1sum | cut -c1-10)" >> "$GITHUB_ENV"
+      - run: echo "HIDDEN=$(sed -n '/^const val HIDE_WAITING/,/^)/p' app/src/main/java/com/dialed/app/catalog/FaceCatalog.kt | sha1sum | cut -c1-10)" >> "$GITHUB_ENV"
 
       # Same inputs, same APKs and tokens: skip the work.
       - name: Cached faces

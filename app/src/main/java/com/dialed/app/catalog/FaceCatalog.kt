@@ -20,9 +20,6 @@ private val WAITING = setOf(
     "kintsugi", "shutter", "overprint", "iris", "giant",
 )
 
-/** Their folders are not in the faces yet. They have a place, but they are nowhere in the app and in no bundle, as if they wait. Empty when all are there. */
-private val NOT_READY = setOf("skyline", "lightning")
-
 /** The groups with many new faces: they carry the word "New" on the first page. */
 private val FRESH = setOf("group_wrist", "group_sport", "group_orb")
 
@@ -191,10 +188,10 @@ object FaceCatalog {
     val first: Face = every.first { it.id == "lucent_soleil" }
 
     internal fun shown(all: List<Group>, hide: Boolean): List<Group> =
-        all.map { g -> g.copy(faces = g.faces.filter { it.id.removePrefix("lucent_") !in NOT_READY && !(hide && it.waits) }) }
+        all.map { g -> g.copy(faces = g.faces.filter { !(hide && it.waits) }) }
 
     /** These read the pulse. The first one that a watch wears makes it ask "Allow Wear Watch Face Format Runtime to access heart rate?" (LineTest checks the list). */
-    private val pulse = setOf("aloft", "aperture", "circuit", "columns", "doctor", "elixir", "facet", "groove", "knot", "loop", "meter", "nightdrive", "nightwatch", "openwork", "orbit", "pace", "palace", "pebbles", "pulse", "rally", "regatta", "runway", "spiral", "summit", "sunray", "swirl", "turbine", "velodrome", "weave", "windowpane", "woofer")
+    private val pulse = setOf("aloft", "aperture", "circuit", "columns", "doctor", "elixir", "facet", "groove", "knot", "lightning", "loop", "meter", "nightdrive", "nightwatch", "openwork", "orbit", "pace", "palace", "pebbles", "pulse", "rally", "regatta", "runway", "skyline", "spiral", "summit", "sunray", "swirl", "turbine", "velodrome", "weave", "windowpane", "woofer")
 
     fun readsPulse(face: Face) = face.id.removePrefix("lucent_") in pulse
 

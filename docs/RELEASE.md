@@ -1,6 +1,6 @@
 # Dialed 1.13.0
 
-New collections, and 19 new faces. Dialed now has 120 faces in 12 collections.
+New collections, sorted by look, and many new faces.
 
 - **The collections are new.** Faces that look alike now stand together. Jewels, Seen from Above and Just for Fun are new names. The first watch of each collection is its star. The free one stands right beside it.
 - **Jewels:** Palace, Straw (free), Prism, Knot, Peacock and Opal. Stone, glass and gold that shine when you turn your wrist.

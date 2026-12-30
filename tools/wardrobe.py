@@ -187,8 +187,6 @@ def main(validator):
     with open(f'{ROOT}/app/src/main/java/com/dialed/app/catalog/FaceCatalog.kt', encoding='utf-8') as f:
         text = f.read()
     hide, waits = re.search(r'const val HIDE_WAITING = (true|false)\s+private val WAITING = setOf\((.*?)\n\)', text, re.S).groups()
-    later = re.search(r'private val NOT_READY = (.*)', text)
-    line = {k: v for k, v in line.items() if not later or k not in re.findall(r'"(\w+)"', later[1])}
     if hide == 'true':      # they are not in the app, so they are not in the bundle
         line = {k: v for k, v in line.items() if k not in re.findall(r'\w+', waits)}
     shutil.rmtree(OUT, ignore_errors=True)
