@@ -25,7 +25,8 @@ def build():
         r = (90 - b) / 122 * 121
         if r < 117: ball('pin', (*at(82.5 - a, r)[:2], -.7), 1.15, au, (1, 1, .7), seg=14)
     r = (90 - 28.6) / 122 * 121; ball('home', (*at(82.5 - 77.2, r)[:2], -.2), 2.5, gloss('ruby', '#c3122f', .03), (1, 1, .8), seg=24); lathe('set', [(3.3, -1.5), (3.3, .1), (2.8, .7), (2.3, .3)], au, 32, xy=at(82.5 - 77.2, r)[:2])
-    part('night'); plate('night', [disc(121.3, n=200)], .35, .05, decal('night', 'night.png', 252), .01)
+    part('night'); NM = decal('night', 'night.png', 252); psh(NM).inputs['Emission Color'].default_value = hexc('#1c4fc0'); psh(NM).inputs['Emission Strength'].default_value = .16; plate('night', [disc(121.3, n=200)], .35, .05, NM, .01)
+    plate('towns', [disc(121.2, n=200)], .55, .05, decal('towns', 'towns.png', 252, k=1.7), .01)
     # the field with six windows
     part('field'); f = gloss('flinque', '#d9a94f', .1); c, s, a2, l, w1 = node(f, 'TexCoord'), node(f, 'SeparateXYZ'), node(f, 'Math', operation='ARCTAN2'), node(f, 'VectorMath', operation='LENGTH'), node(f, 'Math', operation='MULTIPLY'); link(f, c.outputs['Object'], s.inputs[0]); link(f, s.outputs[0], a2.inputs[0]); link(f, s.outputs[1], a2.inputs[1]); link(f, c.outputs['Object'], l.inputs[0]); link(f, l.outputs['Value'], w1.inputs[0]); w1.inputs[1].default_value = 26.
     sn, m1, ad, sn2 = node(f, 'Math', operation='SINE'), node(f, 'Math', operation='MULTIPLY_ADD'), node(f, 'Math', operation='ADD'), node(f, 'Math', operation='SINE'); link(f, w1.outputs[0], sn.inputs[0]); link(f, sn.outputs[0], m1.inputs[0]); m1.inputs[1].default_value = .8; m1.inputs[2].default_value = 0.; mu = node(f, 'Math', operation='MULTIPLY'); mu.inputs[1].default_value = 120.; link(f, a2.outputs[0], mu.inputs[0]); link(f, mu.outputs[0], ad.inputs[0]); link(f, m1.outputs[0], ad.inputs[1]); link(f, ad.outputs[0], sn2.inputs[0]); bump(f, sn2.outputs[0], .006, .55); psh(f).inputs['Metallic'].default_value = 1.; psh(f).inputs['Roughness'].default_value = .3
@@ -52,7 +53,7 @@ def build():
     # the cities
     part('cities'); lathe('ring', [(210.6, 0), (211, 1.6), (234, 4.2), (234.4, 4)], navy, 360, 20); CITYM = []
     for k, t in CITY.items():
-        a = -(k - HOME) * 15; b = (a + 180) % 360 - 180; m = mat(f'c{k}', '#ffe2ad', .35, 0.); psh(m).inputs['Emission Color'].default_value = hexc('#ffd489'); CITYM.append((b % 360, m)); o = turned(t, a, 222.6, 3.2, 18.5, m, 'jost_600', .5, .14, abs(b) > 97); ball('p', (*at(a + 7.5, 222.6)[:2], 2.9), 1.2, auw, (1, 1, .6), seg=10)
+        a = -(k - HOME) * 15; b = (a + 180) % 360 - 180; m = mat(f'c{k}', '#ffe2ad', .35, 0.); psh(m).inputs['Emission Color'].default_value = hexc('#ffd489'); CITYM.append((b % 360, m)); o = turned(t, a, 222.4, 3.2, 21.5, m, 'jost_600', .5, .14, abs(b) > 97); ball('p', (*at(a + 7.5, 222.6)[:2], 2.9), 1.2, auw, (1, 1, .6), seg=10)
     lathe('rim', [(233.6, 0), (233.6, 6.4), (234.6, 7.6), (236.4, 8), (237, 7), (237.8, 7), (238.4, 8.6), (240.4, 8), (242, 4), (242, -10)], au, 360, 25)
     part('home'); plate('you', [[(-6.5, 240), (6.5, 240), (0, 227)]], 4, 6, gloss('ruby2', '#c3122f', .03), 1.2, 4)
     # hands
