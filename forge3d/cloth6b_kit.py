@@ -10,12 +10,12 @@ from cloth5b_faces import lin, ease, noise, R0, R1
 from kit import box
 
 FULL = [-240, -240, 240, 240]; LIT = 8
-METAL = {n: dict(base=b, rough=r) for n, b, r in (('steel', '#e4e8ee', .11), ('gold', '#f0c987', .10), ('rose', '#eda988', .12), ('bronze', '#4a3120', .16))}
+METAL = {n: dict(base=b, rough=r) for n, b, r in (('steel', '#e4e8ee', .11), ('gold', '#f0c987', .10), ('rose', '#eda988', .12), ('deeprose', '#c4714f', .12), ('bronze', '#4a3120', .16))}
 LOOKS = dict(
     camel=[dict(n='Camel'),
            dict(n='Grey', yarn=['#63666d', '#6f727a'], nap=['#858992', '#91959e', '#7a7e87', '#b0b4bc'], back='#1d1e22', horn=('#575459', '#29272b', '#0b0a0c'), light=('#f1ddc0', '#a98f78'), metal='steel'),
-           dict(n='Navy', yarn=['#1b294f', '#22325c'], nap=['#33467a', '#3b4f86', '#2d3f70', '#56699c'], back='#0a1024', horn=('#bf7f2c', '#7c420f', '#341706'), light=('#ffc35a', '#ff8a22'), metal='gold'),
-           dict(n='Cream', yarn=['#c4b192', '#cebc9e'], nap=['#dfd0b4', '#e8dbc2', '#d5c4a5', '#f2e9d6'], back='#6f5f48', horn=('#cda073', '#99653c', '#5e361d'), light=('#ffd08a', '#ff9d4a'), metal='rose')],
+           dict(n='Navy', yarn=['#222b41', '#29334c'], nap=['#3f4a66', '#475373', '#38425c', '#646f8c'], back='#0c101a', horn=('#bf7f2c', '#7c420f', '#341706'), light=('#ffc35a', '#ff8a22'), metal='gold'),
+           dict(n='Cream', yarn=['#d6c3a6', '#dfcdb2'], nap=['#eedfc8', '#f4e8d4', '#e4d3b8', '#fbf4e6'], back='#7a6850', horn=('#f0c896', '#cf9560', '#93592f'), light=('#ffd08a', '#ff9d4a'), metal='deeprose')],
     tartan=[dict(n='Evening'),
             dict(n='Forest', yarn=['#3d5c49', '#42526b', '#1c2a3d', '#cdb380'], back='#08110d', plate='#0c1712', metal='gold'),
             dict(n='Winter', yarn=['#7793ad', '#85888f', '#38414f', '#e3ebf2'], back='#10141a', plate='#151c26', metal='steel'),
@@ -59,7 +59,7 @@ def scene(face, L, glow=0., s=0., flat=None):
         return g
     def hand(sc, a, *r, **k): n['hand'] += 1; part(('hour', 'minute')[n['hand'] - 1], REAL['hand'])(sc, 0, *r, **k)
     def weave(sc, draft, warp, weft, yarns, **k):
-        n['weave'] += 1; k['back'] = L.get('back', k.get('back')); i = len(sc.items); top = REAL['weave'](sc, draft, warp, weft, L.get('yarn', yarns), **k); [it.update(part='disc' if face == 'tartan' and n['weave'] == 1 else body) for it in sc.items[i:]]; return top
+        n['weave'] += 1; k['back'] = L.get('back', k.get('back')); i = len(sc.items); top = REAL['weave'](sc, draft, warp, weft, L.get('yarn', yarns), **k); [it.update(part='disc' if face == 'tartan' and n['weave'] == 2 else body) for it in sc.items[i:]]; return top
     def nap(sc, m, cols, *a, **k): REAL['nap'](sc, m, L.get('nap', cols), *a, **k)
     def turned(sc, *a, **k): n['turned'] += 1; part('ring' if face == 'tartan' and n['turned'] == 2 else steel, REAL['turned'])(sc, *a, **k)
     def spin(sc, i, a, *r): [it.update(part='pointer') for it in sc.items[i:]]
