@@ -1,6 +1,6 @@
 """METRO: the map of an own city railway on a sign of real enamel. The round line is the hour with its 12 stations; a small train runs round it once a minute. Six lines of thick glossy enamel end in six stations: each is a fact. The wrist lets the small trains roll along their lines."""
 exec(open(os.path.join(HERE, 'info_b6kit.py'), encoding='utf8').read(), globals())
-LEAN, SWING, GLOW, EXP = 9., 40., .12, .28
+LEAN, SWING, GLOW, EXP = 9., 40., .12, .52
 C = [dict(plate='#f3f1ea', ink='#14161d', red='#e0261f', sun='#f59a00', green='#12924f', blue='#1467c8', violet='#7b2fa8', teal='#0a8e98'),
      dict(plate='#142238', ink='#f1ede2', red='#ff5a4d', sun='#ffb52e', green='#35c27c', blue='#4aa3ff', violet='#b77bea', teal='#2cc4c4'),
      dict(plate='#f0e2c4', ink='#2a2320', red='#c23a26', sun='#e0941f', green='#4b8455', blue='#2c6e96', violet='#84476f', teal='#33837f'),
@@ -44,7 +44,7 @@ def build():
         part('t_' + n); y = P[0][1]; X = (x0 + x1) / 2
         for d in ((-10.5, 10.5) if x1 - x0 > 80 else (0,)): car(X + d, y, 90, 19.5, 9.5, 4., white, q[n.strip('2')])
         part('')
-    studio(.86, 15, (1, .97, .93), 40)
+    studio6(.86, 15, (1, .97, .93), 40, .30)
 
 
 def screw(x, y, steel, dark):

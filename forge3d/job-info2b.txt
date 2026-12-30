@@ -1,2 +1,7 @@
-# max 2
-info 600 40 level.0 s w1
+# max 6
+info 600 40 control.0 s
+info 600 40 control.0 w1
+info 600 40 desk.0 s
+info 600 40 desk.0 w1
+info 600 40 level.0 s
+info 600 40 level.0 w1
