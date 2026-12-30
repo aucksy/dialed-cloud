@@ -1,0 +1,3 @@
+# max 6
+info 600 40 neon.0 s w1
+info 600 40 jewel.0 s w1
