@@ -1,5 +1,5 @@
 # max 4
-quiet 800 56 linen corduroy
-quiet 800 56 denim camel
-quiet 800 56 flannel tartan
-quiet 800 56 silk
+quiet 1200 80 linen corduroy
+quiet 1200 80 denim camel
+quiet 1200 80 flannel tartan
+quiet 1200 80 silk

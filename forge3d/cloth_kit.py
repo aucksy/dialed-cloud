@@ -14,14 +14,14 @@ def smooth_mix(A, B, M, blur=.9, lift=.55):
 
 
 SHERWANI = [dict(silk=('#f7eed9', '#e6d9bb'), thread='#e2ad52', sat=('#f8f0dd', '#efe3c9'), metal=GOLD, zari=(.95, .68, .30), enamel='#5c0a1e', plate='#4a0818', knob=('#e2b45c', '#f0e2c2')),
-            dict(silk=('#14214f', '#1c2c62'), thread='#e2ad52', sat=('#16245a', '#1d2e68'), metal=GOLD, zari=(.95, .68, .30), enamel='#f6ecd8', plate='#0a1230', knob=('#e2b45c', '#22336e')),
-            dict(silk=('#6b0f27', '#7d1733'), thread='#e2ad52', sat=('#72112b', '#841a37'), metal=GOLD, zari=(.95, .68, .30), enamel='#f6ecd8', plate='#33050f', knob=('#e2b45c', '#8a1f3b')),
-            dict(silk=('#bcd8c2', '#a9c9b2'), thread='#e3e8ee', sat=('#c3ddc9', '#afcdb8'), metal=STEEL, zari=(.84, .87, .91), enamel='#06402f', plate='#06352a', knob=('#dfe5ea', '#b9d4c0'))]
+            dict(silk=('#14214f', '#1c2c62'), thread='#e2ad52', sat=('#16245a', '#1d2e68'), metal=GOLD, zari=(.95, .68, .30), enamel='#f6ecd8', plate='#0a1230', knob=('#e2b45c', '#d8b870')),
+            dict(silk=('#6b0f27', '#7d1733'), thread='#e2ad52', sat=('#72112b', '#841a37'), metal=GOLD, zari=(.95, .68, .30), enamel='#f6ecd8', plate='#33050f', knob=('#e2b45c', '#d8b870')),
+            dict(silk=('#cde6d3', '#bad7c2'), thread='#8f9ba4', sat=('#d3e9d8', '#c0dbc8'), metal=STEEL, zari=(.84, .87, .91), enamel='#06402f', plate='#06352a', knob=('#dfe5ea', '#b9d4c0'))]
 
 
 def sherwani():
     """ivory silk woven with gold thread, fabric buttons down the middle, a band collar; leaves sewn in gold mark the hours"""
-    global EXP, HANDS; EXP = .5; C_ = SHERWANI[look]; HANDS = look != 2      # look 2 has the hands of look 1
+    global EXP, HANDS; EXP = (.62, .5, .5, .55)[look]; C_ = SHERWANI[look]; HANDS = look != 2      # look 2 has the hands of look 1
     p, n, q8 = 1.25, 408, 8; f = p / q8; gx, gy = 85., 127.5; g = (np.arange(n * q8, dtype=np.float32) + .5) * f; X, Y = np.meshgrid(g, g); nx, ny = round(gx / f), round(gy / f)
     mango = curve([(0, -19), (-9, -16), (-13, -7), (-11.5, 3), (-4, 11), (5, 16), (12, 22), (17.5, 20), (17.5, 13.5), (13, 12.5), (12.5, 5), (12.8, -6), (9, -15.5)], 8, True)
     def bud(X, Y):
