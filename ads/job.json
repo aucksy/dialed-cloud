@@ -1,1 +1,1 @@
-{"machines": 1, "samples": 40, "percent": 50, "stories": [{"name": "nta", "frames": [205, 228, 246, 270, 300, 345]}, {"name": "ntb", "frames": [228, 270, 330]}]}
+{"machines": 1, "samples": 32, "percent": 50, "stories": [{"name": "nta", "frames": [225, 262, 380]}, {"name": "ntb", "frames": [262]}]}

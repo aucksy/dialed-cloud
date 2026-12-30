@@ -210,7 +210,7 @@ BEAT, SEND, LAND = 0.8, 14.4, 17.6
 APP = 403                     # the picture of the app on which the finger lies on "Put it on my watch" (takes/path.json, mark "send"); two pictures of the app for one of the film
 LAGOON = {'look': 1}          # the colour that is chosen in the app
 WRIST = [(0, 'Kaleido', LAGOON, '#1c4f7e'), (2, 'Palace', {}, '#7a4a1c'), (3, 'Birdseye', {}, '#1d3a8a'), (4, 'Velodrome', {}, '#7a5020'), (5, 'Skyline', {}, '#4a1d9a'), (6, 'Map', {}, '#4c4a1e'),
-         (20 / 3, 'Flurry', {}, '#2a3a9a'), (22 / 3, 'Record', {}, '#7a1c18'), (8, 'Poise', {}, '#6a6660'), (26 / 3, 'Pebbles', {}, '#3a3a5a'), (28 / 3, 'Prism', {}, '#7a5a3a'), (10, 'Lightning', {}, '#3a1f8a')]     # never more than two changes in a second; no face that was in the film before (his words, 30 Dec); only the dial that flew stands here once
+         (20 / 3, 'Flurry', {}, '#2a3a9a'), (22 / 3, 'Pleat', {}, '#7a1428'), (8, 'Poise', {}, '#6a6660'), (26 / 3, 'Pebbles', {}, '#3a3a5a'), (28 / 3, 'Prism', {}, '#7a5a3a'), (10, 'Lightning', {}, '#3a1f8a')]     # never more than two changes in a second; no face that was in the film before (his words, 30 Dec); only the dial that flew stands here once
 
 
 def touch(f):
