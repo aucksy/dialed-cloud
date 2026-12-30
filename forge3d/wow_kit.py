@@ -28,7 +28,7 @@ def kit():
     os.makedirs(out, exist_ok=True); bpy.context.view_layer.update(); things = [o for o in col.objects if o.type in ('MESH', 'FONT', 'CURVE')]; who = lambda o: o.name.split('|')[0] if '|' in o.name else ''; lights = [(o, o.matrix_world.copy()) for o in col.objects if o.type == 'LIGHT']; spin = [n for n in sc.world.node_tree.nodes if n.bl_idname == 'ShaderNodeVectorRotate']; glare = bool(GLOW); boxes = {}
     r.film_transparent = False; r.use_border = r.use_crop_to_border = True; r.resolution_x = r.resolution_y = px; k = px // 480
     def box(p, more=3):
-        P = [o.matrix_world @ Vector(c) for o in things if who(o) == p for c in o.bound_box]; x, y = [v.x / U for v in P], [v.y / U for v in P]; b = [math.floor(min(x) - more), math.floor(min(y) - more), math.ceil(max(x) + more), math.ceil(max(y) + more)]; return [max(-240, b[0]), max(-240, b[1]), min(240, b[2]), min(240, b[3])]
+        P = [o.matrix_world @ Vector(c) for o in things if who(o) == p for c in o.bound_box]; near = [LENS[0] / (LENS[0] + .2 - v.z) if LENS else 1 for v in P]; x, y = [v.x / U * k_ for v, k_ in zip(P, near)], [v.y / U * k_ for v, k_ in zip(P, near)]; b = [math.floor(min(x) - more), math.floor(min(y) - more), math.ceil(max(x) + more), math.ceil(max(y) + more)]; return [max(-240, b[0]), max(-240, b[1]), min(240, b[2]), min(240, b[3])]
     for s in SHOTS[name]:
         show, keep, clear = s.get('show', []), s.get('keep', []), s.get('clear', False); b = [-240, -240, 240, 240]; q = s.get('box') or (show[0] if clear and show else None)
         if q: b = boxes[q] = box(q, s.get('more', 3))

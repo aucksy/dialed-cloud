@@ -1,5 +1,5 @@
 # max 2
-wowkit aloft 0 960 80
-wowkit aloft 1 960 80
-wowkit aloft 2 960 80
-wowkit aloft 3 960 80
+wowkit aloft 0 960 90
+wowkit aloft 1 960 90
+wowkit aloft 2 960 90
+wowkit aloft 3 960 90

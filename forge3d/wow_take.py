@@ -76,7 +76,12 @@ def lens(K, lk, base, pic, put, full, files, look):
     y, x = np.mgrid[0:480, 0:480] - 239.5; r = np.hypot(x, y); a = np.asarray(base[0], np.float32) / 255; v = a.max(2)
     g = np.dstack([a * 255, np.clip(94.2 - r + .5, 0, 1) * 255]).astype(np.uint8); im, x0, y0 = trim(Image.fromarray(g, 'RGBA'), -240, -240); put('glass', im, x0, y0, 92)      # the glass turns with the lamp: all in it is round, only the light is not
     for n, im in enumerate(base): b = np.asarray(im, np.uint8).copy(); b[r < 92] = 0; full(f'base{n}', Image.fromarray(b), (90, 84)[n > 0])
-    s = (v - a.min(2)) / np.maximum(v, 1e-3); eye = (r < 93) * np.clip((v - .14) / .22, 0, 1) * np.maximum(np.clip((s - .12) / .25, 0, 1), np.clip((v - .45) * 5, 0, 1)) * .58; mark = (np.abs(x) < 10) & (y < -196) & (y > -218); full('night', Image.fromarray((np.clip(a * np.maximum(eye, mark * np.clip((v - .3) * 4, 0, 1))[..., None], 0, 1) * 255).astype(np.uint8)), 80)
+    for part in ('mins', 'hours'):                                                    # paint: on silver the lamp made the dark ink grey. At rest all ink is light
+        q = pic(part); c = np.asarray(q, np.float32).copy(); t = c[..., :3] / 255; w = np.clip(((t.max(2) - t.min(2)) / np.maximum(t.max(2), .02) - .25) / .25, 0, 1)[..., None] * (t.max(2) > .25)[..., None]; at = K['boxes'][part]
+        paint = lambda ink, red: Image.fromarray(np.dstack([rgb(ink) * (1 - w) + rgb(red) * w, c[..., 3]]).astype(np.uint8), 'RGBA')
+        if look == 1: im, x0, y0 = trim(paint('#121317', '#d4141f'), at[0], -at[3]); put(part, im, x0, y0, 92)
+        im, x0, y0 = trim(paint('#e8eaf0', '#ff4a50') if look == 1 else q, at[0], -at[3]); put(part + 'night', im, x0, y0, 92)
+    s = (v - a.min(2)) / np.maximum(v, 1e-3); eye = (r < 93) * np.clip((v - .14) / .22, 0, 1) * np.maximum(np.clip((s - .12) / .25, 0, 1), np.clip((v - .45) * 5, 0, 1)) * .58; mark = (np.abs(x) < 10) & (y < -196) & (y > -218) & (s > .35); full('night', Image.fromarray((np.clip(a * np.maximum(eye, mark * np.clip((v - .3) * 4, 0, 1))[..., None], 0, 1) * 255).astype(np.uint8)), 80)
 
 
 def radio(K, lk, base, pic, put, full, files, look):
@@ -189,12 +194,12 @@ def caravan(K, lk, base, pic, put, full, files, look):
 
 
 def aloft(K, lk, base, pic, put, full, files, look):
-    import wow_prep, wow_prep4; land = flat(pic('land')); m = (land.width - 480) // 2; put('land', land, -240 - m, -240 - m, 82)      # wider than the dial: it moves below the balloons
+    import wow_prep, wow_prep4; land = flat(pic('land')); m = (land.width - 480) // 2; put('land', land, -240 - m, -240 - m, 88)      # wider than the dial: it moves below the balloons
     n = 480; f = wow_prep.fbm(n, 2.2, 71, 5) * .8 + wow_prep.fbm(n, 7, 72, 4) * .25; y, x = np.mgrid[0:n, 0:n] / n - .5; al = np.clip((f - .15) / 1.1, 0, 1) ** 1.2 * np.clip((.5 - np.hypot(x, y * 1.35)) / .22, 0, 1) * .62; c = np.zeros((n, n, 4), np.uint8); c[..., :3] = rgb(wow_prep4.SEASON[look]['haze']) * .4 + 153; c[..., 3] = al * 255; put('cloud', Image.fromarray(c, 'RGBA').resize((240, 240), Image.LANCZOS), -120, -120, 70)
     for q in range(6):                                                                # the night: each balloon is a lantern, bright at its edge, black where the words stand
         x0, y0, x1, y1 = K['boxes'][f'b{q}']; im = pic(f'b{q}'); a = np.asarray(im, np.float32) / 255; ys, xs = np.where(a[..., 3] > .5); cx, cy, r = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2, (xs.max() - xs.min() + ys.max() - ys.min()) / 4; yy, xx = np.mgrid[0:im.height, 0:im.width]; d = np.hypot(xx - cx, yy - cy) / r
-        v = a[..., :3].max(2, keepdims=True); tone = a[..., :3] / np.maximum(v, .05) * np.clip(v / np.percentile(v[a[..., 3] > .9], 80), 0, 1.1) ** 1.6; k = (.03 + .62 * np.clip((d - .70) / .30, 0, 1) ** 1.8) if q == 0 else (.05 + .50 * np.clip((d - .34) / .60, 0, 1) ** 1.5); k = k * np.clip((d - (.10 if q == 0 else .0 if q == 5 else .38)) * 20, 0, 1)
-        g = np.dstack([np.clip(tone * k[..., None], 0, 1), a[..., 3]]); g, gx, gy = trim(Image.fromarray((g * 255).astype(np.uint8), 'RGBA'), x0, -y1); put(f'b{q}night', g, gx, gy, 84)
+        v = a[..., :3].max(2, keepdims=True); tone = a[..., :3] / np.maximum(v, .05) * np.clip(v / np.percentile(v[a[..., 3] > .9], 80), 0, 1.1) ** 1.6; k = (.62 * np.clip((d - .70) / .30, 0, 1) ** 1.8) if q == 0 else (.05 + .50 * np.clip((d - .34) / .60, 0, 1) ** 1.5); k = k * (1 if q in (0, 5) else np.clip((d - .36) * 7, 0, 1))
+        g = np.dstack([np.clip(tone * k[..., None], 0, 1), a[..., 3]]); g, gx, gy = trim(Image.fromarray((g * 255).astype(np.uint8), 'RGBA'), x0, -y1); put(f'b{q}night', g, gx, gy, 84); sh = shadow(im, x0, -y1, 7., .42); put(f'b{q}shade', *sh, 50)
     g = np.random.default_rng(12); L = Image.new('RGB', (1920, 1920)); d = ImageDraw.Draw(L)      # the land at night: only the lamps of the farms
     for a_, b_, w in [(-176, 96, 9), (-164, 88, 6), (-186, 84, 5), (150, -168, 8), (163, -160, 5), (60, 206, 6), (-70, -205, 7), (214, 96, 4), (-60, 150, 3), (190, -40, 4), (-200, -110, 5), (120, 170, 3), (-120, 205, 3)]:
         for _ in range(w): u, v_ = a_ + g.normal(0, 7), b_ + g.normal(0, 6); r = g.choice([.55, .7, 1.0], p=[.5, .35, .15]); q = ((240 + u) * 4, (240 - v_) * 4); d.ellipse((q[0] - r * 4, q[1] - r * 4, q[0] + r * 4, q[1] + r * 4), fill=[(255, 196, 110), (255, 220, 160), (255, 170, 84)][g.integers(0, 3)])
