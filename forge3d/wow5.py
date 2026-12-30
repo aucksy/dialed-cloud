@@ -11,12 +11,20 @@ def plate(n, polys, z, thick, bev, m, res=5):
 def lacquer(rays=0): m = mat('lac', '#050506', .42, 0., Coat_Weight=.25, Coat_Roughness=.35); lathe('ground', [(0, 0), (380, 0)], m, 400, 0); return m
 
 
-def bow(o, R=620., at_=(0, 0)):
-    """a flat piece becomes a little round, like good jewellery: then light can walk over it"""
-    bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); q = bpy.data.objects.new(o.name + ' bow', me); q.matrix_world = o.matrix_world.copy(); bpy.data.objects.remove(o); col.objects.link(q); fine(me, .07); n = len(me.vertices); V = np.zeros(n * 3, np.float32); me.vertices.foreach_get('co', V); V = V.reshape(-1, 3); L = q.location; x, y = V[:, 0] / U + L.x / U - at_[0], V[:, 1] / U + L.y / U - at_[1]; V[:, 2] -= (x * x + y * y) / (2 * R) * U - .06; me.vertices.foreach_set('co', V.ravel()); me.update(); return q
+def satin(n='satin', c=(1., .70, .34), R=430., o=(0, 0)):
+    """gold whose flat top takes the light as if it were a little round, like good jewellery (only the light is bent, the metal stays flat)"""
+    m = mat(n, c, .23, 1., Coat_Weight=.35, Coat_Roughness=.10); g, p, a, q, e = node(m, 'NewGeometry'), node(m, 'VectorMath', operation='SUBTRACT'), node(m, 'VectorMath', operation='MULTIPLY'), node(m, 'VectorMath', operation='ADD'), node(m, 'VectorMath', operation='NORMALIZE'); k = 1 / (R * U)
+    link(m, g.outputs['Position'], p.inputs[0]); p.inputs[1].default_value = (o[0] * U, o[1] * U, 0); link(m, p.outputs[0], a.inputs[0]); a.inputs[1].default_value = (k, k, 0); link(m, a.outputs[0], q.inputs[0]); link(m, g.outputs['Normal'], q.inputs[1]); link(m, q.outputs[0], e.inputs[0]); link(m, e.outputs[0], psh(m).inputs['Normal']); link(m, e.outputs[0], psh(m).inputs['Coat Normal']); return m
 
 
-def satin(n='satin', c=(1., .70, .34), way=0): return mat(n, c, .24, 1., Coat_Weight=.35, Coat_Roughness=.10)
+def soft(P, r, n=10):
+    """an outline with round corners where it turns hard"""
+    P = np.array(P, float); O = []; k = len(P)
+    for i in range(k):
+        a, b, c = P[i - 1], P[i], P[(i + 1) % k]; u, v = a - b, c - b; lu, lv = np.linalg.norm(u), np.linalg.norm(v); u, v = u / lu, v / lv; w = math.acos(max(-1, min(1, float(u @ v))))
+        if w > math.radians(160): O.append(b); continue
+        d = min(r / math.tan(w / 2), .45 * lu, .45 * lv); O += [(1 - t) ** 2 * (b + u * d) + 2 * t * (1 - t) * b + t * t * (b + v * d) for t in np.linspace(0, 1, n)]
+    return O
 
 
 def rich(k=1.):
@@ -28,23 +36,23 @@ def rich(k=1.):
 
 def logoA():
     """the letter is half a dial: a straight side, a round side, five marks and one hand"""
-    go = mat('go', GOLD, .09, 1.); sa = satin(); m = mat('sun', (.022, .021, .022), .38, 1.); t = node(m, 'Tangent', direction_type='RADIAL', axis='Z'); psh(m).inputs['Anisotropic'].default_value = .9; link(m, t.outputs[0], psh(m).inputs['Tangent']); lathe('ground', [(0, 0), (380, 0)], m, 400, 0).location = (-.62, 0, 0)
-    x0, R, w = -62., 158., 27.; a = np.linspace(0, math.pi, 160); outer = [(x0 - 34, -R), (x0 - 34, R)] + [(x0 + R * math.sin(b) * 1.08, R * math.cos(b)) for b in a]; q = R - w; inner = [(x0 + 1, q)] + [(x0 + q * math.sin(b) * 1.08, q * math.cos(b)) for b in a[1:-1]] + [(x0 + 1, -q)]; bow(plate('D', [outer, inner], 0, 9, 4.2, sa, 8), 430, (20, 0))
-    for h in range(1, 6): A = h * 30; s, c = math.sin(math.radians(A)), math.cos(math.radians(A)); e = 7 if h != 3 else 8.5; L = 24 if h != 3 else 31; p = np.array([x0 + (q - 12) * s * 1.08, (q - 12) * c]); d = np.array([s, c]); n = np.array([c, -s]) * e / 2; plate('mark', [[p + n, p - n, p - n - d * L, p + n - d * L]], 0, 2.4, 1.8, go)
-    A = math.radians(48); s, c = math.sin(A), math.cos(A); d, n = np.array([s, c]), np.array([c, -s]); o = np.array([x0 + 1, 0]); T = lambda f, w: o + d * f + n * w; V = [(*T(0, 7), 8), (*T(104, 0), 8), (*T(0, -7), 8), (*T(4, 0), 13)]; mesh('hand', V, [(0, 3, 1), (1, 3, 2)], go, 1); lathe('cap', [(0, 15), (8, 14.4), (12, 12), (13, 7)], go, 96, 0).location = ((x0 + 1) * U, 0, 0); rich()
+    go = mat('go', GOLD, .09, 1.); sa = satin(R=400., o=(20, 0)); m = mat('sun', (.022, .021, .022), .38, 1.); t = node(m, 'Tangent', direction_type='RADIAL', axis='Z'); psh(m).inputs['Anisotropic'].default_value = .9; link(m, t.outputs[0], psh(m).inputs['Tangent']); lathe('ground', [(0, 0), (380, 0)], m, 400, 0).location = (-.62, 0, 0)
+    x0, R, w = -62., 158., 27.; a = np.linspace(0, math.pi, 160); outer = [(x0 - 34, -R), (x0 - 34, R)] + [(x0 + R * math.sin(b) * 1.08, R * math.cos(b)) for b in a]; q = R - w; inner = [(x0 + 1, q)] + [(x0 + q * math.sin(b) * 1.08, q * math.cos(b)) for b in a[1:-1]] + [(x0 + 1, -q)]; outer = outer[:2] + outer[3:-1]; plate('D', [soft(outer, 9), soft(inner, 4)], 0, 8, 3.6, sa, 8)
+    for h in range(1, 6): A = h * 30; s, c = math.sin(math.radians(A)), math.cos(math.radians(A)); e = 7 if h != 3 else 8.5; L = 24 if h != 3 else 31; p = np.array([x0 + (q - 12) * s * 1.08, (q - 12) * c]); d = np.array([s, c]); n = np.array([c, -s]) * e / 2; plate('mark', [soft([p + n, p - n, p - n - d * L, p + n - d * L], 1.2, 4)], 0, 2.4, 1.2, sa)
+    A = math.radians(48); s, c = math.sin(A), math.cos(A); d, n = np.array([s, c]), np.array([c, -s]); o = np.array([x0 + 1, 0]); T = lambda f, w: o + d * f + n * w; plate('hand', [[T(0, 5.2), T(108, 1.5), T(108, -1.5), T(0, -5.2)]], 6, 1.2, .9, sa); lathe('cap', [(0, 15), (8, 14.4), (12, 12), (13, 7)], go, 96, 0).location = ((x0 + 1) * U, 0, 0); rich()
 
 
 def logoB():
     """the crown of a watch from the front: a gold coin edge, a black stone, the letter"""
     go = mat('go', GOLD, .11, 1.); lacquer(); n = 72; N = n * 24; a = np.linspace(0, 2 * np.pi, N, endpoint=False); f = np.clip(1.35 * np.abs(np.cos(a * n / 2)) ** .8, 0, 1); pr = [(206, 0, 1.), (213, 5, 1.), (213, 34, 1.), (211, 40, 1.), (206, 45, .55), (200, 48, .15), (194, 49.5, 0), (180, 50, 0), (172, 49, 0), (167, 45, 0), (164, 36, 0)]
     V = np.concatenate([np.stack([(r - 8 * k * (1 - f)) * np.sin(a), (r - 8 * k * (1 - f)) * np.cos(a), np.full(N, float(z))], 1) for r, z, k in pr]); i, j = np.meshgrid(np.arange(len(pr) - 1), np.arange(N), indexing='ij'); j2 = (j + 1) % N; mesh('crown', V, np.stack([i * N + j, i * N + j2, (i + 1) * N + j2, (i + 1) * N + j], -1).reshape(-1, 4), go, 40)
-    on = mat('onyx', '#040405', .05, 0., Coat_Weight=1., Coat_Roughness=.0); lathe('stone', [(0, 41)] + [(163 * q, 41 - 3 * q * q) for q in np.linspace(.02, 1, 40)] + [(165, 34)], on, 256, 0); lathe('thin', [(148 + 1.3 * math.cos(b), 38.6 + 1.3 * math.sin(b)) for b in np.linspace(0, 6.283, 13)], go, 256, 0); bow(text('D', 4, -2, 41, 300, satin(), 'bodonimoda_600', 6, 4, 3, 8), 420); rich()
+    on = mat('onyx', '#040405', .05, 0., Coat_Weight=1., Coat_Roughness=.0); lathe('stone', [(0, 41)] + [(163 * q, 41 - 3 * q * q) for q in np.linspace(.02, 1, 40)] + [(165, 34)], on, 256, 0); lathe('thin', [(148 + 1.3 * math.cos(b), 38.6 + 1.3 * math.sin(b)) for b in np.linspace(0, 6.283, 13)], go, 256, 0); text('D', 4, -2, 41, 300, satin(R=400.), 'bodonimoda_600', 6, 3.4, 2.4, 8); rich()
 
 
 def logoC():
     """glass enamel over a pattern cut in metal, like an old jewel egg"""
-    go = mat('go', GOLD, .09, 1.); C = [('#02150f', '#0a7a52'), ('#02081c', '#1236a8'), ('#1a0206', '#a8102a'), ('#050506', '#3a3a40')][look]; m = mat('enamel', C[1], .20, 1., Coat_Weight=.35, Coat_Roughness=.12); i = photo(m, 'guil.png', True); bump(m, i.outputs[0], .016, 1.); x = node(m, 'MixRGB'); link(m, i.outputs[0], x.inputs[0]); x.inputs[1].default_value, x.inputs[2].default_value = hexc(C[0]), hexc(C[1]); link(m, x.outputs[0], psh(m).inputs['Base Color']); [n for n in m.node_tree.nodes if n.bl_idname == 'ShaderNodeMapping'][0].inputs['Scale'].default_value = (1 / 5.24, 1 / 5.24, 1); lathe('ground', [(0, 0), (262, 0), (380, 0)], m, 400, 0)
-    lathe('ring', [(196 + 5 * math.cos(b), 3 + 5 * math.sin(b)) for b in np.linspace(0, 6.283, 25)], go, 400, 0); [ball('bead', at(k * 6, 183, 2.5), 2.6 if k % 5 else 5., go, seg=24) for k in range(60)]; bow(text('D', 4, -3, 2, 330, satin(), 'bodonimoda_600', 7, 5, 3, 7), 480); rich()
+    go = mat('go', GOLD, .09, 1.); C = [('#02150f', '#0a7a52'), ('#02081c', '#1236a8'), ('#1a0206', '#a8102a'), ('#050506', '#3a3a40')][look]; m = mat('enamel', C[1], .20, 1., Coat_Weight=.35, Coat_Roughness=.12); i = photo(m, 'guil.png', True); bump(m, i.outputs[0], .020, 1.); x = node(m, 'MixRGB'); link(m, i.outputs[0], x.inputs[0]); x.inputs[1].default_value, x.inputs[2].default_value = hexc(C[0]), hexc(C[1]); link(m, x.outputs[0], psh(m).inputs['Base Color']); [n for n in m.node_tree.nodes if n.bl_idname == 'ShaderNodeMapping'][0].inputs['Scale'].default_value = (1 / 5.24, 1 / 5.24, 1); lathe('ground', [(0, 0), (262, 0), (380, 0)], m, 400, 0)
+    lathe('ring', [(196 + 5 * math.cos(b), 3 + 5 * math.sin(b)) for b in np.linspace(0, 6.283, 25)], go, 400, 0); [ball('bead', at(k * 6, 183, 2.5), 2.6 if k % 5 else 5., go, seg=24) for k in range(60)]; text('D', 4, -3, 2, 322, satin(R=440.), 'bodonimoda_600', 7, 3.6, 2.6, 8); rich()
 
 
 def logoD():

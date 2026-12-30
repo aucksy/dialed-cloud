@@ -1,9 +1,3 @@
-wow melt 0 1200 110
-wow astro 0 1200 110
-wow ferro 0 1200 110
-wow pond 0 1200 110
-wow pins 0 1200 110
-wow flip 0 1200 110
-wow acryl 0 1200 110
-wow caravan 0 1200 110
-wow lens 0 1200 110
+wow quill 0 720 60
+wow party 0 720 60
+wow melt 0 720 60

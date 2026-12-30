@@ -11,28 +11,57 @@ def cells(n, h, step, seed, jit=.42):
     return d1, d2, who, P
 
 
+def lacework(n, h, dep, seed=3):
+    """foam of the sea: white, with round holes; small ones at the edge of the water, large ones far out"""
+    g = np.random.default_rng(seed); k = n / (2 * h); im = Image.new('L', (n, n), 255); d = ImageDraw.Draw(im); X, Y, R = np.zeros(9000), np.zeros(9000), np.zeros(9000); m = 0
+    for q in range(32000):
+        x, y = g.uniform(-h, h), g.uniform(-h, -70); e = dep[min(n - 1, int((h - y) * k)), min(n - 1, int((x + h) * k))]
+        if e <= 1: continue
+        big = 1.1 + e / 9; r_ = big * float(np.exp(g.normal(0, .55))); r_ = min(r_, 13)
+        if q > 9000: r_ *= .6
+        if m and (np.hypot(X[:m] - x, Y[:m] - y) < R[:m] + r_ + .25 + .75 * math.exp(-e / 16)).any(): continue
+        X[m], Y[m], R[m] = x, y, r_; m += 1
+        if m == 9000: break
+    for x, y, r_ in zip(X[:m], Y[:m], R[:m]): a, b = (x + h) * k, (h - y) * k; t = r_ * k; d.ellipse((a - t, b - t * .86, a + t, b + t * .86), fill=0)
+    return np.asarray(im, np.float32) / 255
+
+
 def beach(out, look):
     n = 1500; h = 246.; x, y = grid(n, h); k = n / (2 * h); f1, f2, f3 = fbm(n, 3, 41, 4), fbm(n, 14, 42, 4), fbm(n, 110, 43, 3); g = np.random.default_rng(9)
     im = Image.new('L', (n, n)); d = ImageDraw.Draw(im); F = fontf('outfit_600', 158 * k)
     for t, yy in (('10', 100), ('08', -42)):
         L = [F.getlength(c) + 16 * k for c in t]; px = h * k - (sum(L) - 16 * k) / 2; b = F.getbbox('0')
         for c, w in zip(t, L): d.text((px, (h - yy) * k - (b[1] + b[3]) / 2), c, font=F, fill=255); px += w
-    v, u = np.mgrid[0:n, 0:n].astype(np.float32); m = look_up(np.asarray(im, np.float32) / 255, u + 7 * f2 + 9 * f1, v + 7 * fbm(n, 14, 44, 3)); D = nd.gaussian_filter(sdf(m) / k, 2.); groove = -10.5 * smooth(-1.5, 7.5, D + .9 * f2); lip = 3.6 * np.exp(-((D + 4.2) / 3.4) ** 2) * (1 + .5 * f2); crumb = np.maximum(fbm(n, 60, 45, 2) - .75, 0) * 3.4 * np.exp(-((D + 7) / 6) ** 2)
+    v, u = np.mgrid[0:n, 0:n].astype(np.float32); m = look_up(np.asarray(im, np.float32) / 255, u + 3.5 * f2 + 6 * f1, v + 3.5 * fbm(n, 14, 44, 3)); D = nd.gaussian_filter(sdf(m) / k, 2.); groove = -10.5 * smooth(-1.5, 7.5, D + .9 * f2); lip = 3.6 * np.exp(-((D + 4.2) / 3.4) ** 2) * (1 + .5 * f2); crumb = np.maximum(fbm(n, 60, 45, 2) - .75, 0) * 3.4 * np.exp(-((D + 7) / 6) ** 2)
     front = -128 + 15 * np.sin(x / 62 + .6) + 9 * np.sin(x / 27 + 2) + 8 * f1; wet = y - front; sea = smooth(0, 3, -wet)
-    sand = 2.2 * f1 + .55 * f2 + .20 * f3; z = sand + (groove + lip + crumb) * (1 - sea)
-    F1, F2, _, _ = cells(n, h, 15, 3); G1, G2, _, _ = cells(n, h, 6.5, 4); wx, wy = u + 9 * f2 + 5 * fbm(n, 34, 47, 2), v + 9 * fbm(n, 14, 48, 4) + 5 * fbm(n, 34, 49, 2); E1, E2 = (nd.gaussian_filter(look_up(q, wx, wy), s_) for q, s_ in ((F2 - F1, 2.2), (G2 - G1, 1.2))); dep = np.maximum(-wet, 0); w = 5.2 * np.exp(-dep / 26) + .15; lace = np.maximum(1 - smooth(w * .45, w * 1.25, E1 - .5 + .5 * f2), .8 * (1 - smooth(w * .2, w * .55, E2 - .3)) * np.exp(-dep / 38)); lace *= np.exp(-dep / 88) * (.75 + .4 * smooth(-.3, .5, f1)); roll = np.exp(-((dep - 5.5) / 5.5) ** 2) * (dep > 0); foam = np.clip(np.maximum(lace, roll * (1 + .4 * f2)), 0, 1) * sea; foam = nd.gaussian_filter(foam, .8)
+    grain_ = nd.gaussian_filter(np.random.default_rng(12).normal(0, 1, (n, n)).astype(np.float32), 1.1) * 3
+    sand = 2.0 * f1 + .30 * f2 + .16 * f3 + .10 * grain_; z = sand + (groove + lip + crumb) * (1 - sea)
+    dep = np.maximum(-wet, 0); wx, wy = u + 5 * f2 + 2.5 * fbm(n, 34, 47, 2), v + 5 * fbm(n, 14, 48, 4) + 2.5 * fbm(n, 34, 49, 2); lace = nd.gaussian_filter(look_up(lacework(n, h, dep), wx, wy), 1.); lace = smooth(.28, .72, lace) * np.clip(np.exp(-dep / 46) * (1.05 + .5 * f1), 0, 1); second = np.exp(-((dep - 52 - 9 * f1) / 7) ** 2) * smooth(.30, .6, nd.gaussian_filter(look_up(lacework(n, h, dep, 8), wx, wy), .8)); roll = np.exp(-((dep - 4.) / 4.) ** 2) * (dep > 0); foam = np.clip(np.maximum(np.maximum(lace, .8 * second), roll * (1 + .4 * f2)), 0, 1) * sea; foam = nd.gaussian_filter(foam, .6); grain = np.random.default_rng(11).normal(0, 1, (n, n)).astype(np.float32); grain = nd.gaussian_filter(grain, .8) * 2.6
     swell = 1.1 * np.sin((y * .8 + x * .3) / 11 + 2 * f1) + .5 * fbm(n, 30, 46, 3); z = z * (1 - sea) + sea * (3.0 + .5 * swell + 2.6 * foam * (1 + .25 * f2) - .012 * dep)
     S, W, T0, T1 = [('#f1d8b2', '#b98d5f', '#7fd9cf', '#0f8fa8'), ('#f3c9bd', '#b57868', '#9fe0dc', '#2a7fb8'), ('#3a3b40', '#1b1c20', '#5fb0b8', '#0a4a66'), ('#fbf4e6', '#cbb796', '#8fe8da', '#19a6c0')][int(look)]; damp = np.exp(-np.maximum(wet, 0) / 30) * (wet > 0)
-    c = mix(rgb(S)[None, None], rgb(W)[None, None], np.clip(damp * .95 + .10 * smooth(0, 6, D) + .06 * f1, 0, 1)[..., None]) * (1 + .05 * f3 + .03 * f2)[..., None]; q = np.clip(dep / 112, 0, 1)[..., None]; seac = mix(mix(rgb(W)[None, None], rgb(T0)[None, None], np.clip(.35 + dep / 22, 0, 1)[..., None]), rgb(T1)[None, None], q); c = mix(c, seac, sea[..., None]); c = mix(c, rgb('#ffffff')[None, None], np.clip(foam * 1.05, 0, 1)[..., None])
+    c = mix(rgb(S)[None, None], rgb(W)[None, None], np.clip(damp * .95 + .10 * smooth(0, 6, D) + .06 * f1, 0, 1)[..., None]) * (1 + .042 * grain + .03 * f3 + .015 * f2)[..., None]; q = np.clip(dep / 112, 0, 1)[..., None]; seac = mix(mix(rgb(W)[None, None], rgb(T0)[None, None], np.clip(.35 + dep / 22, 0, 1)[..., None]), rgb(T1)[None, None], q); c = mix(c, seac, sea[..., None]); c = mix(c, rgb('#ffffff')[None, None], np.clip(foam * 1.05, 0, 1)[..., None])
     save(out, 'col.png', c); save(out, 'rough.png', np.repeat(np.clip(.92 - .50 * damp - .86 * sea + .5 * foam, .05, 1)[..., None], 3, 2) * 255); np.save(os.path.join(out, 'z.npy'), z.astype(np.float32)); np.save(os.path.join(out, 'half.npy'), np.array([h], np.float32))
 
 
 def aloft(out, look):
-    n = 1600; h = 300.; x, y = grid(n, h); f1, f2 = fbm(n, 3, 51, 4), fbm(n, 9, 52, 4); d1, d2, i, P = cells(n, h, 44, 6, .36); g = np.random.default_rng(2); v, u = np.mgrid[0:n, 0:n].astype(np.float32)
-    pal = np.stack([rgb(c) for c in ('#4f7a3a', '#6f9a44', '#9ab552', '#d9c25a', '#c79a4a', '#3f6a3f', '#86a85a', '#e2d08a')]); q = g.integers(0, 8, len(P)); c = pal[q[i]]; ang = g.uniform(0, 3.14, len(P))[i]; c = c * (1 + .07 * np.sin((x * np.cos(ang) + y * np.sin(ang)) * 1.5) + .05 * f2)[..., None]; hedge = 1 - smooth(1.2, 2.6, d2 - d1); c = mix(c, rgb('#26452a')[None, None], (hedge * .8)[..., None])
-    wood = smooth(.35, .55, f1 + .25 * f2); tree, _, _, _ = cells(n, h, 5.2, 7); c = mix(c, mix(rgb('#1f4a2c')[None, None], rgb('#4f8a44')[None, None], np.clip(1 - tree / 3.2, 0, 1)[..., None]), wood[..., None])
-    riv = np.abs(y * .9 - x * .35 - 60 * np.sin(x / 95) - 14 * f1 + 30); c = mix(c, rgb('#d8c9a0')[None, None], (1 - smooth(11, 13.5, riv))[..., None]); c = mix(c, rgb('#9fd4e8')[None, None], (1 - smooth(9, 10.5, riv))[..., None])
-    mist = np.clip(.30 + .40 * fbm(n, 2.4, 53, 5), 0, .92); c = mix(c, rgb(['#fff1e2', '#ffe2ea', '#dfeaff', '#fff1e2'][int(look)])[None, None], (.18 + .82 * smooth(.25, .95, mist))[..., None] * .86); save(out, 'land.png', nd.gaussian_filter(c, (1.6, 1.6, 0)))
+    """farm land from the sky: fields that were cut and cut again, rows of the plough, hedges with trees, lanes, a river, a few red roofs"""
+    n = 1600; h = 300.; x, y = grid(n, h); f1, f2 = fbm(n, 3, 51, 4), fbm(n, 9, 52, 4); g = np.random.default_rng(6); t = math.radians(23); X, Y = x * math.cos(t) + y * math.sin(t) + 9 * f1, -x * math.sin(t) + y * math.cos(t) + 9 * fbm(n, 3, 57, 3); who = np.zeros((n, n), np.int32); edge = np.full((n, n), 99., np.float32); lane = np.full((n, n), 99., np.float32); boxes = []
+    def cut(a, b, c, d, deep):
+        w, q = b - a, d - c
+        if (max(w, q) < 74 and g.random() < .75) or max(w, q) < 46 or deep > 7: boxes.append((a, b, c, d)); return
+        m = g.uniform(.34, .66); s_ = g.normal(0, .05)
+        if w > q: cut(a, a + w * m, c, d, deep + 1); cut(a + w * m, b, c, d, deep + 1)
+        else: cut(a, b, c, c + q * m, deep + 1); cut(a, b, c + q * m, d, deep + 1)
+        if deep in (1, 2): P = (X - a - w * m) if w > q else (Y - c - q * m); I = ((Y > c) & (Y < d)) if w > q else ((X > a) & (X < b)); lane[I] = np.minimum(lane[I], np.abs(P[I]))
+    cut(-460., 460., -460., 460., 0)
+    for i_, (a, b, c, d) in enumerate(boxes): I = (X >= a) & (X < b) & (Y >= c) & (Y < d); who[I] = i_; edge[I] = np.minimum(np.minimum(X[I] - a, b - X[I]), np.minimum(Y[I] - c, d - Y[I]))
+    pal = np.stack([rgb(q) for q in ('#6d8a45', '#7f9b4e', '#a7ae5e', '#cfbf74', '#c2a464', '#557a42', '#93a85e', '#d9cc92', '#8a7a50', '#b6bf78', '#e0c84a')]); m = len(boxes); q = g.choice(11, m, p=[.13, .12, .11, .12, .09, .13, .11, .07, .05, .05, .02]); c = pal[q[who]]; turn = g.integers(0, 2, m)[who]; S = np.where(turn, X, Y); O = np.where(turn, Y, X); step = g.choice([2.2, 2.8, 3.6], m)[who]; deepr = g.uniform(.03, .13, m)[who]; tram = 1 - smooth(.35, .8, np.abs((S / 15.) % 1 - .5) * 15 - 0) if False else np.exp(-((((S + 4) % 17.) - 8.5) / .55) ** 2) * (g.random(m)[who] < .5)
+    c = c * (1 + deepr * np.sin(S / step * 6.283) + .06 * f2 + .05 * fbm(n, 40, 58, 3) - .10 * tram)[..., None]; g2 = np.random.default_rng(3)
+    hed = np.clip(1 - np.abs(edge - .2) / 1.5, 0, 1) * (g.random(m)[who] < .8); c = mix(c, rgb('#3a5230')[None, None], (hed * .85)[..., None]); la = 1 - smooth(1.4, 2.2, lane); c = mix(c, rgb('#d9ceb2')[None, None], la[..., None])
+    d1, _, i_, P = cells(n, h, 6.4, 7); big = np.random.default_rng(8).uniform(.5, 1., len(P))[i_] * 3.5; along = (edge < 3.2) & (f2 > -.05) & (lane > 3); wood = f1 + .22 * f2 > .62; tr = np.clip(1 - d1 / big, 0, 1) * (along | wood); sh, _, _, _ = cells(n, h, 6.4, 7); k = n / (2 * h); shade = nd.shift(nd.gaussian_filter((tr > .05).astype(np.float32), 1.2), (2.4 * k, 3.6 * k), order=1, mode='nearest'); c = mix(c, rgb('#33472c')[None, None], (wood * .9)[..., None]); c = c * (1 - .5 * shade)[..., None]; lx, ly = np.gradient(nd.gaussian_filter(tr, 1.5)); c = mix(c, mix(rgb('#35582f')[None, None], rgb('#8fae5a')[None, None], np.clip(.38 + 4. * ly + 4. * lx, 0, 1)[..., None]), smooth(.05, .2, tr)[..., None])
+    im = Image.fromarray(np.clip(c, 0, 255).astype(np.uint8)); dr = ImageDraw.Draw(im); [(lambda a_, b_, w_, l_, A_: [dr.polygon([((a_ + h + ox + (p_ * math.cos(A_) - q_ * math.sin(A_))) * k, (h - b_ + oy + (p_ * math.sin(A_) + q_ * math.cos(A_))) * k) for p_, q_ in ((-l_, -w_), (l_, -w_), (l_, w_), (-l_, w_))], fill=col_) for ox, oy, col_ in ((2.2, 1.4, (50, 60, 40)), (0, 0, (176, 74, 52)))] + [dr.polygon([((a_ + h + (p_ * math.cos(A_) - q_ * math.sin(A_))) * k, (h - b_ + (p_ * math.sin(A_) + q_ * math.cos(A_))) * k) for p_, q_ in ((-l_, -w_), (l_, -w_), (l_, 0), (-l_, 0))], fill=(206, 104, 76))])(*q_) for q_ in ((-176, 96, 2.6, 5, .4), (-164, 88, 2.2, 3.6, 1.97), (-186, 84, 2.2, 4, .4), (150, -168, 2.8, 5.4, -.4), (163, -160, 2.2, 3.6, 1.17), (60, 206, 2.4, 4.6, .4), (-70, -205, 2.4, 4.6, .4), (214, 96, 2.4, 4.4, .4))]; c = np.asarray(im, np.float32)
+    riv = np.abs(y * .9 - x * .35 - 60 * np.sin(x / 95) - 14 * f1 + 30); c = mix(c, rgb('#5d7a48')[None, None], (1 - smooth(10.5, 14, riv + 2.2 * f2))[..., None]); c = mix(c, rgb('#7fb4c4')[None, None], (1 - smooth(8.6, 9.8, riv))[..., None])
+    mist = np.clip(.22 + .40 * fbm(n, 2.4, 53, 5), 0, .92); c = mix(c, rgb(['#fff1e2', '#ffe2ea', '#dfeaff', '#fff1e2'][int(look)])[None, None], (.18 + .82 * smooth(.25, .95, mist))[..., None] * .86); save(out, 'land.png', nd.gaussian_filter(c, (1.1, 1.1, 0)))
 
 
 def pond(out, look):
