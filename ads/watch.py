@@ -22,7 +22,9 @@ mrg.interpolation_type, mrg.inputs['From Min'].default_value, mrg.inputs['From M
 wm2.operation = 'MULTIPLY'
 slope.inputs[0].default_value, slope.inputs[2].default_value = 0.0, 1.0
 wl.new(tc.outputs['Generated'], sx_.inputs[0]); wl.new(sx_.outputs[1], mrg.inputs[0]); wl.new(mrg.outputs[0], slope.inputs[3])
-wl.new(lp.outputs['Is Glossy Ray'], wm.inputs[0]); wl.new(wm.outputs[0], wm2.inputs[0]); wl.new(slope.outputs[0], wm2.inputs[1]); wl.new(wm2.outputs[0], wn['Background'].inputs[1])
+wl.new(lp.outputs['Is Glossy Ray'], wm.inputs[0]); wl.new(wm.outputs[0], wm2.inputs[0]); wl.new(slope.outputs[0], wm2.inputs[1])
+wd, wa = wn.new('ShaderNodeMath'), wn.new('ShaderNodeMath'); wd.operation, wa.operation = 'MULTIPLY', 'ADD'; wd.inputs[1].default_value = 0.0
+wl.new(lp.outputs['Is Diffuse Ray'], wd.inputs[0]); wl.new(wm2.outputs[0], wa.inputs[0]); wl.new(wd.outputs[0], wa.inputs[1]); wl.new(wa.outputs[0], wn['Background'].inputs[1])
 wn['Background'].inputs[0].default_value = (1.0, 0.95, 0.9, 1)
 
 
@@ -265,6 +267,50 @@ w = 40
 back = obj('wall', [(-w, -w, 0), (w, -w, 0), (w, w, 0), (-w, w, 0)], [(0, 1, 2, 3)], wall)
 
 
+popwall, N, Lk = new('popwall')          # one colour; the next one grows as a disc from the middle
+pb = N['Principled BSDF']; pb.inputs['Roughness'].default_value = 1.0; pb.inputs['Specular IOR Level'].default_value = 0.0
+geo, sxy, lx, edge_, pmix = N.new('ShaderNodeNewGeometry'), N.new('ShaderNodeSeparateXYZ'), N.new('ShaderNodeMath'), N.new('ShaderNodeMapRange'), N.new('ShaderNodeMix')
+yy = N.new('ShaderNodeCombineXYZ'); vl = N.new('ShaderNodeVectorMath'); vl.operation = 'LENGTH'
+lx.operation, pmix.data_type = 'SUBTRACT', 'RGBA'
+edge_.inputs['From Min'].default_value, edge_.inputs['From Max'].default_value = -.008, .008
+Lk.new(geo.outputs['Position'], sxy.inputs[0]); Lk.new(sxy.outputs[0], yy.inputs[0]); Lk.new(sxy.outputs[1], yy.inputs[1]); Lk.new(yy.outputs[0], vl.inputs[0])
+Lk.new(vl.outputs['Value'], lx.inputs[0]); Lk.new(lx.outputs[0], edge_.inputs[0]); Lk.new(edge_.outputs[0], pmix.inputs[0]); Lk.new(pmix.outputs[2], pb.inputs['Base Color'])
+flat = obj('popwall', [(-w, -w, 0), (w, -w, 0), (w, w, 0), (-w, w, 0)], [(0, 1, 2, 3)], popwall)
+flat.matrix_world = Matrix.Translation((0, 0, -1.55)); flat.hide_render = True
+SUN = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); sc.collection.objects.link(SUN)
+SUN.data.angle = math.radians(2.2); SUN.hide_render = True
+SUN.matrix_world = Vector((-.50, .62, 1.0)).to_track_quat('Z', 'Y').to_matrix().to_4x4()
+
+
+def bright(st):
+    """On or off: the room, the sun, the air (light from all sides) and what the metal sees."""
+    p = st.get('pop'); on = bool(p)
+    flat.hide_render = SUN.hide_render = not on; back.hide_render = on
+    wd.inputs[1].default_value = st.get('air', 0) if on else 0.0
+    wn['Background'].inputs[0].default_value = (*st['tint'], 1) if on else (1.0, 0.95, 0.9, 1)
+    for n in BOX: BOX[n][0].visible_diffuse = not on
+    if on:
+        pmix.inputs[6].default_value, pmix.inputs[7].default_value = (*p['b'], 1), (*p['a'], 1); lx.inputs[1].default_value = p['r']; SUN.data.energy = st['sun']
+
+
+def swing(two):
+    """The watch moves while the lens is open: a soft edge, as from a camera."""
+    WATCH.animation_data_clear(); sc.render.use_motion_blur = bool(two)
+    if not two: return
+    WATCH.rotation_mode = 'QUATERNION'; sc.render.motion_blur_shutter = 1.0; sc.render.motion_blur_position = 'CENTER'
+    q0 = None
+    for fr, q in ((0, two[0]), (2, two[1])):
+        pose(WATCH, **q); l, r, s = WATCH.matrix_world.decompose()
+        if q0 and q0.dot(r) < 0: r.negate()
+        q0 = r.copy(); WATCH.location, WATCH.rotation_quaternion, WATCH.scale = l, r, s
+        for k in ('location', 'rotation_quaternion'): WATCH.keyframe_insert(k, frame=fr)
+    a = WATCH.animation_data.action
+    cs = a.fcurves if hasattr(a, 'fcurves') and len(a.fcurves) else [c for l in a.layers for s_ in l.strips for b in s_.channelbags for c in b.fcurves]
+    for c in cs:
+        for k in c.keyframe_points: k.interpolation = 'LINEAR'
+    sc.frame_set(1)
+
+
 def softbox(name):
     m, N, Lk = new(name)
     N.remove(N['Principled BSDF'])
@@ -335,7 +381,9 @@ def place(st, path, sky, W, H, screen=None):
         pose(PHONE, **{k: st['phone'][k] for k in ('at', 'yaw', 'pitch', 'roll', 'about') if k in st['phone']})
     show(phone_parts, bool(screen))
     show(watch_parts, st.get('watch', True) is not False)
-    pose(WATCH, **(st['watch'] if isinstance(st.get('watch'), dict) else {}))
+    swing(None); pose(WATCH, **(st['watch'] if isinstance(st.get('watch'), dict) else {}))
+    if st.get('move'): swing(st['move'])
+    bright(st)
     show([face_], path is not None)
     show([coin], bool(st.get('coin')))
     pose(DISC, **(st['disc'] if isinstance(st.get('disc'), dict) else {}))

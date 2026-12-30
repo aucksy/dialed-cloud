@@ -386,7 +386,13 @@ STORIES = story.names()
 REELS.update(story.reels())
 
 
+# ---------- the bright film: ads/pop.py ----------
+import pop
+REELS.update(pop.REELS)
+
+
 # ---------- the still pictures of each day: ads/kits.py, ads/kits/*.json ----------
 import kits
 STILLS.update(kits.stills())
 SIZE = {'grand': (1920, 1080), **{n + e: (1920, 1080) for n in STORIES for e in ('.wide', '.wide.b')}}
+SIZE.update(pop.SIZE)

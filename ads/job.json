@@ -1,1 +1,1 @@
-{"machines": 10, "samples": 80, "percent": 100, "again": "52620466032", "stills": ["kit-snow-1a", "kit-snow-1b", "kit-snow-1c", "kit-snow-3a", "kit-snow-google-wide", "kit-snow-google-square", "kit-snow-story", "kit-snow-pin"], "stories": [{"name": "snow", "from": 136, "to": 592}]}
+{"machines": 3, "samples": 48, "percent": 50, "reels": [{"name": "pop", "frames": [0, 8, 22, 37, 52, 60, 61, 62, 63, 66, 75, 88, 100, 135, 165, 195, 225, 262, 425, 452, 480, 520]}, {"name": "popt", "frames": [3051, 3150, 3185, 3200, 3302, 3603]}]}
