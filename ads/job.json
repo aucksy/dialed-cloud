@@ -1,1 +1,1 @@
-{"machines": 24, "samples": 64, "percent": 100, "stills": [], "reels": [{"name": "sides"}, {"name": "near"}, {"name": "store", "to": 0}, {"name": "wide", "to": 0}]}
+{"samples": 48, "percent": 50, "machines": 2, "reels": [{"name": "sides", "frames": [15, 45, 75, 105, 135, 165, 188, 203, 218]}]}

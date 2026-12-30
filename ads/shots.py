@@ -153,8 +153,8 @@ def close(f):
 
 # ---------- 28 December 2026: the two new films. No number of faces in them: the line grows every month. ----------
 FOREST, WINE = (0.010, 0.030, 0.020), (0.075, 0.014, 0.020)
-SIDES = [(0.0, 'Filament', {}, '#7a3a14'), (1.0, 'Birdseye', {}, '#1d3a8a'), (2.0, 'Kaleido', {}, '#7a1c4a'), (3.0, 'Tweed', {}, '#6a4418'), (4.0, 'GT', {}, '#4c5260'),      # the owner chose these; GT is also on the phone of the store film
-         (5.0, 'Serpent', {}, '#0f5a48'), (6.0, 'Necklace', {}, '#6a3a34'), (6.5, 'Flurry', {}, '#2a3a9a'), (7.0, 'Record', {}, '#7a1c18'), (7.5, 'Poise', {}, '#6a6660'),
+SIDES = [(0.0, 'Iris', {}, '#0f5a48'), (1.0, 'Giant', {}, '#6a3f22'), (2.0, 'Pleat', {}, '#7a1428'), (3.0, 'Doctor', {'look': 1}, '#2a5a78'), (4.0, 'Windowpane', {}, '#1c5a3a'),      # 30 Dec: no face in more than two films
+         (5.0, 'Bubble', {}, '#5a3a86'), (6.0, 'Canyon', {}, '#8a3a5c'), (6.5, 'Groove', {'look': 2}, '#1c2f8a'), (7.0, 'NightDrive', {}, '#6a4418'), (7.5, 'Poise', {}, '#6a6660'),
          (8.0, 'Map', {}, '#4c4a1e'), (8.5, 'Pebbles', {}, '#3a3a5a'), (9.0, 'Tourbillon', {}, '#27356e')]
 
 
