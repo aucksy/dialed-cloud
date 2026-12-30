@@ -48,8 +48,8 @@
      -0.04
     ],
     "y": [
-     0.2,
-     0.28
+     0.34,
+     0.42
     ],
     "roll": [
      -6,
@@ -239,7 +239,7 @@
   {
    "from": 12.8,
    "face": "Windowpane",
-   "case": "steel",
+   "case": "gold",
    "strap": "night",
    "clock": "09:00:30",
    "light": "lamp",
