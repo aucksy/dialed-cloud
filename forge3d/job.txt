@@ -1,3 +1,3 @@
 # max 2
-wows 480 40 - prism:1 prism:3 inlay:2 inlay:3 velo:2 velo:3
-wows 480 40 - caravan:2 caravan:3 beach:2 astro:1 astro:2 astro:3
+wows 480 40 prism.1 prism.3 inlay.2 inlay.3 velo.2 velo.3
+wows 480 40 caravan.2 caravan.3 beach.2 astro.1 astro.2 astro.3
