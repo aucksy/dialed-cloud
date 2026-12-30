@@ -3,7 +3,7 @@ exec(open(os.path.join(HERE, 'info_b3kit.py'), encoding='utf8').read(), globals(
 LEAN, SWING, GLOW, EXP = 8., 46., .0, 0.
 BRONZE, INKC, TREE, WATER, SUNC = [((.13, .085, .055), '#1d1512', '#4d7a3a', '#1f8f97', (1, .90, .76)), ((.16, .20, .30), '#10182a', '#3f6f63', '#2a6fae', (.82, .90, 1.)), ((.28, .18, .10), '#221a10', '#7a8a3a', '#2f9a8a', (1, .86, .66)), ((.28, .20, .30), '#191426', '#5a7a5a', '#3a6fb0', (1, .80, .78))][look]
 RB, DEEP = 110., 54.
-FACTS = [(0, 186, None, 'WED 17'), (137, 134, 'sun', '21°'), (190, 0, 'battery', '78%'), (137, -134, 'heart', '68'), (0, -186, 'steps', '6,432'), (-137, -134, 'mail', '2'), (-190, 0, 'event', '12:30'), (-137, 134, 'drop', '10%')]
+FACTS = [(0, 186, 92, 50, None, 'WED 17'), (137, 136, 88, 48, 'sun', '21°'), (204, 0, 54, 62, 'battery', '78%'), (137, -136, 88, 48, 'heart', '68'), (0, -186, 92, 50, 'steps', '6,432'), (-137, -136, 88, 48, 'mail', '2'), (-188, 0, 84, 50, 'event', '12:30'), (-137, 136, 88, 48, 'drop', '10%')]
 WALK = []
 
 
@@ -21,10 +21,22 @@ def dome(x, y, mb, st):
     lathe('dome', [(10.2, 12.6), (11.2, 13), (11.2, 14.4), (9.2, 14.8)] + [(9.2 * math.cos(t), 14.8 + 8.6 * math.sin(t)) for t in np.linspace(0, 1.5, 12)] + [(.5, 23.6), (.9, 24.6), (.3, 26), (0, 27.4)], mb, 64, 25, (x, y))
 
 
+def ramp(mb, st, pk):
+    """the great ramp: a stair between two walls that climbs north to a small open tower; its shadow is the big shadow in the bowl"""
+    x0, x1, y0, y1, H = 142., 168., -92., 78., 92.; n = 34; d = (y1 - y0) / n
+    for i in range(n): z = 3 + (H - 6) * (i + 1) / n; plate('step', [rr(x1 - x0 - 6, d + .3, .1, (x0 + x1) / 2, y0 + d * (i + .5))], -.5, z + .5, mb, .3, 1)
+    for x in (x0 + 2, x1 - 2):
+        for w, lift, m in ((4., 4., pk), (5.2, 5.4, mb)):
+            z = lambda y: lift + H * (y - y0) / (y1 - y0); b = (lambda y: -.5) if m is pk else (lambda y: z(y) - 1.6); a = w / 2; V = [(x - a, y0 - 3, b(y0)), (x + a, y0 - 3, b(y0)), (x + a, y0 - 3, z(y0)), (x - a, y0 - 3, z(y0)), (x - a, y1 + 1, b(y1)), (x + a, y1 + 1, b(y1)), (x + a, y1 + 1, z(y1)), (x - a, y1 + 1, z(y1))]; mesh('wall', V, [(0, 1, 2, 3), (5, 4, 7, 6), (3, 2, 6, 7), (1, 5, 6, 2), (4, 0, 3, 7)], m, 1)
+    x, y = (x0 + x1) / 2, y1 + 11; plate('tower', [rr(30, 26, 1.5, x, y)], -.5, H + 1, pk, .6); plate('top', [rr(33, 29, 2, x, y)], H - .5, 3, mb, .7)
+    for i in range(4): p = (x + (-11, 11, 11, -11)[i], y + (-9, -9, 9, 9)[i]); plate('col', [rr(3, 3, .4, *p)], H + 2, 13, mb, .3)
+    plate('roof', [rr(29, 25, 2, x, y)], H + 14, 2.4, mb, .8); lathe('dome', [(10.5, H + 16)] + [(10.5 * math.cos(t), H + 16.5 + 9.5 * math.sin(t)) for t in np.linspace(0, 1.5, 12)] + [(1.3, H + 27), (.4, H + 30), (0, H + 31)], mb, 64, 25, (x, y)); ball('tip', (x, y, H + 28), 1.7, metal('tip', (1, .74, .36), .2), seg=16)
+
+
 def build():
     global BIRDS; mb = mat('marble', '#f1ece2', .34, 0.); picture(mb, 'marble.png', 484); bw = mat('bowl', '#f1ece2', .30, 0.); picture(bw, 'bowl.png', 484); bump(bw, image(bw, 'bowl_h.png', 484, data=True).outputs[0], .006, .5)
-    st = mat('stone', '#c98268', .75, 0.); picture(st, 'pave.png', 484); bump(st, image(st, 'pave_h.png', 484, data=True).outputs[0], .008, .6); pk = grain(matte('pink', ('#cf8f74', '#98a3af', '#cdb283', '#7a7484')[look], .75), 60, .2); ink = matte('ink', INKC, .55); br = metal('bronze', BRONZE, .30); brass = metal('brass', (.95, .70, .34), .2)
-    part('court'); plate('pave', [disc(330, n=240), disc(135.5, n=300)], -12, 12, st, .8, 3)
+    st = mat('stone', '#c98268', .75, 0.); picture(st, 'pave.png', 484); bump(st, image(st, 'pave_h.png', 484, data=True).outputs[0], .008, .6); pk = grain(matte('pink', ('#cf8f74', '#98a3af', '#cdb283', '#7a7484')[look], .75), 60, .2); ink = matte('ink', INKC, .55); br = metal('bronze', BRONZE, .30); brass = metal('brass', (.98, .72, .34), .3); psh(brass).inputs['Emission Color'].default_value = hexc('#e0973a'); psh(brass).inputs['Emission Strength'].default_value = .35
+    part('court'); plate('pave', [disc(330, n=240), disc(135.5, n=300)] + [rr(w, h, 2.4, x, y) for x, y, w, h, *_ in FACTS], -12, 12, st, .8, 3)
     R = (RB * RB + DEEP * DEEP) / (2 * DEEP); t1 = math.asin(RB / R); lathe('bowl', [(RB + 1.2, -.4), (RB + .6, -.5)] + [(R * math.sin(t), -DEEP + R - R * math.cos(t) - .6) for t in np.linspace(t1, 0, 60)], bw, 360, 0)
     lathe('rim', [(130, -9), (130, .8), (129.2, 1.6), (111.4, 1.6), (110.6, .9), (110.5, -2)], mb, 360, 25)
     wt = mat('water', WATER, .04, 0., Coat_Weight=1., Coat_Roughness=.02); noise(wt, 9., 3., (1, 1, 1), .006, .5); lathe('canal', [(136, -3.4), (129.5, -3.4)], wt, 240, 0); lathe('bank', [(135.4, -6), (135.4, .9), (136.2, 1.5), (138.6, 1.5), (139.4, .8), (139.4, -.4)], mb, 360, 25)
@@ -35,17 +47,20 @@ def build():
     # stairs down into the bowl
     for k in range(15):
         y = -(RB - 1.5) + k * 4.6; z = -DEEP + R - math.sqrt(R * R - y * y); w = 9.; plate('stair', [rr(2 * w, 4.7, .2, 0, y)], z - 5, 8.6, mb, .25, 1)
-    # the slabs
-    for x, y, s, t in FACTS:
-        w, h = (88, 50) if x and y else (92, 50) if not x else (82, 56); plate('kerb', [rr(w + 7, h + 7, 5, x, y)], 0, 1.5, pk, .6); plate('slab', [rr(w, h, 3, x, y)], .5, 3.9, mb, .9, 3); z = 4.4
-        if s is None: text(t, x, y, z, 29, ink, 'jost_600', .12, .02)
-        elif len(t) > 4: sign(s, x - 31, y, z, 19, ink, .2, .03); text(t, x + 10, y, z, 27 if s == 'steps' else 25, ink, 'jost_600', .12, .02)
-        elif s == 'event': pass
-        else: sign(s, x - (22 if len(t) > 2 else 17), y, z, 23, ink, .2, .03); text(t, x + (13 if len(t) > 2 else 14), y, z, 32, ink, 'jost_600', .12, .02)
+    # the slabs lie in the pavement, their figures are cut into the marble and filled with black
+    plate('ground', [rr(w - 1, h - 1, 2, x, y) for x, y, w, h, *_ in FACTS], -6, 3.6, ink, .05)
+    for x, y, w, h, s, t in FACTS:
+        G = lambda t, x_, size: glyphs(t, x_, y, size, 'jost_600'); H = []
+        if s is None: H = G(t, x, 27)
+        elif h > 52: H = [shift(P, x, y + 12, 0, 20) for P in SIGNS[s]] + glyphs(t, x, y - 11, 24, 'jost_600')
+        elif len(t) > 4: H = [shift(P, x - (28.5 if s == 'steps' else 25.5), y, 0, 18) for P in SIGNS[s]] + G(t, x + 9.5, 25 if s == 'steps' else 22.5)
+        else: q = 24 if len(t) > 2 else 17; H = [shift(P, x - q, y, 0, 21) for P in SIGNS[s]] + G(t, x + (12 if len(t) > 2 else 13), 29)
+        plate('slab', [rr(w - 1.5, h - 1.5, 2, x, y), rr(w - 6.4, h - 6.4, 2, x, y), rr(w - 8., h - 8., 1.6, x, y)] + H, -3, 3.15, mb, .22, 2)
+    ramp(mb, st, pk)
     gm = [grain(matte(f'leaf{i}', c, .8), 40, .5, .02) for i, c in enumerate((TREE, ('#5f8a3e', '#4f8074', '#8a9640', '#6a8a66')[look], ('#3e6a35', '#35605a', '#6a7a34', '#4c6c50')[look]))]
     for i, a in enumerate((22.5, 157.5, 202.5, 337.5)):
         x, y = at(a, 208)[:2]; tree(x, y, 13.5, gm[i % 3], i); lathe('bed', [(8, 0), (8, 1.4), (7, 1.6), (6.4, .8), (0, .8)], mb, 48, 25, (x, y)); x, y = at(a + (6 if a in (22.5, 202.5) else -6), 226)[:2]; tree(x, y, 9, gm[(i + 1) % 3], i + 9)
-    for a in (67.5, 112.5, 247.5, 292.5): dome(*at(a, 212)[:2], mb, pk)
+    for a in (69, 111, 247.5, 292.5): dome(*at(a, 216)[:2], mb, pk)
     cloth = {c: matte(c, c, .8) for c in ('#e8842a', '#f3ede0', '#c2203a', '#2f3f8f', '#d8b23a', '#1f7a6a', '#b0447a')}; C = list(cloth.values()); g = np.random.default_rng(2)
     for i, (a, r, z) in enumerate([(31, 158, 0), (34, 163, 0), (62, 178, 0), (70, 165, 0), (118, 171, 0), (150, 160, 0), (153, 166, 0), (147, 167, 0), (206, 166, 0), (236, 171, 0), (240, 167, 0), (288, 168, 0), (331, 160, 0), (327, 164, 0), (17, 120, 1.6), (163, 119, 1.6), (257, 121, 1.6), (260, 121, 1.6), (322, 119, 1.6)]): person(*at(a, r)[:2], z, g.random() * 360, C[i % 7], 1.55)
     part('walker'); person(0, 0, 0, 90, cloth['#c2203a'], 2.3); lathe('hat', [(4., 20.6), (2.6, 21.8), (1.9, 24.4), (0, 25)], cloth['#e8842a'], 24, 25)
@@ -58,7 +73,7 @@ def build():
     # hands
     part('hour'); leaf('h', 80, 9.6, br, 3.6, 24, 5.5, 3.4, .5, brass); lathe('b', [(9.6, 5), (9.6, 9.6), (8.4, 10.6), (0, 10.6)], br, 96)
     part('min'); leaf('m', 125, 7.6, br, 3.4, 30, 10.8, 2.9, .5, brass); lathe('b', [(7.6, 10.6), (7.6, 14.6), (6.6, 15.6), (0, 15.6)], brass, 96)
-    part(''); sky(('#7f93b5', '#6d86ad', '#9a93a0', '#8a7fae')[look], ('#cfe0f5', '#cfe0f5', '#f3e6cf', '#f3d6e0')[look], .62); sun(62, 33, 4.1, SUNC, .7)
+    part(''); sky(('#7f93b5', '#6d86ad', '#9a93a0', '#8a7fae')[look], ('#cfe0f5', '#cfe0f5', '#f3e6cf', '#f3d6e0')[look], .62); sun(66, 37, 4.1, SUNC, .7)
 
 
 def pose(n):

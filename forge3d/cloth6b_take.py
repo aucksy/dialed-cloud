@@ -41,11 +41,13 @@ class Look:
 
     def thin(s):
         """the seconds hand is thinner than a dot of the watch: it takes the light of its brightest side and stays a clear line"""
-        q = [s.get(f'second-{j}') for j in range(4)]; a = max(q, key=lambda v: (v[..., :3] * v[..., 3:]).sum()).copy(); dark = THIN.get(s.L.get('metal')); a[..., :3] = np.maximum(a[..., :3], rgb(s.metal) * .82) if not dark else rgb(dark); a[..., 3] = np.clip(a[..., 3] * 1.5, 0, 1); return a
+        q = [s.get(f'second-{j}') for j in range(4)]; a = max(q, key=lambda v: (v[..., :3] * v[..., 3:]).sum()).copy(); dark = THIN.get(s.L.get('metal')); a[..., :3] = np.maximum(a[..., :3], rgb(s.metal) * .9) if not dark else rgb(dark); a[..., 3] = np.clip(a[..., 3] * 1.5, 0, 1); return a
 
     def hands(s, second=True, dark=dict(hour=(3.4, .50), minute=(4.2, .45), second=(3., .36))):
         for part in ('hour', 'minute') + (('second',) if second else ()) + ('cap',):
             b_ = s.K['boxes'][part]; at = b_[0], -b_[3]; ims = {part: s.thin()} if part == 'second' else {part: s.get('cap')} if part == 'cap' else {f'{part}{j}': s.get(f'{part}-{j}') for j in range(8)}
+            if part in ('hour', 'minute'):                                          # where both sides of a hand lie away from the lamps it would be grey: never darker than most of the others
+                li = {q: float((a[..., :3].mean(-1) * a[..., 3]).sum() / a[..., 3].sum()) for q, a in ims.items()}; want = np.median(list(li.values())) * .97; ims = {q: np.dstack([1 - (1 - a[..., :3].clip(0, 1)) ** float(np.clip((want / li[q]) ** 1.5, 1, 1.9)), a[..., 3]]) for q, a in ims.items()}
             first = next(iter(ims.values())); b = pic(first).getchannel('A').point(lambda v: 255 if v > 2 else 0).getbbox(); x, y = at[0] + b[0], at[1] + b[1]
             for name, a in ims.items(): s.put(name, pic(a).crop(b), x, y, 88)
             if part in dark: im, x2, y2 = shadow(pic(first), *at, *dark[part]); s.put(part + 'shade', im, x2, y2, 60)
@@ -61,8 +63,8 @@ ring_line = lambda r, w: np.clip(w / 2 + .5 - np.abs(RR - r), 0, 1)
 
 def camel(s):
     """base0 = no light in the horn; lit = the ring with light all round, clear outside the ring; a soft wedge (camel.py) uncovers a part of it"""
-    b, l = over(s.get('base0')), over(s.get('lit')); s.put('base0', b, q=86)
-    a = ramp(RR, 184.5, 187.5); s.put('lit', np.dstack([l * (a > 0)[..., None] * np.array([1., .97, .85], np.float32), a]), q=84, a=60)
+    b, l = over(s.get('base0')), over(s.get('lit')); cl = (RR < 182)[..., None]; b = np.where(cl, (b + .55 * (b - nd.gaussian_filter(b, (.9, .9, 0)))).clip(0, 1), b); s.put('base0', b, q=91)   # the wool a little sharper: a small picture gets soft
+    a = ramp(RR, 184.5, 187.5); s.put('lit', np.dstack([l * (a > 0)[..., None] * (1 - np.array([0., .06, .23], np.float32) * (ramp(RR, 188, 191) * ramp(RR, 234, 231))[..., None]), a]), q=84, a=60)
     m = over(s.get('marks')); w = np.clip(1 - np.abs(RR - 211) / 21, 0, 1) ** .7
     glow = np.clip(l * np.array([1.12, .98, .8], np.float32) - .12, 0, 1) * (w * .42)[..., None]                       # in the night the horn glows, only softly
     line = (ring_line(188.6, 1.1) * .55 + ring_line(236.6, 1.1) * .40)[..., None] * rgb(s.metal); s.put('night', np.maximum(np.maximum(m * .92, line), 0), q=88); v = glow.max(-1, keepdims=True); s.put('ember', pic(np.dstack([nd.gaussian_filter(glow / np.maximum(v, 1e-3), (3, 3, 0)), v])).resize((240, 240), Image.LANCZOS), -120, -120, q=86, a=80); s.hands()
@@ -102,7 +104,10 @@ def silk(s, N=8):
     look = lambda m: np.stack([np.interp(m, t, lut[:, i]) for i in range(3)], -1)
     for k in range(N): s.put(f'wave{k}', half(look(fine(k / N)), 4), -120, -120, q=93)
     err = (look(m) * A[..., None] - c)[ok]; print('   silk', s.n, 'made against drawn: mean difference', round(float(np.abs(err).mean() * 255), 1), 'of 255', lut[[0, 10, 20, 32]].round(2).tolist())
-    q = s.get('metal'); s.put('metal', q, q=88); mk = over(s.get('marks')); crest = np.clip((half(fine(0.), 2) - .62) * 3, 0, 1) * ramp(RR, 232, 215) * (1 - (np.abs(X - 176) < 36) * (np.abs(Y) < 17)); s.put('night', np.maximum(np.maximum(mk * .92, (ring_line(236, 1.2) * .5)[..., None] * rgb(s.metal)), look(np.full_like(m, 1.)) * (crest * .34)[..., None] * (mk.max(-1, keepdims=True) < .05)), q=86); s.hands()
+    q = s.get('metal'); s.put('metal', q, q=88); s.looks['crest'] = '#%02x%02x%02x' % tuple(int(v * 255) for v in look(np.array(.9)))
+    if s.n == 0:                                                                   # for the night, once in grey: marks and rim (colour of the metal), and a few crests of the wave (colour of the silk)
+        mk = over(s.get('marks')).max(-1); s.put('night', np.repeat(np.maximum(mk * .95, ring_line(236, 1.2) * .5)[..., None], 3, -1), q=88); crest = np.clip((half(fine(0.), 4) - .60) * 3, 0, 1); y, x = np.mgrid[0:240, 0:240] * 2. - 239; crest = crest * ramp(np.hypot(x, y), 232, 215) * (1 - (np.abs(x - 176) < 36) * (np.abs(y) < 17)); s.put('crest', np.dstack([np.ones((240, 240, 3)), crest * .36]), -120, -120, 80, 80)
+    s.hands()
 
 
 FACES = dict(camel=camel, tartan=tartan, silk=silk)
