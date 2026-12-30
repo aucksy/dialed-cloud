@@ -1,1 +1,1 @@
-{"machines": 10, "samples": 80, "percent": 100, "stories": [{"name": "deep", "from": 258, "to": 585}], "again": 52423183046}
+{"samples": 48, "percent": 50, "machines": 3, "stories": [{"name": "deep", "frames": [288, 348, 435, 495, 564]}, {"name": "deep2", "frames": [288, 348, 435, 495, 564]}]}

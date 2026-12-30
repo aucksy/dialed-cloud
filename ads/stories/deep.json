@@ -104,11 +104,12 @@
   },
   {
    "from": 8.6,
-   "face": "Medusa",
+   "face": "Whale",
    "light": "moon",
    "case": "graphite",
    "strap": "navy",
-   "in": "dissolve", "mix": "dip",
+   "in": "dissolve",
+   "mix": "dip",
    "in_time": 0.8,
    "tilt": [
     -26,
@@ -129,12 +130,12 @@
     ],
     "lens": 90,
     "x": [
-     -0.18,
-     0.04
+     -0.02,
+     0.2
     ],
     "y": [
-     -0.12,
-     -0.2
+     0.02,
+     0.06
     ],
     "roll": [
      -5,
@@ -144,11 +145,14 @@
     "blur": 0.055
    },
    "out": "dark",
-   "out_time": 0.4
+   "out_time": 0.4,
+   "conf": {
+    "look": 3
+   }
   },
   {
    "from": 12.4,
-   "face": "Medusa",
+   "face": "Bubble",
    "light": "moon",
    "case": "steel",
    "strap": "navy",
@@ -285,6 +289,9 @@
       0.06
      ]
     ]
+   },
+   "conf": {
+    "look": 2
    }
   }
  ],
