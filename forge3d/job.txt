@@ -1,3 +1,9 @@
-# max 2
-wows 480 40 tesla.0 tesla.1 tesla.2 tesla.3
-wows 480 40 velo.0 velo.1 velo.2 velo.3
+# max 3
+wowkit velo 0 960 80
+wowkit velo 1 960 80
+wowkit velo 2 960 80
+wowkit velo 3 960 80
+wowkit tesla 0 960 80
+wowkit tesla 1 960 80
+wowkit tesla 2 960 80
+wowkit tesla 3 960 80

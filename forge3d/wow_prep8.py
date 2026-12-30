@@ -21,7 +21,7 @@ def sextant(out, look):
     for k in range(len(E) - 1):
         b = (r >= E[k]) & (r < E[k + 1]); m = N[k]; off = 0 if k in (4, 5) else 180 / m; q = (a + off) / 360 * m; d = np.minimum(q % 1, 1 - q % 1) / m * 2 * math.pi * r if m > 1 else 9 + 0 * r; d = np.minimum(d, np.minimum(r - E[k] if k else 9 + 0 * r, E[k + 1] - r)); J = np.where(b, d, J); idc = np.where(b, k * 200 + np.floor(q % m), idc)
     t = g.uniform(-1, 1, 2000)[idc.astype(int)]; f1, f2, f3 = fbm(n, 5, 21, 4), fbm(n, 40, 22, 4), fbm(n, 180, 23, 2); band = ((r > 160) & (r < 172)); z = -.9 * (1 - smooth(.25, .9, J)) + .05 * f2 + .05 * f3 + .06 * t; z += 2.2 * smooth(226, 227.5, r); seal(out, nd.gaussian_filter(z, .7), h)
-    c = mix(rgb('#f3e8d4'), rgb('#e4d3b6'), np.clip(.40 + .26 * t + .20 * f1 + .10 * f2, 0, 1)[..., None]); c = mix(c, rgb('#46618a'), (band * .92 * (.85 + .1 * f2))[..., None]); c *= (1 + .025 * f3 - .30 * (1 - smooth(.2, .9, J)))[..., None]; save(out, 'stone.png', c)
+    c = mix(rgb('#faf3e6'), rgb('#ecdfc8'), np.clip(.40 + .26 * t + .20 * f1 + .10 * f2, 0, 1)[..., None]); c = mix(c, rgb('#46618a'), (band * .92 * (.85 + .1 * f2))[..., None]); c *= (1 + .025 * f3 - .30 * (1 - smooth(.2, .9, J)))[..., None]; save(out, 'stone.png', c)
 
 
 def eclipse(out, look):
@@ -32,9 +32,9 @@ def eclipse(out, look):
     for k, (pa, s, q_) in enumerate(((112, 9, 1.), (121, 5, .8), (205, 7, .9), (262, 11, 1.), (271, 4, .8), (338, 6, .9))[:3]):              # rose flames on the edge
         X, Y = (a - pa) * math.pi / 180 * r, r - R; loop = np.exp(-((np.hypot(X, Y * 1.0) - s) / (s * .22)) ** 2) + .8 * np.exp(-((np.hypot(X + s * .5, Y) - s * .5) / (s * .18)) ** 2) + .5 * np.exp(-(X / s) ** 2 - (Y / (s * .5)) ** 2); L += (loop * q_ * (Y > -2))[..., None] * np.array([1., .10, .22]) * .9
     st = g.uniform(0, 1, (n, n)); sky_ = nd.gaussian_filter((st > 1 - 260 / (n * n)).astype(np.float32) * g.uniform(.2, 1, (n, n)) ** 2, 1.0 * QK + .3) * 6; L += (sky_ * (r > 170) * (I < .12))[..., None] * np.array([.9, .95, 1.]); L += np.random.default_rng(1).uniform(-.5, .5, L.shape) / 400
-    m = 1000; X, Y = grid(m, 150.); q = np.hypot(X, Y) + 1e-3; b = np.arctan2(X, Y) + math.radians(20); fl = 1.6 * np.exp(-(q / 5.) ** 2) + .50 * np.exp(-q / 9.) + .10 * np.exp(-q / 34.)
+    m = 1000; X, Y = grid(m, 150.); q = np.hypot(X, Y) + 1e-3; b = np.arctan2(X, Y) + math.radians(20); fl = 1.6 * np.exp(-(q / 5.) ** 2) + .50 * np.exp(-q / 9.) + .05 * np.exp(-q / 26.)
     for k, (L_, wd) in enumerate(((95, 1.), (60, .8), (95, 1.), (60, .8), (95, 1.), (60, .8))): A_ = k * math.pi / 6; u_, v_ = X * math.sin(A_) + Y * math.cos(A_), X * math.cos(A_) - Y * math.sin(A_); fl += .55 * np.exp(-np.abs(u_) / (L_ * .22)) * np.exp(-(v_ / (wd * (1 - np.clip(np.abs(u_) / L_, 0, .9)))) ** 2)
-    fl *= 1 - smooth(110, 148, q); save(out, 'flare.png', np.clip(fl[..., None] * np.array([1., .95, .86]), 0, 1) ** (1 / 2.2) * 255)
+    fl *= 1 - smooth(50, 146, q); save(out, 'flare.png', np.clip(fl[..., None] * np.array([1., .95, .86]), 0, 1) ** (1 / 2.2) * 255)
     save(out, 'corona.png', np.clip(L, 0, 1) ** (1 / 2.2) * 255)
     # the moon: seas and hundreds of round holes
     n = int(1300 * QK); h = 130.; x, y = grid(n, h); r = np.hypot(x, y); z = 1.3 * fbm(n, 4, 9, 6, .55)
@@ -46,12 +46,12 @@ def eclipse(out, look):
 
 def disco(out, look):
     """a dark wall with a few soft spots of light that the ball throws"""
-    n = int(2000 * QK); x, y = grid(n, 240.); X, Y = x, y - 74; r = np.hypot(X, Y); f = fbm(n, 5, 3, 4); base = [('#1c1424', '#120d1a'), ('#141a2c', '#0c101c'), ('#241a14', '#16100c')][min(int(look), 2)]; save(out, 'wall.png', mix(rgb(base[0]), rgb(base[1]), smooth(60, 260, r)[..., None]) * (1 + .04 * f)[..., None]); L = np.zeros((n, n, 3), np.float32); g = np.random.default_rng(6); C = [np.array(c) for c in ((1., .80, .62), (1., .62, .52), (.74, .70, 1.), (1., .90, .80))]
+    n = int(2000 * QK); x, y = grid(n, 240.); X, Y = x, y - 74; r = np.hypot(X, Y); f = fbm(n, 5, 3, 4); base = [('#4c3330', '#1c1216'), ('#141a2c', '#0c101c'), ('#241a14', '#16100c')][min(int(look), 2)]; save(out, 'wall.png', mix(rgb(base[0]), rgb(base[1]), smooth(60, 260, r)[..., None]) * (1 + .04 * f)[..., None]); L = np.zeros((n, n, 3), np.float32); g = np.random.default_rng(6); C = [np.array(c) for c in ((1., .80, .58), (1., .74, .50), (1., .88, .72), (1., .84, .66))]
     for k, R in enumerate((118, 156, 198, 244, 294)):
         m = (11, 14, 17, 20, 23)[k]
         for i in range(m):
-            if g.random() < .42: continue
-            a = math.radians(360 / m * (i + .5 * (k % 2)) + 6 + 7 * k); px, py = R * math.sin(a), R * math.cos(a); e = np.array([math.sin(a), math.cos(a)]); u, v = (x - px) * e[0] + (y - 74 - py) * e[1], (x - px) * e[1] - (y - 74 - py) * e[0]; su, sv = 7.5 + .022 * R, 5.2 + .008 * R; d = (np.abs(u / su) ** 3 + np.abs(v / sv) ** 3) ** (1 / 3); L += ((1 - smooth(.62, 1.35, d)) * g.uniform(.10, .42) * (.45 if abs(px) < 125 and -215 < py < -135 else 1))[..., None] * C[int(g.integers(0, 4))]
+            if g.random() < .60: continue
+            a = math.radians(360 / m * (i + .5 * (k % 2)) + 6 + 7 * k); px, py = R * math.sin(a), R * math.cos(a); e = np.array([math.sin(a), math.cos(a)]); u, v = (x - px) * e[0] + (y - 74 - py) * e[1], (x - px) * e[1] - (y - 74 - py) * e[0]; su, sv = 7.5 + .022 * R, 5.2 + .008 * R; d = (np.abs(u / su) ** 3 + np.abs(v / sv) ** 3) ** (1 / 3); L += ((1 - smooth(.35, 1.7, d)) * g.uniform(.30, .95) * (.12 if abs(px) < 150 and -255 < py < -120 else 1))[..., None] * C[int(g.integers(0, 4))]
     save(out, 'spots.png', np.clip(L, 0, 1) ** (1 / 2.2) * 255)
 
 
@@ -75,7 +75,7 @@ def sector(out, look):
 
 def highglass(out, look):
     """a pale morning sky with a few soft clouds; the sun stands behind the glass, top left"""
-    n = int(1800 * QK); x, y = grid(n, 262.); f = fbm(n, 2.2, 41, 6, .55); f2 = fbm(n, 5, 42, 6, .55); c = np.clip(.5 + .55 * f + .22 * f2, 0, 1); cl = smooth(.56, .95, c); s_ = np.exp(-np.hypot(x + 105, y - 110) / 120); b = mix(rgb('#8fb6e2'), rgb('#d3e4f4'), np.clip(.35 + (x - y) * -.0016 + .55 * s_, 0, 1)[..., None]); b = mix(b, rgb('#fffaf2'), (cl * .88)[..., None]); b = mix(b, rgb('#fff2d8'), np.clip(s_ * .75, 0, 1)[..., None]); save(out, 'sky.png', b)
+    n = int(1800 * QK); x, y = grid(n, 262.); f = fbm(n, 2.2, 41, 6, .55); f2 = fbm(n, 5, 42, 6, .55); c = np.clip(.5 + .55 * f + .22 * f2, 0, 1); cl = smooth(.56, .95, c); s_ = np.exp(-np.hypot(x + 105, y - 110) / 120); b = mix(rgb('#5f97d6'), rgb('#bcd8f2'), np.clip(.35 + (x - y) * -.0016 + .55 * s_, 0, 1)[..., None]); b = mix(b, rgb('#fffaf2'), (cl * .88)[..., None]); b = mix(b, rgb('#fff2d8'), np.clip(s_ * .75, 0, 1)[..., None]); save(out, 'sky.png', b)
 
 
 def shutter(out, look):
