@@ -6,7 +6,8 @@ import android.graphics.Typeface
 import android.os.Build
 
 internal class Face(val width: Float, val height: Float, val round: Boolean, val background: Col, val settings: List<FaceSetting>, val slots: List<FaceSlot>,
-                    val nodes: Array<Node>, val smooth: Boolean, val tilts: Boolean)
+                    val nodes: Array<Node>, /** Some part changes at any moment. */ val smooth: Boolean,
+                    /** Parts that walk for a short time after a full second. */ val walks: Array<Walk>, val tilts: Boolean)
 
 /** Reads the XML once and turns it into nodes. */
 internal class Loader(private val source: FaceSource, private val pics: Pics, private val warn: (String) -> Unit) {
@@ -16,6 +17,7 @@ internal class Loader(private val source: FaceSource, private val pics: Pics, pr
     private val fonts = HashMap<String, Typeface?>()
     private val refs = HashMap<String, RefSrc>()
     private var smooth = false
+    private val walks = ArrayList<Walk>()
     private var tilts = false
     private var ticks = false  // the expression reads something that changes by itself, not only the hand
 
@@ -32,7 +34,7 @@ internal class Loader(private val source: FaceSource, private val pics: Pics, pr
         val scene = root.kid("Scene") ?: El("Scene", emptyMap())
         val nodes = kids(scene)
         return Face(root["width"]?.toFloatOrNull() ?: 450f, root["height"]?.toFloatOrNull() ?: 450f, root["clipShape"] != "NONE" && root["clipShape"] != "RECTANGLE",
-            Col(color(scene["backgroundColor"] ?: "#ff000000"), null, null), settings, slots, nodes, smooth, tilts)
+            Col(color(scene["backgroundColor"] ?: "#ff000000"), null, null), settings, slots, nodes, smooth, walks.toTypedArray(), tilts)
     }
 
     // ---------- settings ----------
@@ -73,7 +75,9 @@ internal class Loader(private val source: FaceSource, private val pics: Pics, pr
             if (i < 0) { warn("unknown setting ${p[1]}"); return NullK }
             return ConfSrc(i, p.getOrNull(2)?.toIntOrNull() ?: 0, settings[i].kind == FaceSetting.Kind.COLOR)
         }
-        if (name == "REFERENCE.restY") { tilts = true; return NumSrc { (it.state.tiltY - it.state.turnY).toDouble() } }  // no memory between pictures here: the app knows the turn
+        // Leaders that come after the hand in one, one and a half or 2.2 seconds: where the hand was before the turn. No memory between pictures here: the app knows the turn.
+        if (name == "REFERENCE.restX" || name == "REFERENCE.lateX") { tilts = true; return NumSrc { (it.state.tiltX - it.state.turnX).toDouble() } }
+        if (name == "REFERENCE.restY" || name == "REFERENCE.lateY") { tilts = true; return NumSrc { (it.state.tiltY - it.state.turnY).toDouble() } }
         if (name.startsWith("REFERENCE.")) return refs.getOrPut(name.substring(10)) { RefSrc() }
         return SOURCES[name] ?: (if (name.startsWith("WEATHER.")) weatherSource(name) else null) ?: run { warn("unknown source $name"); NullK }
     }
@@ -124,10 +128,13 @@ internal class Loader(private val source: FaceSource, private val pics: Pics, pr
             ticks = false
             val x = live(k)
             val fine = smooth
-            smooth = was || x != null && ticks  // a walk to the hand needs no pictures while the phone lies still
+            val timed = ticks
+            smooth = was || fine
             ticks = ticks || ticked
             if (x == null) return null
-            return x to Walk(x, an["duration"]?.toFloatOrNull() ?: 0f, Ease.of(an["interpolation"], an["controls"]), when (an["angleDirection"]) { "CLOCKWISE" -> 1; "COUNTER_CLOCKWISE" -> -1; else -> 0 }, fine)
+            val walk = Walk(x, an["duration"]?.toFloatOrNull() ?: 0f, Ease.of(an["interpolation"], an["controls"]), when (an["angleDirection"]) { "CLOCKWISE" -> 1; "COUNTER_CLOCKWISE" -> -1; else -> 0 }, fine)
+            if (timed && !fine) walks.add(walk)  // a walk to the hand needs no pictures while the phone lies still
+            return x to walk
         }
 
         fun num(k: String, def: Double = 0.0): Num {

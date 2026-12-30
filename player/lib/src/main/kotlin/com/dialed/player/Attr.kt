@@ -45,6 +45,18 @@ internal class Walk(private val x: Ex, dur: Float, private val ease: Ease, dir: 
         return now.toFloat()
     }
 
+    /** True while it is on its way. Only for a walk that is not [fine]: those can start at any time, so they always want every picture. */
+    fun moves(e: Env): Boolean {
+        val now = x.num(e)
+        val t = e.state.epochMillis
+        var ago = Math.floorMod(t, 1000L)
+        while (ago < ms) {
+            if (e.numAt(x, t - ago - 1) != now) return true
+            ago += 1000L
+        }
+        return false
+    }
+
     private companion object { const val STEP = 40L }
 }
 

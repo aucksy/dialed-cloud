@@ -29,6 +29,7 @@ canyon-1 | Lucent-Canyon | look=1 | time=22:47:20 tilt=4:6:6
 whale-1 | Lucent-Whale | look=1 | time=22:47:20 tilt=4:6:6
 harbor-2 | Lucent-Harbor | look=2 | time=07:36:50 tilt=4:6:6
 flurry-0 | Lucent-Flurry | | tilt=0:7:7
-fluff-1 | Lucent-Fluff | look=1 | time=22:47:20 tilt=4:6:6
+# 1.13.0: Fluff and First Snow were drawn again, their photos come with the new ones
+# fluff-1 | Lucent-Fluff | look=1 | time=22:47:20 tilt=4:6:6
 kaleido-0 | Lucent-Kaleido | | tilt=0:7:7
 kaleido-1 | Lucent-Kaleido | look=1 | time=22:47:20 tilt=4:6:6

@@ -237,7 +237,7 @@ class FaceTest {
             val rest = IntArray(size * size).also { render(p, eyes).getPixels(it, 0, size, 0, 0, size, size) }
             fun seen(vararg way: FaceState) = way.map { render(p, it); error(rest, p, false) }.average()
             val turn = seen(eyes.copy(tiltY = 80f, turnY = 25f), eyes.copy(tiltY = 30f, turnY = -25f)) // to both sides: Harbor answers one of them
-            val arm = seen(eyes.copy(tiltX = 25f), eyes.copy(tiltX = -25f))
+            val arm = seen(eyes.copy(tiltX = 25f, turnX = 25f), eyes.copy(tiltX = -25f, turnX = -25f))
             println("HAND %-14s turn %6.2f arm %6.2f".format(Locale.US, name, turn, arm))
             if (turn < arm * 0.6 || turn < 0.5) quiet += "$name turn $turn arm $arm"
         }
