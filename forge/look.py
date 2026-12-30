@@ -154,7 +154,7 @@ class Env:
             'DAY': d.day, 'DAY_Z': f'{d.day:02d}', 'MONTH': d.month, 'MONTH_Z': f'{d.month:02d}', 'MONTH_S': d.strftime('%b'), 'MONTH_F': d.strftime('%B'),
             'YEAR': d.year, 'YEAR_S': d.year % 100, 'DAY_OF_WEEK': d.isoweekday() % 7 + 1, 'DAY_OF_WEEK_S': d.strftime('%a'), 'DAY_OF_WEEK_F': d.strftime('%A'),
             'DAY_OF_YEAR': d.timetuple().tm_yday, 'UTC_TIMESTAMP': d.timestamp() * 1000, 'SECONDS_IN_DAY': d.hour * 3600 + d.minute * 60 + d.second,
-            'BATTERY_PERCENT': 78, 'STEP_COUNT': 6400, 'STEP_GOAL': 10000, 'STEP_PERCENT': 64, 'HEART_RATE': 68, 'UNREAD_NOTIFICATION_COUNT': 2,
+            'BATTERY_PERCENT': 78, 'STEP_COUNT': 6400, 'STEP_GOAL': 10000, 'STEP_PERCENT': 64, 'HEART_RATE': 68, 'UNREAD_NOTIFICATION_COUNT': 2, 'BATTERY_CHARGING_STATUS': 0, 'BATTERY_IS_LOW': 0,
             'ACCELEROMETER_ANGLE_X': tilt, 'ACCELEROMETER_ANGLE_Y': tilty, 'ACCELEROMETER_ANGLE_XY': tilt,
             'WEATHER.IS_AVAILABLE': 1, 'WEATHER.TEMPERATURE': 21, 'WEATHER.CONDITION': 1, 'WEATHER.IS_DAY': int(6 <= d.hour < 18), 'WEATHER.TEMPERATURE_UNIT': 1,
             'WEATHER.CONDITION_NAME': 'Clear', 'WEATHER.CHANCE_OF_PRECIPITATION': 20, 'WEATHER.UV_INDEX': 4,
@@ -175,6 +175,8 @@ class Env:
             return {'TRUE': 1, 'FALSE': 0}.get(v, int(v) if str(v).isdigit() else v)  # the watch reads settings as numbers too
         if k.startswith('COMPLICATION.'):
             return (self.comp or {}).get(k[13:], '')
+        if k == 'REFERENCE.restY':  # the slow leader: it is this much behind (a picture of a watch that lies still: 0)
+            return self.v['ACCELEROMETER_ANGLE_Y'] - self.v.get('BEHIND', 0)
         if k.startswith('REFERENCE.'):  # a leader (lab/soft.py): a film gives the hand softly already, so it is where its walk ends
             return self.ev(self.refs[k[10:]])
         if k not in self.v:

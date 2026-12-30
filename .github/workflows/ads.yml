@@ -50,14 +50,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - uses: actions/download-artifact@v4
-        with: { pattern: 'frames-*', path: frames, merge-multiple: true, run-id: '${{ needs.plan.outputs.again || github.run_id }}', github-token: '${{ github.token }}' }
-      - if: ${{ needs.plan.outputs.also != '' }}
-        uses: actions/download-artifact@v4
-        with: { pattern: 'frames-*', path: frames, merge-multiple: true, run-id: '${{ needs.plan.outputs.also }}', github-token: '${{ github.token }}' }
-      - if: ${{ needs.plan.outputs.again != '' && needs.draw.result == 'success' }}
-        uses: actions/download-artifact@v4
-        with: { pattern: 'frames-*', path: frames, merge-multiple: true }
+      - name: The pictures, first of older runs, then of this one
+        env: { GH_TOKEN: '${{ github.token }}', AGAIN: '${{ needs.plan.outputs.again }}' }
+        run: |
+          mkdir -p frames
+          for id in $AGAIN ${{ needs.draw.result == 'success' && github.run_id || '' }}; do rm -rf part; mkdir part; for n in 1 2 3; do gh run download $id -R $GITHUB_REPOSITORY -p 'frames-*' -D part && break || sleep 20; done; find part -type f -name '*.png' -exec mv -f {} frames/ \;; echo "$id: $(ls frames | wc -l)"; done
       - run: pip install -q numpy pillow opencv-python-headless; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null; ls frames | wc -l; python ads/cards.py frames films
       - if: ${{ needs.plan.outputs.film == '1' }}
         run: python ads/cut.py frames music films $(python ads/plan.py names)
