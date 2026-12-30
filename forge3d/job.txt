@@ -1,4 +1,4 @@
-wow aloft 0 720 64
-wow flip 0 720 64
-wow astro 0 720 64
-wow melt 0 720 64
+wow logoA 0 720 64
+wow logoB 0 720 64
+wow logoC 0 720 64
+wow logoD 0 720 64

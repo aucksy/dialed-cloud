@@ -16,15 +16,15 @@ def frame(p, A):
 def beach():
     h = float(load('half.npy')[0]); m = mat('sand', '#ffffff', .9, 0., Specular_IOR_Level=.4); paint(m, 'col.png', h); paint(m, 'rough.png', h, data=True, to='Roughness'); noise(m, 260, 2, dist=.0035, k=.5); field('beach', m=m, keep=262); Z = load('z.npy'); k = len(Z); H = lambda x, y: Z[int((h - y) / (2 * h) * k), int((x + h) / (2 * h) * k)]
     st = mat('star', ['#f0703a', '#ff6a78', '#ff8a3c', '#f0703a'][look], .7, 0.); noise(st, 60, 2, dist=.02, k=1.); x, y = -158, 6; z = H(x, y) + 2
-    for q in range(5): a = q * 72 + 14; tube('arm', [(x, y, z + 1.6), (x + 9 * math.sin(math.radians(a)), y + 9 * math.cos(math.radians(a)), z + 1.4), (x + 21 * math.sin(math.radians(a + 5)), y + 21 * math.cos(math.radians(a + 5)), z - .6)], [5.4, 3.9, 1.1], st, 16)
-    ball('hub', (x, y, z + 1.), 5.8, st, (1, 1, .75)); g = np.random.default_rng(5); peb = [mat(f'peb{i}', c, .35, 0., Coat_Weight=.5) for i, c in enumerate(('#f4efe6', '#8d8f94', '#c9a27e', '#5a5e66', '#e6c7b6'))]
+    for q in range(5): a = q * 72 + 14; tube('arm', [(x, y, z + 1.6), (x + 13 * math.sin(math.radians(a)), y + 13 * math.cos(math.radians(a)), z + 1.6), (x + 29 * math.sin(math.radians(a + 5)), y + 29 * math.cos(math.radians(a + 5)), z - .6)], [7.6, 5.4, 1.5], st, 16)
+    ball('hub', (x, y, z + 1.), 8, st, (1, 1, .75)); g = np.random.default_rng(5); peb = [mat(f'peb{i}', c, .35, 0., Coat_Weight=.5) for i, c in enumerate(('#f4efe6', '#8d8f94', '#c9a27e', '#5a5e66', '#e6c7b6'))]
     for q in range(26): a, r = g.uniform(0, 360), g.uniform(150, 232); x, y, _ = at(a, r); s = g.uniform(1.5, 4.4); (ball('p', (x, y, H(x, y) + s * .2), s, peb[g.integers(0, 5)], (1, g.uniform(.65, .95), .6), seg=20) if y > -88 else None)
-    red, dk = mat('crab', '#e2321c', .28, 0., Coat_Weight=.6), mat('eye', '#0a0a0a', .1); x, y, _ = at(64, 194); R, p = frame((x, y, H(x, y) + 6), 64); w = lambda q: R @ np.array(q, float) + p
+    red, dk = mat('crab', '#e2321c', .28, 0., Coat_Weight=.6), mat('eye', '#0a0a0a', .1); x, y, _ = at(64, 184); R, p = frame((x, y, H(x, y) + 8), 64); R = R * 1.4; w = lambda q: R @ np.array(q, float) + p
     ball('shell', (0, 0, 0), 1., red, (10.5, 7.6, 4.8), (R, p)); [ball('spot', (0, 0, 0), 1., mat('dot', '#ff8a5a', .4), (1.6, 1.3, .6), (R, w((sx, sy, 4.1)))) for sx, sy in ((-3.4, 1), (3.4, 1), (0, -2.6))]
     for s in (-1, 1):
         for q in range(4): b = -5 + q * 3.0; tube('leg', [w((s * 8, b, 0)), w((s * 15.5, b * 1.5 - 1, 3)), w((s * 20.5, b * 2.1 - 2.2, -5.5))], [1.35, 1.1, .4], red, 10)
         tube('claw arm', [w((s * 7, 5, 0)), w((s * 12.5, 10.5, 1.4)), w((s * 9.4, 15.6, 1.4))], [1.7, 1.8, 2.2], red, 12); ball('claw', (0, 0, 0), 1., red, (3.7, 5.2, 2.7), (R, w((s * 7.2, 19.4, 1.4)))); ball('eye', w((s * 2.7, 8.2, 3.4)), 1.35, dk, seg=16); tube('stalk', [w((s * 2.5, 6.4, 1.6)), w((s * 2.7, 8.2, 3.2))], .6, red, 8)
-    sky('#9ab4d8', '#e6f0ff', .75); lamp(305, 34, (.7, .7), 640, (1, .93, .82), see='matt', dist=16); lamp(330, 55, (4, 1.2), 9, (1, .97, .92), see='shine'); lamp(20, 62, (5, 3), 2.2, see='shine')
+    sky('#9ab4d8', '#e6f0ff', .75); lamp(305, 34, (.7, .7), 1250, (1, .93, .82), see='matt', dist=16); lamp(330, 55, (4, 1.2), 9, (1, .97, .92), see='shine'); lamp(20, 62, (5, 3), 2.2, see='shine')
 
 
 def balloon(x, y, z, r, cols, n=24, rows=None, tilt=(0, 0)):
@@ -53,7 +53,7 @@ def aloft():
 
 
 def pond():
-    W, L, F = [('#03221f', '#2f7d3a', '#ff7fb0'), ('#0a1838', '#3a8a6a', '#fff0f4'), ('#1a0f24', '#4a7a4a', '#ffb45a'), ('#0b3a4a', '#6aa84a', '#ff5f8a')][look]; m = mat('water', W, .03, 0., Specular_IOR_Level=.8, IOR=1.4, Coat_Weight=.6, Coat_Roughness=.0); field('water', m=m, keep=262); pad, vein = mat('pad', L, .32, 0., Coat_Weight=.35, Coat_Roughness=.2), mat('vein', '#8fc06a', .5); g = np.random.default_rng(7); pet = mat('petal', F, .4, 0., Sheen_Weight=.3, Subsurface_Weight=.0); pet2 = mat('petal2', '#fff2f6' if look != 1 else '#ffc2d6', .4); yel = mat('yel', '#ffcf3a', .5)
+    W, L, F = [('#07443d', '#2f7d3a', '#ff7fb0'), ('#0a1838', '#3a8a6a', '#fff0f4'), ('#1a0f24', '#4a7a4a', '#ffb45a'), ('#0b3a4a', '#6aa84a', '#ff5f8a')][look]; m = mat('water', W, .03, 0., Emission_Color=W, Emission_Strength=.30, Specular_IOR_Level=.8, IOR=1.4, Coat_Weight=.6, Coat_Roughness=.0); field('water', m=m, keep=262); pad, vein = mat('pad', L, .32, 0., Coat_Weight=.35, Coat_Roughness=.2), mat('vein', '#8fc06a', .5); g = np.random.default_rng(7); pet = mat('petal', F, .4, 0., Sheen_Weight=.3, Subsurface_Weight=.0); pet2 = mat('petal2', '#fff2f6' if look != 1 else '#ffc2d6', .4); yel = mat('yel', '#ffcf3a', .5)
     def leaf(x, y, r, a, z):
         q = np.linspace(math.radians(12), math.radians(348), 90); K = 10; V = [(0, 0, z)]; 
         for t in np.linspace(.12, 1, K): V += [(r * t * math.sin(b), r * t * math.cos(b), z + (1.5 * max(0, t - .86) / .14 if t > .86 else 0) + .25 * math.cos(b * 13) * t) for b in q]
@@ -78,8 +78,8 @@ def pond():
             for q in range(7): b('f', (e * (10.6 - q * .75), 5 - q * 4.2, 8.6 + q * .35), (4.6 - q * .2, 9.4 - q * .3, 2.3), wg if q not in (3, 4) else (bl if q == 4 else wh), 28)
             b('tip', (e * 4.2, -24, 10.4), (2.2, 9, 1.2), bk, 24); b('curl', (e * 1.6, -26, 9.4), (1.6, 3.2, 1.4), bk, 20)
         T('neck', [(0, 15, 8), (0, 18, 15), (0, 20, 20)], [6.4, 5.6, 6.], gr); lathe_ring = T('ring', [(0, 15.6, 9.4), (0, 16.4, 11.2)], [6.9, 6.7], wh); b('head', (0, 22.5, 22), (7., 8.8, 6.8), gr, 64); b('bill', (0, 33, 20), (3.9, 6.6, 1.7), mat('bill2', '#f2c21e', .3, 0., Coat_Weight=.5)); [b('e', (e * 5.1, 26, 24.6), (1.2, 1.2, 1.2), bk, 16) for e in (-1, 1)]
-    duck(48, .86, 0); [duck(a, .72, 1) for a in (9, -6, -21, -36)]; w = mat('w', '#fff6e8', .3, 0., Emission_Color='#fff6e8', Emission_Strength=.25); text('10:08', 0, 4, 4, 58, w, 'outfit_600', .5, .2); text('WED 30', 0, -34, 4, 17, w, 'outfit_600', .4, .15)
-    sky('#0c1420', '#ffd9b8' if look != 1 else '#b8d0ff', .55); lamp(308, 38, (1.2, 1.2), 150, (1, .90, .76), see='matt', dist=14); lamp(130, 55, (8, 8), .5, (.8, .9, 1), see='matt'); lamp(320, 66, (6, 5), 2.0, (1, .86, .70), see='shine'); lamp(350, 78, (7, .8), 3., (1, .92, .84), see='shine'); lamp(120, 60, (5, 5), .7, (.6, .8, 1), see='shine')
+    duck(48, 1.12, 0); [duck(a, .92, 1) for a in (9, -7, -23, -39)]; w = mat('w', '#fff6e8', .3, 0., Emission_Color='#fff6e8', Emission_Strength=.25); text('10:08', 0, 4, 4, 58, w, 'outfit_600', .5, .2); text('WED 30', 0, -34, 4, 17, w, 'outfit_600', .4, .15)
+    sky('#0c1420', '#ffd9b8' if look != 1 else '#b8d0ff', .55); lamp(308, 38, (1.2, 1.2), 150, (1, .92, .80), see='matt', dist=14); lamp(330, 60, (6, 6), 2.2, (.92, 1, .96), see='matt'); lamp(130, 55, (8, 8), .5, (.8, .9, 1), see='matt'); lamp(320, 66, (6, 5), 1.1, (1, .90, .78), see='shine'); lamp(350, 78, (7, .8), 1.6, (1, .92, .84), see='shine'); lamp(120, 60, (5, 5), .7, (.6, .8, 1), see='shine')
 
 
 def flip():
