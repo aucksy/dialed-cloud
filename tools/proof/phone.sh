@@ -116,9 +116,10 @@ else echo 'this phone has no motor' | tee -a shots/numbers.txt; fi
 if [ -n "${SHORT:-}" ]; then
   for i in $(seq 30); do see 'Poise, .*' 1 > /dev/null && break; drag 50 78 50 32 600; sleep 1; done
   drag 50 70 50 52 700; sleep 1  # away from the edge of the page
-  for i in 1 2 3 4; do  # Paper is the fourth in its tray
+  for i in $(seq 14); do  # Paper is the fourth in its tray. A slow, short pull turns the tray by one face; too far means back
     see 'Paper, .*' 1 > /dev/null && break
-    see '(Poise|Bloc|Crane), .*' 2 && { y=$((Y * 100 / HIGH)); drag 78 $y 30 $y 500; sleep 1.5; }
+    if see '(Poise|Bloc|Crane), .*' 1; then y=$((Y * 100 / HIGH)); drag 66 $y 34 $y 1100; sleep 1.5
+    elif see '(Words|Tunnel|Rope|Kintsugi|Shutter|Overprint|Iris|Giant), .*' 1; then y=$((Y * 100 / HIGH)); drag 34 $y 66 $y 1100; sleep 1.5; fi
   done
   must tap 'Paper, .*'; must see 'Paper'; must see 'Face [0-9]+ of [0-9]+, .*'; there=$W
   for i in 1 2 3; do s=$(adb shell date +%S | tr -dc 0-9); sleep $((65 - 10#$s)); done
