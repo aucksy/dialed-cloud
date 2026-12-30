@@ -1,0 +1,5 @@
+# max 4
+info 600 40 control.0 s
+info 600 40 control.0 w1
+info 600 40 desk.0 s
+info 600 40 desk.0 w1
