@@ -1,0 +1,6 @@
+wow pins 0 720 64
+wow ferro 0 720 64
+wow velo 0 720 64
+wow inlay 0 720 64
+wow tesla 0 720 64
+wow sand 0 720 64
