@@ -66,16 +66,22 @@ def take(scene, folders):
             else: first = pic(part); im, a, b = trim(first, *at); put(part, im, a, b, 92)
             if part not in ('mins', 'hours', 'cap', 'knot'): im, a, b = trim(first, *at); q = shadow(im, a, b, *dict(hour=(3.4, .55), minute=(4.2, .50), second=(3.0, .42), riders=(3.0, .55)).get(part, (3.2, .55))); put(part + 'shade', q[0], q[1], q[2], 60)
         if scene in MORE: MORE[scene](K, lk, base, pic, put, full, files, look)
+        if scene == 'inlay' and look > 1: twins(d, out, look)
         json.dump(dict(name=scene, looks=lk, wells=[], spots=K['spots'], art=out), open(os.path.join(d, 'art.json'), 'w')); print(key, look, sum(os.path.getsize(os.path.join(d, f)) for f in os.listdir(d)) // 1024, 'KB', len(out), 'pictures', flush=True)
+
+
+def twins(d, out, look):
+    """Palace: looks 0 and 2 have the same onyx hands, 1 and 3 the same pearl hands. One set of files"""
+    import shutil; e = os.path.join(os.path.dirname(d), str(look - 2)); twin = json.load(open(os.path.join(e, 'art.json')))['art']
+    for q in [q for q in out if q.startswith(('hour', 'minute', 'second', 'cap'))]: os.remove(os.path.join(d, f'{q}.{out[q][4]}')); out[q] = twin[q]; shutil.copy(os.path.join(e, f'{q}.{twin[q][4]}'), d)
 
 
 def inlay(K, lk, base, pic, put, full, files, look):
     raw = lambda q: Image.open(os.path.join(K['src'], q)).convert('L'); g = np.asarray(raw('inlay-gold.png').resize((480, 480), Image.LANCZOS), np.float32) / 255; m = np.asarray(raw('inlay-map.png'), np.int32) // 20; part = lambda *q: np.asarray(Image.fromarray((np.isin(np.asarray(m), q) * 255).astype(np.uint8)).resize((480, 480), Image.LANCZOS), np.float32) / 255
     y, x = np.mgrid[0:480, 0:480] - 239.5; r = np.hypot(x, y); w = np.zeros((480, 480, 4), np.uint8); w[..., :3] = 255; w[..., 3] = np.clip(g * 1.3 - .06, 0, 1) * np.clip(214 - r, 0, 1) * 255; full('gold', Image.fromarray(w, 'RGBA'), 70)      # only the gold: the light of the wrist runs on it
-    a = np.asarray(base[0], np.float32) / 255; full('night', Image.fromarray((np.clip(a * (part(5) * np.clip(1 - g * 1.5, 0, 1) * .62)[..., None], 0, 1) * 255).astype(np.uint8)), 78)      # at rest: the hearts of the flowers (the face draws the gold lines over them)
-    if look > 1:                                                                   # looks 0 and 2 have the same onyx hands, 1 and 3 the same pearl hands: one set of files
-        import shutil; d = os.path.join(ROOT, 'forge', 'art', 'palace'); twin = json.load(open(os.path.join(d, str(look - 2), 'art.json')))['art']
-        for q in [q for q in out if q.startswith(('hour', 'minute', 'second', 'cap'))]: [os.remove(os.path.join(d, str(look), f)) for f in os.listdir(os.path.join(d, str(look))) if f.split('.')[0] == q]; out[q] = twin[q]; shutil.copy(os.path.join(d, str(look - 2), q + '.' + twin[q][4]), os.path.join(d, str(look)))
+    N = m.shape[0]; k = 480 / N; v, u = np.mgrid[0:N, 0:N]; far = np.hypot((u + .5) * k - 240, (v + .5) * k - 240); kind = np.array([0, 3, 1, 2, 3, 1, 0, 1, 2])[np.clip(m, 0, 8)]; kind[(far > 204) | ((far < 62) & (kind == 1))] = 0; e = np.zeros((N, N), bool); e[1:] |= kind[1:] != kind[:-1]; e[:, 1:] |= kind[:, 1:] != kind[:, :-1]      # at rest: one thin line round each flower, leaf and petal, and the hearts of the flowers
+    thin = np.asarray(Image.fromarray((e * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.9)).resize((480, 480), Image.LANCZOS), np.float32) / 255; w = np.zeros((480, 480, 4), np.uint8); w[..., :3] = 255; w[..., 3] = np.clip(thin * 2.9 - .28, 0, 1) * 255; full('lines', Image.fromarray(w, 'RGBA'), 70)
+    a = np.asarray(base[0], np.float32) / 255; full('night', Image.fromarray((np.clip(a * (part(5) * (r > 100) * np.clip(1 - g * 1.6, 0, 1) * .66)[..., None], 0, 1) * 255).astype(np.uint8)), 78)
 
 
 def lens(K, lk, base, pic, put, full, files, look):
@@ -169,7 +175,7 @@ def line(d, size, ink, W=180):
     from wow_prep import words; from scipy import ndimage as nd; k = 4; m = words([(str(d), 0, 0)], W * k, 'outfit_600', size, 0, W / 2) > .5; e = nd.distance_transform_edt(m) / k; al = m * np.clip(np.clip(2.3 - e, 0, 1) + .30 * np.exp(-e / 5.), 0, 1); c = Image.new('RGBA', (W * k,) * 2, ink); c.putalpha(Image.fromarray((al * 255).astype(np.uint8))); return c.resize((W, W), Image.LANCZOS)
 
 
-QUAL = dict(inlay=(80, 70, 80), pins=(56, 42, 62), caravan=(78, 66, 80), beach=(80, 66, 80))          # base, its two side lights, figures: a field of small things needs less
+QUAL = dict(inlay=(78, 60, 80), pins=(56, 42, 62), caravan=(78, 66, 80), beach=(80, 66, 80))          # base, its two side lights, figures: a field of small things needs less
 
 
 def own(im, lo=.05):

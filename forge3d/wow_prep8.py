@@ -45,14 +45,16 @@ def eclipse(out, look):
 
 
 def disco(out, look):
-    """a dark wall with a few soft spots of light that the ball throws"""
-    n = int(2000 * QK); x, y = grid(n, 240.); X, Y = x, y - 74; r = np.hypot(X, Y); f = fbm(n, 5, 3, 4); base = [('#4c3330', '#1c1216'), ('#141a2c', '#0c101c'), ('#241a14', '#16100c')][min(int(look), 2)]; save(out, 'wall.png', mix(rgb(base[0]), rgb(base[1]), smooth(60, 260, r)[..., None]) * (1 + .04 * f)[..., None]); L = np.zeros((n, n, 3), np.float32); g = np.random.default_rng(6); C = [np.array(c) for c in ((1., .80, .58), (1., .74, .50), (1., .88, .72), (1., .84, .66))]
-    for k, R in enumerate((118, 156, 198, 244, 294)):
-        m = (11, 14, 17, 20, 23)[k]
+    """a pale plaster wall in the shade; the ball throws small spots of sun on it"""
+    n = int(2000 * QK); x, y = grid(n, 240.); r = np.hypot(x, y - 74); f = fbm(n, 5, 3, 4); f2 = fbm(n, 60, 9, 3); base = [('#cdb7a8', '#b79d90'), ('#aebccb', '#93a5b8'), ('#c4c0b4', '#aaa699')][min(int(look), 2)]; save(out, 'wall.png', mix(rgb(base[0]), rgb(base[1]), smooth(-200, 260, x * .6 - y + 40 * f)[..., None]) * (1 + .02 * f2)[..., None]); L = np.zeros((n, n), np.float32); g = np.random.default_rng(6)
+    for k, R in enumerate((112, 134, 158, 184, 212, 242, 275, 310)):
+        m = 15 + 3 * k
         for i in range(m):
-            if g.random() < .60: continue
-            a = math.radians(360 / m * (i + .5 * (k % 2)) + 6 + 7 * k); px, py = R * math.sin(a), R * math.cos(a); e = np.array([math.sin(a), math.cos(a)]); u, v = (x - px) * e[0] + (y - 74 - py) * e[1], (x - px) * e[1] - (y - 74 - py) * e[0]; su, sv = 7.5 + .022 * R, 5.2 + .008 * R; d = (np.abs(u / su) ** 3 + np.abs(v / sv) ** 3) ** (1 / 3); L += ((1 - smooth(.35, 1.7, d)) * g.uniform(.30, .95) * (.12 if abs(px) < 150 and -255 < py < -120 else 1))[..., None] * C[int(g.integers(0, 4))]
-    save(out, 'spots.png', np.clip(L, 0, 1) ** (1 / 2.2) * 255)
+            if g.random() < .45: continue
+            a = math.radians(360 / m * (i + .5 * (k % 2) + g.uniform(-.12, .12)) + 6 + 5 * k); px, py = R * math.sin(a), R * math.cos(a)
+            if abs(px) < 128 and -232 < py < -118: continue
+            u, v = (x - px) * math.sin(a) + (y - 74 - py) * math.cos(a), (x - px) * math.cos(a) - (y - 74 - py) * math.sin(a); d = (np.abs(u / (4.6 + .014 * R)) ** 2.6 + np.abs(v / (3.9 + .006 * R)) ** 2.6) ** (1 / 2.6); L += (1 - smooth(.55, 1.35, d)) * g.uniform(.35, 1.)
+    save(out, 'spots.png', np.clip(L[..., None] * np.array([1., .86, .62]), 0, 1) ** (1 / 2.2) * 255)
 
 
 def giant(out, look):
@@ -79,7 +81,8 @@ def highglass(out, look):
 
 
 def shutter(out, look):
-    p = Print(); [p.tick(i * 6, 221, 231 if i % 5 == 0 else 227, 2.2 if i % 5 == 0 else .9) for i in range(60)]; p.save(out, 'ink.png')
-    # the sea before the day: a low sun, a quiet path of light on the water
-    n = int(1800 * QK); x, y = grid(n, 240.); hz = -38.; f = fbm(n, 3, 51, 6, .5); t = np.clip((y - hz) / 190, 0, 1); C = np.stack([rgb(c) for c in ('#ffd9ae', '#f6b99a', '#b9a3b8', '#7f93bd', '#5a7db0')]); q = np.clip(t * 1.05, 0, .999) * 4; i = q.astype(int); sky_ = C[i] * (1 - (q - i))[..., None] + C[np.minimum(i + 1, 4)] * (q - i)[..., None]; sx, sy = 44., hz + 15; d = np.hypot(x - sx, y - sy); st = nd.gaussian_filter1d(f, 30 * QK, axis=1); band = smooth(.35, 1.1, st) * np.exp(-((y - hz - 46) / 26) ** 2); sky_ = mix(sky_, rgb('#ffe9d2'), (.40 * band)[..., None]); sky_ = mix(sky_, rgb('#fff0cf'), (np.exp(-d / 34) * .85)[..., None]); sky_ = mix(sky_, rgb('#fffbea'), (1 - smooth(10.5, 11.8, d))[..., None])
-    dep = np.clip((hz - y) / 110, 0, 1); wv = np.sin(900 / (dep * 26 + 1.6) + 2.2 * fbm(n, 9, 52, 4)) * .5 + .5 * fbm(n, 60, 53, 2) * dep ** .5; sea = mix(rgb('#a9a0b4'), rgb('#2f5078'), (dep ** .6)[..., None]) * (1 + .07 * wv)[..., None]; pth = np.exp(-((x - sx) / (9 + 46 * dep)) ** 2) * np.clip(.55 + .75 * wv, 0, 1) * (1 - .45 * dep); sea = mix(sea, rgb('#ffe2b4'), np.clip(pth, 0, 1)[..., None]); save(out, 'sea.png', np.where((y > hz)[..., None], sky_, sea))
+    """a blue morning sea with one small white sail"""
+    n = int(2000 * QK); x, y = grid(n, 240.); hz = -42.; f = fbm(n, 3, 51, 6, .5); f2 = fbm(n, 7, 57, 6, .55); t = np.clip((y - hz) / 170, 0, 1); C = np.stack([rgb(c) for c in ('#c4dcec', '#a4cae6', '#7aafdc', '#5c98d0', '#4a88c4')]); q = np.clip(t * 1.05, 0, .999) * 4; i = q.astype(int); sky_ = C[i] * (1 - (q - i))[..., None] + C[np.minimum(i + 1, 4)] * (q - i)[..., None]
+    st = nd.gaussian_filter1d(.6 * f + .6 * f2, 16 * QK, axis=1); cl = smooth(.05, .9, st) * np.exp(-((y - hz - 17) / 13) ** 2); sky_ = mix(sky_, rgb('#ffffff'), (.75 * cl)[..., None])
+    dep = np.clip((hz - y) / 100, 0, 1); wv = np.sin(900 / (dep * 26 + 1.6) + 2.4 * fbm(n, 9, 52, 4)) * .5 + .5 * fbm(n, 60, 53, 2) * dep ** .5; sea = mix(rgb('#3f82b4'), rgb('#2f8fa6'), (dep ** .7)[..., None]) * (1 + .09 * wv)[..., None]; gl = np.exp(-((x + 46) / (14 + 60 * dep)) ** 2) * np.clip(.15 + 1.0 * wv, 0, 1) * (1 - .3 * dep); sea = mix(sea, rgb('#ffffff'), np.clip(.8 * gl, 0, 1)[..., None]); c = np.where((y > hz)[..., None], sky_, sea)
+    X, Y = x - 46, y - (hz - 3); e = lambda d: np.clip(d * n / 480 + .5, 0, 1); s1 = e(np.minimum.reduce([X + .4 - .04 * Y, (Y - 2.4), (9.5 - X * 1.0) - (Y - 2.4) * .37]) * 1.); s1 = s1 * (X > 0) ; s2 = e(np.minimum.reduce([-X - .5, Y - 3.4, X + 6.8 - (Y - 3.4) * .34])); hull = e(np.minimum.reduce([Y + 1.0 - .02 * X ** 2 * .3, 1.6 - Y, 8.6 + X - (1.6 - Y) * .8, 9.6 - X - (1.6 - Y) * .8])); c = mix(c, rgb('#ffffff'), s1[..., None]); c = mix(c, rgb('#e6edf2'), s2[..., None]); c = mix(c, rgb('#24405e'), hull[..., None]); save(out, 'sea.png', c)
