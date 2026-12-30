@@ -241,7 +241,7 @@
   },
   {
    "from": 12.8,
-   "face": "Windowpane",
+   "face": "Sector",
    "case": "gold",
    "strap": "night",
    "clock": "09:00:30",
@@ -385,12 +385,12 @@
     ]
    },
    "conf": {
-    "look": 2
+    "look": 3
    }
   },
   {
    "from": 15.3,
-   "face": "Pleat",
+   "face": "Midnight",
    "clock": "23:59:52",
    "in": "iris",
    "tilt": [
