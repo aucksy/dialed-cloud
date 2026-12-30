@@ -201,7 +201,12 @@ def main(validator):
         mark('signed')
         with open(f'{tmp}/check', 'w') as o:
             o.writelines(f'{p}.apk\n' for p in paths)
-        run('java', '-cp', validator, f'{ROOT}/tools/wardrobe/Check.java', APP, f'{tmp}/check')
+        try:
+            run('java', '-cp', validator, f'{ROOT}/tools/wardrobe/Check.java', APP, f'{tmp}/check')
+        except SystemExit as e:
+            bad = sorted({f.main for f in faces if f'{f.dir}/' in str(e)})     # it never says which picture it means
+            if bad: print(run('java', '-cp', validator, f'{ROOT}/tools/wardrobe/Pictures.java', *bad), flush=True)
+            raise
         mark('all passed the push validator')
         with open(f'{paths[-1]}.apk.token') as f:
             token = f.read()
