@@ -1,1 +1,1 @@
-{"machines":1,"samples":96,"percent":100,"reels":[{"name":"monday","frames":[0,100]}],"names":["monday"]}
+{"machines":2,"samples":48,"percent":50,"reels":[{"name":"wheel","frames":[0,1,2,100]},{"name":"wheelw","frames":[0,1]}]}
