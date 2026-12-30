@@ -21,11 +21,11 @@ def rim(sc, m, z): turned(sc, m, [(233.6, z - 6), (233.6, z + 1.2), (235, z + 3)
 def bars(sc, m, z, r0, r1, w, big=0, taper=1., two=False, skip=()):
     for a in range(12):
         if a in skip: continue
-        for dx in ((-w * .85, w * .85) if two and a == 0 else (0,)): baton(sc, a * 30, r0 - (big if a % 3 == 0 else 0), r1, w, m, z + .8, .62, dx, taper=taper)
+        for dx in ((-w * .85, w * .85) if two and a == 0 else (0,)): baton(sc, a * 30, r0 - (big if a % 3 == 0 else 0), r1, w, m + '_satin' * (a == 0), z + .8, .62, dx, taper=taper)
 
 
 def hands(sc, m, z, shape, h, mi, sec=None, s=True):
-    hand(sc, HD, shape(*h), m, z + 8); hand(sc, MD, shape(*mi), m, z + 13)
+    hand(sc, HD, shape(*h), m, z + 8, step=.13); hand(sc, MD, shape(*mi), m, z + 13, step=.13)
     if s: seconds(sc, SD, 178, 44, sec or m, z + 18, 1.0)
     cap(sc, 5.6, m, z + (19 if s else 15))
 
@@ -75,20 +75,20 @@ def denim(sc):
 
 def camel(sc):
     """soft camel wool, brushed; pale gold"""
-    tone = fume(100, 246, .42); top = weave(sc, twill, lambda i: 0 * i, lambda j: 0 * j + 1, ['#b0875b', '#b98f63'], p=1.9, fibres=6, twist=4, melange=.12, slub=.08, seed=23, dome=5, tone=tone, back='#3a2614', **LOW); nap(sc, 420000, ['#c99d6e', '#d5ac80', '#b98d5f', '#e2c098'], top - .5, (4, 9), .085, -1.15, .34, .7, tone, drift=.035, spot=.012, share=[.4, .3, .2, .1])
+    tone = fume(100, 246, .42); top = weave(sc, twill, lambda i: 0 * i, lambda j: 0 * j + 1, ['#b48d68', '#bd9770'], p=1.9, fibres=6, twist=4, melange=.12, slub=.08, seed=23, dome=5, tone=tone, back='#3a2614', **LOW); nap(sc, 420000, ['#cba47e', '#d8b491', '#bc946d', '#e5c8a8'], top - .5, (4, 9), .085, -1.15, .34, .7, tone, drift=.035, spot=.012, share=[.4, .3, .2, .1])
     top += .5; rim(sc, 'champ', top); bars(sc, 'champ', top, 184, 215, 5.6, 0, .55, True); window(sc, DAY, 0, -98, 78, 25, top, 'champ', '#24140b', '#ffeed0', 17.5, b=1.9); hands(sc, 'champ', top, dauphine, (110, 14, 26), (170, 11.5, 30))
 
 
 def flannel(sc):
     """grey flannel, white gold, a small seconds dial pressed into the cloth"""
     c, R0 = -104, 38; q = lambda x, y: np.hypot(x, y - c); f = fume(110, 246, .46); tone = lambda x, y: f(x, y) * (1 - .22 * np.clip((44 - q(x, y)) / 8, 0, 1)); press = lambda x, y: -5. * (lambda t: t * t * (3 - 2 * t))(np.clip((47 - q(x, y)) / 11, 0, 1))
-    top = weave(sc, twill, lambda i: 0 * i, lambda j: 0 * j + 1, ['#5f6776', '#8b94a3'], p=2.1, fibres=6, twist=4, melange=.30, slub=.10, seed=24, dome=5, tone=tone, sink=6, wins=[(0, 96, 78, 25)]); nap(sc, 150000, ['#7d8695', '#a7b0be', '#4a5160', '#dde2ea'], top - .5, (5, 14), .085, 0, 3., .7, tone, share=[.40, .28, .20, .12], win=96, spot=.02)
+    top = weave(sc, twill, lambda i: 0 * i, lambda j: 0 * j + 1, ['#6a6e78', '#8a8f99'], p=2.1, fibres=6, twist=4, melange=.30, slub=.10, seed=24, dome=5, tone=tone, sink=6, wins=[(0, 96, 78, 25)]); nap(sc, 190000, ['#878c96', '#a3a8b1', '#666b76', '#c6cad1'], top - .5, (5, 14), .085, 0, 3., .7, tone, share=[.40, .28, .20, .12], win=96, spot=.02)
     for it in sc.items:
         if it['kind'] == 'curves': P = sc.a[it['key'] + 'P']; P[:, 2] += press(P[:, 0], P[:, 1]).astype(np.float32)
     top += .4; rim(sc, 'white', top); bars(sc, 'white', top, 194, 216, 4.6, 6, two=True)
-    k = len(sc.items); z = top - 3.4; turned(sc, 'white', [(R0 - 1.2, z - 4), (R0 - 1, z + .7), (R0, z + 1.6), (R0 + 1, z + .7), (R0 + 1.2, z - 4)], 360)
-    for a in range(12): X, Y = grid((-2, 27, 2, 35), .2); i = len(sc.items); relief(sc, 'white', rbox(X, Y, .9, 4.4 if a % 3 == 0 else 2.6, 0, 33.4 - (2.2 if a % 3 == 0 else 1.3)), X, Y, roof(.8, .5, .3), z - 1, deep=2); spin(sc, i, a * 30)
-    hand(sc, SD, [(0, 31), (1.4, 0), (1.1, -10), (-1.1, -10), (-1.4, 0)], 'white', z + 2.2, edge=.5); cap(sc, 2.4, 'white', z + 2.6); move(sc, k, 0, c)
+    k = len(sc.items); z = top - 3.4; turned(sc, 'white_satin', [(R0 - 1.2, z - 4), (R0 - 1, z + .7), (R0, z + 1.6), (R0 + 1, z + .7), (R0 + 1.2, z - 4)], 360)
+    for a in range(12): X, Y = grid((-2, 27, 2, 35), .2); i = len(sc.items); relief(sc, 'white_satin', rbox(X, Y, .9, 4.4 if a % 3 == 0 else 2.6, 0, 33.4 - (2.2 if a % 3 == 0 else 1.3)), X, Y, roof(.8, .5, .3), z - 1, deep=2); spin(sc, i, a * 30)
+    hand(sc, SD, [(0, 31), (1.4, 0), (1.1, -10), (-1.1, -10), (-1.4, 0)], 'white_satin', z + 2.2, edge=.5); cap(sc, 2.4, 'white_satin', z + 2.6); move(sc, k, 0, c)
     window(sc, DAY, 0, 96, 78, 25, top, 'white', '#15161a', '#f6f4ee', 17.5, b=1.9); hands(sc, 'white', top, leaf, (110, 13, 26), (172, 10.5, 30), s=False)
 
 
@@ -101,8 +101,8 @@ def tartan(sc):
 
 def silk(sc):
     """midnight navy silk twill with a soft shine, a few hair-thin gold lines"""
-    f = fume(120, 246, .40); band = lambda x, y: .42 + 2.3 * np.exp(-((x * .5 + y * .87 - 58) / 66) ** 2) + .55 * np.exp(-((x * .5 + y * .87 + 150) / 46) ** 2); line = lambda x, y: np.abs(((x - y) / 1.4142 + 50) % 160 - 160 * (((x - y) / 1.4142 + 50) % 160 > 80)) < .6
-    top = weave(sc, lambda i, j: (i * 3 - j) % 8 > 0, lambda i: 0 * i + 1, lambda j: 0 * j + 2, ['#a5854a', '#131c42', '#10183a'], p=1.15, fibres=4, twist=16, melange=.02, slub=.015, wander=.02, loose=.03, seed=26, dome=5, mats=('silk',), tone=lambda x, y: f(x, y) * np.where(line(x, y), 1., band(x, y)), plain_at=line, **LOW)
+    f = fume(120, 246, .40); band = lambda x, y: .50 + 2.0 * np.exp(-((x * .5 + y * .87 - 54) / 82) ** 2) + .35 * np.exp(-((x * .5 + y * .87 + 150) / 46) ** 2); line = lambda x, y: np.abs(((x - y) / 1.4142 + 50) % 160 - 160 * (((x - y) / 1.4142 + 50) % 160 > 80)) < .6
+    top = weave(sc, lambda i, j: (i - j) % 5 > 0, lambda i: 0 * i + 1, lambda j: 0 * j + 2, ['#a5854a', '#1a2140', '#182040'], p=1.15, fibres=4, twist=16, melange=.02, slub=.015, wander=.02, loose=.03, seed=26, dome=5, mats=('silk',), tone=lambda x, y: f(x, y) * np.where(line(x, y), 1., band(x, y)), plain_at=line, **LOW)
     rim(sc, 'gold', top); bars(sc, 'gold', top, 190, 218, 4.8, 0, .25); window(sc, DAY, 0, -98, 78, 25, top, 'gold', '#070d24', '#f6dfb0', 17.5, b=1.9); hands(sc, 'gold', top, dauphine, (112, 11, 26), (174, 9, 30))
 
 
