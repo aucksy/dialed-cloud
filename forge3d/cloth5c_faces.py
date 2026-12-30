@@ -10,7 +10,7 @@ from cloth5a_faces import STUFF as OLD, rope, threads
 from cloth5b_faces import noise, ease
 
 DAY = 'WED 17'
-STUFF = dict(OLD, white=dict(base='#f0eeea', metal=1, rough=.09), white_satin=dict(base='#e6e3de', metal=1, rough=.34), ruby=dict(base='#8e0a26', rough=.12, coat=1.), dark=dict(base='#1c1b1e', rough=.95), copper=dict(base='#e6936a', metal=1, rough=.13), copper_satin=dict(base='#eba27c', metal=1, rough=.33))
+STUFF = dict(OLD, white=dict(base='#e2e1df', metal=1, rough=.09), white_satin=dict(base='#e6e3de', metal=1, rough=.34), ruby=dict(base='#8e0a26', rough=.12, coat=1.), dark=dict(base='#1c1b1e', rough=.95), copper=dict(base='#f0a27a', metal=1, rough=.13), copper_satin=dict(base='#ffbd98', metal=1, rough=.36))
 
 
 def rim(sc, m, z, deep=6): turned(sc, m, [(233.2, z - deep), (233.2, z + 1.2), (234.7, z + 3), (237.6, z + 3), (239.8, z)])
@@ -27,7 +27,7 @@ def pointer(sc, a, L, w, tail, mat, z, tip=.9, narrow=1., slope=.8, high=1.7, ri
 
 
 # ================================================================ denim
-OLDER = ['#0d1433', '#223a78', '#4568a8', '#7b9cca', '#b4cae6']; AT = [0, .25, .50, .75, 1.]
+OLDER = ['#0d1433', '#223a78', '#476aa6', '#83a3cc', '#c0d3e8']; AT = [0, .25, .50, .75, 1.]
 RS, NS = 217, 92                                                                 # the seam: its middle, its stitches
 
 
@@ -61,29 +61,29 @@ def denim(sc, minute=608, face=None):
 
 # ================================================================ flannel
 RF, SLOT = 214, (0, 90, 71, 25, 8.)
-WINE = ['#2a020b', '#780a26', '#e8607f']
+WINE = ['#240108', '#7e0826', '#ff8aa2']
 
 
 def flower(x, y, p=15.):
     """a small woven figure on a diamond net: (four petals, the dot in their middle)"""
-    u, v = x / p, y / p; k = np.round(v); u = u - .5 * (k % 2); dx, dy = (u - np.round(u)) * p, (v - k) * p; r = np.hypot(dx, dy); a = np.arctan2(dy, dx); petal = np.clip(1.5 - np.abs(r - 3.4) / 1.0, 0, 1) * np.clip(np.abs(np.cos(2 * a)) * 3.2 - 1.5, 0, 1); return petal, np.clip(1.9 - r / .75, 0, 1)
+    u, v = x / p, y / p; k = np.round(v); u = u - .5 * (k % 2); dx, dy = (u - np.round(u)) * p, (v - k) * p; r = np.hypot(dx, dy); a = np.arctan2(dy, dx); petal = np.clip(1.5 - np.abs(r - 3.4) / 1.0, 0, 1) * np.clip(np.abs(np.cos(2 * a)) * 3.2 - 1.5, 0, 1); return petal, np.clip(2.3 - r / .7, 0, 1)
 
 
 def flannel(sc, hd, md, wrist=0., stripe=False, pattern=True):
     """a round grey flannel lies a little off the middle on a wine silk: the silk shows most at the hour; the wrist slides it a little more"""
     g = np.random.default_rng(9); sx, sy, sw, sh, sr = SLOT; box = lambda x, y: rbox(x, y, sw, sh, sx, sy, sr); off = 13 + 17 * wrist; fold = noise(15, 26, 60); swing = 46 * wrist
-    def sheet(x, y): a = np.degrees(np.arctan2(x, y)); lobe = lambda c, w: np.exp(-(((a - c - swing + 180) % 360 - 180) / w) ** 2); return np.clip(.10 + .80 * lobe(296, 34) + .62 * lobe(118, 30) + .22 * lobe(30, 24) + .22 * lobe(208, 26) + .10 * fold(x + 40 * wrist, y), 0, 1)
-    st = weave(sc, lambda i, j: (i + j) * 0 > 1, lambda i: 0 * i, lambda j: 0 * j + 1, ['#ffffff', '#ffffff'], p=1.7, q=1.0, fibres=4, twist=600, melange=.03, slub=.02, wander=.02, loose=.04, seed=26, dome=3, mats=('silk',), back='#120106')
+    def sheet(x, y): a = np.degrees(np.arctan2(x, y)); lobe = lambda c, w: np.exp(-(((a - c - swing + 180) % 360 - 180) / w) ** 2); return np.clip(.08 + 1.0 * lobe(292, 24) + .75 * lobe(116, 22) + .34 * lobe(22, 13) + .36 * lobe(214, 15) + .13 * fold(x + 40 * wrist, y), 0, 1)
+    st = weave(sc, lambda i, j: (i + j) * 0 > 1, lambda i: 0 * i, lambda j: 0 * j + 1, ['#ffffff', '#ffffff'], p=1.25, q=.72, fibres=4, twist=600, melange=.05, slub=.02, wander=.02, loose=.04, seed=26, dome=3, mats=('silk',), back='#120106')
     c = [lin(v) for v in WINE]
     for it in sc.items:
         if it['kind'] != 'curves': continue
-        P, C = sc.a[it['key'] + 'P'], sc.a[it['key'] + 'c']; x, y = P[:, 0], P[:, 1]; m = (.20 + .74 * sheet(x, y))[:, None]; col = (c[0] * (1 - ease(m * 1.4)) + c[1] * ease(m * 1.4)) * (1 - .55 * ease(m * 1.7 - .85)) + c[2] * .55 * ease(m * 1.7 - .85)
-        if pattern: petal, dot = (v[:, None] for v in flower(x, y)); col = col * (1 - .55 * petal) + (col * 1.5 + c[1] * .22) * .55 * petal; col = col * (1 - dot) + lin('#e9bd77') * (.45 + .6 * m) * dot
+        P, C = sc.a[it['key'] + 'P'], sc.a[it['key'] + 'c']; x, y = P[:, 0], P[:, 1]; m = (.20 + .74 * sheet(x, y))[:, None]; col = (c[0] * (1 - ease(m * 1.4)) + c[1] * ease(m * 1.4)) * (1 - .62 * ease(m * 1.7 - .75)) + c[2] * .62 * ease(m * 1.7 - .75)
+        if pattern: petal, dot = (v[:, None] for v in flower(x, y)); col = col * (1 - .8 * petal) + (col * 1.25 + c[1] * .75) * .8 * petal; col = col * (1 - dot) + lin('#f2c880') * (.6 + .7 * m) * dot
         C[:, :3] *= (col * np.where(box(x - at(hd, -off)[0], y - at(hd, -off)[1]) < 3, .42, 1.)[:, None]).astype(np.float32)
     k0 = len(sc.items); f = lambda x, y: fume(90, 226, .60)(x, y) * (1 + .10 * np.exp(-((x + 60) ** 2 + (y - 60) ** 2) / 100 ** 2))
-    ft = weave(sc, twill, lambda i: 0 * i, lambda j: 0 * j + 1, ['#7b7879', '#918d8d'], p=2.0, fibres=6, twist=4, melange=.22, slub=.10, seed=24, dome=2.5, R=RF, tone=f, z=st + 6.4, hole=lambda x, y: box(x, y) < 1.); sc.items.pop()
+    ft = weave(sc, twill, lambda i: 0 * i, lambda j: 0 * j + 1, ['#58575b', '#79777a'], p=2.0, fibres=6, twist=4, melange=.22, slub=.10, seed=24, dome=2.5, R=RF, tone=f, z=st + 6.4, hole=lambda x, y: box(x, y) < 1.); sc.items.pop()
     X, Y = grid((-RF, -RF, RF, RF), .6); relief(sc, 'dark', np.maximum(disc(X, Y, RF - 1.5), -box(X, Y)), X, Y, lambda d: 0 * d, ft - 4.6, deep=2)
-    j = len(sc.items); nap(sc, 420000, ['#a09b9b', '#b5b0ae', '#878384', '#d0cac6'], ft - .8, (4, 10), .07, -1.2, .75, .6, f, share=[.42, .30, .20, .08], win=900, spot=.03, drift=.14, dome=2.5 * (240 / RF) ** 2)
+    j = len(sc.items); nap(sc, 260000, ['#7f7d81', '#959295', '#646367', '#b9b4b3'], ft - .8, (3, 8), .062, -1.2, .75, .5, f, share=[.42, .30, .20, .08], win=900, spot=.03, drift=.14, dome=2.5 * (240 / RF) ** 2)
     h = sc.items[j]['key']; P, C, W = sc.a[h + 'P'].reshape(-1, 6, 3), sc.a[h + 'c'].reshape(-1, 6, 4), sc.a[h + 'r'].reshape(-1, 6); ok = ((box(P[..., 0], P[..., 1]) > .8) & (np.hypot(P[..., 0], P[..., 1]) < RF - .6)).all(1)
     sc.a.update({h + 'P': P[ok].reshape(-1, 3), h + 'c': C[ok].reshape(-1, 4), h + 'r': W[ok].ravel(), h + 'n': sc.a[h + 'n'][ok]}); roll = lambda d, w, deep: deep * (1 - np.sqrt(np.clip(1 - np.clip(1 - d / w, 0, 1) ** 2, 0, 1))); rough = noise(77, 5, 1.2)
     for it in sc.items[k0:]:                                                      # the edges are turned in: the cloth rolls down
