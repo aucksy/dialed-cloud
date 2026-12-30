@@ -16,4 +16,10 @@ L = lens(177, 68, 64); im = mixin(im, soft(L), C['cr']); im = mixin(im, soft(L +
 for X, Y in ((-104, 117), (104, 117), (-104, -117), (104, -117)):
     q = np.hypot(x - X, y - Y); b = np.arctan2(x - X, y - Y); im = mixin(im, soft(q - 53), C['n0']); im = mixin(im, soft(q - 51) * (np.abs(((b / (2 * np.pi) * 24) % 1) - .5) < .25), C['cor']); im = mixin(im, soft(q - 45), C['n0'])
 im = mixin(im, soft(R - 224) * (R > 199), C['n0'], 1.); im = mixin(im, soft(np.abs(R - 198.5) - .9), C['cr'], .9)
+# the glowing glass of the figures: pale in the middle of each stroke, deep orange at its edge
+for v in ('old', 'new'):
+    M = np.zeros((n, n), np.float32)
+    for ch, X, Y in zip('10:08' if v == 'old' else '10:09', (-122, -59, -3, 53, 127), (0, 0, -3, 0, 0)):
+        q = s.words(ch, 0, Y, 101, 'rubik_700'); bx = q.getbbox(); q = q.crop((bx[0], 0, bx[2], n)); q = q.resize((round(q.width * .79), n), Image.LANCZOS); W_ = s.new(); W_.paste(q, (round((240 + X) * s.K - q.width / 2), 0)); M = np.maximum(M, s.out(W_))
+    d = nd.distance_transform_edt(M > .5) / s.K; k = np.clip(d / 10.5, 0, 1); k = nd.gaussian_filter(k, 4); hot = [rgb(c) for c in (('#ff6a12', '#ffa63a', '#ffe3a6'), ('#ff3d86', '#ff8fbd', '#ffe3ee'), ('#35c98a', '#9cf0bd', '#effff0'), ('#ff7a12', '#ffb63a', '#fff0b6'))[look]]; g = np.where(k[..., None] < .5, hot[0] + (hot[1] - hot[0]) * k[..., None] * 2, hot[1] + (hot[2] - hot[1]) * (k[..., None] * 2 - 1)); save(g, out, f'glow_{v}.png')
 save(im * (1 + .02 * cloudy(n, 1.5, 2))[..., None], out, 'field.png')
