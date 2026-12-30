@@ -1,4 +1,7 @@
 wow logoA 0 720 64
 wow logoB 0 720 64
 wow logoC 0 720 64
-wow lens 0 720 60
+wow logoD 0 720 64
+wow beach 0 1200 110
+wow aloft 0 1200 110
+wow lock 0 1200 110

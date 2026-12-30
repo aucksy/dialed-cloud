@@ -72,8 +72,13 @@ def lock():
     for x, d in zip(xs, (1, 0, 0, 8)):
         for k in range(-2, 3):
             o = text(str((d - k) % 10), 0, 0, 0, 92, ink, 'outfit_600', .7, .25); bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); fine(me); n = len(me.vertices); V = np.zeros(n * 3, np.float32); me.vertices.foreach_get('co', V); V = V.reshape(-1, 3) / U; th = V[:, 1] / R + math.radians(36 * k); r = R + V[:, 2] + .2; Q = np.stack([V[:, 0] + x, r * np.sin(th), r * np.cos(th) - R], 1) * U; me.vertices.foreach_set('co', Q.ravel().astype(np.float32)); me.update(); q = bpy.data.objects.new('dig', me); col.objects.link(q)
-    red = mat('red', '#d8202a', .1, 0., Coat_Weight=1.)
-    for s in (-1, 1): mesh('mark', [(s * 206, 11, 9), (s * 206, -11, 9), (s * 186, 0, 9), (s * 200, 0, 14)], [(0, 3, 2), (1, 2, 3), (0, 1, 3)], red, 1)
+    red = mat('red', '#d8202a', .1, 0., Coat_Weight=1.); fr = [GOLD, STEEL, ROSE, GOLD][look]; go = mat('frame', fr, .10, 1.); body = mat('body', ['#141519', '#101c36', '#17120f', '#0b2620'][look], .30, .85, Coat_Weight=.6, Coat_Roughness=.08); t = node(body, 'Tangent', direction_type='RADIAL', axis='Z'); psh(body).inputs['Anisotropic'].default_value = .8; link(body, t.outputs[0], psh(body).inputs['Tangent'])
+    def around(w, h_, r_): return [(sx * (w - r_) + r_ * math.cos(b), sy * (h_ - r_) + r_ * math.sin(b)) for sx, sy, b0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)) for b in np.radians(np.linspace(b0, b0 + 90, 12))]
+    ring = [at(b, 262)[:2] for b in np.linspace(0, 360, 200, endpoint=False)]; plate('body', [ring, around(182, 106, 16)], 8, 7, 1., body); plate('frame', [around(188, 112, 20), around(180, 104, 14)], 6, 8, 2.2, go)
+    for s in (-1, 1): mesh('mark', [(s * 211, 10, 24), (s * 211, -10, 24), (s * 194, 0, 24), (s * 206, 0, 29)], [(0, 3, 2), (1, 2, 3), (0, 1, 3)], red, 1)
+    for k in range(4): x, y, _ = at(45 + 90 * k, 206); lathe('hole', [(0, 24.2), (9, 24.2), (10.5, 26), (12, 24.2)], go, 48, xy=(x, y)); lathe('screw', [(0, 27.2), (6.6, 26.6), (7.6, 25), (7.6, 24)], mat('sc', ['#1d3f9a', '#1d3f9a', '#3a2016', '#1d3f9a'][look], .12, 1.), 48, xy=(x, y)); q = 25 + 40 * k; dx, dy = 6 * math.cos(math.radians(q)), 6 * math.sin(math.radians(q)); tube('slot', [(x - dx, y - dy, 27.3), (x + dx, y + dy, 27.3)], .9, mat('sl', '#020203', .5), 6)
+    lettering = mat('lettering', fr, .22, 1.); text('WED 30', 0, 156, 24, 27, lettering, 'outfit_600', .5, .3); text('84 %', 0, -156, 24, 27, lettering, 'outfit_600', .5, .3)
+    for r_ in (232, 226): lathe('line', [(r_ - .8, 24), (r_, 24.7), (r_ + .8, 24)], go, 400, 0)
     studio(1.1, 12); lamp(0, 62, (8, .5), 12, see='shine')
 
 
