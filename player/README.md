@@ -33,7 +33,9 @@ player.draw(canvas, sizePx, FaceState(                             // every fram
 - `settings`: id, title, kind (COLOR, LIST, TOGGLE), options with id, name and colours, `defaultId`. Pass picks back in `choices`.
 - `slots`: id, title, bounds in face units (`0..player.width`). Without `FaceState.slots` each shows a sample for its provider.
 - `ambient` 0..1 plays the face's own awake to always-on change.
-- `movesSmoothly`, `followsTilt`: whether a tile needs every frame, or the sensor. Otherwise one frame a second is enough.
+- `movesSmoothly`, `followsTilt`: whether a tile can need every frame, or the sensor. Otherwise one frame a second is enough.
+- `movesNow(state)`: whether it needs every frame at this moment. Fluff blinks for a third of a second each six seconds and is still between.
+- `turnX`, `turnY`: how much of the tilt is a turn that is going on now. The leaders `restX`, `restY`, `lateX`, `lateY` (`lab/soft.py`) are the tilt without it, so a watch that lies still in any position has all its parts at home.
 - `blackCorners = false` leaves the outside of the circle untouched. `release()` frees pictures. `warnings` lists what was skipped.
 
 Use one player per place that draws, on one thread at a time. The first draw decodes the pictures near the size asked for;

@@ -20,7 +20,8 @@ jobs:
         run: |
           curl -fsSL -o v.jar https://github.com/google/watchface/releases/download/latest/wff-validator.jar
           fail=0
-          for f in $(sed 's/#.*//' lab/tour.txt | awk -F'|' 'NF>1{gsub(/ /,"",$2);print $2}' | sort -u); do
+          T=lab/tour-${GITHUB_REF##*/}.txt; [ -f $T ] || T=lab/tour.txt  # lab/tour-<branch>.txt: a list of its own for each branch
+          for f in $(sed 's/#.*//' $T | awk -F'|' 'NF>1{gsub(/ /,"",$2);print $2}' | sort -u); do
             ver=$(grep -A1 'format\.version' "$f/app/src/main/AndroidManifest.xml" | grep -oE 'value="[0-9]+"' | grep -oE '[0-9]+' | head -1)
             java -jar v.jar "${ver:-1}" "$f/app/src/main/res/raw/watchface.xml" > o.txt 2>&1 && grep -q PASSED o.txt && echo "ok   v$ver $f" || { echo "::error::$f failed WFF v$ver"; head -c 3000 o.txt; fail=1; }
           done
@@ -45,9 +46,9 @@ jobs:
     timeout-minutes: 26
     strategy:
       fail-fast: false
-      max-parallel: 5  # we share the machines with others
+      max-parallel: 3  # we share the machines with others
       matrix:
-        shard: [0, 1, 2]
+        shard: [0, 1, 2, 3, 4, 5]
     env:
       ANDROID_USER_HOME: /home/runner/.android
       ANDROID_AVD_HOME: /home/runner/.android/avd
@@ -69,7 +70,9 @@ jobs:
       - run: mv app-debug.apk source.apk
       - name: Shoot
         timeout-minutes: 18
-        run: python3 lab/shoot.py ${{ contains(github.ref, 'photos') && 'lab/refs.txt' || 'lab/tour.txt' }} ${{ matrix.shard }} ${{ strategy.job-total }}
+        run: |
+          T=lab/tour-${GITHUB_REF##*/}.txt; [ -f $T ] || T=${{ contains(github.ref, 'photos') && 'lab/refs.txt' || 'lab/tour.txt' }}
+          python3 lab/shoot.py $T ${{ matrix.shard }} ${{ strategy.job-total }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
