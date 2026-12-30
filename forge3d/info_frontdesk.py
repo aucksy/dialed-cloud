@@ -1,5 +1,5 @@
 """FRONT DESK: the round key rack behind the desk of a small grand hotel. Brass figures on the board are the time, the number on each heavy key tag is a fact, a letter, a card and a sun stand in the pigeonholes. Turn the wrist and all keys swing, one after the other."""
-LEAN, SWING, GLOW, EXP = 9., 26., .15, .15
+LEAN, SWING, GLOW, EXP = 10., 28., .15, .5
 WOOD, BOARD, TAGS = [(('#4a2614', '#94592f'), '#12382f', ('#8f2430', '#17503f', '#f0e6d0', '#1d3a66', '#c98a24')), (('#1d1513', '#4b352b'), '#5a1622', ('#e9dcc4', '#5a1622', '#1c1c20', '#5a1622', '#e9dcc4')), (('#8a6a4a', '#cba77c'), '#e9e2d3', ('#d8694f', '#5d8f7f', '#33475e', '#e0ae45', '#9f6f8f')), (('#12161c', '#2d3642'), '#0f2340', ('#c9a24a', '#e9e4d6', '#7d1f2b', '#e9e4d6', '#c9a24a'))][look]
 HOOKS = [('heart', 'heart', '68', -158, -31, 0), ('rain', 'drop', '10%', -82, -34, 1), ('steps', 'steps', '6432', 0, -37, 2), ('battery', 'battery', '78', 82, -34, 3), ('rise', 'sunrise', '5:24', 158, -31, 4)]
 TAP = [2, 0, 3, 1, 4]
@@ -11,7 +11,7 @@ def drop(x, y, r, up, n=60):
 
 
 def build():
-    dark = wood('dark', WOOD[0], WOOD[1], 0, 1., .5); up = wood('up', WOOD[0], WOOD[1], 90, 1., .5); inner = wood('inner', WOOD[0], WOOD[1], 0, 1.2, .2); board = gloss('board', BOARD, .12); brass, bright = brushed('brass', GOLD, .24, False, .18), metal('bright', GOLD, .13); steel = metal('steel', (.80, .74, .62), .2)
+    dark = wood('dark', WOOD[0], WOOD[1], 0, 1., .5); up = wood('up', WOOD[0], WOOD[1], 90, 1., .5); inner = wood('inner', WOOD[0], WOOD[1], 0, 1.2, .2); board = gloss('board', BOARD, .12); brass, bright = brushed('brass', GOLD, .27, False, .18), metal('bright', (1., .78, .44), .2); steel = metal('steel', (.93, .74, .44), .2)
     ivory, ink = gloss('ivory', '#f3ead8', .1), matte('ink', '#1a1614', .5); paper = grain(matte('paper', '#f4eddf', .8), 90, .2); blue = grain(matte('blue', '#a9c0cf', .8), 90, .2); wax = gloss('wax', '#9c2230', .15)
     # the case: a floor, a brass and wood ring, two shelves, two walls; all cut by the round ring
     plate('floor', [disc(236)], -58, 3, inner, .2)
@@ -21,7 +21,7 @@ def build():
     # the board with the time: bottle green, brass figures on pins
     ch = lambda y: math.sqrt(228 ** 2 - y * y); plate('board', [[(-ch(97), 97)] + [(-ch(y), y) for y in np.linspace(96, -6, 40)] + [(ch(y), y) for y in np.linspace(-6, 96, 40)] + [(ch(97), 97)]], -14, 6, board, .6)
     for i, x in enumerate((-139, -59, 59, 139)):
-        for v in ('old', 'new') if i == 3 else ('old',): part(f't{i}{v}'); text(('1008', '1009')[v == 'new'][i], x, 44, 1, 124, bright, 'jost_600', 3.4, 1.5)
+        for v in ('old', 'new') if i == 3 else ('old',): part(f't{i}{v}'); text(('1008', '1009')[v == 'new'][i], x, 44, 1, 134, bright, 'jost_600', 3.4, 1.5, .8)
     part('colon')
     for y in (66, 22): lathe('dot', [(0, 3), (5, 2.6), (7.6, 1), (8.6, -2), (8.6, -5)], bright, 48, 60, (0, y))
     part('')
@@ -37,7 +37,7 @@ def build():
     # the hooks and the keys
     for (p, s, t, x, y, c) in HOOKS:
         part(''); lathe('rose', [(0, -8), (6.5, -8), (8, -9.5), (8.5, -12)], bright, 48, 40, (x, y)); 
-    plate('back', [[(-ch(y), y) for y in np.linspace(-17, -227, 60)] + [(ch(y), y) for y in np.linspace(-227, -17, 60)]], -30, 4, grain(matte('felt', '#2a2320' if look != 2 else '#d9cfbd', .9, .4), 60, .3), .3)
+    plate('back', [[(-ch(y), y) for y in np.linspace(-17, -227, 60)] + [(ch(y), y) for y in np.linspace(-227, -17, 60)]], -30, 4, wood('low', ('#5a3019', '#2a1d18', '#a98a66', '#1a2129')[look], ('#a5693a', '#5b4337', '#dcbd92', '#38434f')[look], 90, .8, .3), .3)
     for i, (p, s, t, x, y, c) in enumerate(HOOKS):
         part(f'key_{p}'); a = (-1) ** i * 7.; q = lambda P: shift(P, x, y, a); L = (110, 126, 132, 126, 110)[i]; z = -13
         o = plate('bow', [q(shift(disc(13, n=48), 0, -13)), q(shift(disc(7.5, n=40), 0, -11))], z, 4, steel, 1.2); e0, e1 = q([(0, -25), (0, -L)]); tube('shaft', [(*e0, z + 2), (*e1, z + 2)], 3.1, steel, 14); plate('bit', [q([(1, -L + 1), (15, -L + 1), (15, -L + 7), (10, -L + 7), (10, -L + 11), (15, -L + 11), (15, -L + 19), (1, -L + 19)])], z + .4, 3.2, steel, .6)

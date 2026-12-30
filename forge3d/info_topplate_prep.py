@@ -3,7 +3,7 @@ import json, math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw
 look, out = int(sys.argv[1]), sys.argv[2]; os.makedirs(out, exist_ok=True); H = os.path.dirname(os.path.abspath(__file__)); L = json.load(open(os.path.join(H, 'info_data', 'b1_fonts.json')))['din']
-W, R, K = 66, 160, 12; h = round(2 * math.pi * R * K); INK, BACK = [('#fbf7ec', '#131314'), ('#141414', '#efe9da'), ('#ffd9a0', '#101418'), ('#fbf7ec', '#3a0d10')][look]; im = Image.new('RGB', (W * K, h), BACK); d = ImageDraw.Draw(im)
+W, R, K = 66, 160, 12; h = round(2 * math.pi * R * K); INK, BACK = [('#fffdf4', '#0e0e0f'), ('#141414', '#efe9da'), ('#ffd9a0', '#101418'), ('#fbf7ec', '#3a0d10')][look]; im = Image.new('RGB', (W * K, h), BACK); d = ImageDraw.Draw(im)
 for v in range(10):
     w, O = L[str(v)]; y0 = h / 2 + v * h / 10
     for y in ((y0, y0 - h) if y0 > h / 2 else (y0,)):
