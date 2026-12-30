@@ -1,6 +1,6 @@
-wow prism 0 1200 110
-wow lens 0 1200 110
-wow shell 0 1200 110
-wow inlay 0 1200 110
-wow velo 0 1200 110
-wow caravan 0 1200 110
+wow beach 0 1200 110
+wow aloft 0 1200 110
+wow tesla 0 1200 110
+wow radio 0 1200 110
+wow lock 0 1200 110
+wow knot 0 1200 110

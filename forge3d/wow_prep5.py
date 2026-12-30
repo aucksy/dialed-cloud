@@ -8,7 +8,7 @@ def logoB(out, look): pass
 
 
 def logoC(out, look):
-    n = 2000; x, y = grid(n, 262.); r = np.hypot(x, y) + 1e-3; a = np.arctan2(x, y); w = np.sin(24 * a + 7.5 * np.sin(r / 21.)) ; w2 = np.sin(24 * a - 7.5 * np.sin(r / 21.)); h = np.maximum(np.abs(w), np.abs(w2)) ** .8; h = h * smooth(10, 40, r); save(out, 'guil.png', np.repeat(h[..., None], 3, 2) * 255)
+    n = 2000; x, y = grid(n, 262.); r = np.hypot(x, y) + 1e-3; a = np.arctan2(x, y); q = 5.2 * np.sin(r / 15.) + r / 34.; w, w2 = np.sin(48 * a + 3 * q), np.sin(48 * a - 3 * q); h = (.5 + .5 * w) * (.5 + .5 * w2) + .35 * (.5 + .5 * np.sin(r / 1.9)); h = h / h.max() * smooth(20, 70, r); save(out, 'guil.png', np.repeat(h[..., None], 3, 2) * 255)
 
 
 def logoD(out, look):
