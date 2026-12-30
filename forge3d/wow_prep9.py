@@ -12,10 +12,11 @@ def swell(n, h, waves_, seed, slope):
 
 # ---------- 1 one drop in black still water ----------
 def stillwater(out, look):
-    n = int(2000 * QK); h = 242.; x, y = grid(n, h); r = np.hypot(x, y) + 1e-3; z = np.zeros((n, n))
-    for r0, lam, w, s in ((44, 14., 17, .34), (116, 17., 22, .27), (190, 21., 26, .22)): u = r - r0; z += s * lam / 6.283 * np.cos(u * 6.283 / lam) * np.exp(-(u / w) ** 2)
-    z += .10 * fbm(n, 4, 31, 2); seal(out, z, h)
-    f = fbm(n, 3, 12, 4); d = np.hypot(x + 10, y + 40); L = (np.exp(-(d / 150) ** 2) * (.8 + .22 * f))[..., None]; c = np.array([.004, .085, .100]) * L + np.array([.0008, .0065, .0095]); save(out, 'deep.png', np.clip(c, 0, 1) ** (1 / 2.2) * 255)
+    n = int(2000 * QK); h = 242.; x, y = grid(n, h); f0 = fbm(n, 2.2, 14, 2); r = np.hypot(x, y) + 1e-3; q = r + 1.5 * f0 * smooth(20, 120, r); z = np.zeros((n, n))
+    for r0, lam, w, s in ((40, 13., 19, .30), (104, 17., 27, .21), (176, 23., 34, .135)): u = q - r0; z += s * lam / 6.283 * np.cos(u * 6.283 / lam) * np.exp(-(np.abs(u) / w) ** 1.8) * (1 + .22 * np.roll(f0, n // 5, 0))
+    z += .16 * fbm(n, 5, 31, 2) + .03 * fbm(n, 22, 32, 2); seal(out, z, h); np.save(os.path.join(out, 'z.npy'), z.astype(np.float32))
+    f = fbm(n, 3, 12, 4); d = np.hypot(x + 10, y + 40); L = (np.exp(-(d / 150) ** 2) * (.8 + .22 * f))[..., None]; c = np.array([.003, .066, .080]) * L + np.array([.0006, .0050, .0075]); save(out, 'deep.png', np.clip(c, 0, 1) ** (1 / 2.2) * 255)
+    u, v = np.meshgrid((np.arange(1024) + .5) / 1024, 1 - (np.arange(512) + .5) / 512); az = np.pi / 2 - (.5 - u) * 2 * np.pi; el = np.degrees((v - .5) * np.pi); k = np.cos(az - math.radians(318)); b = np.exp(-(np.maximum(el - 58, 0) / 15) ** 2 - (np.maximum(58 - el, 0) / 30) ** 2) * (el > 0); L = b * (.05 + 1.0 * np.clip(k, 0, 1) ** 2.2 + .30 * np.clip(-k, 0, 1) ** 4); c = L[..., None] * np.array([.70, .95, 1.]) + .004; np.save(os.path.join(out, 'env.npy'), c.astype(np.float32))      # moonlight: a soft glow in the sky, no hard edge
 
 
 # ---------- 2 from deep water you look up at the round window of light ----------
@@ -33,7 +34,7 @@ def lightwell(out, look):
     for _ in range(7): R = .5 * R + .5 * nd.map_coordinates(R, [cy + (gy - cy) * (1 - s), cx + (gx - cx) * (1 - s)], order=1, mode='nearest'); s *= 2
     R = nd.zoom(R, n / m_, order=1)[:n, :n]; a = np.arctan2(x - px, y - py); G = np.random.default_rng(5); b = np.zeros_like(a)
     for kk in range(3, 40): b += kk ** -.5 * np.cos(kk * a + G.uniform(0, 6.283))
-    b = np.clip(.55 + .55 * b / b.std(), 0, 2.4); far = np.hypot(x - px, y - py); R = R * (.35 + .65 * b) + .085 * b ** 1.5 * np.exp(-far / 150); C = C + R[..., None] * np.array([.30, .70, .74]) * 1.7; C = 1 - np.exp(-1.25 * C); C += G.uniform(-.5, .5, C.shape) / 300; save(out, 'up.png', np.clip(C, 0, 1) ** (1 / 2.2) * 255)
+    b = np.clip(.55 + .55 * b / b.std(), 0, 2.4); far = np.hypot(x - px, y - py); R = R * (.35 + .65 * b) + .085 * b ** 1.5 * np.exp(-far / 150); C = C + R[..., None] * np.array([.10, .62, .70]) * 1.8; C = 1 - np.exp(-1.25 * C); C += G.uniform(-.5, .5, C.shape) / 300; save(out, 'up.png', np.clip(C, 0, 1) ** (1 / 2.2) * 255)
 
 
 # ---------- 3 a round pool in the evening, the time lies in tiles on its floor ----------
@@ -48,7 +49,7 @@ def nightpool(out, look):
     v, gr = tiles(9.6, 1); w, gw = tiles(4.8, 2); c = mix(rgb('#0c7f90'), rgb('#129aa6'), np.clip(.5 + .32 * v, 0, 1)[..., None]); c = mix(c, rgb('#0a5f6c'), (.75 * gr)[..., None]); ed = 1 - smooth(1.0, 1.9, np.abs(d)); C2 = mix(rgb('#fff6e2'), rgb('#f3dfb8'), np.clip(.45 + .4 * w, 0, 1)[..., None]); C2 = mix(C2, rgb('#d3bd93'), (.42 * gw)[..., None]); c = mix(c, C2, smooth(-.4, .4, d)[..., None]); c = mix(c, rgb('#0a5f6c'), (ed * .55 * (d < .2))[..., None]); c = mix(c, rgb('#fff0d0'), smooth(-.4, .4, d2)[..., None])
     c = (c / 255) ** 2.2; pull = np.clip(1 - .35 * smooth(150, 190, r), 0, 1); U_, V_ = (x - sx * D * pull + h) / (2 * h) * n, (h - (y - sy * D * pull)) / (2 * h) * n; c = np.stack([nd.map_coordinates(c[..., i], [V_, U_], order=1, mode='nearest') for i in range(3)], -1); ca = nd.map_coordinates(ca, [V_, U_], order=1, mode='nearest')
     ls = np.hypot(x + 128, y - 128); L = .20 + 1.25 * np.exp(-ls / 105) + .34 * np.exp(-np.hypot(x - 90, y + 110) / 120); L *= .52 + .48 * ca; L = L * (1 - .62 * smooth(150, 197, r)); c = c * L[..., None] * np.array([.86, 1.02, 1.05]) * 1.25
-    sl = np.clip(sx * -.5 + sy * .6, -3, 3); gl = np.exp(-((sl - 1.75) / .16) ** 2) * .20 + np.exp(-((sl - 1.2) / .5) ** 2) * .030; c += gl[..., None] * np.array([.70, .74, 1.]); save(out, 'pool.png', np.clip(1 - np.exp(-1.3 * c), 0, 1) ** (1 / 2.2) * 255)
+    sl = np.clip(sx * -.5 + sy * .6, -3, 3); gl = np.exp(-((sl - 1.75) / .16) ** 2) * .10 + np.exp(-((sl - 1.2) / .5) ** 2) * .030; c += gl[..., None] * np.array([.70, .74, 1.]); save(out, 'pool.png', np.clip(1 - np.exp(-1.3 * c), 0, 1) ** (1 / 2.2) * 255)
     m = int(1500 * QK); X, Y = grid(m, 262.); f1, f2 = fbm(m, 7, 21, 5), fbm(m, 70, 23, 3); a = np.degrees(np.arctan2(X, Y)) % 360; q = (a + 15) / 30; t = np.random.default_rng(6).uniform(-1, 1, 14)[np.floor(q).astype(int) % 12]; R = np.hypot(X, Y); jo = np.minimum(q % 1, 1 - q % 1) * math.radians(30) * R; s = mix(rgb('#efe3cf'), rgb('#d9c7ab'), np.clip(.45 + .22 * t + .2 * f1 + .08 * f2, 0, 1)[..., None]) * (1 - .55 * (1 - smooth(.35, 1.1, jo)))[..., None]; save(out, 'stone.png', s)
 
 
