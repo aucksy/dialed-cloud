@@ -160,10 +160,10 @@ def words(img, f, form):
             write(img, s, 540, 176 if sq else 500, round(z), ink(room(max(a, f))), mood(s, (b - a) / FPS), t - a / FPS)
     a = 490 / FPS
     if t >= a - .1:                      # the last card
-        y = 660 if sq else 1108; col = WHITE; q = lambda d: ease(0, 1, (t - a - d) / .5); k = 1 if not sq else .82
+        y = 762 if sq else 1108; col = WHITE; q = lambda d: ease(0, 1, (t - a - d) / .5); k = 1 if not sq else .82
         def mv(i, n, u):
             v = (u - .045 * i) / .36; return 1, 0, 54 * (1 - out(v)), out(v * 2), 0
-        write(img, 'DIALED', 540 + 13, y, 128 * k, col, mv, t - a, k='mark', track=.20)
+        write(img, 'DIALED', 540, y, 128 * k, col, mv, t - a, k='mark', track=.20)
         T.line(img, 'Living watch faces', 540, y + 74 * k, 'strong', 40 * k, .02, col, alpha=q(.35))
         T.line(img, 'For watches with Wear OS 6 or later.', 540, y + 138 * k, 'text', 30 * k, .02, col, alpha=.92 * q(.6))
         T.line(img, 'Free to start, with in-app purchases.', 540, y + 180 * k, 'text', 30 * k, .02, col, alpha=.92 * q(.7))
@@ -185,7 +185,7 @@ def both(a):
 def cover(src, out):
     im = T.bloom(read(src, 'pop', 285, (W, H), P.YELLOW), .06, W); still = lambda i, n, t: (1, 0, 0, 1, 0)
     for j, s in enumerate(HOOK): write(im, s, 540, 440 + j * 168, 162, INK, still, 0)
-    write(im, 'DIALED', 553, 1610, 74, INK, still, 0, k='mark', track=.24)
+    write(im, 'DIALED', 540, 1610, 74, INK, still, 0, k='mark', track=.24)
     jpg(os.path.join(out, 'pop-cover.jpg'), np.clip(T.grain(im, 3, .9) + .5, 0, 255).astype(np.uint8), 96)
 
 

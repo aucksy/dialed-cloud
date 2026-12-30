@@ -13,7 +13,7 @@ K = [('1a', 'post', 'Duck', {}, YELLOW, '#1ba7dd', SILVER, 16, -8, 7.7, ['Duck.'
      ('3a', 'post', 'Fluff', {}, PINK, '#e8459a', SILVER, -10, 8, 8.3, ['How do you', 'feel today?'], None), ('3b', 'post', 'NightDrive', {'look': 1}, RED, '#a80f18', DARK, 8, -8, 7.7, ['Fast.'], None),
      ('3c', 'post', 'Groove', {'look': 1}, GREEN, '#05432e', WARM, -8, 9, 7.7, ['Fancy.'], None), ('3d', 'post', 'Midnight', {}, ORANGE, '#e06a00', DARK, 0, -7, 7.7, ['Fierce.'], None),
      ('3e', 'post', 'Disco', {}, VIOLET, '#3c10b4', DARK, 6, 8, 7.7, ['Funky.'], None),
-     ('google-wide', 'wide', 'Duck', {}, YELLOW, '#1ba7dd', SILVER, 16, -10, 6.4, ['How do', 'you feel', 'today?'], None), ('google-square', 'square', 'Disco', {}, VIOLET, '#3c10b4', DARK, 6, 8, 9.0, ['A face for', 'every mood.'], None),
+     ('google-wide', 'wide', 'Duck', {}, YELLOW, '#1ba7dd', SILVER, 16, -10, 6.6, ['How do', 'you feel', 'today?'], None), ('google-square', 'square', 'Disco', {}, VIOLET, '#3c10b4', DARK, 6, 8, 9.0, ['A face for', 'every mood.'], None),
      ('google-tall', 'tall', 'Aloft', {}, SKY, '#f4efe6', SILVER, 0, -8, 8.2, ['One tap.', 'New mood.'], None), ('story', 'story', 'Fluff', {}, PINK, '#e8459a', SILVER, -12, 9, 7.6, ['How do you', 'feel today?'], None),
      ('pin', 'pin', 'Groove', {'look': 1}, GREEN, '#05432e', WARM, -8, 9, 8.2, ['Feeling', 'fancy?'], None)]
 
@@ -24,7 +24,7 @@ def state(k):
     st = P.scene([(0, face, conf, room, strap, metal)], 20, max(W, 1200), dist=dist, shift=(0, 0))
     st['watch'] = st['disc'] = dict(at=(0, 0, 0), yaw=yaw, pitch=-2, about=(0, 0, -.2)); st['move'] = None; st['dial'].update(tilt=tilt, time='10:08:31')
     low = {'post': .175 if two else .13, 'story': .10, 'pin': .20, 'square': .150, 'tall': .165, 'wide': 0}[form]
-    st['cam'] = {**st['cam'], 'el': 5, 'shift': (.25 if form == 'wide' else 0, -low), 'lens': 85 * {'wide': .55, 'square': .92}.get(form, 1)}
+    st['cam'] = {**st['cam'], 'el': 5, 'shift': (.222 if form == 'wide' else 0, -low), 'lens': 85 * {'wide': .55, 'square': .92}.get(form, 1)}
     return st, W, H
 
 
@@ -45,9 +45,9 @@ def cards(src, out):
             for i, s in enumerate(lines): write(a, s, 70, H * .5 + (i - (len(lines) - 1) / 2) * z * 1.02 + z * .34 - 14, round(z), ink(room), here, 0, align='l')
             write(a, 'DIALED', 74, H - 44, 26, ink(room), here, 0, k='mark', track=.26, align='l')
         else:
-            z = min((.235 if len(lines) == 1 else .132 if form == 'square' else .158) * W, .86 * W / max(T.width(s, 'strong', 100, -.022) for s in lines) * 100); y = {'post': .205 if len(lines) == 1 else .145, 'story': .225, 'pin': .135, 'square': .125, 'tall': .15}[form] * H
+            z = min((.235 if len(lines) == 1 else .132 if form == 'square' else .158) * W, .86 * W / max(T.width(s, 'strong', 100, -.022) for s in lines) * 100); y = {'post': .205 if len(lines) == 1 else .145, 'story': .225, 'pin': .135, 'square': .132, 'tall': .15}[form] * H
             for i, s in enumerate(lines): write(a, s, W / 2, y + i * z * 1.03, round(z), ink(room), here, 0)
-            if form in ('post', 'pin', 'tall'): write(a, 'DIALED', W / 2 + .004 * W, H - .034 * H, round(.034 * W), ink(strap), here, 0, k='mark', track=.26)      # on the strap, like the name of its maker
+            if form in ('post', 'pin', 'tall'): write(a, 'DIALED', W / 2, H - .034 * H, round(.034 * W), ink(strap), here, 0, k='mark', track=.26)      # on the strap, like the name of its maker
         for name, x in ((n, a), (n + '-clean', im)): jpg(os.path.join(out, f'pop-{name}.jpg'), np.clip(T.grain(x, 3, .9) + .5, 0, 255).astype(np.uint8), 96)
         print('pop', n, W, H)
 

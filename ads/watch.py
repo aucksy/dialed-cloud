@@ -278,7 +278,7 @@ Lk.new(vl.outputs['Value'], lx.inputs[0]); Lk.new(lx.outputs[0], edge_.inputs[0]
 flat = obj('popwall', [(-w, -w, 0), (w, -w, 0), (w, w, 0), (-w, w, 0)], [(0, 1, 2, 3)], popwall)
 flat.matrix_world = Matrix.Translation((0, 0, -1.55)); flat.hide_render = True
 SUN = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); sc.collection.objects.link(SUN)
-SUN.data.angle = math.radians(2.2); SUN.hide_render = True
+SUN.data.angle = math.radians(2.2); SUN.hide_render = True; SUN.visible_glossy = False      # no white dot in the glass
 SUN.matrix_world = Vector((-.50, .62, 1.0)).to_track_quat('Z', 'Y').to_matrix().to_4x4()
 
 
