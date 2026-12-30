@@ -116,9 +116,9 @@ def giant():
     t = np.interp(la + .0065 * wv, q, .55 + .20 * w); C = ramp(np.clip(t, 0, 1), lins(*[('#a8764a', '#d2a674', '#ecd2a6', '#fbeed6', '#fff8ec'), ('#4a6a9a', '#7a9cc8', '#a9c6e2', '#d6e8f6', '#f4fbff')][min(look, 1)])); m = mat('planet', '#ffffff', .85, 0., Specular_IOR_Level=.1); hue(m); i, j = np.meshgrid(np.arange(nr - 1), np.arange(na), indexing='ij'); j2 = (j + 1) % na; o = mesh('planet', P.reshape(-1, 3) * R, np.stack([i * na + j, i * na + j2, (i + 1) * na + j2, (i + 1) * na + j], -1).reshape(-1, 4), m, 0); tint(o, C.reshape(-1, 3)); ri = mat('ring', '#ffffff', .9, 0., Specular_IOR_Level=0.); paint(ri, 'ring.png', 440.); a = paint(ri, 'alpha.png', 440., data=True, to='Alpha'); k = lathe('ring', [(212, 0), (430, 0)], ri, 720, 0)
     for v in (o, k): v.matrix_world = Matrix.Translation((X0 * U, Y0 * U, Z0 * U)) @ Matrix.Rotation(roll, 4, 'Z') @ Matrix.Rotation(tilt, 4, 'X')
     st = shine('star', '#e6ecff', .8); [ball('star', at(g.uniform(0, 360), 245 * math.sqrt(g.uniform(0, 1)), -900), g.uniform(.12, .5), st, seg=8) for _ in range(120)]; mo = mat('moon', '#d8d2c8', .95, 0.); noise(mo, 20, 6, dist=.05, k=1.); part('moon'); ball('moon', (-150, 44, -200), 6.5, mo, seg=64).visible_shadow = False; part()
-    if FILM: T_ = Matrix.Translation((X0 * U, Y0 * U, Z0 * U)); Q_ = Matrix.Rotation(roll, 4, 'Z') @ Matrix.Rotation(tilt, 4, 'X'); bpy.data.objects['moon|moon'].matrix_basis = T_ @ Q_ @ Matrix.Rotation(math.radians(68 * FB), 4, 'Z') @ Q_.inverted() @ T_.inverted()
+    if FILM: T_ = Matrix.Translation((X0 * U, Y0 * U, Z0 * U)); Q_ = Matrix.Rotation(roll, 4, 'Z') @ Matrix.Rotation(tilt, 4, 'X'); bpy.data.objects['moon|moon'].matrix_basis = T_ @ Q_ @ Matrix.Rotation(math.radians(68 * FB), 4, 'Z') @ Q_.inverted() @ T_.inverted(); [setattr(o, 'visible_shadow', False) for o in bpy.data.objects if o.type == 'FONT']
     w_ = shine('time', '#ffffff', 1.35); text('10:08', 0, 118, 60, 98, w_, 'jost_400', .2, .1); w2 = shine('small', '#d8c4a4', .85); text('WED 30', 0, 181, 60, 16, w2, 'jost_600', .1, .05)
-    sky('#010103', '#04050a', .3); lamp(292 + 36 * FB, 20 + 28 * FB, (1.2, 1.2), 5600, (1, .955, .89), see='matt', dist=40); globals()['GLASS'] = True
+    sky('#010103', '#04050a', .3); lamp(292 + 24 * FB, 20 + 17 * FB, (1.2, 1.2), 5600, (1, .955, .89), see='matt', dist=40); globals()['GLASS'] = True
 
 
 # ---------- 7 white porcelain by a window ----------
@@ -135,7 +135,7 @@ def sector():
         for i in range(n): a += bend / n; P.append(P[-1] + np.array([math.sin(math.radians(a)), math.cos(math.radians(a))]) * L0 / n)
         o = tube('twig', [(*(p + D[:2] * k * H), H) for p in P], np.linspace(1.9, .5, len(P)), lf, 8); o.visible_camera = o.visible_glossy = o.visible_diffuse = False
         for i, p in enumerate(P[1:], 1): [leaf(p, a0 + bend * i / n + sd * g.uniform(34, 62), g.uniform(46, 64) * (1 - .3 * i / n), g.uniform(6., 8.4), H, sd * g.uniform(-.1, .25)) for sd in (-1, 1)]
-        if FILM: ph = {12: 0., 9: 1.1, 7: 2.0}[n]; about(new(was), (x0 + D[0] * k * H, y0 + D[1] * k * H, 0), {12: 7., 9: 8., 7: 9.}[n] * (math.sin(FW + ph) - math.sin(ph)))
+        if FILM: ph = {12: 0., 9: 1.1, 7: 2.0}[n]; rx, ry = x0 + D[0] * k * H, y0 + D[1] * k * H; about(new(was), (rx, ry, 0), {12: 7., 9: 9., 7: 11.}[n] * (math.sin(FW + ph) - math.sin(ph)), (rx - 40 * FB, ry - 8 * FB, 0))
     part(); sky('#7f8794', '#ffffff', .42); lamp(az, el, (.30, .30), 2300, (1, .945, .85), see='matt', dist=11); lamp(130, 60, (8, 8), .5, (.84, .91, 1), see='matt'); lamp(322, 44, (3.4, 5), 5, (1, .98, .95), see='shine'); lamp(345, 66, (6, .7), 8, see='shine'); lamp(110, 34, (4, 2), 2, (.86, .93, 1), see='shine')
 
 

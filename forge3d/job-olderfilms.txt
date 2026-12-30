@@ -1,6 +1,17 @@
 # max 12
-wowf 300 16 stillwater.0.24.0+4+7+9+16 shutter.0.96.0+30+48
-wowf 300 16 nightpool.0.72.0+24+48 metronome.0.48.0+12+24
-wowf 300 16 deskfan.0.12.0+4+8 swing.0.48.0+12+24
-wowf 300 16 ballrun.0.96.0+30+60 openchrono.0.48.0+12+36
-wowf 300 16 giant.0.72.0+18+36 sector.0.48.0+12+30 highglass.0.48.0+16+32
+wowf 560 44 stillwater.0.24.0-11
+wowf 560 44 stillwater.0.24.12-23
+wowf 560 44 nightpool.0.72.0-71
+wowf 560 44 metronome.0.48.0-24 deskfan.0.12.0-11
+wowf 560 44 swing.0.48.0-24
+wowf 560 44 ballrun.0.96.0-47
+wowf 560 44 ballrun.0.96.48-95
+wowf 560 44 openchrono.0.48.0-23
+wowf 560 44 openchrono.0.48.24-47
+wowf 560 44 giant.0.72.0-36
+wowf 560 44 sector.0.96.0-47
+wowf 560 44 sector.0.96.48-95
+wowf 560 44 highglass.0.96.0-47
+wowf 560 44 highglass.0.96.48-95
+wowf 560 44 shutter.0.96.0-47
+wowf 560 44 shutter.0.96.48-95

@@ -81,7 +81,7 @@ def sector(out, look):
 
 def highglass(out, look):
     """a pale morning sky with a few soft clouds; the sun stands behind the glass, top left"""
-    n = int(1800 * QK); x, y = grid(n, 262.); f = fbm(n, 2.2, 41, 6, .55); f2 = fbm(n, 5, 42, 6, .55); f, f2 = [drift(q, 88 * n / 524, -26 * n / 524) for q in (f, f2)] if FILM else (f, f2); c = np.clip(.5 + .55 * f + .22 * f2, 0, 1); cl = smooth(.56, .95, c); s_ = np.exp(-np.hypot(x + 105, y - 110) / 120); b = mix(rgb('#5f97d6'), rgb('#bcd8f2'), np.clip(.35 + (x - y) * -.0016 + .55 * s_, 0, 1)[..., None]); b = mix(b, rgb('#fffaf2'), (cl * .88)[..., None]); b = mix(b, rgb('#fff2d8'), np.clip(s_ * .75, 0, 1)[..., None]); save(out, 'sky.png', b)
+    n = int(1800 * QK); x, y = grid(n, 262.); f = fbm(n, 2.2, 41, 6, .55); f2 = fbm(n, 5, 42, 6, .55); f, f2 = [drift(q, 165 * n / 524, -40 * n / 524) for q in (f, f2)] if FILM else (f, f2); c = np.clip(.5 + .55 * f + .22 * f2, 0, 1); cl = smooth(.56, .95, c); s_ = np.exp(-np.hypot(x + 105, y - 110) / 120); b = mix(rgb('#5f97d6'), rgb('#bcd8f2'), np.clip(.35 + (x - y) * -.0016 + .55 * s_, 0, 1)[..., None]); b = mix(b, rgb('#fffaf2'), (cl * .88)[..., None]); b = mix(b, rgb('#fff2d8'), np.clip(s_ * .75, 0, 1)[..., None]); save(out, 'sky.png', b)
 
 
 def shutter(out, look):
