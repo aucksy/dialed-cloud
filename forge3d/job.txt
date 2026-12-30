@@ -1,2 +1,2 @@
 # max 1
-wows 1200 110 sector.0 highglass.0 sextant.0 shutter.0 giant.0 disco.0 openwork.0 eclipse.0
+wows 1200 110 eclipse.0

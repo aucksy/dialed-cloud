@@ -46,7 +46,12 @@ def pins(out, look):
         for i in range(-54, 55):
             x, y = (i + (j % 2) / 2) * dx, j * dy; r = math.hypot(x, y)
             if r > 238: continue
-            a, w, q = (look_up(t, [(x + 240) * n / 480], [(240 - y) * n / 480])[0] for t in (m, f, d)); o = max(0., min(math.hypot((abs(x) - 61) / 50, (abs(y) - 81) / 66) * 58 - 58, 60.)) if SHEET else max(0., -q); wave = 8.5 * math.cos(o / 7.2) * math.exp(-o / 46); P.append((x, y, 12 + wave * (1 - smooth(.05, .5, a)) + 4 * w + 46 * smooth(.12, .92, a) + 16 * smooth(205, 240, r), a))
+            a, w, q = (look_up(t, [(x + 240) * n / 480], [(240 - y) * n / 480])[0] for t in (m, f, d)); o = max(0., -q)
+            if SHEET: o = 22.6 + max(0., -8 * math.log(sum(math.exp(-(math.hypot(max(abs(x - X * 61) - 12, 0), max(abs(y - Y * 81) - 30, 0)) - 42) / 8) for X in (-1, 1) for Y in (-1, 1))))      # the same ground for all ten figures: low and calm round the four places, then waves
+            wave = 8.5 * math.cos(o / 7.2) * math.exp(-o / 46); h = 12 + wave * (1 - smooth(.05, .5, a)) + 4 * w + 46 * smooth(.12, .92, a) + 16 * smooth(205, 240, r)
+            for X, Y, W, H in ((183, 0, 33, 3), (0, 207, 33, 2)) if SHEET else ():      # four quiet places in the city, where the small words stand: all pins are low there
+                u = math.hypot(max(abs(abs(x) - X) - W, 0), max(abs(abs(y) - Y) - H, 0)); h += (3.5 - h) * (1 - smooth(12, 21, u))
+            P.append((x, y, h, a))
     np.save(os.path.join(out, 'pins.npy'), np.array(P, np.float32)); np.save(os.path.join(out, 'pinstep.npy'), np.array([s]))
 
 

@@ -127,7 +127,13 @@ def shell(K, lk, base, pic, put, full, files, look):
 
 
 def velo(K, lk, base, pic, put, full, files, look):
-    y, x = np.mgrid[0:480, 0:480] - 239.5; r = np.hypot(x, y); a = np.asarray(base[0], np.float32) / 255; v, s = a.max(2), a.max(2) - a.min(2); k = ((np.abs(r - 189) < 3) | (np.abs(r - 162) < 3)) * np.clip((s - .40) / .15, 0, 1) * .8 + ((r < 143) & (r > 126)) * np.clip((a.min(2) - .60) / .2, 0, 1) * .75; full('night', Image.fromarray((np.clip(a * np.clip(k, 0, 1)[..., None], 0, 1) * 255).astype(np.uint8)), 80)
+    """at rest: the two lines of the track in their own colour, and the marks of the minutes, all drawn new and even (the lamp leaves half of a line dark)"""
+    y, x = np.mgrid[0:480, 0:480] - 239.5; r = np.hypot(x, y); a = np.asarray(base[0], np.float32) / 255; out = np.zeros_like(a); line = lambda q, w: np.clip(w / 2 + .5 - np.abs(r - q), 0, 1)[..., None]
+    for q, w in ((162, 1.8), (189, 1.3)):
+        c = a[np.abs(r - q) < .8]; c = np.median(c[np.argsort(c.max(1) - c.min(1) + c.max(1) * .5)[-len(c) // 3:]], 0); out = np.maximum(out, line(q, w) * c / c.max() * .58)
+    t = np.degrees(np.arctan2(x, -y)) % 6; off = np.radians(np.minimum(t, 6 - t)) * r; hour = (np.degrees(np.arctan2(x, -y)) + 3) % 30 < 6
+    mark = np.clip(np.where(hour, 1.1, .6) + .5 - off, 0, 1) * np.clip(r - 130, 0, 1) * np.clip(np.where(hour, 139.5, 135.5) - r, 0, 1); out = np.maximum(out, mark[..., None] * np.array([.62, .61, .57])); out = np.maximum(out, line(126.5, 1) * .3)
+    full('night', Image.fromarray((out * 255).astype(np.uint8)), 84)
 
 
 def feather(im, m=14):
