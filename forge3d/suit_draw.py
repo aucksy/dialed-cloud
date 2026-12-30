@@ -130,6 +130,7 @@ lamp('card', 320, 43, (4.6, 4.4), 4.2, (1, .97, .92), see='shine'); lamp('card2'
 lamp('top', 325, 73, (4.4, 2.6), 1.7, (1, .97, .92), see='shine'); lamp('tube', 330, 62, (6, .5), 11., see='shine'); lamp('side', 104, 38, (4.6, 2.4), 1.25, (.86, .93, 1), see='shine'); lamp('low', 205, 32, (6, 1.2), .8, (1, .90, .78), see='shine')
 if meta.get('swing'):                                                              # the wrist turns: all lamps go round the dial by so many degrees, clockwise
     for o in sc.objects:
+        if o.name == 'key': o.location *= meta.get('bring', 1); o.data.energy *= meta.get('bring', 1) ** 2; sc.view_layers[0].update()   # bring: the lamp is nearer, so the side next to it is brighter
         if o.type == 'LIGHT': o.matrix_world = Matrix.Rotation(-math.radians(meta['swing']), 4, 'Z') @ o.matrix_world
 
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam; cam.data.type, cam.data.ortho_scale = 'ORTHO', 4.8; cam.matrix_world = Matrix.Translation((0, 0, 20))

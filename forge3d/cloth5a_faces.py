@@ -10,7 +10,7 @@ from cloth4_faces import STUFF as OLD, rim, leaf, lance, alpha, nap, move
 
 DAY = 'WED 17'
 STUFF = dict(OLD, ink=dict(base='#122a5c', metal=1, rough=.12), thread=dict(base='#16296a', rough=.7, sheen=.2), ink_satin=dict(base='#16336e', metal=1, rough=.3), velvet=dict(base='#360d08', rough=.95, sheen=.3), glass=dict(base='#c40d1c', rough=.05, coat=1.), dark=dict(base='#06101c', rough=.95),
-             champ=dict(base='#ffe6b8', metal=1, rough=.11), copper=dict(base='#e89a6c', metal=1, rough=.17), copper_satin=dict(base='#ffc7a4', metal=1, rough=.42))
+             hands=dict(base='#ffe8bd', metal=.85, rough=.24), champ=dict(base='#ffe6b8', metal=1, rough=.11), copper=dict(base='#e89a6c', metal=1, rough=.17), copper_satin=dict(base='#ffc7a4', metal=1, rough=.42))
 step3 = lambda t: (lambda t: t * t * (3 - 2 * t))(np.clip(t, 0, 1))
 
 
@@ -53,21 +53,21 @@ def sampler(a, step=.5, R=242): return lambda x, y: nd.map_coordinates(a, [(R - 
 def linen(sc, s=36):
     """sky blue linen with a drawn-thread hem; one gold thread sews round it, one stitch each second"""
     R0, W = 214.5, 6.4; f = fume(120, 250, .60); g = np.random.default_rng(5)
-    top = weave(sc, plain, lambda i: (i * 7 + i // 5) % 3 % 2, lambda j: 2 + (j * 5 + j // 4) % 3 % 2, ['#86b7de', '#96c4e4', '#b4d2e8', '#a6cae2'], p=2.05, q=2.05, fibres=6, twist=3.4, slub=.24, wander=.17, melange=.12, seed=21, fuzz=4000, fuzz_len=(4, 10), fuzz_r=.06, dome=5, R=237, tone=f, back='#2b4c6c', sink=7, hole=lambda x, y: np.abs(np.hypot(x, y) - R0) < W)
+    top = weave(sc, plain, lambda i: (i * 7 + i // 5) % 3 % 2, lambda j: 2 + (j * 5 + j // 4) % 3 % 2, ['#a3cdec', '#b2d7f0', '#c9e1f2', '#bcdaee'], p=1.8, q=1.8, fibres=6, twist=3.4, slub=.24, wander=.17, melange=.12, seed=21, fuzz=4000, fuzz_len=(4, 10), fuzz_r=.06, dome=5, R=237, tone=f, back='#2b4c6c', sink=7, hole=lambda x, y: np.abs(np.hypot(x, y) - R0) < W)
     z = top - 4.1; rim(sc, 'steel', top); strands, edge, gold = [], [], []
     for k in range(60):                                                            # the threads that stay, in sixty small bundles; the gold draws each one together
         a0 = math.radians(k * 6 + 3); sewn = k < s; v = np.linspace(-1.16, 1.16, 16); pin = 1 - (.34 if sewn else .12) * np.exp(-(v / .55) ** 2); col = f(*at(k * 6 + 3, R0))
         for i, o in enumerate(np.linspace(-1, 1, 13)):
-            t = o * 8.5 * pin + g.normal(0, .12); r = R0 + v * W; a = a0 + t / R0; h = z - 1.2 + (1 - o * o) * (1.6 if sewn else .5) * np.exp(-(v / .7) ** 2) + g.normal(0, .15) - .8 * (i % 2); strands += rope(np.stack([r * np.sin(a), r * np.cos(a), h], 1), .66, lin(('#a9c9e2', '#c1d8ea', '#94bbd8')[g.integers(3)]) * col, 6, 3.2, g)
+            t = o * 8.5 * pin + g.normal(0, .12); r = R0 + v * W; a = a0 + t / R0; h = z - 1.2 + (1 - o * o) * (1.6 if sewn else .5) * np.exp(-(v / .7) ** 2) + g.normal(0, .15) - .8 * (i % 2); strands += rope(np.stack([r * np.sin(a), r * np.cos(a), h], 1), .66, lin(('#bcd9ee', '#d0e4f2', '#abcfe8')[g.integers(3)]) * col, 6, 3.2, g)
     for r1 in (R0 - W, R0 + W):                                                    # two fine rolled edges
         n = int(2 * math.pi * r1 / 1.15); t = np.linspace(-1, 1, 9)
-        for k in range(n): a = 2 * math.pi * k / n + t * .0035; r = r1 + t * 1.7; edge.append((np.stack([r * np.sin(a), r * np.cos(a), z - 1.6 + 2.7 * np.sqrt(np.clip(1 - t ** 4, 0, 1))], 1), np.full(9, .42), np.tile(lin('#b6d3e8') * f(r1, 0) * np.exp(g.normal(0, .10)), (9, 1))))
+        for k in range(n): a = 2 * math.pi * k / n + t * .0035; r = r1 + t * 1.7; edge.append((np.stack([r * np.sin(a), r * np.cos(a), z - 1.6 + 2.7 * np.sqrt(np.clip(1 - t ** 4, 0, 1))], 1), np.full(9, .42), np.tile(lin('#cbe1f1') * f(r1, 0) * np.exp(g.normal(0, .10)), (9, 1))))
     threads(sc, 'wool', strands); threads(sc, 'silk', edge)
     if s:
-        u = np.arange(0, s, 1 / 22); w = u % 1; a = np.radians(u * 6); r = R0 - .8 * np.sin(2 * np.pi * w); h = z - 3.4 + 5.6 * np.sin(np.pi * w) ** .5; threads(sc, 'silk', rope(np.stack([r * np.sin(a), r * np.cos(a), h], 1), 1.38, lin('#f7c75e'), 12, 4.6, g, .08)); sc.items[-1]['quiet'] = True
+        u = np.arange(0, s, 1 / 22); w = u % 1; a = np.radians(u * 6); r = R0 - .8 * np.sin(2 * np.pi * w); h = z - 3.4 + 5.6 * np.sin(np.pi * w) ** .5; threads(sc, 'silk', rope(np.stack([r * np.sin(a), r * np.cos(a), h], 1), 1.38, lin('#fbd484'), 12, 4.6, g, .08)); sc.items[-1]['quiet'] = True
     for a in range(12): baton(sc, a * 30, 166 if a % 3 == 0 else 174, 192, 4.6, 'steel' + '_satin' * (a == 0), top - 1.6, .62)
-    satin(sc, DAY, 'outfit_600', 22, 0, -96, top, '#2440a0')
-    hand(sc, HD, leaf(106, 13, 24), 'ink', top + 8, step=.13); hand(sc, MD(), leaf(162, 11, 28), 'ink', top + 13, step=.13); cap(sc, 5.8, 'ink', top + 15)
+    satin(sc, DAY, 'outfit_600', 22, 0, -96, top, '#203a90')
+    hand(sc, HD, leaf(106, 13, 24), 'ink', top + 8, step=.09); hand(sc, MD(), leaf(162, 11, 28), 'ink', top + 13, step=.09); cap(sc, 5.8, 'ink', top + 15)
 
 
 # ================================================================ 2. corduroy
@@ -81,12 +81,12 @@ def corduroy(sc, m=8.6):
     n, K = 2100000, 3; a, r = g.uniform(0, 2 * np.pi, n), 236.5 * np.sqrt(g.random(n)); x, y = r * np.cos(a), r * np.sin(a); r, k, e, w, h, flat = shape(x, y); keep = (np.abs(e) < 1 - np.clip(.55 / w, 0, .3) * (flat > .5)); x, y, r, k, e, h, flat = (v[keep] for v in (x, y, r, k, e, h, flat)); n = len(x)
     fz = fine(x, y); th = np.degrees(np.arctan2(x, y)) % 360; lit = (th + g.normal(0, 20, n) / np.maximum(r, 20) < md) & (r > q) & (pill(x, y) > 0); way = np.where(lit, .55, -.55) * (r > q); rx, ry = x / np.maximum(r, .1), y / np.maximum(r, .1); tl = e * 1.25 * flat; D = np.stack([ry * tl + rx * way, -rx * tl + ry * way, np.ones(n)], 1) + np.c_[g.normal(0, .32, (n, 2)), np.zeros(n)]; D /= np.linalg.norm(D, axis=1)[:, None]
     tip = np.stack([x, y, -4.6 + h + (.20 * fz + g.normal(0, .26, n)) * (.35 + .65 * flat)], 1); t = np.linspace(1, 0, K)[None, :, None]; P = tip[:, None] - D[:, None] * t * 2.5
-    deep, light = np.stack([lin(v) for v in ('#93382a', '#873023', '#9f4233')]), np.stack([lin(v) for v in ('#f0966f', '#e6875f', '#f9aa85')]); i = g.integers(0, 3, n); C = np.where(lit[:, None], light[i], deep[i]) * (np.exp(g.normal(0, .17, n) + .05 * spot(x, y) + .085 * fz) * f(x, y) * (1 - flat + flat * (1.42 - .72 * np.abs(e) ** 1.6 - .52 * np.abs(e) ** 6)) * np.where(flat < .5, .80, 1))[:, None]; C = C[:, None] * np.array([.35, .7, 1.])[None, :, None]
+    deep, light = np.stack([lin(v) for v in ('#93382a', '#873023', '#9f4233')]), np.stack([lin(v) for v in ('#ee9878', '#e48969', '#f7ac8e')]); i = g.integers(0, 3, n); C = np.where(lit[:, None], light[i], deep[i]) * (np.exp(g.normal(0, .17, n) + .05 * spot(x, y) + .085 * fz) * f(x, y) * (1 - flat + flat * (1.42 - .72 * np.abs(e) ** 1.6 - .52 * np.abs(e) ** 6)) * np.where(flat < .5, .80, 1))[:, None]; C = C[:, None] * np.array([.35, .7, 1.])[None, :, None]
     sc.add('curves', ['fuzz'], n=np.full(n, K, np.int32), P=P.reshape(-1, 3).astype(np.float32), r=np.tile([.13, .13, .08], n).astype(np.float32), c=np.concatenate([C, np.ones((n, K, 1))], -1).reshape(-1, 4).astype(np.float32)); turned(sc, 'back', [(.01, -16), (240, -16)], 180)
     top = .6; rim(sc, 'champ', top); turned(sc, 'champ', [(q - 1.6, -6), (q - 1.5, -.6), (q - .6, .5), (q + .6, .5), (q + 1.5, -.6), (q + 1.6, -6)])
     for a in range(4): c = at(a * 90, 221); i = len(sc.items); turned(sc, 'champ', [(.01, 3.6), (1.2, 3.4), (2.6, 2.7), (4, 1.4), (5, -.4), (5.2, -6)], 240, top); sc.items[-1]['quiet'] = True; move(sc, i, *c)
     X, Y = grid((-50, Y0 - 20, 50, Y0 + 20), .2); relief(sc, 'champ', np.abs(pill(X, Y)) - .8, X, Y, soft(.8, 1.1), -1.4, deep=5); words(sc, DAY, 'outfit_600', 18.5, 0, Y0, -2.6, 'champ', 1.6, .25, .8)
-    hand(sc, hd, lance(112, 9.5, 24), 'champ', top + 8, step=.13); hand(sc, md, lance(172, 7.6, 28), 'champ', top + 13, step=.13); cap(sc, 6.2, 'champ', top + 15)
+    hand(sc, hd, lance(112, 9.5, 24), 'hands', top + 8, step=.09); hand(sc, md, lance(172, 7.6, 28), 'hands', top + 13, step=.09); cap(sc, 6.2, 'champ', top + 15)
 
 
 # ================================================================ 3. denim
@@ -156,16 +156,16 @@ def flannel(sc, _=0):
     painter(sc, lambda x, y, z: np.clip(den(x, y) * (1.0 + .34 * a1(x, y) + .14 * a2(x, y)), 0, .96), lambda c: lin('#fffcf3') * np.clip(.80 + 1.6 * c.mean(1, keepdims=True), .7, 1.05))
     n = 1500000; x, y = g.uniform(-230, 230, n), g.uniform(-230, 230, n); p = den(x, y) * .50 + .05 * sampler(np.exp(-np.clip(sd, 0, 20) / 1.6), .4)(x, y) * (sampler(sd, .4)(x, y) < 6); on = g.random(n) < p * np.clip(.75 + .4 * a1(x, y), .1, 1.4); x, y = x[on], y[on]; n = len(x); q = g.uniform(0, 6.28, n); L = g.uniform(.15, .5, n); z = top - .1 + g.uniform(-.4, .55, n) - 5 * (x * x + y * y) / 240 ** 2
     P = np.stack([np.stack([x - L * np.cos(q), y - L * np.sin(q), z], 1), np.stack([x + L * np.cos(q), y + L * np.sin(q), z], 1)], 1); C = np.repeat((lin('#fbf8ef') * np.exp(g.normal(-.06, .06, (n, 1))))[:, None], 2, 1); sc.add('curves', ['fuzz'], n=np.full(n, 2, np.int32), P=P.reshape(-1, 3).astype(np.float32), r=np.repeat(g.uniform(.10, .24, n), 2).astype(np.float32), c=np.concatenate([C, np.ones((n, 2, 1))], -1).reshape(-1, 4).astype(np.float32))
-    top += .4; rim(sc, 'white', top); hand(sc, HD, alpha(104, 13, 24), 'white', top + 8, step=.13); hand(sc, MD(), alpha(166, 10.5, 28), 'white', top + 13, step=.13); cap(sc, 5.6, 'white', top + 15)
+    top += .4; rim(sc, 'white', top); hand(sc, HD, alpha(104, 13, 24), 'white', top + 8, step=.09); hand(sc, MD(), alpha(166, 10.5, 28), 'white', top + 13, step=.09); cap(sc, 5.6, 'white', top + 15)
     k = len(sc.items); X, Y = grid((-3, -52, 3, 186), .1); t = np.clip((Y + 50) / 234, 0, 1); relief(sc, 'white', np.maximum(np.abs(X) - .95 * np.clip((1 - t) * 7, 0.02, 1), np.maximum(-50 - Y, Y - 184)), X, Y, soft(.95, 1.1), top + 20, deep=1.); spin(sc, k, SD); ball(sc, 'glass', 6.6, *at(SD + 180, 52), top + 20, 96); sc.items[-1]['quiet'] = True; cap(sc, 2.6, 'white', top + 18.6)
 
 
 HD, SD = sm.HD, sm.SD; NOW = [sm.MD]; MD = lambda: NOW[0]
-EXPOSURE = dict(linen=.27, corduroy=.38, denim=.38, flannel=.36)
+EXPOSURE = dict(linen=.22, corduroy=.38, denim=.38, flannel=.36)
 if __name__ == '__main__':
     name, out = sys.argv[1:3]; name, _, k = name.partition('.'); sc = Scene(); more = {}
     if name == 'linen': s = int(k or 36); NOW[0] = 48 + s / 10; linen(sc, s)
     elif name == 'corduroy': corduroy(sc, float(k) if k else 8.6)
-    elif name == 'denim': denim(sc); more = dict(swing=dict(left=-30, mid=42, right=112)[k]) if k else {}
+    elif name == 'denim': denim(sc); more = dict(swing=dict(left=-48, mid=42, right=132)[k], bring=.62) if k else {}
     else: flannel(sc)
     sc.save(out, back=sc.mats.get('back', '#050506'), exposure=EXPOSURE[name], stuff=STUFF, **more); print('##', name, k, len(sc.items), 'parts,', sum(v.nbytes for v in sc.a.values()) // 2 ** 20, 'MB', flush=True)

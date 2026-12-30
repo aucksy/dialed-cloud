@@ -1,5 +1,5 @@
 # max 4
-cloth5 b 1200 110 tartan.0 silk.0
 cloth5 b 1200 110 camel.0 camel.1
-cloth5 b 1200 110 tartan.1 tartan.2
-cloth5 b 1200 110 silk.1 silk.2 camel.2
+cloth5 b 1200 110 camel.2 camel.3
+cloth5 b 1200 110 camel.4 camel.5
+cloth5 b 1200 110 silk.1 silk.2
