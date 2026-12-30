@@ -3,7 +3,7 @@ import sys
 from info_b6prep import *
 from scipy import ndimage as nd
 look, out = int(sys.argv[1]), sys.argv[2]; os.makedirs(out, exist_ok=True); s = Sheet(5); n = s.n; y, x = np.mgrid[0:n, 0:n].astype(np.float32); x, y = x / s.K - 240, 240 - y / s.K; rng = np.random.default_rng(3)
-P = [dict(floor='#6fd3dc', fig='#06224f', deck='#e9dfcd', ink='#0c2f57', cor='#e8492e'), dict(floor='#e8a98f', fig='#5b1230', deck='#f0e6d8', ink='#5b1230', cor='#f0b23a'), dict(floor='#2a6fb8', fig='#fff3da', deck='#d9d3c8', ink='#123', cor='#ffb52e'), dict(floor='#8fd8b0', fig='#0d3b2e', deck='#efe9dc', ink='#0d3b2e', cor='#e8492e')][look]; P['ink'] = P['ink'] if len(P['ink']) == 7 else '#112233'
+P = [dict(floor='#6fd3dc', fig='#041a44', deck='#e9dfcd', ink='#0c2f57', cor='#e8492e'), dict(floor='#e8a98f', fig='#5b1230', deck='#f0e6d8', ink='#5b1230', cor='#f0b23a'), dict(floor='#2a6fb8', fig='#fff3da', deck='#d9d3c8', ink='#123', cor='#ffb52e'), dict(floor='#8fd8b0', fig='#0d3b2e', deck='#efe9dc', ink='#0d3b2e', cor='#e8492e')][look]; P['ink'] = P['ink'] if len(P['ink']) == 7 else '#112233'
 # ---------- the nets of light: a tile of 240 units that fits its own edges
 N, L = 800, 240.
 for k in range(3):

@@ -43,7 +43,7 @@ def veil(n, f, color):
 
 def build():
     global GHOST_, COLON, SPEC
-    sea, amb, red = light('sea', SEA, 2.6), light('amb', AMB, 2.7), light('red', RED, 2.9); GHOST_, COLON = light('last', SEA, 2.6), light('colon', SEA, 2.6); dim, dimr = matte('dim', (.012, .032, .030), .5), matte('dimr', (.045, .012, .010), .5)
+    sea, amb, red = light('sea', SEA, 2.6), light('amb', AMB, 2.7), light('red', RED, 2.9); GHOST_, COLON = light('last', SEA, 2.6), light('colon', SEA, 2.6); dim, dimr = matte('dim', (.030, .085, .078), .5), matte('dimr', (.095, .026, .022), .5)
     plate('back', [disc(208)], -7, 6, gloss('back', (.003, .006, .007), .1), .3)
     # the time
     for i, x in enumerate((-119, -45, 45, 119)):
@@ -74,9 +74,9 @@ def build():
     # the minute scale and the knob
     ring('seat', [(206, -4, 0), (206, 21, 0), (207.2, 22.4, 0), (214.5, 22.4, 0), (215.5, 18, 0), (215.5, -4, 0)], gloss('seat', '#08090a', .12)); wh = matte('white', '#efe7d6', .5)
     for i in range(60): plate('tick', [sector(i * 6 - (.42 if i % 5 else .8), i * 6 + (.42 if i % 5 else .8), 208.6 if i % 5 else 207.8, 213.4, 3)], 22.3, .3, wh, .02, 0)
-    part('knob'); al = brushed('alu', ALU, .24, True, .3); ring('knobtop', [(216.5, -4, 0), (216.5, 26, 0), (218, 28, 0), (229.5, 30, 0), (231, 29.4, 0)], al); ring('knurl', [(231, 29.4, 0), (232, 29, .3), (240.5, 21, 1), (241.2, 16, 1), (241.2, -4, 1)], metal('knurl', ALU, .2), 150, 2.6)
-    plate('mark', [sector(-1.5, 1.5, 217.6, 230, 5)], 28.2, 1.9, light('mark', (1., .35, .08) if look != 2 else (1., 1., 1.), 1.7), .3, 1); part('')
-    studio(.62, 12, (1, .95, .88), 42)
+    part('knob'); al = brushed('alu', ALU, .24, True, .3); ring('knobtop', [(216.5, -4, 0), (216.5, 29.5, 0), (217.6, 31, 0), (219.5, 31, 0), (230, 25.2, 0), (231, 24.4, 0)], al); ring('knurl', [(231, 24.4, 0), (232, 24, .3), (240.5, 17, 1), (241.2, 13, 1), (241.2, -4, 1)], metal('knurl', ALU, .2), 150, 2.6)
+    plate('mark', [sector(-1.7, 1.7, 218.6, 230.6, 5)], 25., 6.4, light('mark', (1., .35, .08) if look != 2 else (1., 1., 1.), 1.7), .3, 1); part('')
+    studio(.72, 15, (1, .95, .88), 42); lamp(318, 24, (7, 2.4), 3.4, (1, .95, .86), see='shine'); lamp(120, 26, (6, 1.6), 1.5, (.9, .95, 1), see='shine')
 
 
 def pose(n):
