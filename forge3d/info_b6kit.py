@@ -32,3 +32,17 @@ def ribbon(P, w, cap=False):
 
 
 def bow(a0, a1, r, n=40): return [at(a, r)[:2] for a in np.linspace(a0, a1, n)]
+
+
+def studio6(k=1., key=13.5, warm=(1, .97, .925), low=41, glare=.3):
+    """the studio of the kit, but the lamp almost overhead (it makes flat glossy things grey) shines only `glare` of its light"""
+    sky('#050506', '#b9bcc2', .8 * k); lamp(318, low, (4.4, 4.4), key * k, warm, see='matt'); lamp(120, 55, (8, 8), .75 * k, (.86, .92, 1), see='matt'); lamp(320, 43, (4.6, 4.4), 4.2 * k, warm, see='shine'); lamp(296, 27, (4.5, 2.6), 1.1 * k, warm, see='shine'); lamp(352, 52, (4.5, 2.2), 1.5 * k, see='shine'); lamp(325, 66, (4.4, 1.6), 1.7 * k * glare, warm, see='shine'); lamp(330, 62, (6, .5), 11. * k * glare, see='shine'); lamp(104, 38, (4.6, 2.4), 1.6 * k, (.86, .93, 1), see='shine'); lamp(205, 32, (6, 1.2), 1.3 * k, (1, .9, .78), see='shine')
+
+
+def mist(n, color='#ffffff', k=1.):
+    """white that can fade to nothing: fade6(m, 0 .. 1)"""
+    m = bpy.data.materials.new(n); m.use_nodes = True; t = m.node_tree; t.nodes.remove(t.nodes['Principled BSDF']); a, b, x = node(m, 'BsdfTransparent'), node(m, 'Emission'), node(m, 'MixShader'); x.name = 'fade'; b.inputs[0].default_value = hexc(color); b.inputs[1].default_value = k
+    link(m, a.outputs[0], x.inputs[1]); link(m, b.outputs[0], x.inputs[2]); link(m, x.outputs[0], next(q for q in t.nodes if q.bl_idname == 'ShaderNodeOutputMaterial').inputs[0]); return m
+
+
+def fade6(m, v): m.node_tree.nodes['fade'].inputs[0].default_value = min(1., max(0., v))

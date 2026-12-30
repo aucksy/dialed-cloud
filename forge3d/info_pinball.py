@@ -1,6 +1,6 @@
 """PINBALL "Night Swim": a round pinball table at night. The time glows in the middle of the field. Four lamps with caps are four facts; a chrome ball runs round and hits one each second, and it lights up. Two small balls in the tray are the two messages: they roll where the wrist leans. A new minute runs through all lamps."""
 exec(open(os.path.join(HERE, 'info_b6kit.py'), encoding='utf8').read(), globals())
-LEAN, SWING, GLOW, EXP = 11., 34., .34, .30
+LEAN, SWING, GLOW, EXP = 11., 34., .30, .36
 P = [dict(cor='#ef4c30', cr='#ffedcb', navy='#0a1c4a', fig='#ffb257', blue='#1d6fc0'), dict(cor='#e8842a', cr='#ffedcb', navy='#2a0d33', fig='#ff9ec0', blue='#a8386f'), dict(cor='#ef6a3d', cr='#fff0cf', navy='#06302a', fig='#bff5c8', blue='#2a9a80'), dict(cor='#e2452c', cr='#ffe9c4', navy='#1c1316', fig='#ffc24d', blue='#8e3b32')][look]
 CX, CY, RC = 104., 117., 41.; BA = math.degrees(math.atan2(CX, CY)); ORB = 211.5
 CAPS = [('sun', '21°', 1, 1, 'cr'), ('battery', '78', 1, -1, 'cor'), ('heart', '68', -1, -1, 'cr'), ('steps', '6432', -1, 1, 'cor')]      # in the order of the ball
@@ -12,12 +12,12 @@ def cap(i, s, t, x, y, c):
     """a pop bumper: a dark foot, a chrome ring, a body that lets light through, a wide soft cap"""
     k = f'cap{i}'; lathe('foot', [(47, 0), (47, 2.4), (45, 3.4), (40, 3.4)], DARK, 128, 30, (x, y)); lathe('rubber', [(39, 3), (41, 5), (41.6, 8), (41, 11), (39, 13)], CREAM, 128, 0, (x, y)); g = L[k + 'b'] = light(k + 'b', '#ffb45c', 2.); lathe('body', [(34, 3), (34, 24)], g, 96, 30, (x, y)); part(k + 'r'); lathe('ring', [(37.5, 14.5), (43.5, 14.5), (45, 15.8), (45, 17), (43.5, 18.2), (37.5, 18.2)], CHROME, 128, 40, (x, y)); part(k)
     m = L[k] = mat(k, P[c], .32, 0., Coat_Weight=1., Coat_Roughness=.05, Emission_Color=P[c], Emission_Strength=.3); top = [(RC * math.cos(q), 26 + 11 * math.sin(q)) for q in np.linspace(0, math.pi / 2, 12)]; top = [(RC - 1.5, 23.4)] + [(r, z) for r, z in top if r > 29.5] + [(29.5, 35.8), (28.6, 36.6), (.01, 36.6)]; lathe('cap', top, m, 160, 28, (x, y)); lathe('trim', [(29.4, 35.4), (30, 36.6), (31.1, 36.9), (32, 36.4), (32.4, 35)], CHROME, 128, 0, (x, y))
-    ink = NAVY if c == 'cr' else CREAM; sign(s, x, y + 13.5, 36.4, 18, ink, .9, .2); put(t, x, y - 8.5, 19.5 if len(t) < 4 else 17.5, 36.4, .9, ink, 'barlowsemicondensed_700', bevel=.2); part('')
+    ink = NAVY if c == 'cr' else LIT_; sign(s, x, y + 13.5, 36.4, 18, ink, .9, .2); put(t, x, y - 8.5, 19.5 if len(t) < 4 else 17.5, 36.4, .9, ink, 'barlowsemicondensed_700', bevel=.2); part('')
 
 
 def build():
     global CHROME, DARK, CREAM, NAVY
-    CHROME, DARK, CREAM, NAVY = metal('chrome', (.93, .94, .96), .06), gloss('dark', '#0a1026', .1), gloss('cream', P['cr'], .1), matte('navy', P['navy'], .4); cor = gloss('coral', P['cor'], .06); field = gloss('field', '#0b2050', .04); picture(field, 'field.png')
+    global LIT_; LIT_ = light('lit', P['cr'], .95); CHROME, DARK, CREAM, NAVY = metal('chrome', (.95, .96, .98), .07), gloss('dark', '#0a1026', .1), gloss('cream', P['cr'], .1), matte('navy', P['navy'], .4); cor = gloss('coral', P['cor'], .06); field = gloss('field', '#0b2050', .04); picture(field, 'field.png')
     lathe('field', [(.01, 0), (224, 0)], field, 360); lathe('wall', [(223.5, -1), (223.5, 15), (225, 16.4), (227, 16.4)], CHROME, 360, 40); lathe('rim', [(226.5, 15), (227.4, 17.5), (229, 18.4), (236, 18.4), (238.4, 17), (240, 12)], gloss('rim', P['navy'], .05), 360, 40)
     # warm bulbs in the rim
     for i in range(36): a = i * 10 + 5; x, y = at(a, 232.6)[:2]; g = L[f'rim{i}'] = light(f'rim{i}', '#ffb45c', 2.); lathe('ring', [(3.6, 18.2), (3.5, 19.3), (2.7, 19.6), (2.5, 18.9)], CHROME, 24, 0, (x, y)); lathe('bulb', [(2.6, 18.4), (2.2, 19.6), (1.2, 20.4), (.01, 20.6)], g, 20, 0, (x, y))
@@ -25,7 +25,7 @@ def build():
     # the time: glowing glass in chrome frames
     for i, (t, x) in enumerate(TIME):
         for v in (('old', 'new') if i == 4 else ('',)):
-            g = L[f'fig{i}{v}'] = light(f'fig{i}{v}', P['fig'], 1.5); part('f' + v if v else ''); O = figure('9' if v == 'new' else t, 0, 0 if t != ':' else -3, 101, F); O = [[(x + .79 * p[0], p[1]) for p in q] for q in O]; plate('glass', O, .5, 5.2, g, 1.5, 3); [tube('edge', [(p[0], p[1], 2.2) for p in thin(q)], 1.35, CHROME, 8, True) for q in O]
+            g = L[f'fig{i}{v}'] = light(f'fig{i}{v}', P['fig'], 1.5); part('f' + v if v else ''); link(g, picture(g, f'glow_{v or "old"}.png').outputs[0], psh(g).inputs['Emission Color']); O = figure('9' if v == 'new' else t, 0, 0 if t != ':' else -3, 101, F); O = [[(x + .79 * p[0], p[1]) for p in q] for q in O]; plate('glass', O, .5, 5.2, g, 1.5, 3); [tube('edge', [(p[0], p[1], 2.2) for p in thin(q)], 1.35, CHROME, 8, True) for q in O]
     part('')
     # two chrome wires left and right of the time, on posts
     for s in (-1, 1):
@@ -47,7 +47,7 @@ def build():
     sign('mail', 0, -186, .2, 19, L.setdefault('mail', light('mail', P['fig'], 1.)), 1.6, .3)
     for i in range(2): part(f'wait{i}'); ball('b', (0, 0, 9.6), 8.6, CHROME, seg=64)
     part('ball'); ball('b', (0, 0, 9.4), 9.2, CHROME, seg=64); part('')
-    studio(.62, 13, (1, .93, .84), 46)
+    studio6(.80, 11, (1, .93, .84), 46, .22)
 
 
 def thin(P, d=1.6):
