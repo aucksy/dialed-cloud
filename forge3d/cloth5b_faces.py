@@ -22,12 +22,12 @@ def noise(seed, sy, sx, n=1000):
 
 # ---------------------------------------------------------------- tartan
 # a sett of our own; it does not mirror. 0 slate, 1 heather, 2 plum, 3 gold
-SETT = np.array([0] * 46 + [2] * 5 + [0] * 9 + [1] * 44 + [3] + [1] * 8 + [2] * 33); YARN = ['#4c5c74', '#675871', '#3a2d47', '#c9ae78']
+SETT = np.array([0] * 46 + [2] * 5 + [0] * 9 + [1] * 44 + [3] + [1] * 8 + [2] * 33); YARN = ['#515f73', '#685c70', '#40344b', '#cdb380']
 RC = 148
 
 
 def tartan(sc, k):
-    h, m = ((10, 8.6), (10, 35), (11, 0))[k]; n = len(SETT); a = lambda i: SETT[(i + 12) % n]; b = lambda j: SETT[(j + 69) % n]
+    h, m = ((10, 8.6), (10, 35), (11, 0))[k]; n = len(SETT); a = lambda i: SETT[(i + 12) % n]; b = lambda j: SETT[(j + 83) % n]
     draft = lambda i, j: ((i + j) % 4 < 2) & (b(j) != 3) | (a(i) == 3) & ((i + j) % 4 > 0) | (b(j) == 3) & ((i + j) % 4 == 0) & (a(i) != 3)
     cloth = lambda hole, tilt: weave(sc, draft, a, b, YARN, p=1.7, fibres=6, twist=4, melange=.13, slub=.08, seed=25, fuzz=16000, fuzz_len=(3, 8), fuzz_r=.065, dome=5, tone=fume(150, 250, .50), hole=hole, tilt=tilt, back='#120b18', wins=[(0, -190, 74, 23)])
     top = cloth(lambda x, y: np.hypot(x, y) < RC + 1.4, 0); cloth(lambda x, y: np.hypot(x, y) > RC - 1.4, -m * 6)
@@ -87,8 +87,9 @@ def horn(k, n=2400, R=240, bars=True):
 def camel(sc, k):
     soft_ = noise(61, 26, 40); tone = lambda x, y: fume(110, 205, .60)(x, y) * (1 + .16 * np.exp(-((x + 62) ** 2 + (y - 70) ** 2) / 95 ** 2)) * np.exp(.055 * soft_(x, y)); sc.a['horn'], sc.a['glow'] = horn(k)
     STUFF['horn'] = dict(print='horn', lit='glow', r=240, power=1.0, rough=.35, coat=1.); STUFF['plate'] = dict(base='#2c1006', rough=.3, coat=1.)
-    top = weave(sc, twill, lambda i: 0 * i, lambda j: 0 * j + 1, ['#bd8c5b', '#c89766'], p=1.6, fibres=6, twist=4, melange=.14, slub=.10, seed=23, dome=4, R=192, tone=tone, back='#3a2614', wins=[(0, -98, 82, 26)])
-    j = len(sc.items); nap(sc, 620000, ['#d6a674', '#dcb081', '#cf9e6b', '#e4bd92'], top - .6, (9, 18), .075, -1.05, .15, .8, tone, drift=.22, spot=.045, share=[.4, .3, .2, .1])
+    top = weave(sc, twill, lambda i: 0 * i, lambda j: 0 * j + 1, ['#bd8c5b', '#c89766'], p=1.6, fibres=6, twist=4, melange=.14, slub=.10, seed=23, dome=4, R=192, tone=tone, back='#3a2614', wins=[(0, -98, 58, 26)])
+    j = len(sc.items); nap(sc, 620000, ['#d9ae80', '#dfb88d', '#d2a676', '#e8c69f'], top - .6, (5, 11), .075, -1.05, .20, .7, tone, drift=.13, win=999, spot=.022, share=[.4, .3, .2, .1])
+    h = sc.items[j]['key']; P, C, W = sc.a[h + 'P'].reshape(-1, 6, 3), sc.a[h + 'c'].reshape(-1, 6, 4), sc.a[h + 'r'].reshape(-1, 6); ok = ((rbox(P[..., 0], P[..., 1], 82, 26, 0, -98, 13) > -.8) & (np.hypot(P[..., 0], P[..., 1]) < R0)).all(1); sc.a.update({h + 'P': P[ok].reshape(-1, 3), h + 'c': C[ok].reshape(-1, 4), h + 'r': W[ok].ravel(), h + 'n': sc.a[h + 'n'][ok]})   # no hair on the date
     q = np.linspace(0, 1, 40); turned(sc, 'horn', [(R0 - 1, top - 6)] + [(R0 + (R1 - R0) * u, top - 1.2 + 4.6 * (1 - abs(2 * u - 1) ** 2.6)) for u in q] + [(R1 + 1, top - 6)])
     turned(sc, 'champ', [(R0 - 2.4, top - 6), (R0 - 2.4, top + .6), (R0 - 1.2, top + 2), (R0 + .6, top + 2), (R0 + 1.6, top + .6), (R0 + 1.6, top - 6)]); rim(sc, 'champ', top)
     for a in range(12): baton(sc, a * 30, 196, 228, 5. if a % 3 == 0 else 3.4, 'champ', top + 2.8, .60)
