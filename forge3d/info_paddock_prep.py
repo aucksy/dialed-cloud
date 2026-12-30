@@ -9,4 +9,4 @@ sm = lambda q, k: np.convolve(q, np.ones(k) / k, 'same') * k ** .5
 fx, fy = sm(a, 5)[None, :].repeat(N, 0), sm(b, 5)[:, None].repeat(N, 1)
 along = np.where(up, ((j + i) % 2 + v) / 2, ((i + j) % 2 + u) / 2); across = np.where(up, u, v); belly = 1 - (2 * across - 1) ** 4; arch = np.sin(np.pi * np.clip(along, 0, 1)) ** .5
 h = .5 * belly + .22 * arch + .05 * np.where(up, fx, fy); Image.fromarray((h.clip(0, 1) * 255).astype(np.uint8)).save(os.path.join(out, 'weave_h.png'))
-tone = np.where(up, .46, .27) * (.55 + .45 * belly) * (.8 + .35 * arch) * (1 + .12 * np.where(up, fx, fy)); tint = np.array([(1, 1.02, 1.06), (1., .55, .5), (.6, .9, 1.25), (1.2, 1., .7)][look], np.float32); Image.fromarray(((tone[..., None] * tint).clip(0, 1) * 255).astype(np.uint8)).save(os.path.join(out, 'weave.png'))
+tone = np.where(up, .33, .175) * (.55 + .45 * belly) * (.8 + .35 * arch) * (1 + .12 * np.where(up, fx, fy)); tint = np.array([(1, 1.02, 1.06), (1., .55, .5), (.6, .9, 1.25), (1.2, 1., .7)][look], np.float32); Image.fromarray(((tone[..., None] * tint).clip(0, 1) * 255).astype(np.uint8)).save(os.path.join(out, 'weave.png'))

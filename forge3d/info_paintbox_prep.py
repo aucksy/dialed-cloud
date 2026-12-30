@@ -3,22 +3,22 @@ import math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from scipy import ndimage as nd
-look, out = int(sys.argv[1]), sys.argv[2]; H = os.path.dirname(os.path.abspath(__file__)); os.makedirs(out, exist_ok=True); W = 260; K = 7; N = W * K      # the field 260 x 260 round the middle
+look, out = int(sys.argv[1]), sys.argv[2]; H = os.path.dirname(os.path.abspath(__file__)); os.makedirs(out, exist_ok=True); W = 290; K = 7; N = W * K      # the field 260 x 260 round the middle
 def soft(s, seed): q = nd.gaussian_filter(np.random.default_rng(seed).normal(size=(N // 2, N // 2)), s * K / 2, mode='wrap'); return nd.zoom(q / q.std(), 2, order=1)
 Y, X = np.mgrid[0:N, 0:N] / K - W / 2; PAINT = [((38, 74, 168), (118, 52, 156)), ((20, 96, 110), (30, 60, 140)), ((196, 58, 62), (226, 130, 40)), ((30, 32, 44), (60, 64, 84))][look]
 paper = 246 + 2.2 * soft(.5, 1) + 1.2 * soft(3, 2); paper = np.stack([paper, paper * .99, paper * .955], -1); Image.fromarray(paper.clip(0, 255).astype(np.uint8)).save(os.path.join(out, 'paper.png')); grain = 128 + 30 * soft(.55, 1) + 18 * soft(1.4, 3); Image.fromarray(grain.clip(0, 255).astype(np.uint8)).save(os.path.join(out, 'grain.png'))
-F = ImageFont.truetype(os.path.join(H, 'fonts', 'outfit_600.ttf'), int(118 * K)); XS = (-88, -37.5, 36, 86)
+F = ImageFont.truetype(os.path.join(H, 'fonts', 'outfit_600.ttf'), int(131 * K)); XS = (-98, -41.5, 40, 95.5)
 
 
 def wash(items, seed):
     """how much light comes back through the paint: 1 = white paper"""
     im = Image.new('L', (N, N)); d = ImageDraw.Draw(im)
     for t, x in items:
-        if t == ':': [d.ellipse([(x - 6.5 + W / 2) * K, (y - 6.5 + W / 2) * K, (x + 6.5 + W / 2) * K, (y + 6.5 + W / 2) * K], fill=255) for y in (-20, 20)]
+        if t == ':': [d.ellipse([(x - 7 + W / 2) * K, (y - 6.5 + W / 2) * K, (x + 7 + W / 2) * K, (y + 6.5 + W / 2) * K], fill=255) for y in (-22, 22)]
         else:
             q = Image.new('L', (N, N)); ImageDraw.Draw(q).text(((x + W / 2) * K, N / 2), t, font=F, fill=255, anchor='mm'); b = q.getbbox(); c = q.crop(b); w = int(c.width * (.80 if t != '1' else .95)); c = c.resize((w, c.height), Image.LANCZOS); im.paste(255, (int((x + W / 2) * K - w / 2), b[1]), c)
     m = np.asarray(im, float) / 255; dx, dy = .8 * soft(3.2, seed) + .28 * soft(.8, seed + 1), .8 * soft(3.2, seed + 2) + .35 * soft(.8, seed + 3); m = nd.map_coordinates(m, [np.arange(N)[:, None] + dy * K * .8, np.arange(N)[None] + dx * K * .8], order=1); m = np.clip((nd.gaussian_filter(m, .5 * K) - .5) * 5 + .5, 0, 1)
-    deep = nd.distance_transform_edt(m > .5) / K; dark = .62 + .55 * np.exp(-deep / .9) + .20 * np.exp(-deep / 3.5) + .17 * soft(7, seed + 4) + .10 * soft(2.2, seed + 5) + .055 * soft(.55, 1); bloom = np.zeros_like(m)
+    deep = nd.distance_transform_edt(m > .5) / K; dark = .74 + .55 * np.exp(-deep / .9) + .20 * np.exp(-deep / 3.5) + .17 * soft(7, seed + 4) + .10 * soft(2.2, seed + 5) + .055 * soft(.55, 1); bloom = np.zeros_like(m)
     g = np.random.default_rng(seed)
     for t, x in items:
         if t != ':': cx, cy, r = x + g.normal(0, 14), g.choice((-26, 28)) + g.normal(0, 8), g.uniform(11, 17); q = np.hypot(X - cx + 2.2 * soft(2.5, seed + 6), Y - cy + 2.2 * soft(2.5, seed + 7)); dark = dark * (1 - .42 * np.clip((r - q) / 7, 0, 1)) + .30 * np.exp(-((q - r) / 1.1) ** 2)      # where a drop of clean water pushed the colour away

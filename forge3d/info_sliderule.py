@@ -32,11 +32,11 @@ def build():
     for y in (-67.5, 67.5): c = math.sqrt(233.2 ** 2 - (abs(y) + 3.) ** 2); plate('rail', [rr(2 * c, 5.4, 1.2, 0, y)], 19, 18, steel, 1.3, 3)
     lathe('hub', [(0, 27), (9, 27), (9.5, 26), (9.5, 24), (21, 24), (26, 22), (28.5, 18), (28.5, 0)], spun('hub', STEEL, *C), 200, xy=C)
     lathe('rim', [(233.5, -10), (233.5, 20), (234.5, 21.5), (238.5, 21.5), (240.5, 19), (240.5, -10)], steel, 360)
-    studio(.95, 13, (1, .965, .91), 46); lamp(20, 64, (7, .9), 3., see='shine')
+    glints(9., 60.); studio(.95, 13, (1, .965, .91), 46); lamp(20, 64, (7, .9), 3., see='shine')
 
 
 def pose(n):
-    M = max(0., n.new); k = ease(M / .3); over = 1 + .09 * spring(M - .12, 2.6, 5.) if M > 0 else 1; go = k * over; sway = lambda i: 2.4 * late(n, .05 + .035 * i) if n.i is not None else 0.
+    glint(n); M = max(0., n.new); k = ease(M / .3); over = 1 + .09 * spring(M - .12, 2.6, 5.) if M > 0 else 1; go = k * over; sway = lambda i: 2.4 * late(n, .05 + .035 * i) if n.i is not None else 0.
     val = dict(hour=(n.h % 12 - 0) , min=8 + go if n.i is not None else 8, sec=n.s / 5, steps=6.432 * 2, heart=(68 + .5 * n.pulse - 40) / 5, temp=(21 + 10) / 2.5, batt=78 / 5, day=16)
     for i, q in enumerate(ORDER): move(q, a=-val[q] * STEP[q] + sway(i), about=C)
     y = go * PITCH; move('minA', y=y, show=y < PITCH * .98); move('minB', y=y - PITCH, show=y > .5)

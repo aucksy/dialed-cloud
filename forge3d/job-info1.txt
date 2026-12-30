@@ -1,5 +1,9 @@
 # max 8
-info 600 40 monobloc.0 s w1
-info 600 40 sliderule.0 s w1
-info 600 40 paddock.0 s w1
-info 600 40 topplate.0 s w1
+info 600 40 monobloc.0 s w1 w-.5
+info 300 16 monobloc.0 f0-4 f50 f54 f57-67 f70 f74 f78 f83 f87 f92 f96 f104
+info 600 40 sliderule.0 s w1 w-.5
+info 300 16 sliderule.0 f0-4 f50 f54 f57-67 f70 f74 f78 f83 f87 f92 f96 f104
+info 600 40 paddock.0 s w1 w-.5
+info 300 16 paddock.0 f0-4 f50 f54 f57-67 f70 f74 f78 f83 f87 f92 f96 f104
+info 600 40 topplate.0 s w1 w-.5
+info 300 16 topplate.0 f0-4 f50 f54 f57-67 f70 f74 f78 f83 f87 f92 f96 f104
