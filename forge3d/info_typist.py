@@ -1,5 +1,5 @@
 """TYPIST: a round field of sculpted key caps that fills the whole watch. Four big keys are the time, each other key is a fact. Somebody types: one key goes down each second and its light flashes. A new minute sends a ring of light through all keys; the wrist presses the keys on the side where you lean."""
-LEAN, SWING, GLOW, EXP = 9., 34., .3, .3
+LEAN, SWING, GLOW, EXP = 9., 34., .25, .45
 CAPS = [('#ece6d8', '#26262b', '#86c7b0', '#f0785f', '#2b2c33', '#f3c66b'), ('#23252d', '#f1ece0', '#3b4a63', '#e2a13a', '#ece6d8', '#54606e'), ('#f6c9cf', '#54283a', '#bcd9ea', '#fff3dc', '#6a3550', '#f3dfa0'), ('#f4f3ef', '#1c2f6b', '#2c49a8', '#e8432e', '#1c2f6b', '#dfe3ee')][look]      # cap, ink, second colour, accent, dark cap, third colour
 RO, GAP = 229., 7.
 KEYS = {}                                                                          # name: (x, y) of its middle
@@ -9,7 +9,7 @@ CELLS = [('d0', -240, -110, -57, 57, 0), ('d1', -110, 0, -57, 57, 0), ('d2', 0, 
          ('steps', -240, -97, 57, 144, 1), ('heart', -97, 0, 57, 144, 3), ('temp', 0, 97, 57, 144, 5), ('battery', 97, 240, 57, 144, 0),
          ('mail', -240, -97, -144, -57, 0), ('rain', -97, 0, -144, -57, 1), ('rise', 0, 97, -144, -57, 0), ('city', 97, 240, -144, -57, 1),
          ('top', -240, 240, 144, 240, 2), ('long', -240, 240, -240, -144, 0)]
-FACTS = dict(steps=('steps', '6432', -145, 100), heart=('heart', '68', -48.5, 100), temp=('sun', '21°', 48.5, 100), battery=('battery', '78', 145, 100), mail=('mail', '2', -145, -101), rain=('drop', '10%', -48.5, -101), rise=('sunrise', '5:24', 48.5, -101), city=('globe', '0:38', 145, -101))
+FACTS = dict(steps=('steps', '6432', -149, 100), heart=('heart', '68', -48.5, 100), temp=('sun', '21°', 48.5, 100), battery=('battery', '78', 147, 100), mail=('mail', '2', -145, -101), rain=('drop', '10%', -48.5, -101), rise=('sunrise', '5:24', 48.5, -101), city=('globe', '0:38', 145, -101))
 ORDER = ['heart', 'city', 'steps', 'long', 'temp', 'mail', 'battery', 'rain', 'top', 'rise']
 
 
@@ -43,8 +43,8 @@ def build():
             continue
         z = key(p, b, stuff[k])
         if p in FACTS: s, t, X, Y = FACTS[p]; sign(s, X, Y + 17, z - .9, 25, on(k), .9, .12); text(t, X, Y - 14.5, z - .6, 33, on(k), 'manrope_800', .5, .1)
-        elif p == 'top': sign('event', -58, 180, z - 1.2, 33, pale, .9, .12); text('Lunch', 20, 194, z - .8, 27, pale, 'manrope_800', .5, .1); text('12:30', 20, 165.5, z - .8, 32, pale, 'manrope_800', .5, .1)
-        else: text('WED 17', 0, -177, z - .8, 42, ink, 'manrope_800', .5, .1)
+        elif p == 'top': sign('event', -56, 186, z - 1.2, 33, pale, .9, .12); text('Lunch', 20, 199, z - .8, 27, pale, 'manrope_800', .5, .1); text('12:30', 20, 172, z - .8, 32, pale, 'manrope_800', .5, .1)
+        else: text('WED 17', 0, -180, z - .8, 42, ink, 'manrope_800', .5, .1)
     studio(.8, 15, (1, .96, .9), 44)
 
 
@@ -53,7 +53,7 @@ def pose(n):
     for p, (x, y) in KEYS.items():
         press = ease(q / .09) * (1 - ease((q - .16) / .2)) if p == hit and not (n.tick == 0 and n.i is not None) else 0.; far = math.hypot(x - X3, y - Y3); ring = math.exp(-((new - .1 - far / 420) / .1) ** 2) if p != 'd3' else 0.; side = max(0., n.w * x / 175) ** 1.3
         if p == 'd3': press = 2.2 * ease((new + .22) / .2) * (1 - ease((new - .04) / .22))
-        z = -10 * press - 4 * ring - 9 * side; shine(LIT[p], 1.9 + .7 * n.pulse + 8 * min(1.3, press) + 9 * ring + 3.5 * side)
+        z = -10 * press - 4 * ring - 9 * side; shine(LIT[p], 1.15 + .45 * n.pulse + 7 * min(1.3, press) + 8 * ring + 3.2 * side)
         if p[0] == 'd' and p[1].isdigit():
             for v in ('old', 'new') if p == 'd3' else ('old',): move(p + v, z=z, show=p != 'd3' or (new >= 0) == (v == 'new'))
         else: move(p, z=z)
