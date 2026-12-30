@@ -1,0 +1,6 @@
+# max 12
+wowf 300 16 stillwater.0.24.0+4+7+9+16 shutter.0.96.0+30+48
+wowf 300 16 nightpool.0.72.0+24+48 metronome.0.48.0+12+24
+wowf 300 16 deskfan.0.12.0+4+8 swing.0.48.0+12+24
+wowf 300 16 ballrun.0.96.0+30+60 openchrono.0.48.0+12+36
+wowf 300 16 giant.0.72.0+18+36 sector.0.48.0+12+30 highglass.0.48.0+16+32
