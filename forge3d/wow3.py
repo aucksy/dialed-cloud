@@ -7,7 +7,7 @@ def field(n, f='z.npy', m=None, slot=None, keep=None):
 
 
 def caravan():
-    A, B, sun, cool = [('#efb277', '#fbd3a0', (1, .80, .56), '#5a7ec0'), ('#e9d3b8', '#fff0dc', (1, .90, .78), '#7a9ad0'), ('#c4552e', '#e87a48', (1, .74, .50), '#5a5aa8'), ('#8b93b8', '#c9cfe8', (.80, .88, 1), '#26305a')][look]; m = mat('sand', A, .8, 0., Specular_IOR_Level=.25, Sheen_Weight=.25); i = photo(m, 'top.png', True); x = node(m, 'MixRGB'); link(m, i.outputs[0], x.inputs[0]); x.inputs[1].default_value, x.inputs[2].default_value = hexc(A), hexc(B); link(m, x.outputs[0], psh(m).inputs['Base Color']); noise(m, 240, 2, dist=.004, k=.5); field('dunes', m=m); Z = load('z.npy'); k = len(Z); H = float(load('half.npy')[0]); g = np.random.default_rng(3)
+    A, B, sun, cool = [('#efb277', '#fbd3a0', (1, .80, .56), '#5a7ec0'), ('#e9d3b8', '#fff0dc', (1, .90, .78), '#7a9ad0'), ('#c4552e', '#e87a48', (1, .74, .50), '#5a5aa8'), ('#8b93b8', '#c9cfe8', (.80, .88, 1), '#26305a')][look]; m = mat('sand', A, .8, 0., Specular_IOR_Level=.25, Sheen_Weight=.25); i = photo(m, 'top.png', True); [q for q in m.node_tree.nodes if q.bl_idname == 'ShaderNodeMapping'][0].inputs['Scale'].default_value = (1 / 5.24, 1 / 5.24, 1); x = node(m, 'MixRGB'); link(m, i.outputs[0], x.inputs[0]); x.inputs[1].default_value, x.inputs[2].default_value = hexc(A), hexc(B); link(m, x.outputs[0], psh(m).inputs['Base Color']); noise(m, 240, 2, dist=.004, k=.5); field('dunes', m=m); Z = load('z.npy'); k = len(Z); H = float(load('half.npy')[0]); g = np.random.default_rng(3)
     fur, dark = mat('fur', '#a8703c', .8), mat('dark', '#5a3818', .8); cloth = [mat(f'c{i}', c, .7, 0., Sheen_Weight=.4) for i, c in enumerate(('#d3202c', '#1568c4', '#f2f0e8', '#0f9a7a', '#f2b01e'))]
     def camel(a, r, s, c, walk):
         A = math.radians(a); p = np.array([r * math.sin(A), r * math.cos(A), 0]); p[2] = Z[int((H - p[1]) / (2 * H) * k), int((p[0] + H) / (2 * H) * k)] - .4; et, er = np.array([math.cos(A), -math.sin(A), 0]), np.array([math.sin(A), math.cos(A), 0]); R = np.stack([er, et, [0, 0, 1]], 1); M = (np.eye(3), np.zeros(3)); go = lambda q: R @ (np.array(q, float) * s) + p
@@ -59,7 +59,11 @@ def lens():
         m = bpy.data.materials.new('coat'); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear(); g, t, x, f, o, u = (N.new('ShaderNode' + s) for s in ('BsdfGlossy', 'BsdfTransparent', 'MixShader', 'LayerWeight', 'OutputMaterial', 'Math')); g.inputs['Roughness'].default_value = .01; g.inputs[0].default_value = hexc(c); f.inputs[0].default_value = .25; u.operation, u.inputs[1].default_value = 'MULTIPLY_ADD', .8; u.inputs[2].default_value = k; L.new(f.outputs[0], u.inputs[0]); L.new(u.outputs[0], x.inputs[0]); L.new(t.outputs[0], x.inputs[1]); L.new(g.outputs[0], x.inputs[2]); L.new(x.outputs[0], o.inputs[0]); s = 1 if R > 0 else -1; R = abs(R); q = np.linspace(0, 1, 40) * rr; o = lathe('glass', [(p, z0 + s * (math.sqrt(R * R - p * p) - R)) for p in q], m, 200, 0); o.visible_shadow = False
     K = [('#b06cff', '#39ffb0', '#ff9a3c', '#4a7dff'), ('#ff9a3c', '#6ad0ff', '#b06cff', '#ffffff'), ('#39ffb0', '#ff5fa8', '#ffe03c', '#4a7dff'), ('#ff4f9a', '#4a7dff', '#ffb43c', '#39ffb0')][look]
     coat(150, 14, 104, K[0], .10); coat(-190, -8, 92, K[1], .09); coat(105, -20, 84, K[2], .08); coat(-120, -40, 74, K[3], .08); coat(80, -46, 60, K[0], .07)
-    studio(1.15, 13); lamp(322, 58, (3.2, 3.2), 26, see='shine'); lamp(142, 62, (2.2, 2.2), 12, (.9, .95, 1), see='shine'); lamp(60, 50, (.5, 5), 14, see='shine')
+    studio(1.15, 13)
+    def octa(az, el, d, b, c=(1, 1, 1)):
+        """a big round lamp with a soft edge: the shine in the glass becomes a moon, not a box"""
+        for k, w in ((1., .30), (.86, .30), (.70, .4), (.5, .5)): o = lamp(az, el, (d * k, d * k), b * w, c, dist=11 + k * .02, see='shine'); o.data.shape = 'ELLIPSE'
+    octa(322, 60, 4.6, 24, (1, .97, .92)); octa(146, 64, 2.6, 13, (.9, .95, 1)); octa(52, 42, 1.5, 16, (1, .94, .86)); octa(236, 34, 1.1, 12, (.86, .93, 1))
 
 
 def radio():
