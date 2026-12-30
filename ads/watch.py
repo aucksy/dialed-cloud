@@ -288,26 +288,28 @@ def bright(st):
     flat.hide_render = SUN.hide_render = not on; back.hide_render = on
     wd.inputs[1].default_value = st.get('air', 0) if on else 0.0
     wn['Background'].inputs[0].default_value = (*st['tint'], 1) if on else (1.0, 0.95, 0.9, 1)
-    for n in BOX: BOX[n][0].visible_diffuse = not on
+    for n in BOX: BOX[n][0].visible_diffuse = BOX[n][0].visible_shadow = not on      # the lamps throw no shadow in the sun
     if on:
         pmix.inputs[6].default_value, pmix.inputs[7].default_value = (*p['b'], 1), (*p['a'], 1); lx.inputs[1].default_value = p['r']; SUN.data.energy = st['sun']
 
 
-def swing(two):
+def swing(two, parts=()):
     """The watch moves while the lens is open: a soft edge, as from a camera."""
-    WATCH.animation_data_clear(); sc.render.use_motion_blur = bool(two)
+    for e in (WATCH, DISC): e.animation_data_clear()
+    sc.render.use_motion_blur = bool(two)
     if not two: return
-    WATCH.rotation_mode = 'QUATERNION'; sc.render.motion_blur_shutter = 1.0; sc.render.motion_blur_position = 'CENTER'
-    q0 = None
-    for fr, q in ((0, two[0]), (2, two[1])):
-        pose(WATCH, **q); l, r, s = WATCH.matrix_world.decompose()
-        if q0 and q0.dot(r) < 0: r.negate()
-        q0 = r.copy(); WATCH.location, WATCH.rotation_quaternion, WATCH.scale = l, r, s
-        for k in ('location', 'rotation_quaternion'): WATCH.keyframe_insert(k, frame=fr)
-    a = WATCH.animation_data.action
-    cs = a.fcurves if hasattr(a, 'fcurves') and len(a.fcurves) else [c for l in a.layers for s_ in l.strips for b in s_.channelbags for c in b.fcurves]
-    for c in cs:
-        for k in c.keyframe_points: k.interpolation = 'LINEAR'
+    sc.render.motion_blur_shutter = 1.0; sc.render.motion_blur_position = 'CENTER'
+    for e in parts:
+        e.rotation_mode = 'QUATERNION'; q0 = None
+        for fr, q in ((0, two[0]), (2, two[1])):
+            pose(e, **q); l, r, s = e.matrix_world.decompose()
+            if q0 and q0.dot(r) < 0: r.negate()
+            q0 = r.copy(); e.location, e.rotation_quaternion, e.scale = l, r, s
+            for k in ('location', 'rotation_quaternion'): e.keyframe_insert(k, frame=fr)
+        a = e.animation_data.action
+        cs = a.fcurves if hasattr(a, 'fcurves') and len(a.fcurves) else [c for l in a.layers for s_ in l.strips for b in s_.channelbags for c in b.fcurves]
+        for c in cs:
+            for k in c.keyframe_points: k.interpolation = 'LINEAR'
     sc.frame_set(1)
 
 
@@ -382,11 +384,11 @@ def place(st, path, sky, W, H, screen=None):
     show(phone_parts, bool(screen))
     show(watch_parts, st.get('watch', True) is not False)
     swing(None); pose(WATCH, **(st['watch'] if isinstance(st.get('watch'), dict) else {}))
-    if st.get('move'): swing(st['move'])
     bright(st)
     show([face_], path is not None)
     show([coin], bool(st.get('coin')))
     pose(DISC, **(st['disc'] if isinstance(st.get('disc'), dict) else {}))
+    if st.get('move'): swing(st['move'], (WATCH, DISC) if st.get('disc') == st.get('watch') else (WATCH,))      # the screen goes with the watch
     em.inputs['Strength'].default_value = st['glow']
     c = st['case']
     for m, r in ((polish, c['rough']), (satin, c['side'])):

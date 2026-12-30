@@ -10,10 +10,10 @@ DARK = dict(color=(.10, .10, .105), rough=.10, side=.24)
 RED, GREEN, PINK, SKY, ORANGE, VIOLET, YELLOW, COBALT = '#e3242b', '#0b7a55', '#ff6fb1', '#5fbdf6', '#ff8a14', '#6d35f5', '#ffcf1a', '#1f3be0'
 
 # from this picture on: face, settings, room, strap, metal
-MAIN = [(60, 'NightDrive', {'look': 1}, RED, '#a80f18', DARK), (90, 'Groove', {'look': 1}, GREEN, '#05432e', WARM), (120, 'Fluff', {}, PINK, '#7a3be8', SILVER),
-        (150, 'Aloft', {}, SKY, '#f4efe6', SILVER), (180, 'Midnight', {}, ORANGE, '#17120f', DARK), (210, 'Disco', {}, VIOLET, '#3c10b4', DARK), (240, 'Duck', {}, YELLOW, '#1ba7dd', SILVER)]
+MAIN = [(60, 'NightDrive', {'look': 1}, RED, '#a80f18', DARK), (90, 'Groove', {'look': 1}, GREEN, '#05432e', WARM), (120, 'Fluff', {}, PINK, '#e8459a', SILVER),
+        (150, 'Aloft', {}, SKY, '#f4efe6', SILVER), (180, 'Midnight', {}, ORANGE, '#e06a00', DARK), (210, 'Disco', {}, VIOLET, '#3c10b4', DARK), (240, 'Duck', {}, YELLOW, '#1ba7dd', SILVER)]
 # near pictures of the first two seconds: from, face, settings, room, strap, metal, look at, az, el, roll, distance
-NEAR = [(0, 'Fluff', {}, PINK, '#7a3be8', SILVER, (-.02, .38), -20, 12, -4, 3.05), (15, 'Marble', {}, SKY, '#0d5f96', SILVER, (.05, .10), 20, 14, 5, 2.9),
+NEAR = [(0, 'Fluff', {}, PINK, '#e8459a', SILVER, (-.02, .38), -20, 12, -4, 3.05), (15, 'Marble', {}, SKY, '#3f9fe0', SILVER, (.05, .10), 20, 14, 5, 2.9),
         (30, 'Disco', {}, VIOLET, '#3c10b4', DARK, (.05, .42), -18, 16, -5, 2.8), (45, 'Holo', {}, YELLOW, '#ffb300', SILVER, (.0, .12), 18, 14, 4, 3.0)]
 W1, W2, LAND = 300, 420, 420          # the camera goes back at 10.0 s; at 14.0 s one tile fills the picture
 MOOD, UP = 450, 480
@@ -58,7 +58,7 @@ def scene(rows, f, size, dist=7.79, shift=(0, -.095), calm=1., **kw):
     r, pose, wall = watch(rows, f, rest=9. * calm)
     p = pose(f); col = hexc(r[3])
     st = base(dial=dict(face=r[1], conf=r[2], time=clock(10, 8, 30 + math.floor(f / 2) / 15), tilt=round(max(-45, min(45, -p['yaw'] * 1.5)) * 2) / 2, date='2026-06-17'), size=size, case=r[5], strap=hexc(r[4]), set=r[3],
-              watch=p, move=(pose(f - .25), pose(f + .25)), pop=dict(a=hexc(wall[0]), b=hexc(wall[1]), r=wall[2]), air=.50, sun=1.75, room=.42, slope=.8, tint=mix((1, 1, 1), col, .45),
+              watch=p, disc=p, move=(pose(f - .25), pose(f + .25)), pop=dict(a=hexc(wall[0]), b=hexc(wall[1]), r=wall[2]), air=.56, sun=1.95, room=.42, slope=.8, tint=mix((1, 1, 1), col, .45),
               cam=dict(az=0, el=4, dist=dist, lens=85, at=(0, 0, 0), focus=(0, 0, 0), blur=.012, shift=shift),
               key=((-4.4, 2.0, 3.0), (0, 0, 0), (1.1, 8), (1, 1, 1), 5.0), rim=((4.4, .6, 2.2), (0, 0, 0), (1.0, 8), (1, 1, 1), 5.0),
               top=((0, 5.4, 2.6), (0, .6, 0), (6, 1.3), (1, 1, 1), 4.0), low=((.4, -5.4, 2.4), (0, -.5, 0), (6, 1.2), (1, 1, 1), 2.6))
@@ -73,9 +73,9 @@ def near(f):
     g = dist * (1 - .07 * u) * (1 + .10 * hit)
     st = scene([(0, face, conf, room, strap, metal)], f, 2048)
     yaw = -az * .5 * (u - .5) * 1.3
-    st.update(watch=dict(yaw=yaw), move=None)
+    st.update(watch=dict(yaw=yaw), disc=dict(yaw=yaw), move=None)
     st['dial']['tilt'] = round((-az * 1.2 - yaw * 2) * 2) / 2
-    st['cam'] = {**st['cam'], 'az': az * (1 - .35 * u), 'el': el, 'roll': roll * (1 - .6 * u), 'dist': g, 'lens': 90, 'at': (*look, 0), 'focus': (*look, 0), 'blur': .035, 'shift': (0, -.05)}
+    st['cam'] = {**st['cam'], 'az': az * (1 - .35 * u), 'el': el, 'roll': roll * (1 - .6 * u), 'dist': g, 'lens': 90, 'at': (*look, 0), 'focus': (*look, 0), 'blur': .035, 'shift': (0, -.205)}      # the words stand above the watch
     return st
 
 
@@ -86,11 +86,11 @@ def pop(f):
         if f < 240: return scene(rows, f, 1080)
         st = scene(rows, f, 1080, calm=.4); t = (f - 250) / 30
         if f > 250:                   # the hand rocks a little: the duck floats
-            y = 11 * math.sin(t * 2.6) * min(1, t / .5); st['watch'] = {**st['watch'], 'yaw': st['watch']['yaw'] + y}; st['move'] = None; st['dial']['tilt'] = round(-(st['watch']['yaw']) * 2.6 * 2) / 2
+            y = 11 * math.sin(t * 2.6) * min(1, t / .5); st['watch'] = st['disc'] = {**st['watch'], 'yaw': st['watch']['yaw'] + y}; st['move'] = None; st['dial']['tilt'] = round(-(st['watch']['yaw']) * 2.6 * 2) / 2
         return st
     rows = WALL[PICK] + [END]
     up = ease(0, 1, (f - UP) / 26)
-    return scene(rows, f, 1080, dist=lerp(7.79, 10.6, up), shift=(0, lerp(-.095, .235, up)), calm=1 + .5 * up)
+    return scene(rows, f, 1080, dist=lerp(7.79, 11.0, up), shift=(0, lerp(-.095, .285, up)), calm=1 + .5 * up)
 
 
 def tile(g):
@@ -101,4 +101,4 @@ def tile(g):
 REELS = {'pop': (pop, 540), 'popt': (tile, 4300)}
 SIZE = {'popt': (432, 768)}
 FULL = [f for f in range(0, 312)] + [f for f in range(404, 540)]
-TILES = [f * 10 + p for f in range(300, 432) for p in range(9)]
+TILES = [f * 10 + p for f in range(W1, W2) for p in range(9) if p != 4 or f < 346]      # from 346 on the middle tile is paper with words (ads/cut_pop.py)

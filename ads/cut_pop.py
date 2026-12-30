@@ -148,7 +148,7 @@ def wall(src, f, size=(W, H)):
 def words(img, f, form):
     t, sq = f / FPS, form == 'square'
     if f < 60:
-        z = 118 if sq else 158; y = 150 if sq else 408
+        z = 118 if sq else 158; y = 150 if sq else 392
         for j, s in enumerate(HOOK):
             def mv(i, n, u):
                 v = (u - .016 * i) / .26; e = go(2.14 - .25 * j - u, .10); return .75 + .25 * back(v, 2.2), 0, 60 * (1 - out(v)), out(v * 2.5) * (1 - e), 0
@@ -173,7 +173,7 @@ def both(a):
     f, src = a
     im = wall(src, f) if P.W1 <= f < P.LAND else read(src, 'pop', min(f, STILL - 1), (W, H), room(f))
     im = T.bloom(im, .06, W)
-    up = ease(0, 1, (f - P.UP) / 26); y0 = int(round((CY - 540 - 96) * (1 - up) + (706 - 330) * up)) if f >= 60 else 420
+    up = ease(0, 1, (f - P.UP) / 26); y0 = int(round((CY - 540 - 96) * (1 - up) + (652 - 330) * up)) if f >= 60 else 420
     if f >= P.W1: y0 = int(round(y0 + (420 - y0) * (1 - ease(0, 1, (f - IN[0]) / 13)) * ease(0, 1, (f - P.W1) / 13)))
     sq = im[y0:y0 + W].copy()
     words(im, f, 'tall'); words(sq, f, 'square')
@@ -188,7 +188,7 @@ def cover(src, out):
 
 
 def film(src, mus, out):
-    there = lambda f: all(os.path.exists(os.path.join(src, f'popt-{f * 10 + p:04d}.png')) for p in range(9)) if P.W1 <= f < P.LAND else os.path.exists(os.path.join(src, f'pop-{f:04d}.png'))
+    there = lambda f: all(os.path.exists(os.path.join(src, f'popt-{f * 10 + p:04d}.png')) for p in range(9) if f * 10 + p in P.TILES) if P.W1 <= f < P.LAND else os.path.exists(os.path.join(src, f'pop-{f:04d}.png'))
     have = [f for f in range(STILL) if there(f) or f in {int(x) for x in os.environ.get('LOOK', '').split(',') if x}]
     ready = all(os.path.exists(os.path.join(src, f'pop-{f:04d}.png')) for f in P.FULL) and all(os.path.exists(os.path.join(src, f'popt-{g:04d}.png')) for g in P.TILES)
     n = int(os.environ.get('CORES') or os.cpu_count()); cover(src, out); tiles = []; small = lambda a, k: cv2.resize(a, (W // k, H // k), interpolation=cv2.INTER_AREA)

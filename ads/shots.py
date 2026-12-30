@@ -394,5 +394,7 @@ REELS.update(pop.REELS)
 # ---------- the still pictures of each day: ads/kits.py, ads/kits/*.json ----------
 import kits
 STILLS.update(kits.stills())
+import popkit
+STILLS.update(popkit.stills())
 SIZE = {'grand': (1920, 1080), **{n + e: (1920, 1080) for n in STORIES for e in ('.wide', '.wide.b')}}
 SIZE.update(pop.SIZE)
