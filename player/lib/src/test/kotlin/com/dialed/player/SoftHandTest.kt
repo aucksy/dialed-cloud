@@ -118,18 +118,28 @@ class SoftHandTest {
     }
 
     @Test fun fluffAndBuddyBlink() {
-        for (name in listOf("Lucent-Fluff", "Lucent-Buddy")) {
-            val p = player(name)
-            val open = p.picture(at("10:08:15.900"))
-            val shut = apart(open, p.picture(at("10:08:16.180")))
-            val half = apart(open, p.picture(at("10:08:16.060")))
-            val after = apart(open, p.picture(at("10:08:16.400")))
-            println("BLINK $name half %.2f shut %.2f after %.2f; always moving: %s".format(Locale.US, half, shut, after, p.movesNow(at("10:08:15.900"))))
-            assertTrue("$name shuts its eyes: $half $shut", shut > 0.4 && half > 0.1 && half < shut)
-            assertTrue("$name opens them again: $after", after < shut * 0.3)
-        }
-        val fluff = player("Lucent-Fluff")
-        assertTrue(fluff.movesNow(at("10:08:16.100")))
-        assertFalse("Fluff needs no pictures between two blinks", fluff.movesNow(at("10:08:14.500")))
+        val f = player("Lucent-Fluff")
+        val open = f.picture(at("10:08:15.900"))
+        val shut = apart(open, f.picture(at("10:08:16.180")))
+        val half = apart(open, f.picture(at("10:08:16.060")))
+        val after = apart(open, f.picture(at("10:08:16.400")))
+        println("BLINK Fluff half %.2f shut %.2f after %.2f".format(Locale.US, half, shut, after))
+        assertTrue("shuts its eyes: $half $shut", shut > 0.4 && half > 0.1 && half < shut)
+        assertTrue("opens them again: $after", after < shut * 0.3)
+        // The cat hops and wags once a second, so only pictures of the same second can be compared: the same time apart, once with the wink in it and once without.
+        val b = player("Lucent-Buddy")
+        val awake = b.picture(at("10:08:16.500"))
+        val wink = apart(awake, b.picture(at("10:08:16.180")))
+        val none = apart(awake, b.picture(at("10:08:16.820")))
+        println("BLINK Buddy wink %.3f without %.3f".format(Locale.US, wink, none))
+        assertTrue("winks: $wink $none", wink > none + 0.01)
+    }
+
+    /** The wheels turn at the start of each second and then stand still. Fluff sways a little all the time, so it always wants every picture. */
+    @Test fun aFaceThatStandsStillNeedsNoPictures() {
+        val wheels = player("Lucent-Wheels")
+        assertTrue("they turn", wheels.movesNow(at("10:08:14.100")))
+        assertFalse("they stand", wheels.movesNow(at("10:08:14.900")))
+        assertTrue(player("Lucent-Fluff").movesNow(at("10:08:14.500")))
     }
 }

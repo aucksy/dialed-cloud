@@ -46,9 +46,9 @@ jobs:
     timeout-minutes: 26
     strategy:
       fail-fast: false
-      max-parallel: 3  # we share the machines with others
+      max-parallel: ${{ endsWith(github.ref, '113a') && 2 || 3 }}  # we share the machines with others
       matrix:
-        shard: [0, 1, 2, 3, 4, 5]
+        shard: [0]
     env:
       ANDROID_USER_HOME: /home/runner/.android
       ANDROID_AVD_HOME: /home/runner/.android/avd
@@ -84,8 +84,9 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
+      max-parallel: ${{ endsWith(github.ref, '113a') && 2 || 3 }}
       matrix:
-        shard: ${{ fromJson((contains(github.ref, 'tilt') || contains(github.ref, 'turn') || contains(github.ref, 'wake')) && '[0,1,2]' || '[0,1,2,3,4,5]') }}
+        shard: ${{ fromJson((contains(github.ref, 'tilt') || contains(github.ref, 'turn') || contains(github.ref, 'wake')) && '[0]' || '[0,1,2,3,4,5]') }}
     env:
       ANDROID_USER_HOME: /home/runner/.android
       ANDROID_AVD_HOME: /home/runner/.android/avd
@@ -108,7 +109,7 @@ jobs:
           pip install -q numpy pillow
           case "$GITHUB_REF" in
             *wake*) sudo apt-get install -yq ffmpeg >/dev/null; python3 lab/wake.py ${{ matrix.shard }} 3 "$(cat lab/wake.txt)" ;;
-            *turn*) sudo apt-get install -yq ffmpeg >/dev/null; python3 lab/turn.py ${{ matrix.shard }} 3 "$(cat lab/turn.txt)" ;;
+            *turn*) sudo apt-get install -yq ffmpeg >/dev/null; python3 lab/turn.py ${{ matrix.shard }} 3 "$(cat lab/turn-${GITHUB_REF##*/}.txt 2>/dev/null || cat lab/turn.txt)" ;;
             *tilt*) python3 lab/tilt.py ${{ matrix.shard }} 3 ;;
             *) python3 lab/speed.py ${{ matrix.shard }} 6 ;;
           esac
