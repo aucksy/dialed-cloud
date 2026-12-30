@@ -1,0 +1,4 @@
+# max 4
+cloth5 b 600 24 tartan.0
+cloth5 b 600 24 silk.0
+cloth5 b 600 24 camel.0
