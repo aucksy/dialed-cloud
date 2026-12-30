@@ -1,0 +1,3 @@
+# max 2
+chrono cockpit.0 960 64
+chrono cockpit.1 960 64
