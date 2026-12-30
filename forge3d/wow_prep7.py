@@ -32,7 +32,7 @@ def cipher(out, look):
     R = 250.; k = 4; W, H = 524 * k, int(math.pi * R * k); im = Image.new('L', (W, H)); g = ImageDraw.Draw(im); step = 30.; P = lambda x, arc: ((x + 262) * k, H / 2 - arc * k); D = 'SUN MON TUE WED THU FRI SAT'.split(); arc = math.radians(step) * R
     for x0, x1, w in drums():
         for q in range(-3, 4):
-            t, f, s = (D[(3 - q) % 7], 'barlow_condensed_semibold', 23) if w == 'day' else (str(84 - q), 'barlow_condensed_semibold', 27) if w == 'bat' else (str((w - q) % 10), 'jost_600', 98); F = fontf(f, s * k); b = F.getbbox('0' if t[0].isdigit() else 'H'); x, y = P((x0 + x1) / 2, q * arc); g.text((x - F.getlength(t) / 2, y - (b[1] + b[3]) / 2), t, font=F, fill=255)
+            t, f, s = (D[(3 - q) % 7], 'barlow_condensed_semibold', 23) if w == 'day' else (str(84 - q), 'barlow_condensed_semibold', 27) if w == 'bat' else (str((w - q) % 10), 'jost_600', 103 if q == 0 else 90); F = fontf(f, s * k); b = F.getbbox('0' if t[0].isdigit() else 'H'); x, y = P((x0 + x1) / 2, q * arc); g.text((x - F.getlength(t) / 2, y - (b[1] + b[3]) / 2), t, font=F, fill=255)
         for q in range(-18, 19):
             if q % 5 and not isinstance(w, str): continue
             y = P(0, (q + (0 if isinstance(w, str) else 2.5)) * arc / 5)[1]; L = 5 if isinstance(w, str) else 7
@@ -74,14 +74,14 @@ def nautilus(out, look):
     turn = np.zeros(r.shape, int); hi = np.full(r.shape, RIM, np.float32); lo = wall(a).astype(np.float32); done = r >= lo
     for t in range(1, 9): new_hi = lo; new_lo = wall(a + 360. * t).astype(np.float32); m = ~done; hi, lo, turn = np.where(m, new_hi, hi), np.where(m, new_lo, lo), np.where(m, t, turn); done |= r >= new_lo
     w = np.maximum(hi - lo, .5); t = np.clip((r - lo) / w, 0, 1); P = a + 360. * turn; K = 30.
-    c = (P - 30 * (.95 * (t - .52) ** 2 - .27 * (1 - t))) / K; cell = np.floor(c); s2 = c - cell; along = np.minimum(s2, 1 - s2) * r * math.radians(K) * .93; first = P < 14; along = np.where((cell <= 0) & (s2 < .5), 99., along)          # no wall before the first room: the spiral itself is that wall
+    c = (P - 30 * (.95 * (t - .52) ** 2 - .27 * (1 - t))) / K; cell = np.floor(c); s2 = c - cell; along = np.minimum(s2, 1 - s2) * r * math.radians(K) * .93; first = P < 14; end = (turn == 0) & (c > 11.5); along = np.where(((cell <= 0) & (s2 < .5)) | end, 99., along); cell = np.where(end, 11, cell)          # no wall before the first room: the spiral itself is that wall
     slope = np.abs(np.gradient(lo, axis=0)) + np.abs(np.gradient(lo, axis=1)); gy, gx = np.gradient(r - lo); L1 = np.abs(r - lo) / np.maximum(np.hypot(gx, gy) / (2 * h / n), .2); gy, gx = np.gradient(hi - r); L2 = np.abs(hi - r) / np.maximum(np.hypot(gx, gy) / (2 * h / n), .2); across = np.minimum(L1, L2)
     W = np.clip(.45 + .0062 * r, .55, 1.75); main = W * 1.25; dw = np.minimum(along - W * .75, across - main); inside = r < RIM; gold = (dw < 0) & inside; round_ = np.sqrt(np.clip(1 - (np.clip(dw + W, -9, W) / W) ** 2, 0, 1))
     big = np.minimum(w, r * math.radians(K)); k = np.clip(dw / np.maximum(big * .34, 1.), 0, 1); floor = -np.clip(big * .10, .8, 8.5) * (1 - (1 - k) ** 2.4) - 1.; z = np.where(gold, 1.6 + .55 * W, floor); z = np.where(inside, z, 2.); z = nd.gaussian_filter(z, .8)
     ids = (cell + 40).astype(int); rnd = np.random.default_rng(5).uniform(0, 1, (400, 5)); u = rnd[np.clip(ids, 0, 399)]; v_, u_ = np.mgrid[0:n, 0:n].astype(np.float32); f1, f2, f3 = fbm(n, 3, 81, 3), fbm(n, 6, 82, 3), fbm(n, 26, 83, 3)
     A = u[..., 0] * math.pi + .5 * f1; s = (x * np.cos(A) + y * np.sin(A)) / 13 * (120 / np.maximum(big, 14)) ** .5 + .85 * f2 + 9 * u[..., 1]; b1, b2 = .5 + .5 * np.sin(s * 1.7), .5 + .5 * np.sin(s * 2.9 + 2.2 * f1 + 5 * u[..., 2]); fine = .5 + .5 * np.sin(s * 8 + 1.6 * f3)
     TONE = [('#fff1e2', '#ffd3c8', '#f7b9cf', '#cdb6ee', '#a9c4f2', '#9fe0e0', '#bdeccf', '#f3efc9'), ('#24507a', '#0f7078', '#15906e', '#5a9a5a', '#8a4a96', '#a03a72', '#4a4ac0', '#1a78b0')][min(int(look), 1)]; T = np.stack([rgb(q_) for q_ in TONE]); pos = ((cell % 12) / 12 * 8 + .5 * turn) % 8; i0 = pos.astype(int); base = T[i0] * (1 - (pos - i0))[..., None] + T[(i0 + 1) % 8] * (pos - i0)[..., None]; oth = T[(i0 + 3) % 8]
-    white = rgb('#fffaf2' if int(look) != 1 else '#c8dcd6')[None, None]; col = mix(base, white, ((.62 if int(look) != 1 else .36) * b1 ** 1.6)[..., None]); col = mix(col, oth, (.55 * b2 ** 3 * (1 - .4 * b1))[..., None]); col *= (.965 + .05 * fine * (.5 + .5 * b1) + .012 * f3)[..., None]; col *= (1 - .10 * smooth(.0, 1, 1 - k))[..., None]
+    white = rgb('#fffaf2' if int(look) != 1 else '#c8dcd6')[None, None]; col = mix(base, white, ((.62 if int(look) != 1 else .44) * b1 ** 1.6)[..., None]); col = mix(col, oth, (.55 * b2 ** 3 * (1 - .4 * b1))[..., None]); col *= (.965 + .05 * fine * (.5 + .5 * b1) + .012 * f3)[..., None]; col *= (1 - .10 * smooth(.0, 1, 1 - k))[..., None]
     save(out, 'nacre.png', col); np.save(os.path.join(out, 'z.npy'), z.astype(np.float32)); np.save(os.path.join(out, 'half.npy'), np.array([h], np.float32)); np.save(os.path.join(out, 'gold.npy'), gold | ~inside); hour = np.where(inside & (turn == 0) & ~gold, cell + 1, np.where(inside & ~gold, -1, -99)).astype(np.int16)
     np.save(os.path.join(out, 'hour.npy'), hour); C = [(x[hour == i].mean(), y[hour == i].mean()) for i in range(1, 13)]; np.save(os.path.join(out, 'mid.npy'), np.array(C, np.float32)); bp = np.where(gold | ~inside, 0, .5 * b1 + .5 * fine); save(out, 'silk.png', np.repeat(bp[..., None], 3, 2) * 255)
     p = Print(); [p.tick(i * 6, 226.5, 231.5 if i % 5 else 234, .8 if i % 5 else 2.) for i in range(60)]; p.save(out, 'ink.png')
@@ -89,7 +89,7 @@ def nautilus(out, look):
 
 def turbine(out, look):
     p = Print()
-    for i in range(12): p.put(str(i or 12), i * 30, 221, 23, 'jost_600', 3 < i < 9)
+    for i in range(12): p.put(str(i or 12), i * 30, 222, 23, 'jost_600', up=True)
     for i in range(60): i % 5 and p.tick(i * 6, 225.5, 232, 1.1)
     p.save(out, 'ink.png')
 
@@ -100,7 +100,7 @@ def scroll(x, y, a, R, turns, d, m=160, grow=2.2):
 
 
 def chateau(out, look):
-    n = int(1900 * QK); h = 242.; k = n / (2 * h); x, y = grid(n, h); r = np.hypot(x, y); a = np.degrees(np.arctan2(x, y)) % 360; S = 2; N = n * S; s_ = 2 * h / n; soft = lambda d: 1 - smooth(-s_, s_, d); g = np.random.default_rng(5)
+    n = int(2100 * QK); h = 242.; k = n / (2 * h); x, y = grid(n, h); r = np.hypot(x, y); a = np.degrees(np.arctan2(x, y)) % 360; S = 2; N = n * S; s_ = 2 * h / n; soft = lambda d: 1 - smooth(-s_, s_, d); g = np.random.default_rng(5)
     f1, f2, f3, f4 = fbm(n, 4, 91, 4), fbm(n, 22, 92, 4), fbm(n, 90, 93, 3), fbm(n, 260, 94, 2)
     # which quarter bed; the paths are a cross, 15 wide, and a ring
     q4 = np.minimum(np.abs(x), np.abs(y)); bed = np.minimum(np.minimum(q4 - 9.5, r - 53), 163 - r)                                # > 0 inside one of the four beds
@@ -129,24 +129,24 @@ def chateau(out, look):
     lawn *= smooth(18.5, 19., round_bed); edge2 = soft(np.abs(round_bed - 17.2) - 1.7); ha2 = a % 30 - 15; mid2 = np.hypot(np.radians(ha2) * r / 1.55, r - 198.5); rose2 = soft(mid2 - 10.) * lawn; hed3 = soft(np.abs(mid2 - 12.2) - 1.5) * lawn
     outer = smooth(224., 224.6, r)
     # leaves of the box: small lumps
-    d1, d2, i_, P_ = cells(n, h, 1.9, 7, .45); lump = np.clip(1 - (d1 / 1.25) ** 2, 0, 1) ** .5; tone = np.random.default_rng(2).uniform(-1, 1, len(P_))[i_]
-    e1, e2, j_, Q_ = cells(n, h, 3.3, 17, .30); bloom = np.clip(1 - (e1 / 1.9) ** 2, 0, 1) ** .5; pick = np.random.default_rng(8).uniform(0, 1, len(Q_))[j_]
+    d1, d2, i_, P_ = cells(n, h, 1.5, 7, .45); lump = np.clip(1 - (d1 / 1.0) ** 2, 0, 1) ** .5; tone = np.random.default_rng(2).uniform(-1, 1, len(P_))[i_]
+    e1, e2, j_, Q_ = cells(n, h, 2.35, 17, .30); bloom = np.clip(1 - (e1 / 1.36) ** 2, 0, 1) ** .5; pick = np.random.default_rng(8).uniform(0, 1, len(Q_))[j_]
     z = .10 * f3 + .10 * f4; gr = rgb('#e9d6b4')[None, None] * (1 + .035 * f1 + .05 * f3 + .045 * f4)[..., None]; c = gr
-    c = mix(c, rgb('#c98a5e')[None, None] * (1 + .06 * f3 + .05 * f4)[..., None], (inner & (bed > 12.6))[..., None] * (.0 if int(look) != 1 else 1.)); lawnc = mix(rgb('#6fa03a'), rgb('#8dbb4c'), np.clip(.5 + .25 * f1 + .5 * np.sign(np.sin(r * .9)) * .35, 0, 1)[..., None]) * (1 + .05 * f3 + .07 * f4)[..., None]
+    c = mix(c, rgb('#c98a5e')[None, None] * (1 + .06 * f3 + .05 * f4)[..., None], (inner & (bed > 12.6))[..., None] * (.0 if int(look) != 1 else 1.)); lawnc = mix(rgb('#7ea444'), rgb('#9dbd62'), np.clip(.5 + .25 * f1 + .5 * np.sign(np.sin(r * .9)) * .35, 0, 1)[..., None]) * (1 + .05 * f3 + .07 * f4)[..., None]
     c = mix(c, lawnc, lawn[..., None]); z = z + lawn * (.9 + .25 * f4)
-    boxg = mix(rgb('#234d1f'), rgb('#5d9438'), np.clip(.45 + .35 * lump + .16 * tone + .10 * f2, 0, 1)[..., None]); rg = [('#d61f3c', '#ff5d74', '#ffd9dc'), ('#ff7a3c', '#ffc04a', '#fff1d0')][min(int(look), 1)]; roses = np.where((pick < .52)[..., None], rgb(rg[0]), np.where((pick < .84)[..., None], rgb(rg[1]), rgb(rg[2]))) * (.72 + .40 * bloom)[..., None]; roses = np.where((bloom > .16)[..., None], roses, rgb('#2f5a26')[None, None])
+    boxg = mix(rgb('#1f4420'), rgb('#648c3e'), np.clip(.45 + .35 * lump + .16 * tone + .10 * f2, 0, 1)[..., None]); rg = [('#d61f3c', '#ff5d74', '#ffd9dc'), ('#ff7a3c', '#ffc04a', '#fff1d0')][min(int(look), 1)]; roses = np.where((pick < .52)[..., None], rgb(rg[0]), np.where((pick < .84)[..., None], rgb(rg[1]), rgb(rg[2]))) * (.72 + .40 * bloom)[..., None]; roses = np.where((bloom > .16)[..., None], roses, rgb('#2f5a26')[None, None])
     def put(m, hh, colr, dome=None): nonlocal z, c; c = mix(c, colr, m[..., None]); z = z * (1 - m) + m * hh
     put(rose, 2.0 + 1.9 * bloom, roses); put(rose2, 2.0 + 1.9 * bloom, roses)
     put(hedge, 6.2 + 1.0 * lump + .3 * f2, boxg); put(hed2, 5.2 + 1.0 * lump, boxg); put(edge2, 4.6 + .9 * lump, boxg); put(hed3, 4.2 + .9 * lump, boxg)
     far = nd.distance_transform_edt(box < .5) / k; pc = np.random.default_rng(18).uniform(0, 1, len(Q_))[j_]; fill = (inner & (bed > 14.2) & (far > 2.6)).astype(np.float32); hub_ = np.hypot(np.abs(x) - 118 * .7071, np.abs(y) - 118 * .7071); near_ = hub_ < 27
-    lav = np.where((pc < .6)[..., None], rgb('#7a4cc8'), np.where((pc < .9)[..., None], rgb('#a884ee'), rgb('#efe6ff'))); sunny = np.where((pc < .5)[..., None], rgb('#ffc21e'), np.where((pc < .85)[..., None], rgb('#ffe27a'), rgb('#ffffff'))); fl = np.where(near_[..., None], sunny, lav) * (.74 + .40 * bloom)[..., None]; fl = np.where((bloom > .12)[..., None], fl, rgb('#3a6a2e')[None, None]); put(fill, 1.0 + 1.5 * bloom, fl)
+    lav = np.where((pc < .6)[..., None], rgb('#8a62c4'), np.where((pc < .9)[..., None], rgb('#b89ce6'), rgb('#efe6ff'))); sunny = np.where((pc < .5)[..., None], rgb('#ffc21e'), np.where((pc < .85)[..., None], rgb('#ffe27a'), rgb('#ffffff'))); fl = np.where(near_[..., None], sunny, lav) * (.74 + .40 * bloom)[..., None]; fl = np.where((bloom > .12)[..., None], fl, rgb('#3a6a2e')[None, None]); put(fill, 1.0 + 1.5 * bloom, fl)
     sb = smooth(.30, .70, box) * (bed > 12.2); put(sb, 2.6 + 1.6 * np.clip(dbox / 1.6, 0, 1) ** .6 + .9 * lump, boxg)
     put(outer, 9. + 1.2 * lump + .4 * f2, boxg * .92)
     # sixty clipped balls on the outer hedge = minutes; twelve cone trees = hours
     for i in range(60):
         px, py = pol(i * 6, 232.5); R = 4.6 if i % 5 else 6.4; d = np.hypot(x - px, y - py); m = soft(d - R); b = np.sqrt(np.clip(1 - (d / R) ** 2, 0, 1)); put(m, 10 + R * 1.15 * b + .8 * lump, mix(boxg, rgb('#a8cf5a')[None, None], np.full(r.shape, .32 if i % 5 else .5, np.float32)[..., None]))
     for i in range(12):
-        px, py = pol(i * 30, 198.5); big = i % 3 == 0; R = 13.4 if big else 11.6; H = 74. if big else 60.; d = np.hypot(x - px, y - py) + .35 * tone * lump; m = soft(d - R); A = np.arctan2(y - py, x - px); cone = np.clip(1 - d / R, 0, 1); gc = mix(rgb('#1f4a24'), rgb('#6da544'), np.clip(.34 + .40 * lump + .14 * tone + .10 * f2 + .15 * cone, 0, 1)[..., None]); put(m, 3 + H * cone ** .92 + 1.1 * lump, gc)
+        px, py = pol(i * 30, 198.5); big = i % 3 == 0; R = 13.4 if big else 11.6; H = 74. if big else 60.; d = np.hypot(x - px, y - py) + .12 * tone * lump; m = soft(d - R); A = np.arctan2(y - py, x - px); cone = np.clip(1 - d / R, 0, 1); gc = mix(rgb('#1f4a24'), rgb('#6da544'), np.clip(.34 + .40 * lump + .14 * tone + .10 * f2 + .15 * cone, 0, 1)[..., None]); put(m, 3 + H * cone ** .92 + 1.1 * lump, gc)
     stone = soft(np.abs(r - 33.5) - 3.4); put(stone, 5.5 + .15 * f3, rgb('#f3e9d8')[None, None] * (1 + .02 * f3 + .02 * f2)[..., None]); pool = soft(r - 30.2); put(pool, -3. + 0 * r, rgb('#2a8a98')[None, None] * np.ones((n, n, 1), np.float32))
     save(out, 'col.png', c); np.save(os.path.join(out, 'z.npy'), nd.gaussian_filter(z, .55).astype(np.float32)); np.save(os.path.join(out, 'half.npy'), np.array([h], np.float32))
 
@@ -191,7 +191,7 @@ def rosace(out, look):
     d = nd.gaussian_filter(nd.distance_transform_edt(m < .5) - nd.distance_transform_edt(m >= .5), .8) / k                                       # + = stone, how far from the glass
     f1, f2, f3 = fbm(n, 6, 21, 4), fbm(n, 40, 22, 4), fbm(n, 200, 23, 3); DEEP = -30.
     splay = np.interp(d, [-2.2, -1.9, 2.4, 3.0], [DEEP, DEEP + 2, -7, -5.5]); roll = lambda c, w, t: t * np.sqrt(np.clip(1 - ((d - c) / w) ** 2, 0, 1)); z = np.where(d < 3.0, splay, -5.5 + 5.5 * smooth(3.0, 3.6, d)); z = z + roll(6.0, 2.1, 3.4) * (d > 3.6) - 2.2 * np.exp(-((d - 9.2) / .8) ** 2)
-    ringz = lambda c, w, t: t * np.sqrt(np.clip(1 - ((r - c) / w) ** 2, 0, 1)); z = np.where(r > 224, np.maximum(z * (r < 226), 0) + ringz(231, 5.5, 5.) + 2 * (r > 236), z); z = np.where((r > 222.6) & (r < 225.4), -3.2, z)
+    ringz = lambda c, w, t: t * np.sqrt(np.clip(1 - ((r - c) / w) ** 2, 0, 1)); z = np.where(r > 224, np.maximum(z * (r < 226), 0) + ringz(231, 5.5, 5.) + 2 * smooth(235, 239, r), z); z = np.where((r > 222.6) & (r < 225.4), -3.2, z)
     hub = (r < 30); z = np.where(hub, 1.5 + ringz(26, 3.4, 4.) + 3.0 * smooth(22, 19, r), z); z = np.where((r > 63.6) & (r < 70) & (d > 3), np.maximum(z, 0) + ringz(66.8, 2.6, 3.), z)
     z += .16 * f2 * (d > 1) + .13 * f3 * (d > 1) + .25 * f1 * (d > 3); np.save(os.path.join(out, 'z.npy'), nd.gaussian_filter(z, .6).astype(np.float32)); np.save(os.path.join(out, 'half.npy'), np.array([h], np.float32))
     st = mix(rgb('#f7ecd8'), rgb('#e2d0b0'), np.clip(.42 + .28 * f1 + .16 * f2, 0, 1)[..., None]) * (1 + .03 * f3 - .12 * np.exp(-((d - 9.2) / 1.2) ** 2))[..., None]; save(out, 'stone.png', st)
@@ -201,9 +201,9 @@ def rosace(out, look):
     rd = np.abs(np.hypot(r * np.sin(np.radians(a % 30 - 15)), r * np.cos(np.radians(a % 30 - 15)) - 205) - 6.2); lead = np.where((I >= 21) & (I < 40), rd, 9.) if False else np.where(main, np.minimum(np.minimum(l1, np.where(inner_ >= 1, l2, 9.)), np.where(inner_ < 1, np.minimum(l4, np.abs(oy - 150)), np.where(out_zone, l3, np.minimum(l3 + 0, l4)))), 9.)
     pal = [(('#0b3fa8', '#1273d6', '#19b3c9', '#7fe3d8'), ('#c22a4a', '#ff7a5a', '#ffb84a'), '#ffc23c')][0]; g = np.random.default_rng(3); R_ = g.uniform(0, 1, (12, 60, 4)); q = R_[hr, np.clip(zone, 0, 59)]; B = np.stack([rgb(v) for v in pal[0]]); F_ = np.stack([rgb(v) for v in pal[1]])
     lev = np.clip((oy - 70) / 129 * 2.4 + .9 * q[..., 0] - .3, 0, 2.999); i0 = lev.astype(int); c = B[i0] * (1 - (lev - i0))[..., None] + B[i0 + 1] * (lev - i0)[..., None]; heart = F_[np.clip((q[..., 1] * 3).astype(int), 0, 2)]; c = np.where(((zone >= 40) & main)[..., None], heart, c)
-    hot = main & (hr == 10); warm = mix(rgb('#ff8a1e'), rgb('#ffe28a'), np.clip(.25 + .75 * q[..., 0] + .2 * f1, 0, 1)[..., None]); c = np.where(hot[..., None], np.where((zone >= 40)[..., None], rgb('#fff6d0'), warm), c)
+    hot = main & (hr == 10); warm = mix(rgb('#ff6a08'), rgb('#ffb422'), np.clip(.25 + .75 * q[..., 0] + .2 * f1, 0, 1)[..., None]); c = np.where(hot[..., None], np.where((zone >= 40)[..., None], rgb('#ffe27a'), warm), c)
     c = np.where(((I >= 21) & (I < 40))[..., None], mix(rgb('#ff5a3c'), rgb('#ffc24a'), smooth(6.5, 5.5, np.hypot(r * np.sin(np.radians(a % 30 - 15)), r * np.cos(np.radians(a % 30 - 15)) - 205))[..., None]), c); c = np.where(((I >= 41) & (I < 60))[..., None], mix(rgb('#0f8a6a'), rgb('#6fd08a'), np.clip((r - 70) / 70, 0, 1)[..., None]), c); c = np.where((I >= 61)[..., None], mix(rgb('#ff8a3c'), rgb('#ffd45a'), np.clip((r - 33) / 28, 0, 1)[..., None]), c)
-    sun = np.exp(-((x + 70) ** 2 + (y - 90) ** 2) / (2 * 170 ** 2)); streak = .5 + .5 * np.sin(f1 * 5 + 2 * f2 + oy * .12); lum = (.55 + .55 * sun) * (.80 + .22 * streak + .05 * f3) * (.86 + .28 * q[..., 2]); lum = np.where(hot, 1.05 + .1 * f1, lum * .80); ld = 1 - smooth(.55, .95, np.where((I >= 21) & (I < 40), rd, lead)); c = c * lum[..., None] * (1 - .97 * ld)[..., None]; save(out, 'glass.png', c); save(out, 'lead.png', np.repeat(ld[..., None], 3, 2) * 255)
+    sun = np.exp(-((x + 70) ** 2 + (y - 90) ** 2) / (2 * 170 ** 2)); streak = .5 + .5 * np.sin(f1 * 5 + 2 * f2 + oy * .12); lum = (.55 + .55 * sun) * (.80 + .22 * streak + .05 * f3) * (.86 + .28 * q[..., 2]); lum = np.where(hot, 1.0 + .1 * f1, lum * .78); ld = 1 - smooth(.55, .95, np.where((I >= 21) & (I < 40), rd, lead)); c = c * lum[..., None] * (1 - .97 * ld)[..., None]; save(out, 'glass.png', c); save(out, 'lead.png', np.repeat(ld[..., None], 3, 2) * 255)
 
 
 def plume(out, look): pass
