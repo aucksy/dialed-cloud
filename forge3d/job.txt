@@ -1,5 +1,5 @@
 # max 4
-wows 640 40 cipher.0 hifi.0 rosace.0
-wows 640 40 suncatcher.0 nautilus.1
-wows 640 40 chateau.0 pave.0
-wows 640 40 plume.0 turbine.0
+wows 1200 44 cipher.0 hifi.0 rosace.0
+wows 1200 44 suncatcher.0 nautilus.1
+wows 1200 44 chateau.0 pave.0
+wows 1200 44 plume.0 turbine.0

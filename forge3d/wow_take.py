@@ -194,11 +194,11 @@ def caravan(K, lk, base, pic, put, full, files, look):
 
 
 def aloft(K, lk, base, pic, put, full, files, look):
-    import wow_prep, wow_prep4; land = flat(pic('land')); m = (land.width - 480) // 2; put('land', land, -240 - m, -240 - m, 82)      # wider than the dial: it moves below the balloons
+    import wow_prep, wow_prep4; land = flat(pic('land')); m = (land.width - 480) // 2; put('land', land, -240 - m, -240 - m, 88)      # wider than the dial: it moves below the balloons
     n = 480; f = wow_prep.fbm(n, 2.2, 71, 5) * .8 + wow_prep.fbm(n, 7, 72, 4) * .25; y, x = np.mgrid[0:n, 0:n] / n - .5; al = np.clip((f - .15) / 1.1, 0, 1) ** 1.2 * np.clip((.5 - np.hypot(x, y * 1.35)) / .22, 0, 1) * .62; c = np.zeros((n, n, 4), np.uint8); c[..., :3] = rgb(wow_prep4.SEASON[look]['haze']) * .4 + 153; c[..., 3] = al * 255; put('cloud', Image.fromarray(c, 'RGBA').resize((240, 240), Image.LANCZOS), -120, -120, 70)
     for q in range(6):                                                                # the night: each balloon is a lantern, bright at its edge, black where the words stand
         x0, y0, x1, y1 = K['boxes'][f'b{q}']; im = pic(f'b{q}'); a = np.asarray(im, np.float32) / 255; ys, xs = np.where(a[..., 3] > .5); cx, cy, r = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2, (xs.max() - xs.min() + ys.max() - ys.min()) / 4; yy, xx = np.mgrid[0:im.height, 0:im.width]; d = np.hypot(xx - cx, yy - cy) / r
-        v = a[..., :3].max(2, keepdims=True); tone = a[..., :3] / np.maximum(v, .05) * np.clip(v / np.percentile(v[a[..., 3] > .9], 80), 0, 1.1) ** 1.6; k = (.03 + .62 * np.clip((d - .70) / .30, 0, 1) ** 1.8) if q == 0 else (.05 + .50 * np.clip((d - .34) / .60, 0, 1) ** 1.5); k = k * np.clip((d - (.10 if q == 0 else .0 if q == 5 else .38)) * 20, 0, 1)
+        v = a[..., :3].max(2, keepdims=True); tone = a[..., :3] / np.maximum(v, .05) * np.clip(v / np.percentile(v[a[..., 3] > .9], 80), 0, 1.1) ** 1.6; k = (.62 * np.clip((d - .70) / .30, 0, 1) ** 1.8) if q == 0 else (.05 + .50 * np.clip((d - .34) / .60, 0, 1) ** 1.5); k = k * (1 if q in (0, 5) else np.clip((d - .36) * 7, 0, 1))
         g = np.dstack([np.clip(tone * k[..., None], 0, 1), a[..., 3]]); g, gx, gy = trim(Image.fromarray((g * 255).astype(np.uint8), 'RGBA'), x0, -y1); put(f'b{q}night', g, gx, gy, 84); sh = shadow(im, x0, -y1, 7., .42); put(f'b{q}shade', *sh, 50)
     g = np.random.default_rng(12); L = Image.new('RGB', (1920, 1920)); d = ImageDraw.Draw(L)      # the land at night: only the lamps of the farms
     for a_, b_, w in [(-176, 96, 9), (-164, 88, 6), (-186, 84, 5), (150, -168, 8), (163, -160, 5), (60, 206, 6), (-70, -205, 7), (214, 96, 4), (-60, 150, 3), (190, -40, 4), (-200, -110, 5), (120, 170, 3), (-120, 205, 3)]:

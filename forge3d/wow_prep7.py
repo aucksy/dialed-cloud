@@ -138,6 +138,8 @@ def chateau(out, look):
     def put(m, hh, colr, dome=None): nonlocal z, c; c = mix(c, colr, m[..., None]); z = z * (1 - m) + m * hh
     put(rose, 2.0 + 1.9 * bloom, roses); put(rose2, 2.0 + 1.9 * bloom, roses)
     put(hedge, 6.2 + 1.0 * lump + .3 * f2, boxg); put(hed2, 5.2 + 1.0 * lump, boxg); put(edge2, 4.6 + .9 * lump, boxg); put(hed3, 4.2 + .9 * lump, boxg)
+    far = nd.distance_transform_edt(box < .5) / k; pc = np.random.default_rng(18).uniform(0, 1, len(Q_))[j_]; fill = (inner & (bed > 14.2) & (far > 2.6)).astype(np.float32); hub_ = np.hypot(np.abs(x) - 118 * .7071, np.abs(y) - 118 * .7071); near_ = hub_ < 27
+    lav = np.where((pc < .6)[..., None], rgb('#7a4cc8'), np.where((pc < .9)[..., None], rgb('#a884ee'), rgb('#efe6ff'))); sunny = np.where((pc < .5)[..., None], rgb('#ffc21e'), np.where((pc < .85)[..., None], rgb('#ffe27a'), rgb('#ffffff'))); fl = np.where(near_[..., None], sunny, lav) * (.74 + .40 * bloom)[..., None]; fl = np.where((bloom > .12)[..., None], fl, rgb('#3a6a2e')[None, None]); put(fill, 1.0 + 1.5 * bloom, fl)
     sb = smooth(.30, .70, box) * (bed > 12.2); put(sb, 2.6 + 1.6 * np.clip(dbox / 1.6, 0, 1) ** .6 + .9 * lump, boxg)
     put(outer, 9. + 1.2 * lump + .4 * f2, boxg * .92)
     # sixty clipped balls on the outer hedge = minutes; twelve cone trees = hours
