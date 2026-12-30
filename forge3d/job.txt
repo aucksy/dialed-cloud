@@ -1,0 +1,7 @@
+figkit pins 0 960 64
+figkit caravan 0 960 64
+figkit beach 0 960 64
+figkit ferro 0 960 64
+figkit party 0 960 64
+figkit quill 0 960 64
+figkit melt 0 960 64
