@@ -1,0 +1,3 @@
+# max 2
+wows 480 40 tesla.0 tesla.1 tesla.2 tesla.3
+wows 480 40 velo.0 velo.1 velo.2 velo.3
