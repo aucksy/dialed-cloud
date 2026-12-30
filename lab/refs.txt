@@ -16,6 +16,7 @@ warm-n | Zz-Probe | | aod=0
 warm-o | Zz-Probe | | aod=0
 warm-p | Zz-Probe | | aod=0
 Lucent-Aloft | Lucent-Aloft | | wait=9
+Lucent-Aperture | Lucent-Aperture | | wait=9
 Lucent-Betta | Lucent-Betta | | wait=9
 Lucent-Columns | Lucent-Columns | | wait=9
 Lucent-Elixir | Lucent-Elixir | | wait=9

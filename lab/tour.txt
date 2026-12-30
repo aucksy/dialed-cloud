@@ -1,19 +1,23 @@
-# Harbor again: it turns to one side only (29 Dec 2026)
+# Release 1.12.0: the new Aloft and Aperture (30 Dec 2026)
+# name | FaceDir | overrides | options
 warm-a | Zz-Probe | | aod=0
 warm-b | Zz-Probe | | aod=0
 warm-c | Zz-Probe | | aod=0
-warm-d | Zz-Probe | | aod=0
-warm-e | Zz-Probe | | aod=0
-warm-f | Zz-Probe | | aod=0
-warm-g | Zz-Probe | | aod=0
-warm-h | Zz-Probe | | aod=0
-warm-i | Zz-Probe | | aod=0
-warm-j | Zz-Probe | | aod=0
-warm-k | Zz-Probe | | aod=0
-warm-l | Zz-Probe | | aod=0
-warm-m | Zz-Probe | | aod=0
-warm-n | Zz-Probe | | aod=0
-warm-o | Zz-Probe | | aod=0
-warm-p | Zz-Probe | | aod=0
-harbor-2 | Lucent-Harbor | look=2 | time=07:36:50 tilt=4:6:6 wait=9 aod=0
-harbor-0 | Lucent-Harbor | | tilt=-4:6:6 wait=9 aod=0
+aloft-own0 | Lucent-Aloft |  | batt=78 wait=11
+aperture-own0 | Lucent-Aperture |  | batt=78 wait=11
+aloft-own2 | Lucent-Aloft | look=2 | time=08:20:48 batt=17 wait=11
+aperture-own2 | Lucent-Aperture | look=2 | time=08:20:48 batt=17 wait=11
+aloft-text1 | Lucent-Aloft | look=1 slots=BCDEF | time=22:24:10 wait=13
+aloft-text2 | Lucent-Aloft | look=2 slots=CFABH | time=12:00:30 wait=13
+aloft-range3 | Lucent-Aloft | look=3 slots=EFHCE* | time=20:58:10 wait=13
+aloft-taken0 | Lucent-Aloft |  | take=STEPS,HEART,DATA wait=13 aod=0
+aloft-long0 | Lucent-Aloft | slots=GGGGG | wait=13 aod=0
+aperture-taken0 | Lucent-Aperture |  | take=STEPS,HEART,DATA wait=13 aod=0
+aperture-text0 | Lucent-Aperture | slots=ABCDE | wait=13
+aperture-text1 | Lucent-Aperture | look=1 slots=BCDEF | time=22:24:10 wait=13
+aperture-text2 | Lucent-Aperture | look=2 slots=CFABH | time=12:00:30 wait=13
+aperture-range3 | Lucent-Aperture | look=3 slots=EFHCE* | time=20:58:10 wait=13
+aperture-long0 | Lucent-Aperture | slots=GGGGG | wait=13 aod=0
+aperture-long3 | Lucent-Aperture | look=3 slots=GBGBG | wait=13 aod=0
+aperture-system1 | Lucent-Aperture | look=1 slot1=NEXT_EVENT:SHORT_TEXT slot2=WORLD_CLOCK:SHORT_TEXT slot3=STEP_COUNT:SHORT_TEXT slot4=WATCH_BATTERY:SHORT_TEXT | wait=13 aod=0
+aperture-system2 | Lucent-Aperture | look=2 slot1=DAY_AND_DATE:SHORT_TEXT slot2=UNREAD_NOTIFICATION_COUNT:SHORT_TEXT slot3=SUNRISE_SUNSET:SHORT_TEXT slot4=DATE:SHORT_TEXT | wait=13 aod=0
