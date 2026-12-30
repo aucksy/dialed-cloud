@@ -1,5 +1,5 @@
 # max 12
-cloth5 c 600 24 denim.0010 denim.2350
-cloth5 c 600 24 denim
-cloth5 c 600 24 flannel flannel.1008t
-cloth5 c 600 24 flannel.440 flannel.1008s
+cloth5 c 600 24 denim.0010 denim
+cloth5 c 1200 40 denim.2350
+cloth5 c 1200 40 flannel
+cloth5 c 600 24 flannel.1008s flannel.1008t
