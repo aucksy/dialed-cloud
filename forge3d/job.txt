@@ -1,10 +1,10 @@
-wow pins 0 720 64
-wow prism 0 720 64
 wow knot 0 720 64
 wow lock 0 720 64
+wow prism 0 720 64
 wow acryl 0 720 64
-wow tesla 0 720 64
 wow caravan 0 720 64
 wow shell 0 720 64
 wow lens 0 720 64
 wow radio 0 720 64
+wow beach 0 720 64
+wow pond 0 720 64

@@ -153,7 +153,8 @@ def sand():
     sky('#0a0806', '#c8b8a8', .5); lamp(318, 48, (4.5, 4.5), 12, (1, .96, .9), see='matt'); lamp(130, 55, (8, 8), 1.2, see='matt'); lamp(322, 36, (3, 2.2), 7, (1, .97, .92), see='shine'); lamp(350, 62, (6, .5), 14, see='shine'); lamp(90, 22, (.6, 5), 10, (1, .9, .8), see='shine'); lamp(270, 22, (.6, 5), 8, see='shine'); lamp(180, 26, (5, .7), 6, hexc(B[2])[:3], see='shine')
 
 
-sys.path.insert(0, HERE); [exec(compile(open(os.path.join(HERE, f), encoding='utf8').read(), f, 'exec')) for f in ('wow2.py', 'wow3.py')]
+sys.path.insert(0, HERE); 
+for f in ('wow2.py', 'wow3.py', 'wow4.py'): exec(compile(open(os.path.join(HERE, f), encoding='utf8').read(), f, 'exec'), globals())
 globals()[name](); print(f'## built {name} in {time.time() - t0:.0f}s', flush=True)
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); col.objects.link(cam); sc.camera = cam; cam.data.type, cam.data.ortho_scale = 'ORTHO', 4.8; cam.matrix_world = Matrix.Translation((0, 0, 20)); r = sc.render
 if LENS: cam.data.type, cam.data.sensor_width, cam.data.lens = 'PERSP', 4.8, LENS[0]; cam.matrix_world = Matrix.Translation((0, 0, LENS[0] + .2))      # the plane at z = 20 fills the picture
