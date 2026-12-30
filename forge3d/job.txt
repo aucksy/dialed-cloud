@@ -1,0 +1,17 @@
+# max 3
+wowkit inlay 0 960 80
+wowkit inlay 1 960 80
+wowkit inlay 2 960 80
+wowkit inlay 3 960 80
+wowkit lens 1 960 80
+wowkit lens 2 960 80
+wowkit lens 3 960 80
+wowkit radio 1 960 80
+wowkit radio 2 960 80
+wowkit radio 3 960 80
+wowkit knot 1 960 80
+wowkit knot 2 960 80
+wowkit knot 3 960 80
+wowkit velo 1 960 64
+wowkit velo 2 960 64
+wowkit velo 3 960 64
