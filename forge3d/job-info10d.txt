@@ -1,6 +1,11 @@
-# max 8
-info 640 40 windrose.0 f0-29
-info 640 40 windrose.0 f30-59
-info 640 40 windrose.0 f60-89
-info 640 40 windrose.0 f90-119
+# max 14
 info 1200 110 windrose.0 s
+info 640 40 windrose.0 f0-14
+info 640 40 windrose.0 f15-29
+info 640 40 windrose.0 f30-44
+info 640 40 windrose.0 f45-59
+info 640 40 windrose.0 f60-74
+info 640 40 windrose.0 f75-89
+info 640 40 windrose.0 f90-104
+info 640 40 windrose.0 f105-119
+info 640 40 windrose.1 s
