@@ -103,8 +103,8 @@
    },
    "words": {
     "lines": [
-     "There is the you...",
-     "they meet at nine."
+     "At nine,",
+     "dress for work."
     ]
    },
    "clean": true
@@ -131,7 +131,7 @@
     "lines": [
      "Nine and midnight."
     ],
-    "small": "Watch faces for both of you."
+    "small": "One watch does both."
    }
   },
   {
@@ -240,8 +240,8 @@
     "at": "left",
     "room": 0.325,
     "lines": [
-     "Dress",
-     "both."
+     "One watch",
+     "does both."
     ],
     "small": "Living watch faces for Wear OS"
    },
@@ -264,7 +264,7 @@
    },
    "words": {
     "lines": [
-     "Nine sharp."
+     "Dress for work."
     ]
    },
    "clean": true
@@ -287,7 +287,7 @@
    },
    "words": {
     "lines": [
-     "They meet at midnight."
+     "Dress for fun."
     ]
    },
    "clean": true
@@ -313,8 +313,8 @@
    },
    "words": {
     "lines": [
-     "And the you...",
-     "they meet at midnight."
+     "At midnight,",
+     "dress for fun."
     ]
    }
   },
@@ -334,7 +334,8 @@
    },
    "words": {
     "lines": [
-     "Dress both."
+     "One watch",
+     "does both."
     ],
     "small": "Living watch faces for Wear OS"
    }
