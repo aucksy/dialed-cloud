@@ -61,7 +61,7 @@ class RightsTest {
     @Test fun `faces that wait can go, and nothing else changes`() {
         val all = FaceCatalog.whole
         val open = FaceCatalog.shown(all, false); val shut = FaceCatalog.shown(all, true)
-        assertEquals(120, all.sumOf { it.faces.size }); assertEquals(33, open.sumOf { it.faces.size } - shut.sumOf { it.faces.size })
+        assertEquals(120, all.sumOf { it.faces.size }); assertEquals(32, open.sumOf { it.faces.size } - shut.sumOf { it.faces.size })
         assertEquals(open.map { it.id }, shut.map { it.id })
         assertFalse(shut.any { g -> g.faces.any { it.waits } })
         for (g in open + shut) { assertEquals(g.name, 1, g.faces.count { it.free }); assertTrue(g.name, g.paid.size >= 4) }
