@@ -44,11 +44,11 @@
     ],
     "lens": 90,
     "x": [
-     -0.22,
-     -0.04
+     -0.34,
+     -0.2
     ],
     "y": [
-     0.34,
+     0.36,
      0.42
     ],
     "roll": [
@@ -66,7 +66,7 @@
    "from": 3.6,
    "face": "GlenCheck",
    "case": "steel",
-   "strap": "tan",
+   "strap": "navy",
    "clock": "09:00:20",
    "in": "dark",
    "in_time": 0.3,
@@ -101,12 +101,12 @@
     ],
     "lens": 90,
     "x": [
-     0.3,
-     0.12
+     0.4,
+     0.24
     ],
     "y": [
-     0.3,
-     0.24
+     0.36,
+     0.3
     ],
     "roll": [
      5,
@@ -181,7 +181,7 @@
    "from": 9.8,
    "face": "Raven",
    "case": "gold",
-   "strap": "night",
+   "strap": "forest",
    "clock": "23:58:40",
    "light": "moon",
    "room": 0.014,
@@ -189,7 +189,7 @@
    "in_time": 0.4,
    "lamp": 0.7,
    "edge": 0.9,
-   "aura": "#b9a8f0",
+   "aura": "#a8f0cf",
    "tilt": 0,
    "pool": {
     "x": [
@@ -234,6 +234,9 @@
     ],
     "sy": -0.04,
     "blur": 0.06
+   },
+   "conf": {
+    "look": 2
    }
   },
   {
