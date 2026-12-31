@@ -12,7 +12,8 @@ from cut_tick import tone, untone, points, hop, GLASS
 from dials import lin, srgb
 from shots import ease
 
-W, H = 1080, 1920
+SQ = os.environ.get('FORM') == 'square'      # the square film: its own windows, the same moments
+W, H = 1080, 1080 if SQ else 1920
 Z = float(os.environ.get('SCALE', 1))
 KEYS = [q['k'] for q in S.ALL]
 MOVE = .36                                 # seconds of a window on its way
@@ -22,6 +23,8 @@ MOVE = .36                                 # seconds of a window on its way
 def rows(n):
     """the small windows of n earlier watches, at the top"""
     if n < 1: return [], 0
+    if SQ:
+        a, b, h = (n, 0, 270) if n < 5 else (*{5: (2, 3), 6: (3, 3), 7: (3, 4)}[n], 200); return [(i * W / a, 0, W / a, h) for i in range(a)] + [(i * W / b, h, W / b, h) for i in range(b)], h * (2 if b else 1)
     if n <= 3: return [(i * W / n, 0, W / n, 480) for i in range(n)], 480
     a, b = {4: (2, 2), 5: (2, 3), 6: (3, 3), 7: (3, 4)}[n]; h = 430 if n < 7 else 330             # the desk needs a large window: its needles are small
     return [(i * W / a, 0, W / a, h) for i in range(a)] + [(i * W / b, h, W / b, h) for i in range(b)], 2 * h
@@ -29,6 +32,7 @@ def rows(n):
 
 def plan(step):
     """step = how many watches are there (1 .. 8); 9 = the wall of eight"""
+    if step == 9 and SQ: return [(i % 4 * W / 4, i // 4 * H / 2, W / 4, H / 2) for i in range(8)]
     if step == 9: return [(i % 2 * W / 2, i // 2 * H / 4, W / 2, H / 4) for i in range(8)]
     small, y = rows(step - 1); return small + [(0, y, W, H - y)]
 
@@ -43,10 +47,12 @@ def view(r):
     if h > 1300: return x + w / 2, y + 800, 440
     if h > 1200: return x + w / 2, y + 728, 440
     if h > 900: return x + w / 2, y + 640, 392
+    if SQ and h == H / 2: return x + w / 2, y + h * .56, w * .45
+    if SQ and h < 300: return x + w / 2, y + h * .665, min(w * .405, h * .315)
     R = min(w * .405, h * .362); return x + w / 2, y + h * .605, R
 
 
-def sits(r): return 440 if r[3] > 1500 else 215 if r[3] > 1300 else 190 if r[3] > 1200 else 156     # the foot of the large word
+def sits(r): return 440 if r[3] > 1500 else 215 if r[3] > 1300 else 190 if r[3] > 1200 else 156 if r[3] > 900 else r[3] * .165     # the foot of the large word
 
 
 def windows(t):
@@ -147,23 +153,24 @@ def picture(t, P, D):
             im[y0:y1, x0:x1] = shot(P, D, i, t, w, h, (X - r[0]) * Z, (Y - r[1]) * Z, R * Z)
         for i, r, v in L:                                                                  # the words lie over all windows
             q = B.FACES[i]; hs = said(q['k']); big = i == min(n, 8) - 1 and n < 9; X = r[0] + r[2] / 2
-            if big: z = 190 if len(q['word']) < 6 else 168; y = r[1] + sits(r); z = z if r[3] > 1200 else z * .78
-            else: z = min(74, r[2] * .165) * min(1., r[2] / 300 + .2); y = r[1] + min(66, r[3] * .14)
+            if big: z = 190 if len(q['word']) < 6 else 168; y = r[1] + sits(r); z = z if r[3] > 1200 else z * .78 if r[3] > 900 else z * r[3] / 1240
+            else: z = min(74, r[2] * .165) * min(1., r[2] / 300 + .2); y = r[1] + (r[3] * .2 if SQ and r[3] == H / 2 else min(66, r[3] * .14))
+            if SQ and not big and r[3] < 300: z = min(r[3] * .19, r[2] * .19); y = r[1] + r[3] * .165
             if q['k'] == 'still' and t < .7: continue
             word(im, q['word'], t, hs, .95 if big or q['k'] in ('passport', 'paper') else .46, X * Z, y * Z, z * Z, i)
         if t < .75:
             def mv(i, n, u): v = (u - .02 * i) / .2; e = go(.84 - u, .10); return .7 + .3 * back(v, 2.6), 0, 40 * Z * (1 - out(v)), out(v * 3) * (1 - e), 0
-            write(im, 'Sound on.', 540 * Z, 440 * Z, 190 * Z, INK, mv, t + .12)
+            write(im, 'Sound on.', 540 * Z, (150 if SQ else 440) * Z, (150 if SQ else 190) * Z, INK, mv, t + .12)
         return T.bloom(im, .05, w_)
-    a = B.QUIET; im = shot(P, D, 8, t, w_, h_, 540 * Z, 1090 * Z, 412 * (1 + .012 * (t - a) / 4.5) * Z)
+    a = B.QUIET; im = shot(P, D, 8, t, w_, h_, 540 * Z, (700 if SQ else 1090) * Z, (330 if SQ else 412) * (1 + .012 * (t - a) / 4.5) * Z)
     for j, s in enumerate(('On your wrist,', 'it is silent.')):
         def mv(i, n, u): v = (u - .012 * i) / .5; e = go(1.85 - u, .3); return 1, 0, (26 * (1 - out(v)) - 20 * e) * Z, out(v) * (1 - e), 0
-        write(im, s, 540 * Z, (392 + j * 150) * Z, 144 * Z, INK, mv, t - a - .15 - .35 * j)
-    a = B.NAME; q = lambda d: ease(0, 1, (t - a - d) / .5)
+        write(im, s, 540 * Z, (140 + j * 112 if SQ else 392 + j * 150) * Z, (108 if SQ else 144) * Z, INK, mv, t - a - .15 - .35 * j)
+    a = B.NAME; y0 = 120 if SQ else 340; q = lambda d: ease(0, 1, (t - a - d) / .5)
     if t > a:
         def mv(i, n, u): v = (u - .05 * i) / .4; return 1, 0, 40 * Z * (1 - out(v)), out(v * 2), 0
-        write(im, 'DIALED', 540 * Z, 340 * Z, 128 * Z, INK, mv, t - a, k='mark', track=.20)
-        for s, d, e, font, dl in (('Living watch faces', 74, 40, 'strong', .3), ('For watches with Wear OS 6 or later.', 138, 30, 'text', .45), ('Free to start, with in-app purchases.', 180, 30, 'text', .55)): T.line(im, s, 540 * Z, (340 + d) * Z, font, e * Z, .02, INK, alpha=q(dl))
+        write(im, 'DIALED', 540 * Z, y0 * Z, (104 if SQ else 128) * Z, INK, mv, t - a, k='mark', track=.20)
+        for s, d, e, font, dl in (('Living watch faces', 74, 40, 'strong', .3), ('For watches with Wear OS 6 or later.', 138, 30, 'text', .45), ('Free to start, with in-app purchases.', 180, 30, 'text', .55)): T.line(im, s, 540 * Z, (y0 + d) * Z, font, e * Z, .02, INK, alpha=q(dl))
     return T.bloom(im, .04, w_)
 
 
@@ -174,12 +181,13 @@ def film(P, D, dst):
     os.makedirs(dst, exist_ok=True); w_, h_ = int(W * Z), int(H * Z); only = [round(float(x) * B.FPS) for x in os.environ.get('LOOK', '').split(',') if x]; n = int(os.environ.get('CORES') or os.cpu_count())
     if only:
         A = [one((f, P, D)) for f in only]; A += [np.zeros_like(A[0])] * (-len(A) % 6); return jpg(os.path.join(dst, 'sono-look.jpg'), np.vstack([np.hstack(A[k:k + 6]) for k in range(0, len(A), 6)]), 90)
-    V = pipe(os.path.join(dst, 'dialed-sono.mp4'), w_, h_, 'none', B.N / B.FPS)
+    V = pipe(os.path.join(dst, 'sono-square.mp4' if SQ else 'dialed-sono.mp4'), w_, h_, 'none', B.N / B.FPS)
     with multiprocessing.get_context('spawn').Pool(n, maxtasksperchild=12) as ex:
         for f, a in enumerate(ex.imap(one, [(f, P, D) for f in range(B.N)], chunksize=5)):
             V.stdin.write(a.tobytes())
             if f % 60 == 0: print('picture', f, 'of', B.N, flush=True)
     V.stdin.close(); assert V.wait() == 0
+    if not SQ: jpg(os.path.join(dst, 'sono-cover.jpg'), one((round(.4 * B.FPS), P, D)), 96)
 
 
 if __name__ == '__main__': film(*sys.argv[1:4])
