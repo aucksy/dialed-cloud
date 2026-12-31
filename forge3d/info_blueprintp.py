@@ -8,6 +8,14 @@ def build():
     _build()
     for o in list(col.objects):
         if o.name[:5] == 'screw' and '|' in o.name: o.name = 'balance|screw'
+    # the soft edge of .8 is wider than half a tooth, and then Blender leaves gaps in the rims. So: the teeth with a fine edge, and on them the rim with its spokes, a little higher, with the edge of the drawing
+    P = json.load(open(os.path.join(prep, 'parts.json')))['parts']; L = 60.
+    def big(n, outs, h, m, b): o = plate(n, [[(u * L, v * L) for u, v in q] for q in outs], 0, h * L, bpy.data.materials[m], b * L, 3); o.location = o.location / L; o.scale = (1 / L,) * 3
+    for n, m, r in (('barrel', 'brass', 47), ('centre', 'gold', 40), ('third', 'brass', 35), ('fourth', 'brass', 30), ('escape', 'steel', 0), ('balance', 'gold', 0)):
+        [bpy.data.objects.remove(o) for o in list(col.objects) if o.name.partition('|')[0] == n and o.name.partition('|')[2].split('.')[0] == n]
+        part(n); big(n, P[n]['o'], P[n]['h'], m, dict(escape=.5, balance=.8).get(n, .26))
+        if r: big(n, [disc((r - 3.3) * .945, P[n]['x'], P[n]['y'], 240)] + P[n]['o'][1:], P[n]['h'] + .5, m, .7)
+    part('')
 
 
 def pose(n):
