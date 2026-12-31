@@ -1,0 +1,19 @@
+# Harbor again: it turns to one side only (29 Dec 2026)
+warm-a | Zz-Probe | | aod=0
+warm-b | Zz-Probe | | aod=0
+warm-c | Zz-Probe | | aod=0
+warm-d | Zz-Probe | | aod=0
+warm-e | Zz-Probe | | aod=0
+warm-f | Zz-Probe | | aod=0
+warm-g | Zz-Probe | | aod=0
+warm-h | Zz-Probe | | aod=0
+warm-i | Zz-Probe | | aod=0
+warm-j | Zz-Probe | | aod=0
+warm-k | Zz-Probe | | aod=0
+warm-l | Zz-Probe | | aod=0
+warm-m | Zz-Probe | | aod=0
+warm-n | Zz-Probe | | aod=0
+warm-o | Zz-Probe | | aod=0
+warm-p | Zz-Probe | | aod=0
+harbor-2 | Lucent-Harbor | look=2 | time=07:36:50 tilt=4:6:6 wait=9 aod=0
+harbor-0 | Lucent-Harbor | | tilt=-4:6:6 wait=9 aod=0
