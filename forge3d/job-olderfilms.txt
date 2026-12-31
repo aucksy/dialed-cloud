@@ -1,0 +1,6 @@
+# max 12
+wowf 560 44 giant.0.72.0-18
+wowf 560 44 giant.0.72.19-36
+wowf 560 44 highglass.0.96.0-31
+wowf 560 44 highglass.0.96.32-63
+wowf 560 44 highglass.0.96.64-95

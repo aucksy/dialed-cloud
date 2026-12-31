@@ -1,0 +1,5 @@
+# max 5
+parts windrose 0 1440 90
+parts windrose 1 1440 90 card hour* min* sec*
+parts windrose 2 1440 90 card hour* min* sec*
+parts windrose 3 1440 90 card hour* min* sec*

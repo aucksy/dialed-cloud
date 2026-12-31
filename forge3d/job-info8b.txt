@@ -1,0 +1,9 @@
+# max 9
+info 640 64 jewel.0 f0-19
+info 640 64 jewel.0 f20-39
+info 640 64 jewel.0 f40-59
+info 640 64 jewel.0 f60-79
+info 640 64 jewel.0 f80-99
+info 640 64 jewel.0 f100-119
+info 1200 160 jewel.0 s
+info 600 60 jewel.1 s
