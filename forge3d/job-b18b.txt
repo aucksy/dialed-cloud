@@ -1,4 +1,7 @@
 # max 5
-parts colourworksp 0 960 32 floor* boss* centre* hub*
-parts colourworksp 0 960 32 big* pins* nd*
-parts colourworksp 0 960 32 gold* spokes* hour* min* sec*
+parts colourworksp 0 1440 90 floor*
+parts colourworksp 0 1440 90 boss* centre* hub* big* pins* nd*
+parts colourworksp 0 1440 90 gold* spokes* hour* min* sec*
+parts colourworksp 1 1440 90 floor*
+parts colourworksp 2 1440 90 floor*
+parts colourworksp 3 1440 90 floor* hub* hour* min*
