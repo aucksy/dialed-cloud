@@ -1,2 +1,5 @@
 # max 5
-parts library 0 960 24
+parts library 0 1440 90 base0 book gap a0 a1 a2 a3 b0 b1 c0 c1 left.on right.on base1 base2 cat tail tail.on tip tip.on figure0 figure1 figure2 figure3 figure4 figure5 figure6 figure7 figure8 figure9
+parts library 1 1440 90 base0 book gap a0 a1 a2 a3 b0 b1 c0 c1 left.on right.on
+parts library 2 1440 90 base0 book gap a0 a1 a2 a3 b0 b1 c0 c1 left.on right.on figure0 figure1 figure2 figure3 figure4 figure5 figure6 figure7 figure8 figure9
+parts library 3 1440 90 base0 book gap a0 a1 a2 a3 b0 b1 c0 c1 left.on right.on figure0 figure1 figure2 figure3 figure4 figure5 figure6 figure7 figure8 figure9

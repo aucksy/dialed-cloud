@@ -1,0 +1,2 @@
+# max 5
+parts gallery 0 960 24

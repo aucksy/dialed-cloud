@@ -37,7 +37,7 @@ KEEP = {}
 class Pin(Look):
     def thin(s):
         """the seconds hand with its glass ball: the line is made clear, the ball keeps its light and gets the colour of the look"""
-        a = Look.thin(s); a[..., 3] /= 1.4; q = s.get('second-0'); y = np.arange(a.shape[0]) - s.K['boxes']['second'][3]; ball = (y > 45)[:, None, None]
+        a = Look.thin(s); a[..., 3] /= 1.4; q = np.mean([s.get(f'second-{j}') for j in range(4)], 0); q[..., :3] = .35 * q[..., :3] + .65 * np.max([s.get(f'second-{j}')[..., :3] for j in range(4)], 0); y = np.arange(a.shape[0]) - s.K['boxes']['second'][3]; ball = (y > 45)[:, None, None]
         if s.n: v, w = q[..., :3].max(-1, keepdims=True), q[..., :3].min(-1, keepdims=True); c = rgb(CORD[s.n]); q[..., :3] = (c / c.max() * v * (1 - w) + w).clip(0, 1)
         return np.where(ball, q, a)
 
@@ -52,6 +52,7 @@ def flannel(s):
         c = s.get('cord'); v = c[..., :3] @ LUM; c[..., :3] = (v / np.percentile(v[c[..., 3] > .8], 92)).clip(0, 1)[..., None]; s.put('cord', c, q=84, a=70)
         KEEP['rim'] = (1 - l('silk0r') / np.maximum(l('silk0'), .01)).clip(0, .85) * ring(236, 233) * ramp(RR, 196, 206)
     for q in ('silk0', 'silk1'): c = crisp(over(s.get(q)), .3) * ramp(RR, 178, 182)[..., None]; s.put(q, c if q == 'silk0' else np.dstack([c, ramp(RR, 178, 182)]), q=84)
+    s.put('silk1', Image.open(os.path.join(s.d, 'silk1.webp')).convert('RGBA').resize((384, 384), Image.LANCZOS), q=88); s.out['silk1'][2:4] = [480, 480]      # only seen while the wrist turns: fewer dots, less memory
     s.put('plate', s.get('plate'), -44, -110, 88); s.looks.update(wool=WOOL[s.n] or KEEP['tint'], pic='pale' if s.n == 2 else 'flannel', cord='#%02x%02x%02x' % tuple(int(v) for v in np.clip(rgb(CORD[s.n]) * 255 * 1.18, 0, 255)))
     m, r = s.get('marks'), s.get('rim'); a = m[..., 3]; dark = np.clip(nd.shift(nd.gaussian_filter(a, 1.5), (3.2, 2.6), order=1) * .8 + .35 * nd.gaussian_filter(a, 1.2), 0, .62); dark = 1 - (1 - dark) * (1 - KEEP['rim']); C, A = np.zeros((480, 480, 3)), dark
     for q in (r, m): w = q[..., 3:]; C = C * (1 - w) + q[..., :3] * w; A = A + w[..., 0] * (1 - A)
