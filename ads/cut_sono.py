@@ -72,9 +72,21 @@ def plate(src, n, level):
     return a, (q + .5) / 2 ** level - .5
 
 
+@lru_cache(maxsize=1)
+def there(src): return sorted(os.listdir(src))
+
+
+def nearest(src, k, name):
+    """the quick film has not every picture: the one that is nearest in time, of the same edition"""
+    v, t = name.rsplit('-', 1) if '-' in name else ('', name); a = f'{k}-{v}-' if v else f'{k}-'; L = [f for f in there(src) if f.startswith(a)]
+    f = min(L, key=lambda f: abs(float(f[len(a):-4]) - float(t)), default=None); return f and os.path.join(src, f)
+
+
 @lru_cache(maxsize=24)
 def dial(src, k, name, size):
-    p = os.path.join(src, f'{k}-{name}.png'); im = cv2.imread(p)
+    p = os.path.join(src, f'{k}-{name}.png')
+    if not os.path.exists(p): p = nearest(src, k, name)
+    im = cv2.imread(p) if p else None
     if im is None: im = np.full((64, 64, 3), 60, np.uint8); print('MISSING', p)
     a = lin(cv2.cvtColor(im, cv2.COLOR_BGR2RGB).astype(np.float32) / 255); s = a.shape[0]
     if s > size * 1.5: s = int(size * 1.25); a = cv2.resize(a, (s, s), interpolation=cv2.INTER_AREA)

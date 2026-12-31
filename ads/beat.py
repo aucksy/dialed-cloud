@@ -46,10 +46,12 @@ def moment(k, T):
     if k == 'veranda': s = 36 + int(T - QUIET + 1e-6); return f'{s}', float(s), ''
 
 
-def pictures(k, t0=0., t1=99.):
+def pictures(k, t0=0., t1=99., thin=1):
+    """thin = 2: after the first two seconds only every second picture (the quick film)"""
     f = next(q for q in FACES + [CALM] if q['k'] == k); e = END if k == 'veranda' else QUIET; seen = {}
     for i in range(N):
         T = i / FPS
+        if T > f['a'] + 2 and i % thin: continue
         if max(f['a'] - f.get('lead', 0), t0) - 1e-6 <= T < min(e, t1) - 1e-6: n, t, v = moment(k, T); seen.setdefault(n, (n, t, v))
     return list(seen.values())
 

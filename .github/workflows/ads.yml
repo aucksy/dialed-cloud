@@ -8,14 +8,48 @@ concurrency: { group: '${{ github.ref }}', cancel-in-progress: true }
 jobs:
   plan:
     runs-on: ubuntu-latest
-    outputs: { shards: '${{ steps.p.outputs.shards }}', plates: '${{ steps.p.outputs.plates }}' }
+    outputs: { shards: '${{ steps.p.outputs.shards }}', plates: '${{ steps.p.outputs.plates }}', one: '${{ steps.p.outputs.one }}' }
     steps:
       - uses: actions/checkout@v4
       - id: p
         run: python3 ads/beatjobs.py >> $GITHUB_OUTPUT
+  # the quick film: one machine for all
+  quick:
+    needs: plan
+    if: ${{ needs.plan.outputs.one != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/cache@v4
+        with: { path: ~/blender, key: blender-4.5.18 }
+      - name: Tools
+        run: |
+          pip install -q numpy pillow scipy scikit-image opencv-python-headless resvg_py
+          sudo apt-get update -qq; sudo apt-get install -yqq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 libice6 >/dev/null
+          for n in 1 2 3 4 5 6; do [ -x ~/blender/blender ] && break; mkdir -p ~/blender; curl -fsSL https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz -o /tmp/b.tar.xz && tar xJf /tmp/b.tar.xz -C ~/blender --strip-components=1 || sleep $((RANDOM % 40 + 15)); done; ~/blender/blender --version | head -1
+      - name: A few of each face first
+        run: python ads/beatjobs.py 0 3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: probe, path: out/dials, compression-level: 0, retention-days: 5 }
+      - name: Watches
+        run: |
+          python -c "import json; print(json.dumps([['reel', 'sono', i] for i in range(9)]))" > work.json; python ads/dials.py work.json dials
+          ~/blender/blender -b --factory-startup -P ads/watch.py -- work.json dials/index.json plates $(python -c "import json; p = json.load(open('ads/job.json'))['plates']; print(p['spp'], p['percent'])") 2>&1 | grep -E '##|Error|error|Traceback|File '; ls plates | wc -l
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: plates, path: plates, compression-level: 0, retention-days: 30 }
+      - name: All dials
+        run: python ads/beatjobs.py 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: dials-0, path: out/dials, compression-level: 0, retention-days: 5 }
   dials:
     needs: plan
-    if: ${{ needs.plan.outputs.shards != '[]' }}
+    if: ${{ needs.plan.outputs.shards != '[]' && needs.plan.outputs.one == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 355
     strategy: { fail-fast: false, matrix: { shard: '${{ fromJson(needs.plan.outputs.shards) }}' } }
@@ -37,7 +71,7 @@ jobs:
         with: { name: 'dials-${{ matrix.shard }}', path: out/dials, compression-level: 0, retention-days: 5 }
   plates:
     needs: plan
-    if: ${{ needs.plan.outputs.plates != '' }}
+    if: ${{ needs.plan.outputs.plates != '' && needs.plan.outputs.one == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:

@@ -11,7 +11,7 @@ def work():
     D = J['dials']; W = []
     for q in beat.FACES + [beat.CALM]:
         if D.get('faces') and q['k'] not in D['faces']: continue
-        P = beat.pictures(q['k']); P = P[::max(1, len(P) // D['probe'])][:D['probe']] if D.get('probe') else P
+        P = beat.pictures(q['k'], thin=D.get('thin', 1)); P = P[::max(1, len(P) // D['probe'])][:D['probe']] if D.get('probe') else P
         W += [(q['k'], p) for p in P]
     t = sum(COST[k] for k, _ in W); n = D['machines']; out = [[] for _ in range(n)]; c = 0
     for k, p in W: out[min(n - 1, int(c * n / t))].append((k, p)); c += COST[k]
@@ -25,6 +25,7 @@ BL = '~/blender/blender -b --factory-startup -P'; SEE = "2>&1 | grep -E '##|Erro
 
 
 def dials(share, px, spp):
+    share = [(k, p) for k, p in share if not os.path.exists(f'out/dials/{k}-{p[0]}.png')]                # what is there already is not drawn again
     os.makedirs('out/dials', exist_ok=True)
     for k in dict.fromkeys(k for k, _ in share):
         P = [p for q, p in share if q == k]
@@ -39,5 +40,6 @@ def dials(share, px, spp):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) < 2: print('shards=' + json.dumps(list(range(J['dials']['machines'])) if 'dials' in J else [])); print('plates=' + str(J.get('plates', {}).get('spp', '')))
+    if len(sys.argv) > 2: J['dials']['probe'] = int(sys.argv[2])                    # first only a few of each face
+    if len(sys.argv) < 2: print('shards=' + json.dumps(list(range(J['dials']['machines'])) if 'dials' in J else [])); print('plates=' + str(J.get('plates', {}).get('spp', ''))); print('one=' + str(J.get('one', '')))
     else: sys.exit(1 if dials(work()[int(sys.argv[1])], J['dials']['px'], J['dials']['spp']) else 0)
