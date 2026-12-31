@@ -88,7 +88,7 @@ def words(src, k, form):
 def alive(src, k, t, close):
     """The room k (or the watch in it, near) with the dial of this moment."""
     j = k % K.N; far, sf, near, sn = plate(src, j); im, (x0, m, R, base, disc) = (near, sn) if close else (far, sf); w = K.W[j]; u = t - arrive(k); s = int(2 * round(R)); tilt = round(w['sway'] * math.sin(2 * math.pi * u / 4) * 2) / 2
-    d = np.float32(bare(w['face'], K.tm(w['sec'] + u), tilt, s, tuple(sorted(w['conf'].items())), '2026-06-17', False)[..., :3]); o = m / 2 - s / 2; d = cv2.warpAffine(d, np.float32([[1, 0, o], [0, 1, o]]), (m, m), flags=cv2.INTER_LINEAR)
+    d = np.float32(bare(w['face'], K.tm(w['sec'] + u), tilt, s, tuple(sorted(w['conf'].items())), w.get('date', '2026-06-17'), False)[..., :3]); o = m / 2 - s / 2; d = cv2.warpAffine(d, np.float32([[1, 0, o], [0, 1, o]]), (m, m), flags=cv2.INTER_LINEAR)
     im = im.copy(); im[x0:x0 + m, x0:x0 + m] = u8(srgb(np.clip(tone(base + GLASS * d * disc), 0, 1))); return im
 
 

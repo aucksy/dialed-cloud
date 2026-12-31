@@ -22,6 +22,18 @@ TOK = re.compile(r'\s*(?:(\d+\.?\d*|\.\d+)|(\[[^\]]+\])|("[^"]*")|(#[0-9a-fA-F]{
 
 
 # ---------- expressions ----------
+def wrapped(s, wide, room):
+    """lines of a text that may stand on more than one line"""
+    rows = ['']
+    for word in s.split(' '):
+        if rows[-1] and wide(rows[-1] + ' ' + word) <= room: rows[-1] += ' ' + word; continue
+        if rows[-1]: rows.append('')
+        for c in word:
+            if rows[-1] and wide(rows[-1] + c) > room: rows.append('')
+            rows[-1] += c
+    return rows
+
+
 class Expr:
     PREC = [('||',), ('&&',), ('|',), ('&',), ('==', '!='), ('<', '>', '<=', '>='), ('+', '-'), ('*', '/', '%')]
 
@@ -164,7 +176,9 @@ class Env:
         self.v['MOON_PHASE_POSITION'] = age
         self.v['MOON_PHASE_TYPE'] = int(age / 29.530588853 * 8 + 0.5) % 8
         self.v['MOON_PHASE_TYPE_STRING'] = ('New moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous', 'Full moon', 'Waning gibbous', 'Third quarter', 'Waning crescent')[self.v['MOON_PHASE_TYPE']]
+        self.v.update({f'WEATHER.HOURS.{k}.{q}': v for k, t in enumerate((22, 22, 23, 24, 24, 24, 23, 22), 1) for q, v in (('IS_AVAILABLE', 1), ('TEMPERATURE', t), ('CONDITION', 1), ('IS_DAY', 1), ('CHANCE_OF_PRECIPITATION', 10))})      # the next eight hours
         self.v.update(over)
+        if 'STEP_COUNT' in over and 'STEP_PERCENT' not in over: self.v['STEP_PERCENT'] = min(100, round(100 * self.v['STEP_COUNT'] / self.v['STEP_GOAL']))      # the share follows the steps, as on the watch (a needle stood still at 0 and at 28,460)
         self.conf, self.comp = conf or {}, comp
 
     def get(self, k):
@@ -178,6 +192,8 @@ class Env:
             return (self.comp or {}).get(k[13:], '')
         if k == 'REFERENCE.restY':  # the slow leader: it is this much behind (a picture of a watch that lies still: 0)
             return self.v['ACCELEROMETER_ANGLE_Y'] - self.v.get('BEHIND', 0)
+        if k in ('REFERENCE.whirl', 'REFERENCE.tick'):  # a leader that follows the clock and not the hand: where its walk is now (barograph)
+            return self.walk_of(k[10:])
         if k.startswith('REFERENCE.'):  # a leader (lab/soft.py): a film gives the hand softly already, so it is where its walk ends
             return self.ev(self.refs[k[10:]])
         if k not in self.v:
@@ -257,6 +273,7 @@ class Look:
         self.env = env or Env(datetime.datetime(2026, 6, 17, 10, 8, 36), conf=c, **kw)
         self.env.conf = c
         self.env.refs = {r.get('name'): next(t.get('value') for t in p.findall('Transform') if t.get('target') == r.get('source')) for p in self.root.iter() for r in p.findall('Reference')}
+        walkers = {r.get('name'): next(t for t in p.findall('Transform') if t.get('target') == r.get('source')) for p in self.root.iter() for r in p.findall('Reference')}; self.env.walk_of = lambda q: self.walk(walkers[q])
         self.img = np.zeros((size, size, 4), np.float32)
 
     def draw(self):
@@ -495,10 +512,22 @@ class Look:
         ws = [f.getlength(c) + track for c in s]
         tw = sum(ws)
         asc, desc = f.getmetrics()
+        if int(t.get('maxLines') or 1) > 1:  # words on two or three lines: broken at the space, a word that is too broad between two letters
+            rows = wrapped(s, lambda v: sum(f.getlength(c) + track for c in v), w * q)[:int(t.get('maxLines'))]
+            im = Image.new('L', (int(w * q), int(h * q)), 0); d = ImageDraw.Draw(im); y = (im.height - (asc + desc) * len(rows)) / 2
+            for v in rows: d.text(((im.width - f.getlength(v)) / 2, y), v, font=f, fill=255); y += asc + desc
+            a = np.asarray(im, np.float32)[..., None] / 255 * col[3]
+            return self.put(np.dstack([a * col[:3], a]), m, dst, w, h)
         if t.get('isAutoSize') == 'TRUE' and tw > w * q:
             f = self.pilfont(fn.get('family'), int(size * q * w * q / tw))
             asc, desc = f.getmetrics()  # the smaller line stands in the middle again (seen in the lab, 27 Dec 2026)
             ws = [f.getlength(c) for c in s]
+            tw = sum(ws)
+        elif t.get('ellipsis') == 'TRUE' and tw > w * q:  # too long: the watch ends it with "..."
+            s += '\u2026'
+            while len(s) > 1 and sum(f.getlength(c) + track for c in s) > w * q:
+                s = s[:-2].rstrip() + '\u2026'
+            ws = [f.getlength(c) + track for c in s]
             tw = sum(ws)
         W, H = int(w * q), int(h * q)
         im = Image.new('L', (W, H), 0)
