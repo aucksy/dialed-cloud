@@ -1,0 +1,17 @@
+# the new Eclipse (30 Dec 2026). name | FaceDir | overrides | options
+warm-a | Zz-Probe | | aod=0
+warm-b | Zz-Probe | | aod=0
+warm-c | Zz-Probe | | aod=0
+warm-d | Zz-Probe | | aod=0
+warm-e | Zz-Probe | | aod=0
+warm-f | Zz-Probe | | aod=0
+ecl-0 | Lucent-Eclipse | | time=10:08:36 wait=9
+ecl-1 | Lucent-Eclipse | look=1 | time=10:08:36 wait=9
+ecl-2 | Lucent-Eclipse | look=2 | time=10:08:36 wait=9
+ecl-3 | Lucent-Eclipse | look=3 | time=10:08:36 wait=9
+left | Lucent-Eclipse | | time=20:43:36 tilt=-4:6:6 wait=9 aod=0
+right | Lucent-Eclipse | look=1 | time=12:46:20 tilt=4:6:6 wait=9 aod=0
+text0 | Lucent-Eclipse | slots=ABC | time=10:30:10 wait=12 tilt=0:6:7.7
+text2 | Lucent-Eclipse | look=2 slots=CFA | time=05:00:30 wait=12 tilt=0:6:7.7
+range3 | Lucent-Eclipse | look=3 slots=EFH* | time=20:58:10 wait=12 tilt=0:6:7.7
+bare | Lucent-Eclipse | look=1 | take=STEPS,HEART,DATA time=15:45:10 wait=11
