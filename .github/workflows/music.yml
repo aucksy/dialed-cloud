@@ -1,4 +1,3 @@
-# The music of the film "touch": recorded instruments, free for everyone (VSCO 2 Community Edition, CC0).
 name: music
 on:
   push:
@@ -11,6 +10,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install -q numpy scipy matplotlib; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null; mkdir -p out; python ads/music_touch.py out
+      - run: pip install -q numpy pillow scipy; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null; python mus/music_story.py closer out stems; python mus/loop.py out/closer/music.wav out/closer/loop.wav | tee out/closer/loop.txt
       - uses: actions/upload-artifact@v4
-        with: { name: music, path: out, retention-days: 14 }
+        with: { name: music, path: out/closer, retention-days: 14 }

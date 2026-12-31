@@ -8,7 +8,7 @@ concurrency: { group: '${{ github.ref }}', cancel-in-progress: true }
 jobs:
   plan:
     runs-on: ubuntu-latest
-    outputs: { shards: '${{ steps.p.outputs.shards }}', film: '${{ steps.p.outputs.film }}', again: '${{ steps.p.outputs.again }}', parts: '${{ steps.p.outputs.parts }}', takes: '${{ steps.p.outputs.takes }}' }
+    outputs: { shards: '${{ steps.p.outputs.shards }}', film: '${{ steps.p.outputs.film }}', again: '${{ steps.p.outputs.again }}', parts: '${{ steps.p.outputs.parts }}', takes: '${{ steps.p.outputs.takes }}', look: '${{ steps.p.outputs.look }}' }
     steps:
       - uses: actions/checkout@v4
       - id: p
@@ -78,6 +78,6 @@ jobs:
         with: { pattern: 'part-*', path: frames, merge-multiple: true }
       - if: ${{ needs.plan.outputs.film == '1' }}
         run: python ads/cut.py frames music films $(python ads/plan.py names)
-        env: { PART: "${{ needs.plan.outputs.parts != '[]' && 'join' || '' }}" }
+        env: { PART: "${{ needs.plan.outputs.parts != '[]' && 'join' || '' }}", LOOK: '${{ needs.plan.outputs.look }}' }
       - uses: actions/upload-artifact@v4
         with: { name: films, path: films, retention-days: 30 }

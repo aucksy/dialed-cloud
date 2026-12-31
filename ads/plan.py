@@ -21,4 +21,4 @@ if a is None:
     print('look=' + str(J.get('look', '')))
 elif a == 'names': print(' '.join(J['names'] if J.get('names') else [r['name'] for r in J.get('reels', [])] + [j['name'] + ('.wide' if j.get('wide') else '') for j in J.get('stories', [])]))
 elif a == 'quality': print(J.get('samples', 64), J.get('percent', 100))
-else: print(json.dum
+else: print(json.dumps(work[int(a)::N]))
