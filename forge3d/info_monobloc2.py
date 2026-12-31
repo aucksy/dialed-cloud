@@ -5,7 +5,7 @@ LEAN, SWING, GLOW, EXP = 12., 46., .16, .20
 BODY, WALL, FAR = [((.30, .29, .275), '#ffe9c0', '#dc6a14'), ((.74, .75, .77), '#eafcff', '#2f9be8'), ((.06, .06, .066), '#ffffff', '#8f9bb4'), ((.80, .55, .36), '#fff4d6', '#f0a02c')][look]
 CUT = json.load(open(os.path.join(HERE, 'info_data', 'r2_cutter.json')))
 YT, HT = 0., 112.
-FACTS = [('heart', '68', -106, 152, 113, 26), ('sun', '21°', 0, 165, 122, 30), ('battery', '78%', 106, 152, 113, 27), ('steps', '6432', -106, -101, -139, 27), ('mail', '2', 0, -103, -143, 26), ('drop', '10%', 106, -101, -139, 26)]
+FACTS = [('heart', '68', -106, 152, 113, 26), ('sun', '21°', 0, 165, 122, 30), ('battery', '78%', 106, 152, 113, 27), ('steps', '6432', -106, -107, -144, 25), ('mail', '2', 0, -109, -148, 25), ('drop', '10%', 106, -107, -144, 25)]
 
 
 def mill(t, x, y, h, kind='text', gap=.10):
@@ -37,19 +37,19 @@ def block(P, m):
 
 
 def build():
-    global HOTS, HEAD, REST; body = cut('body', BODY, .34, .055, 'blast', 0, .20, 1.); pol = metal('edge', tuple(min(1, c * 1.5) for c in BODY), .07); deep = metal('deep', tuple(c * .5 for c in BODY), .4); flat = lambda G: [p for g in G for p in g]
+    global HOTS, HEAD, REST; body = cut('body', BODY, .34, .055, 'blast', 0, .20, 1.); tone = [cut(f'body{i}', tuple(c * k for c in BODY), .32, .05, 'blast', 0, .20, 1.) for i, k in enumerate((.74, .52, .34))]; pol = metal('edge', tuple(min(1, c * 1.5) for c in BODY), .07); deep = metal('deep', tuple(c * .5 for c in BODY), .4); flat = lambda G: [p for g in G for p in g]
     (F, cx), (N, _) = time_('1008', YT, HT), time_('1009', YT, HT); r = HT * .085; colon = [disc(r, cx, YT + 23, 48), disc(r, cx, YT - 23, 48)]
     # the basin: three steps, each edge is a polished line. The floor of the basin carries the time
     A, B, C = rr(414, 172, 62, 0, YT, 24), rr(400, 158, 55, 0, YT, 24), rr(386, 144, 48, 0, YT, 24); word_ = []
     for s, t, x, ys, yn, hs in FACTS: word_ += [shift(P, x, ys, 0, hs) for P in SIGNS[s]] + mill(t, x + (3 if '°' in t else 0), yn, 28)
-    word_ += mill('WED 17', 0, -187, 20, gap=.13)
-    plate('top', [disc(219.5, n=360), A] + word_, 0, 13, body, 1.0, 3); plate('s1', [rr(430, 188, 70, 0, YT, 24), B], -4, 13.4, body, 2.2, 4); plate('s2', [rr(416, 174, 63, 0, YT, 24), C], -6, 11.8, body, 2.2, 4)
+    word_ += mill('WED 17', 0, -189, 20, gap=.13)
+    plate('top', [disc(219.5, n=360), A] + word_, 0, 13, body, 1.0, 3); plate('s1', [rr(430, 188, 70, 0, YT, 24), B], -4, 13.4, tone[0], 2.2, 4); plate('s2', [rr(416, 174, 63, 0, YT, 24), C], -6, 11.8, tone[1], 2.2, 4)
     base = [rr(402, 160, 56, 0, YT, 24)]
-    part('barold'); block(base + flat(F) + colon, body); part('barnew'); block(base + flat(N) + colon, body); part('')
+    part('barold'); block(base + flat(F) + colon, tone[2]); part('barnew'); block(base + flat(N) + colon, tone[2]); part('')
     plate('foot', [disc(238)], -60, 8, deep, .5)
     HOTS = {q: hot(mat('hot' + q, tuple(c * .4 for c in BODY), .5, 1., Emission_Strength=1.), WALL, FAR, 10.5, .46, .99, 2.6) for q in ('main', 'last')}
     plate('floor', flat(F[:3]) + colon, -29, 3, HOTS['main'], .1); part('d8'); plate('d8', F[3], -29, 3, HOTS['last'], .1); part('d9'); plate('d9', N[3], -29, 3, HOTS['last'], .1); part('')
-    fact = light('fact', '#ffe6c2' if not look else WALL, 1.25); hot(fact, WALL, '#ffc27a' if not look else FAR, 3., .4, .95, 1.6)
+    fact = light('fact', '#fff0d8' if not look else WALL, 1.1); hot(fact, WALL, '#ffd9a0' if not look else FAR, 3., .4, .95, 1.6)
     plate('lit', [disc(218), rr(424, 182, 67, 0, YT, 24)], 1, 1.4, fact, .1)
     # the groove with the running light, twelve polished bridges for the hours, the outer wall
     HEAD, REST = ring_light('ringlight'); gl = bpy.data.materials['ringlight']; lathe('gl', [(218, 1), (232, 1)], gl, 360)
