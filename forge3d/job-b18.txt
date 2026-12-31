@@ -1,0 +1,7 @@
+# max 5
+info 800 40 cargo2.1 s
+info 800 40 cargo2.2 s
+info 800 40 cargo2.3 s
+info 800 40 colourworks2.1 s
+info 800 40 colourworks2.2 s
+info 800 40 colourworks2.3 s
