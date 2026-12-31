@@ -1,7 +1,9 @@
-# max 6
-logo4 640 70 close.0 close.1
-logo4 640 70 stairs.0 stairs.1
-logo4 640 70 nest.0 nest.1
-logo4 640 70 straps.0 straps.1
-logo4 640 70 four.0 four.1
-logo4 640 70 steps.0 steps.1
+# max 8
+logo4 1024 150 close.0
+logo4 1024 150 stairs.0
+logo4 1024 150 nest.0
+logo4 1024 150 straps.0
+logo4 1024 150 four.0
+logo4 1024 150 four.1
+logo4 1024 150 steps.0
+logo4 1024 150 steps.1

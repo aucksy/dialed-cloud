@@ -9,6 +9,7 @@ WEAVE = T3[T3.index('def cloth('):T3.index('def strap():')]
 
 
 def sun(n, c, x, y=0., rough=.27): return brushed(n, c, rough, x, y, .86, 1.)
+def black(x, y=0.): return sun('front', (.017, .016, .017), x, y, .30)
 def ink(): return mat('ink', '#0a0a0c', .2, .3, Coat_Weight=1., Coat_Roughness=.04)
 def body(x, y, z, R, m, e, w=6.): rim('rim', R - w, R, z - 3 if z else 0, z + 13, e, 3, x, y); dial('dial', R - w + 1, z + 9, m, x, y)
 
@@ -35,21 +36,21 @@ def knob(n, x, w, r, m, z=6., teeth=30, stem=8., rs=11., a=90., dep=1.7, y0=0.):
 def close():
     """the loved one, larger and closer, with stronger hands"""
     e = gold('edge', .11); k = onyx('ink'); R, q, x = 134., 40., 36.
-    body(x - 2 * q, 0, 0, R, brushed('gold', rough=.3, x=x - 2 * q), e); body(x - q, 0, 15, R, ivory(), e); body(x, 0, 30, R, onyx('front'), e)
+    body(x - 2 * q, 0, 0, R, brushed('gold', rough=.3, x=x - 2 * q), e); body(x - q, 0, 15, R, ivory(), e); body(x, 0, 30, R, black(x), e)
     beads_(x - q, 0, 24.5, R, TIGHT, 7, 18, k); bars_(x - 2 * q, 0, 9, R, TIGHT, 8.5, 19, 11, k); front(x, 0, 30, R, e, e); floor(ground(('#5c0b14', '#0b0b0d')[ALT], .36, .8, .09)); table(1.2)
 
 
 def stairs():
     """the faces step down from the upper left: the sign is as high as it is wide"""
     e = gold('edge', .11); k = onyx('ink'); R, q, x, y = 122., 38., 38., -38.; A = (270, 292.5, 315, 337.5, 360)
-    body(x - 2 * q, y + 2 * q, 0, R, brushed('gold', rough=.3, x=x - 2 * q, y=y + 2 * q), e); body(x - q, y + q, 15, R, ivory(), e); body(x, y, 30, R, onyx('front'), e)
+    body(x - 2 * q, y + 2 * q, 0, R, brushed('gold', rough=.3, x=x - 2 * q, y=y + 2 * q), e); body(x - q, y + q, 15, R, ivory(), e); body(x, y, 30, R, black(x, y), e)
     beads_(x - q, y + q, 24.5, R, A, 7, 20, k); bars_(x - 2 * q, y + 2 * q, 9, R, A, 8.5, 20, 12, k); front(x, y, 30, R, e, e); floor(ground(('#06352b', '#5c0b14')[ALT], .36, .8, .09)); table(1.2)
 
 
 def nest():
     """one watch; inside it lies the next one, and inside that one more"""
     e = gold('edge', .11); k = onyx('ink'); X = (0., 24., 48.); R = (154., 126., 98.)
-    body(X[0], 0, 0, R[0], brushed('gold', rough=.3, x=X[0]), e, 8); body(X[1], 0, 13, R[1], ivory(), e); body(X[2], 0, 26, R[2], onyx('front'), e)
+    body(X[0], 0, 0, R[0], brushed('gold', rough=.3, x=X[0]), e, 8); body(X[1], 0, 13, R[1], ivory(), e); body(X[2], 0, 26, R[2], black(X[2]), e)
     beads_(X[1], 0, 22.5, R[1], FIVE, 7, 25, k); bars_(X[0], 0, 9, R[0], FIVE, 9.5, 23, 14, k); front(X[2], 0, 26, R[2], e, e, 1.2, 9.5, 18, 10.5, cx=0., cr=154., cz=-14); floor(ground(('#0a1838', '#070708')[ALT], .36, .8, .09)); table(1.2)
 
 
@@ -58,25 +59,30 @@ def straps():
     e = gold('edge', .11); k = onyx('ink'); R, q, x = 104., 54., 44.; s = P('strap'); C = (('#d8b189', '#120d0b', '#8f6442'), ('#efe6d2', '#7d1420', '#cdbf9f'), ('#23345c', '#d9b679', '#16223f'))
     for i, (c0, c1, weft) in ((2, C[2]), (1, C[1]), (0, C[0])):
         exec(compile(WEAVE.replace("'#8f6442'", repr(weft)), 'cloth', 'exec'), G); z = 40 - 20 * i; cloth(f'strap{i}', [[(u + x - q * i, v) for u, v in r] for r in s], z, c0, c1)
-        body(x - q * i, 0, z + 4, R, (onyx('front'), ivory(), brushed('gold', rough=.3, x=x - 2 * q))[i], e)
+        body(x - q * i, 0, z + 4, R, (black(x), ivory(), brushed('gold', rough=.3, x=x - 2 * q))[i], e)
     beads_(x - q, 0, 33.5, R, FIVE, 6.5, 20, k); bars_(x - 2 * q, 0, 13, R, FIVE, 8.5, 20, 11, k); front(x, 0, 44, R, e, e, 1.2, 9.5, 18, 11); floor(ground(('#5c0b14', '#0b0b0d')[ALT], .36, .8, .09)); table(1.2)
 
 
-BLUE, GREEN, RED = (.012, .055, .23), (.008, .105, .062), (.30, .012, .022)
+NAVY, BLUE, TEAL, AQUA, SKY = (.007, .024, .10), (.012, .070, .26), (.008, .135, .165), (.22, .47, .47), (.23, .42, .62)
+RED, WINE, ORANGE, SAND = (.30, .012, .022), (.115, .010, .050), (.62, .125, .020), (.86, .56, .30)
+# never blue + red + green + gold together (Google), never orange + white + green (a flag)
+
+
+def colour(n, c, x, y=0.): return ivory() if not c else brushed('gold', rough=.3, x=x, y=y) if n == 'gold' else sun(n, c, x, y)
 
 
 def four():
-    """four faces in four colours, close like a paint fan"""
-    e = gold('edge', .11); R, q, x = 128., 30., 42.; L = [('gold', FINE), ('red', RED), ('green', GREEN), ('blue', BLUE)] if not ALT else [('blue', BLUE), ('green', GREEN), ('red', RED), ('ivory', None)]
-    for i, (n, c) in enumerate(L): p = x - q * (3 - i); body(p, 0, i * 13, R, ivory() if not c else brushed('gold', rough=.3, x=p) if n == 'gold' else sun(n, c, p), e, 5)
-    front(x, 0, 39, R, e, e if not ALT else ink(), hub_=e); floor(ground('#e9dfcc', .5, .3, .15, .002, 50)); day(1.12, 11.5, 36, fill=.8)
+    """four faces in the colours of the sea, close like a paint fan"""
+    e = gold('edge', .11); R, q, x = 128., 30., 42.; L = [[('ivory', None), ('sun', AQUA), ('sun', TEAL), ('blue', NAVY)], [('blue', NAVY), ('ivory', None), ('sun', ORANGE), ('red', WINE)]][ALT]
+    for i, (n, c) in enumerate(L): p = x - q * (3 - i); body(p, 0, i * 13, R, colour(n, c, p), e, 5)
+    front(x, 0, 39, R, e, e, hub_=e); floor(ground('#e9dfcc', .5, .3, .15, .002, 50)); day(1.12, 11.5, 36, fill=.8)
 
 
 def steps():
-    """four colours that step down like stairs"""
-    e = gold('edge', .11); R, q, x, y = 116., 30., 45., -45.; L = [('blue', BLUE), ('green', GREEN), ('red', RED), ('ivory', None)] if not ALT else [('gold', FINE), ('red', RED), ('green', GREEN), ('blue', BLUE)]
-    for i, (n, c) in enumerate(L): p, o = x - q * (3 - i), y + q * (3 - i); body(p, o, i * 13, R, ivory() if not c else brushed('gold', rough=.3, x=p, y=o) if n == 'gold' else sun(n, c, p, o), e, 5)
-    front(x, y, 39, R, e, ink() if not ALT else e, hub_=e); floor(ground(('#0b0b0d', '#0b0b0d')[ALT], .36, .8, .09)); table(1.35)
+    """from day to night: the colours of the sky step down like stairs"""
+    e = gold('edge', .11); R, q, x, y = 116., 30., 45., -45.; L = [[('gold', FINE), ('sun', ORANGE), ('red', WINE), ('blue', NAVY)], [('ivory', None), ('sun', SKY), ('blue', BLUE), ('blue', NAVY)]][ALT]
+    for i, (n, c) in enumerate(L): p, o = x - q * (3 - i), y + q * (3 - i); body(p, o, i * 13, R, colour(n, c, p, o), e, 5)
+    front(x, y, 39, R, e, e, hub_=e); floor(ground('#0b0b0d', .36, .8, .09)); table(1.45)
 
 
 exec(compile(T3[T3.index('globals()[name]();'):], 'wow_logo3.py', 'exec'), G)
