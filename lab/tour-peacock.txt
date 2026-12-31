@@ -1,0 +1,14 @@
+# Peacock (31 Dec 2026). name | FaceDir | overrides | options
+warm-a | Zz-Probe | | aod=0
+warm-b | Zz-Probe | | aod=0
+warm-c | Zz-Probe | | aod=0
+warm-d | Zz-Probe | | aod=0
+warm-e | Zz-Probe | | aod=0
+warm-f | Zz-Probe | | aod=0
+own-0 | Lucent-Peacock | | time=10:08:36 wait=9 log=1
+other | Lucent-Peacock | slots=AB | time=10:08:36 wait=9
+other2 | Lucent-Peacock | slots=BA look=1 | time=10:08:36 wait=9
+other3 | Lucent-Peacock | slots=CE look=1 | time=10:08:36 wait=9
+other4 | Lucent-Peacock | slots=GB | time=10:08:36 wait=9
+system | Lucent-Peacock | slot1=WORLD_CLOCK:SHORT_TEXT slot2=STEP_COUNT:SHORT_TEXT | time=10:08:36 wait=9
+wake | Lucent-Peacock | | time=09:59:52 wake=1 wait=5 aod=0

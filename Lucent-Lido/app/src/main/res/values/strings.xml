@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lucent · Lido</string>
+    <string name="cfg_look">Colours</string>
+    <string name="look_0">Emerald</string>
+    <string name="look_1">Magenta</string>
+    <string name="look_2">Deep blue</string>
+    <string name="look_3">Night gold</string>
+    <string name="slot_1">Date</string>
+    <string name="slot_2">Weather</string>
+    <string name="slot_3">Heart rate</string>
+    <string name="slot_4">Battery</string>
+    <string name="slot_5">Steps</string>
+    <string name="slot_6">Messages</string>
+</resources>
