@@ -1,10 +1,13 @@
-# The night fade on a hidden picture (31 Dec 2026): does it flash up? Read the photos ~nap: some of them stand half way through the fade
+# The night fade on a picture with its own alpha (31 Dec 2026): does something stay lit? Read the photos ~nap: some of them stand half way through the fade
 probe | Lucent-ZzFade | | time=10:08:30 wait=8 naps=30 aod=0
 lighthouse | Lucent-Lighthouse | | time=10:08:30 wait=8 naps=30 aod=0
 eightstones | Lucent-EightStones | | time=10:08:30 wait=8 naps=30 aod=0
 windrose | Lucent-WindRose | | time=10:08:30 wait=8 naps=30 aod=0
-goldenseam | Lucent-GoldenSeam | | time=10:08:30 wait=8 naps=30 aod=0
 railway | Lucent-Railway | | time=10:08:30 wait=8 naps=30 aod=0
-probe2 | Lucent-ZzFade | | time=10:18:30 wait=8 naps=30 aod=0
+winter | Lucent-WinterGarden | | time=10:08:30 wait=8 naps=30 aod=0
+silk | Lucent-Silk | | time=10:08:30 wait=8 naps=30 aod=0
 typist | Lucent-Typist | | time=10:08:30 wait=8 naps=30 aod=0
-eclipse | Lucent-Eclipse | | time=10:08:30 wait=8 naps=30 aod=0
+sherwani | Lucent-Sherwani | | time=10:08:30 wait=8 naps=30 aod=0
+mixingdesk | Lucent-MixingDesk | | time=10:08:30 wait=8 naps=30 aod=0
+controlroom | Lucent-ControlRoom | | time=10:08:30 wait=8 naps=30 aod=0
+nightsky | Lucent-NightSky | | time=10:08:30 wait=8 naps=30 aod=0
