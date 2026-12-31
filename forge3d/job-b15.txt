@@ -1,0 +1,4 @@
+# max 5
+parts daylightp 0 960 24 base0 floor cock scap
+parts daylightp 20 960 24 hub sec scap
+parts lidop 3 960 24 base0 pool
