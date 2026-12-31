@@ -1,9 +1,9 @@
 # max 5
-parts stonegarden 0 960 32
-parts level 0 960 48
-info 600 40 stonegarden.1 s
-info 600 40 stonegarden.2 s
-info 600 40 stonegarden.3 s
-info 600 40 level.1 s
-info 600 40 level.2 s
-info 600 40 level.3 s
+parts stonegarden 0 1440 90 sand sand1 sand2 dusk
+parts stonegarden 0 1440 90 stones stones1 stones2 branch leaf hub hour[0-7] min[0-7] bug[0-7]
+parts stonegarden 1 1440 64 leaf hub hour[0-7] min[0-7] bug[0-7]
+parts stonegarden 2 1440 64 leaf hub hour[0-7] min[0-7] bug[0-7]
+parts stonegarden 3 1440 64 leaf hub hour[0-7] min[0-7] bug[0-7]
+parts level 1 960 48
+parts level 2 960 48
+parts level 3 960 48
