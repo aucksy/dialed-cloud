@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lucent · Tartan</string>
+    <string name="cfg_look">Colours</string>
+    <string name="look_0">Evening</string>
+    <string name="look_1">Forest</string>
+    <string name="look_2">Winter</string>
+    <string name="look_3">Berry</string>
+    <string name="slot_1">Date</string>
+</resources>

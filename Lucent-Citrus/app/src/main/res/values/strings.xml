@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lucent · Citrus</string>
+    <string name="cfg_look">Colours</string>
+    <string name="look_0">Orange</string>
+    <string name="look_1">Lime</string>
+    <string name="look_2">Grapefruit</string>
+    <string name="look_3">Lemon</string>
+    <string name="slot_1">Date</string>
+    <string name="slot_2">Steps</string>
+</resources>
