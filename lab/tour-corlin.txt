@@ -1,0 +1,20 @@
+# Corduroy and Linen (30 Dec 2026). name | FaceDir | overrides | options
+warm-a | Zz-Probe | | aod=0
+warm-b | Zz-Probe | | aod=0
+warm-c | Zz-Probe | | aod=0
+warm-d | Zz-Probe | | aod=0
+warm-e | Zz-Probe | | aod=0
+warm-f | Zz-Probe | | aod=0
+cor-0 | Lucent-Corduroy | | time=10:08:36 wait=9
+cor-1 | Lucent-Corduroy | look=1 | time=22:47:10 wait=9
+cor-2 | Lucent-Corduroy | look=2 | time=06:20:10 wait=9
+cor-3 | Lucent-Corduroy | look=3 | time=09:58:20 wait=9
+cor-hour | Lucent-Corduroy | | time=10:00:20 wait=9 aod=0
+cor-left | Lucent-Corduroy | | time=12:46:20 tilt=-4:6:6 wait=9 aod=0
+cor-text | Lucent-Corduroy | look=1 slots=A | time=10:30:10 wait=12 tilt=0:6:7.7
+lin-0 | Lucent-Linen | | time=10:08:26 wait=9
+lin-1 | Lucent-Linen | look=1 | time=22:47:10 wait=9
+lin-2 | Lucent-Linen | look=2 | time=06:20:05 wait=9
+lin-3 | Lucent-Linen | look=3 | time=12:00:35 wait=9
+lin-left | Lucent-Linen | | time=12:46:20 tilt=-4:6:6 wait=9 aod=0
+lin-text | Lucent-Linen | look=2 slots=A | time=10:30:10 wait=12 tilt=0:6:7.7
