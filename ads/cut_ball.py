@@ -11,11 +11,11 @@ C.K = K; C.N = int(K.END * 30); C.NEARPX = 2400
 FPS = 30
 # width, height, middle of the watch and size of the dial in the whole room, middle of the words, their base line and size | six rooms: columns, how far apart, middle and scale | near: the middle and the scale
 FORM = {'tall': (1080, 1920, 540, 1062, 354, 540, 410, 150, 2, (3.05, 3.60), (540, 960), 177, (540, 900), 1040),
-        'square': (1080, 1080, 540, 655, 290, 540, 150, 118, 3, (3.05, 3.60), (540, 540), 146, (540, 540), 860),
-        'wide': (1920, 1080, 1250, 540, 398, 392, 470, 150, 3, (3.05, 3.60), (960, 540), 150, (960, 540), 900)}
+        'square': (1080, 1080, 540, 655, 290, 540, 150, 118, 3, (3.05, 3.60), (540, 540), 114, (540, 540), 860),
+        'wide': (1920, 1080, 1250, 540, 398, 392, 490, 116, 3, (3.05, 3.60), (960, 540), 150, (960, 540), 900)}
 C.FORM = {k: v[:8] for k, v in FORM.items()}
 smooth = C.smooth
-NEARER = [1., 1., 1.02, 1.08, 1.16, 1.55]
+NEARER, MIDDLE = [1., 1., 1.02, 1.08, 1.75, 1.25], [.8, .8, .8, .8, .97, .85]      # how near the camera is, and how much the ball stands in the middle
 TONE = dict(red=(.62, .012, .015), steel=(.50, .53, .58), gold=(.72, .42, .10))
 
 
@@ -68,7 +68,7 @@ def view(t, form):
     """middle of the picture in the world, scale, and where that middle stands on the screen; `alone`: only the first room"""
     W, H, cx, cy, s0, *_ = FORM[form]; cols, (dx, dy), M1, s1, M2, s2 = FORM[form][8:]; far = (0j, s0, complex(cx, cy)); full = (complex((cols - 1) * dx / 2, (math.ceil(K.N / cols) - 1) * dy / 2), s1, complex(*M1))
     if t >= K.WIPE: return (0j, s0 * (1 + .012 * (t - K.WIPE) / (K.END - K.WIPE)), far[2]), True
-    k = max(i for i in range(K.N) if i == 0 or t >= K.W[i - 1]['leave']); at = lambda i: home(i, form)[0] + .80 * place(i, t); near = lambda i: s2 * NEARER[i]; c, s = at(k), near(k)      # each jump brings us nearer: the last ball is the smallest
+    k = max(i for i in range(K.N) if i == 0 or t >= K.W[i - 1]['leave']); at = lambda i: home(i, form)[0] + MIDDLE[i] * place(i, t); near = lambda i: s2 * NEARER[i]; c, s = at(k), near(k)      # each jump brings us nearer: the last ball is the smallest
     if k and t < K.W[k]['land'] + .25:
         a = K.W[k - 1]['leave'] - .0; u = (t - a) / (K.W[k]['land'] + .25 - a); e = smooth(u); c = at(k - 1) * (1 - e) + c * e; s = (near(k - 1) * (1 - e) + near(k) * e) * (1 - .42 * math.sin(math.pi * u) ** 2)
     m = complex(*M2)
@@ -99,6 +99,17 @@ def fly(im, X, Y, r, ta, tb, e, high):
     if r < 600: put(im, np.zeros((2 * n + 1, 2 * n + 1, 3), np.float32), sh, X + r * (.25 + 1.5 * high), Y + r * (.35 + 2.0 * high))
     if r > 1400: im[:] = np.float32(TONE[tb]) * .8; return
     a, m = globe(r, ta); a = a if ta == tb else a * (1 - e) + globe(r, tb)[0] * e; put(im, a, m, X, Y)
+
+
+def glint(im, t, scr, form, ss):
+    """a short star of light where the ball lands"""
+    for k, w in enumerate(K.W):
+        u = (t - w['land'] - .02) / .34
+        if not 0 <= u < 1: continue
+        r = ball(k)[0] * ss; p = scr(home(k, form)[0] + place(k, t)); n = int(r * 7) + 4; y, x = np.mgrid[-n:n + 1, -n:n + 1].astype(np.float32) / r; b = math.sin(math.pi * u ** .6) * (1 - .4 * u); a = .5 * u; X, Y = x * math.cos(a) + y * math.sin(a), y * math.cos(a) - x * math.sin(a)
+        l = np.exp(-np.abs(X) / 1.5 - (Y / .13) ** 2) + np.exp(-np.abs(Y) / 1.5 - (X / .13) ** 2) + .55 * np.exp(-(x * x + y * y) / 1.1); l *= np.clip((7 - np.hypot(x, y)) / 3, 0, 1)
+        H, W = im.shape[:2]; x0, y0 = int(round(p.real)) - n, int(round(p.imag)) - n; q = 2 * n + 1; l_, t_, r_, b_ = max(0, x0), max(0, y0), min(W, x0 + q), min(H, y0 + q)
+        if r_ > l_ and b_ > t_: im[t_:b_, l_:r_] += (l * b * 1.5)[t_ - y0:b_ - y0, l_ - x0:r_ - x0, None] * np.float32((1., .95, .84))
 
 
 @lru_cache(12)
@@ -141,6 +152,7 @@ def frame(src, t, form, get):
             u = (tj - K.WIPE) / (K.BACK - K.WIPE); v = 1 - (1 - u) ** 2; p = complex(W / 2, H / 2) * (1 - v) + scr(place(0, tj)) * v; r0 = ball(0)[0] * ss; fly(im, p.real, p.imag, 1500 * (r0 / 1500) ** (u ** .7), 'gold', 'red', smooth((u - .1) / .5), 1 - u)
         elif tj < w0['land']: u = tj / w0['land']; p = scr(place(0, tj)); fly(im, p.real, p.imag - (1 - u * u) * (p.imag + 80), ball(0)[0] * ss * (1.8 - .8 * u), 'red', 'red', 0, 1 - u * u)
         elif tj >= K.UP: u = (tj - K.UP) / (K.END - K.UP); v = 1 - (1 - u) ** 2; p = scr(place(0, tj)); fly(im, p.real, p.imag - v * (p.imag + 80), ball(0)[0] * ss * (1 + .8 * v), 'red', 'red', 0, v)
+        glint(im, tj, scr, form, ss)
         acc += im
     return T.bloom(255 * srgb(np.clip(acc / n, 0, 1)), .05, W)
 

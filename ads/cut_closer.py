@@ -56,7 +56,7 @@ def spot(im, half):
 @lru_cache(4)
 def plate(src, k):
     w = K.W[k]; out = []
-    for n, px in ((k, FAR), (10 + k, NEARPX)):
+    for n, px in ((w.get('pic', k), FAR), (10 + w.get('pic', k), NEARPX)):
         im = cv2.imread(os.path.join(src, f'{getattr(K, "NAME", "closer")}-{n:04d}.png'))
         if im is None:
             im = np.full((800, 800, 3), rgb(w['room']), np.float32); q = 400 / (K.NEAR if n >= 10 else K.HALF)

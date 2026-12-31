@@ -13,8 +13,8 @@ W = [dict(face='Knot', room='#ffd23c', strap='#f6f1e8', case=WARM, land=.4, leav
      dict(face='DeepSix', room='#8fd6f8', strap='#f6f1e8', case=SILVER, land=2.5, leave=4.0, parts=('ball', 'ballShade'), tone='red'),
      dict(face='Railway', room='#ff9ec4', strap='#f4efe6', case=WARM, land=4.5, leave=6.0, parts=('roll', 'shadow'), tone='steel'),
      dict(face='Rope', room='#bfaeff', strap='#ffd057', case=SILVER, land=6.5, leave=7.5, parts=('roll',), tone='steel'),
-     dict(face='EightStones', room='#ff8f70', strap='#f6f1e8', case=WARM, land=8.0, leave=9.0, parts=('seconds',), tone='gold'),
-     dict(face='WinterGarden', room='#86e3b8', strap='#f4efe6', case=WARM, land=9.5, leave=12.5, parts=('seconds',), tone='gold')]
+     dict(face='WinterGarden', room='#86e3b8', strap='#f4efe6', case=WARM, land=8.0, leave=9.0, parts=('seconds',), tone='gold', pic=5),
+     dict(face='EightStones', room='#ff8f70', strap='#f6f1e8', case=WARM, land=9.5, leave=12.5, parts=('seconds',), tone='gold', pic=4)]      # pic: the number of its Blender picture
 for w in W: w.update(at=0, sec=SEC0, sway=0, conf={}, date='2026-06-17')
 N = len(W)
 WIDER, WIDE_END = 10.3, 11.4                           # the camera goes back between these moments
@@ -38,7 +38,7 @@ def way(k, t):
 
 def state(n):
     import pop as P
-    w = W[n % 10]; half = NEAR if n >= 10 else HALF; d = 7.79
+    w = next(w for i, w in enumerate(W) if w.get('pic', i) == n % 10); half = NEAR if n >= 10 else HALF; d = 7.79
     st = P.scene([(0, w['face'], w['conf'], w['room'], w['strap'], w['case'])], 20, 600)
     st['watch'] = st['disc'] = dict(at=(0, 0, 0), yaw=0, pitch=0, about=(0, 0, -.2)); st['move'] = None; st['glow'] = 0.0; st['dial'].update(time='10:08:50', tilt=0)
     st['cam'] = {**st['cam'], 'el': 0, 'az': 0, 'dist': d, 'lens': 36 * .5 * d / half, 'at': (0, 0, 0), 'focus': (0, 0, 0), 'blur': .004, 'shift': (0, 0)}
