@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lucent · Night Sky</string>
+    <string name="cfg_look">Colours</string>
+    <string name="look_0">Midnight</string>
+    <string name="look_1">Emerald</string>
+    <string name="look_2">Plum</string>
+    <string name="look_3">Graphite</string>
+    <string name="slot_1">Weekday</string>
+    <string name="slot_2">Day</string>
+    <string name="slot_3">Battery</string>
+    <string name="slot_4">Moon</string>
+    <string name="slot_5">Steps</string>
+    <string name="slot_6">Heart rate</string>
+</resources>

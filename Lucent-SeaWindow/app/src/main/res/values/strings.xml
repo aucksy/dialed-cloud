@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lucent · Sea Window</string>
+    <string name="cfg_look">Colours</string>
+    <string name="look_0">Cream</string>
+    <string name="look_1">Apricot</string>
+    <string name="look_2">Peach</string>
+    <string name="look_3">Aegean</string>
+    <string name="slot_1">Weather</string>
+    <string name="slot_2">Steps</string>
+    <string name="slot_3">Heart rate</string>
+    <string name="slot_4">Battery</string>
+    <string name="slot_5">Rain</string>
+</resources>
