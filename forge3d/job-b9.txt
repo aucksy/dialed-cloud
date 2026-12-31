@@ -1,5 +1,6 @@
 # max 5
-parts pool 0 1440 64
-parts pool 1 960 40
-parts pool 2 960 40
-parts pool 3 960 40
+parts neon2 0 960 40
+parts pool 0 1440 64 base1 base2
+parts pool 1 1440 64
+parts pool 2 1440 64
+parts pool 3 1440 64

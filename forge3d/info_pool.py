@@ -99,7 +99,7 @@ def pose(n):
 
 # ---------- for the watch (info_parts.py): the pool without its nets, without figures and without the shadow of the ropes; the swimmer, the diver, the ball and the drops as rows of small pictures.
 # t of a layer = what is drawn: 1000 + k swimmer up, 1100 + k swimmer down (12 arm pictures a stroke), 1200 + k the diver runs (6), 1210 he glides, 1300 + k the ball rolls (-65 .. 65 degrees), 1400 + k the drops k / 10 seconds after the dive
-APART = dict(live=('facts', 'rings*'), base=dict(clear=True, w=(0, -1, 1), behind=()), layers={
+APART = dict(live=('facts', 'rings*'), base=dict(clear=True, w=(0, -1, 1), lean=False), layers={
     'pool': dict(parts=('pool',), wide=1.1, t=2000.), 'poolr': dict(parts=('pool',), wide=1.1, t=2100.), 'ring': dict(parts=('ring',)), 'wake': dict(parts=('wake',), t=1000.),
     **{f'up{k}': dict(parts=('one', 'one_*'), t=1000. + k) for k in range(12)}, **{f'down{k}': dict(parts=('one', 'one_*'), t=1100. + k) for k in range(12)}, **{f'run{k}': dict(parts=('two', 'two_*'), t=1200. + k) for k in range(6)}, 'glide': dict(parts=('two', 'two_*'), t=1210.),
     **{f'ball{k}': dict(parts=('beach',), t=1300. + k) for k in range(14)}, **{f'drops{k}': dict(parts=('drop*',), t=1400. + k) for k in range(7)}})
