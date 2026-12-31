@@ -1,0 +1,9 @@
+# max 5
+parts frontdesk 0 1440 90
+parts badges 0 1440 90
+parts frontdesk 1 1440 90 base0 tag_heart tag_rain tag_steps tag_battery tag_rise
+parts badges 1 1440 90 base0 ring needle0 needle1 needle2 needle3 needle4 needle5 needle6 needle7
+parts frontdesk 2 1440 90 base0 tag_heart tag_rain tag_steps tag_battery tag_rise
+parts badges 2 1440 90 base0 ring needle0 needle1 needle2 needle3 needle4 needle5 needle6 needle7 figure0 figure1 figure2 figure3 figure4 figure5 figure6 figure7 figure8 figure9  dots
+parts frontdesk 3 1440 90 base0 tag_heart tag_rain tag_steps tag_battery tag_rise
+parts badges 3 1440 90 base0 ring needle0 needle1 needle2 needle3 needle4 needle5 needle6 needle7

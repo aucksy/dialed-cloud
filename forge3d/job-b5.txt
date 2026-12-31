@@ -1,0 +1,3 @@
+# max 5
+parts windrose 0 960 24
+parts lighthouse 0 960 24
