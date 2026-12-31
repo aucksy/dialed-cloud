@@ -2,3 +2,7 @@
 info 900 72 dome.0 s w1
 info 900 72 observatory2.0 s w1
 info 900 72 shutter.0 s w1
+info 900 72 cargo2.0 s w1
+info 300 16 dome.0 f0-4 f20 f40 f50-66 f70 f78 f87 f96
+info 300 16 shutter.0 f0-4 f20 f40 f50-66 f70 f78 f87 f96
+info 300 16 cargo2.0 f0-4 f20 f40 f50-66 f70 f78 f87 f96

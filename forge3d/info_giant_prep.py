@@ -9,14 +9,14 @@ N = 8192; r = np.linspace(70, 240, N); g = np.random.default_rng(12); st = lambd
 def lines(w, seed):
     """fine lines of about w units"""
     s = w * N / 170; f = nd.gaussian_filter1d(np.random.default_rng(seed).standard_normal(N), s * .45); return f / f.std()
-fine = .50 * lines(.8, 1) + .42 * lines(1.8, 2) + .45 * lines(4.5, 3); wide = lines(11, 4); c = [rgb(q) for q in P['r']]
+fine = .46 * lines(.55, 1) + .34 * lines(1.2, 2) + .26 * lines(3.4, 3); wide = lines(11, 4); c = [rgb(q) for q in P['r']]
 win = lambda a, b, s=.35: st(a - s, a + s, r) * (1 - st(b - s, b + s, r))
 C, B, A, F = win(74, 97, .5), win(98.5, 148.5), win(193, 206.6), win(216.8, 223); f1 = win(226.2, 227.0, .25); D = win(150.4, 190.2, .5)
 C2 = [win(q, q + w, .2) for q, w in ((151.2, .8), (189.4, 1.1))]
-a = C * np.clip(.24 + .16 * lines(1.6, 6) + .14 * st(80, 97, r), .04, .75) + B * np.clip(.93 + .05 * fine, .6, 1) + (A + F) * np.clip(.80 + .10 * fine, .4, 1) + .55 * f1 + D * np.clip(.13 + .025 * fine + .015 * wide, .04, .3); a *= 1 - .92 * (win(105.5, 106.3, .15) + win(121.6, 122.2, .15) + win(138.3, 139.6, .2) + win(200.6, 201.1, .15))
-v = np.clip(.60 + .20 * fine + .15 * wide, .10, 1.) * (1 - .42 * win(98, 109, 3) ) + .16 * win(124, 145, 5) - .10 * D; t = np.clip(.5 + .32 * wide + .16 * fine, 0, 1)[:, None]
+a = C * np.clip(.24 + .16 * lines(1.6, 6) + .14 * st(80, 97, r), .04, .75) + B * np.clip(.93 + .05 * fine, .6, 1) + (A + F) * np.clip(.80 + .10 * fine, .4, 1) + .55 * f1 + D * np.clip(.050 + .016 * fine + .006 * wide, .012, .11); a *= 1 - .92 * (win(105.5, 106.3, .15) + win(121.6, 122.2, .15) + win(138.3, 139.6, .2) + win(200.6, 201.1, .15))
+v = np.clip(.60 + .20 * fine + .08 * wide, .10, 1.) * (1 - .42 * win(98, 109, 3) ) + .16 * win(124, 145, 5) - .10 * D; t = np.clip(.5 + .20 * wide + .12 * fine, 0, 1)[:, None]
 col = c[1] * (1 - t) + c[3] * t; k = np.clip((v - .55) / .45, 0, 1)[:, None]; col = col * (1 - k) + c[2] * k; k = np.clip((.5 - v) / .4, 0, 1)[:, None]; col = col * (1 - k) + c[0] * .75 * k; k = (C + A * .55 + F * .55)[:, None]; col = col * (1 - .4 * k) + c[4] * (.55 + .5 * v[:, None]) * .4 * k
-cool = (.80 * win(150, 190.6, .6) + .55 * C + .35 * win(119, 131, 4) * (.5 + .5 * np.sin(r * 1.1)))[:, None] * (look == 0); g_ = col.mean(1, keepdims=True); col = col * (1 - cool) + g_ * np.array([[.66, .98, 1.55]]) * cool
+cool = (.80 * win(150, 190.6, .6) + .55 * C + .35 * win(119, 131, 4) * (.5 + .5 * np.sin(r * 1.1)))[:, None] * (look == 0); g_ = col.mean(1, keepdims=True); col = col * (1 - cool) + g_ * np.array([[.80, .99, 1.28]]) * cool
 Image.fromarray((np.clip(np.tile(np.column_stack([col, a])[None], (4, 1, 1)), 0, 1) * 255 + .5).astype(np.uint8), 'RGBA').save(os.path.join(out, 'ring.png'))
 # the planet from above its pole
 n = 1400; y, x = np.mgrid[0:n, 0:n].astype(np.float32); x, y = (x - n / 2 + .5) / (n / 2) * 1.02, (n / 2 - y - .5) / (n / 2) * 1.02; q = np.hypot(x, y); th = np.arctan2(x, y)
