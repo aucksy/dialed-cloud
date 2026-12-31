@@ -3,7 +3,7 @@ import math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from scipy import ndimage as nd
-look, out = int(sys.argv[1]), sys.argv[2]; HERE = os.path.dirname(os.path.abspath(__file__)); os.makedirs(out, exist_ok=True); K = 6; N = 480 * K; g = np.random.default_rng(4)
+look, out = int(sys.argv[1]), sys.argv[2]; BARE = os.path.basename(out) == 'bare'; HERE = os.path.dirname(os.path.abspath(__file__)); os.makedirs(out, exist_ok=True); K = 6; N = 480 * K; g = np.random.default_rng(4)
 import json; S = json.load(open(os.path.join(HERE, 'info_data', 'signs.json')))
 P = lambda x, y: ((x + 240) * K, (240 - y) * K); F = lambda f, s: ImageFont.truetype(os.path.join(HERE, 'fonts', f + '.ttf'), int(s * K)); rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
 Y, X = np.mgrid[0:N, 0:N].astype(np.float32); x, y = X / K - 240, 240 - Y / K
@@ -53,20 +53,20 @@ def badge(Q, fill, edge, a=0., tall=2.4):
 rr = lambda w, h, r, X0, Y0, n=10: [(X0 + sx * (w / 2 - r) + r * math.cos(t), Y0 + sy * (h / 2 - r) + r * math.sin(t)) for sx, sy, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)) for t in np.radians(np.linspace(a0, a0 + 90, n))]
 T = np.linspace(0, 2 * math.pi, 160, endpoint=False); disc = lambda r, X0, Y0: [(X0 + r * math.cos(t), Y0 + r * math.sin(t)) for t in T]
 RED, YEL, BLU, GRN, CRM, ORA, INK, TEA = '#c93a32', '#f2b134', '#2f6fae', '#3f8f5c', '#f3e8cf', '#e2743a', '#26303c', '#1f7f82'
-badge([(-122 + (43 + 6 * math.cos(10 * t)) * math.cos(t), 116 + (43 + 6 * math.cos(10 * t)) * math.sin(t)) for t in T], YEL, ORA, 20); put(satin(words('21°', -119, 116, 40), INK, 1.5, .95), 2.6)
-badge([(122 + 2.95 * 16 * math.sin(t) ** 3, 119 + 2.95 * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t))) for t in T], RED, '#8f1f22', -20); put(satin(words('68', 122, 122, 38), WHITE if look != 2 else '#fff6e6', 1.5, .95), 2.6)
-badge(rr(94, 78, 12, 0, 152), CRM, RED, 0); m = poly(rr(82, 20, 3, 0, 175)); put(satin(m, RED, 1.0, 1., 99, seed=9, way=(0., 1.)), 2.5); put(satin(words('WED', 0, 175, 19), CRM, 1.2, .8), 3.7); put(satin(words('17', 0, 143, 44), INK, 1.5, .95), 2.6)
+badge([(-122 + (43 + 6 * math.cos(10 * t)) * math.cos(t), 116 + (43 + 6 * math.cos(10 * t)) * math.sin(t)) for t in T], YEL, ORA, 20); BARE or put(satin(words('21°', -119, 116, 40), INK, 1.5, .95), 2.6)
+badge([(122 + 2.95 * 16 * math.sin(t) ** 3, 119 + 2.95 * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t))) for t in T], RED, '#8f1f22', -20); BARE or put(satin(words('68', 122, 122, 38), WHITE if look != 2 else '#fff6e6', 1.5, .95), 2.6)
+badge(rr(94, 78, 12, 0, 152), CRM, RED, 0); m = poly(rr(82, 20, 3, 0, 175)); put(satin(m, RED, 1.0, 1., 99, seed=9, way=(0., 1.)), 2.5); BARE or put(satin(words('WED', 0, 175, 19), CRM, 1.2, .8), 3.7); BARE or put(satin(words('17', 0, 143, 44), INK, 1.5, .95), 2.6)
 badge(rr(80, 56, 5, -160, -92), CRM, BLU, 0); put(satin(poly([(-194, -72), (-160, -99), (-126, -72), (-126, -76), (-160, -104), (-194, -76)]), BLU, 1., .9), 2.5)
-put(satin(poly(disc(15, -132, -112)), RED, 1.4, 1., 34, seed=12), 2.6); put(satin(words('2', -132, -112, 25), '#fff6e6', 1.2, .85), 3.9)
+put(satin(poly(disc(15, -132, -112)), RED, 1.4, 1., 34, seed=12), 2.6); BARE or put(satin(words('2', -132, -112, 25), '#fff6e6', 1.2, .85), 3.9)
 hexa = [(-56 + 50 * math.sin(math.radians(t)), -147 + 50 * math.cos(math.radians(t))) for t in range(0, 360, 60)]; badge(hexa, TEA, YEL, 30)
 for q, c in (([(-92, -140), (-66, -112), (-56, -122), (-44, -108), (-20, -140)], CRM),): put(satin(poly(q), c, 1.2, 1., 99, seed=14, way=(0., 1.)), 2.6)
-put(satin(words('6432', -56, -158, 31), '#fff6e6', 1.4, .85), 2.7)
-badge([(54 - 33, -183), (54 - 33, -121), (54 - 24, -112), (54 - 13, -112), (54 - 13, -104), (54 + 13, -104), (54 + 13, -112), (54 + 24, -112), (54 + 33, -121), (54 + 33, -183), (54 + 24, -192), (54 - 24, -192)], GRN, CRM, 90); put(satin(words('78', 54, -150, 40), '#fff6e6', 1.5, .95), 2.6)
-dq = [(158 + 33 * math.sin(t) * (1 if math.cos(t) < .25 else max(0., (1 - (math.cos(t) - .25) / .75)) ** .62), -104 + (33 * math.cos(t) if math.cos(t) < .25 else 8 + 46 * (math.cos(t) - .25) / .75)) for t in T]; badge(dq, BLU, '#bfe0ee', 60); put(satin(words('10%', 158, -107, 25), '#fff6e6', 1.3, .85), 2.6)
+BARE or put(satin(words('6432', -56, -158, 31), '#fff6e6', 1.4, .85), 2.7)
+badge([(54 - 33, -183), (54 - 33, -121), (54 - 24, -112), (54 - 13, -112), (54 - 13, -104), (54 + 13, -104), (54 + 13, -112), (54 + 24, -112), (54 + 33, -121), (54 + 33, -183), (54 + 24, -192), (54 - 24, -192)], GRN, CRM, 90); BARE or put(satin(words('78', 54, -150, 40), '#fff6e6', 1.5, .95), 2.6)
+dq = [(158 + 33 * math.sin(t) * (1 if math.cos(t) < .25 else max(0., (1 - (math.cos(t) - .25) / .75)) ** .62), -104 + (33 * math.cos(t) if math.cos(t) < .25 else 8 + 46 * (math.cos(t) - .25) / .75)) for t in T]; badge(dq, BLU, '#bfe0ee', 60); BARE or put(satin(words('10%', 158, -107, 25), '#fff6e6', 1.3, .85), 2.6)
 # the time, sewn into the canvas
 XS = (-128, -48, 48, 128)
-for t, X0 in zip('100', XS): put(satin(words(t, X0, 8, 122, 'manrope_800', .95), WHITE, 3.6, 1.25, 23, seed=30 + int(abs(X0))), .6)
-for Y0 in (30, -14): put(satin(poly(disc(7.6, 0, Y0)), WHITE, 2.8, 1.1, 30, seed=50), .6)
+for t, X0 in zip('' if BARE else '100', XS): put(satin(words(t, X0, 8, 122, 'manrope_800', .95), WHITE, 3.6, 1.25, 23, seed=30 + int(abs(X0))), .6)
+for Y0 in () if BARE else (30, -14): put(satin(poly(disc(7.6, 0, Y0)), WHITE, 2.8, 1.1, 30, seed=50), .6)
 
 
 def save(n, c, h):
@@ -74,6 +74,11 @@ def save(n, c, h):
     c = Image.fromarray(c.clip(0, 255).astype(np.uint8)); c.save(os.path.join(out, n + '.png')); low = nd.gaussian_filter(h, .8 * K); np.save(os.path.join(out, n + '_z.npy'), nd.zoom(low, 1 / 3, order=1).astype(np.float32)); Image.fromarray(((h - low) * 60 + 128).clip(0, 255).astype(np.uint8)).save(os.path.join(out, n + '_h.png'))
 
 
-save('base', C, H)
-for n, t, down in (('old', '8', False), ('new', '9', True)):
+save('basep' if BARE else 'base', C, H)
+for n, t, down in [(f'dig{t}', t, True) for t in '0123456789'] if BARE else (('old', '8', False), ('new', '9', True)):
     s, cc, hh, al, o = satin(words(t, XS[3], 8, 122, 'manrope_800', .95), WHITE, 3.6, 1.25, 23, True, down, 77); c, h, w = np.zeros((N, N, 3), np.float32) + rgb(WHITE), np.zeros((N, N), np.float32), np.zeros((N, N), np.uint8); c[s] = cc; h[s] = hh + .6; o = np.where(al > .5, np.maximum(o, 1), 0); w[s] = o; save(n, c, h); Image.fromarray(w).save(os.path.join(out, n + '_o.png'))
+if BARE:                                                                                # for the watch: no words, each figure alone, the two dots alone
+    c, h, w = np.zeros((N, N, 3), np.float32) + rgb(WHITE), np.zeros((N, N), np.float32), np.zeros((N, N), np.uint8)
+    for Y0 in (30, -14): s, cc, hh, al, _ = satin(poly(disc(7.6, 0, Y0)), WHITE, 2.8, 1.1, 30, seed=50); c[s] = cc; h[s] = hh + .6; w[s] = np.where(al > .5, 255, 0)
+    save('dots', c, h); Image.fromarray(w).save(os.path.join(out, 'dots_o.png'))
+else: del C, H; import subprocess; subprocess.run([sys.executable, __file__, str(look), os.path.join(out, 'bare')], check=True)

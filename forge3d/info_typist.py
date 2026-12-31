@@ -1,4 +1,5 @@
 """TYPIST: a round field of sculpted key caps that fills the whole watch. Four big keys are the time, each other key is a fact. Somebody types: one key goes down each second and its light flashes. A new minute sends a ring of light through all keys; the wrist presses the keys on the side where you lean."""
+PARTS = 'APART' in globals()                                                          # taken apart for the watch (info_parts.py)
 LEAN, SWING, GLOW, EXP = 9., 34., .25, .45
 CAPS = [('#ece6d8', '#26262b', '#86c7b0', '#f0785f', '#2b2c33', '#f3c66b'), ('#23252d', '#f1ece0', '#3b4a63', '#e2a13a', '#ece6d8', '#54606e'), ('#f6c9cf', '#54283a', '#bcd9ea', '#fff3dc', '#6a3550', '#f3dfa0'), ('#f4f3ef', '#1c2f6b', '#2c49a8', '#e8432e', '#1c2f6b', '#dfe3ee')][look]      # cap, ink, second colour, accent, dark cap, third colour
 RO, GAP = 229., 7.
@@ -10,6 +11,8 @@ CELLS = [('d0', -240, -110, -57, 57, 0), ('d1', -110, 0, -57, 57, 0), ('d2', 0, 
          ('mail', -240, -97, -144, -57, 0), ('rain', -97, 0, -144, -57, 1), ('rise', 0, 97, -144, -57, 0), ('city', 97, 240, -144, -57, 1),
          ('top', -240, 240, 144, 240, 2), ('long', -240, 240, -240, -144, 0)]
 FACTS = dict(steps=('steps', '6432', -149, 100), heart=('heart', '68', -48.5, 100), temp=('sun', '21°', 48.5, 100), battery=('battery', '78', 147, 100), mail=('mail', '2', -145, -101), rain=('drop', '10%', -48.5, -101), rise=('sunrise', '5:24', 48.5, -101), city=('globe', '0:38', 145, -101))
+SETS = [('steps', 'temp', 'mail', 'rise'), ('heart', 'battery', 'rain', 'city'), ('d0', 'd2', 'top', 'long'), ('d1', 'd3')]      # keys that are pressed in one picture: none touches another one
+APART = dict(live=('words', 'd3new'), base=dict(w=(0, -1, 1), lean=False), layers={f'press{k}': dict(parts=('*',), also=True, clear=False, t=100. + k) for k in range(4)})      # the whole dial with these keys down; info_typist_take.py cuts them out
 ORDER = ['heart', 'city', 'steps', 'long', 'temp', 'mail', 'battery', 'rain', 'top', 'rise']
 
 
@@ -39,16 +42,24 @@ def build():
         o = cell(b, 0, 10); x, y = o.mean(0); KEYS[p] = (float(x), float(y)); g = light(f'lit_{p}', '#ffffff', 2.); psh(g).inputs['Emission Color'].default_value = tuple(A + (B - A) * (x + 180) / 360); LIT[p] = g; part(''); plate(f'glow_{p}', [cell(b, -GAP / 2 - .2, 10)], -9.5, 1., g, .2)
         if p[0] == 'd' and p[1].isdigit():
             i = int(p[1]); X = (-164, -55, 55, 164)[i]
-            for v in ('old', 'new') if i > 2 else ('old',): z = key(p + v, b, stuff[0], 34, 12); text('1008'[i] if v == 'old' else '1009'[i], X, -1, z - .6, 122, ink, 'manrope_800', .6, .12)
+            for v in ('old', 'new') if i > 2 else ('old',): z = key(p + v, b, stuff[0], 34, 12); PARTS and part('words'); text('1008'[i] if v == 'old' else '1009'[i], X, -1, z - .6, 122, ink, 'manrope_800', .6, .12)
             continue
         z = key(p, b, stuff[k])
+        if PARTS: part('words')
         if p in FACTS: s, t, X, Y = FACTS[p]; sign(s, X, Y + 17, z - .9, 25, on(k), .9, .12); text(t, X, Y - 14.5, z - .6, 33, on(k), 'manrope_800', .5, .1)
         elif p == 'top': sign('event', -56, 186, z - 1.2, 33, pale, .9, .12); text('Lunch', 20, 199, z - .8, 27, pale, 'manrope_800', .5, .1); text('12:30', 20, 172, z - .8, 32, pale, 'manrope_800', .5, .1)
         else: text('WED 17', 0, -180, z - .8, 42, ink, 'manrope_800', .5, .1)
-    studio(.8, 15, (1, .96, .9), 44)
+    part(''); studio(.8, 15, (1, .96, .9), 44)
+
+
+def apart(n):
+    """for the watch: the keys at rest, or (t = 100 + k) those of the set k down, with their light"""
+    k = int(n.t) - 100; down = SETS[k] if 0 <= k < 4 else ()
+    for p in KEYS: move(p + 'old' if p[0] == 'd' and p[1].isdigit() else p, z=-10. * (p in down)); shine(LIT[p], 1.15 + 7.5 * (p in down))
 
 
 def pose(n):
+    if PARTS: return apart(n)
     q = n.f; hit = ORDER[n.tick % len(ORDER)]; new = n.new; X3, Y3 = KEYS['d3']
     for p, (x, y) in KEYS.items():
         press = ease(q / .09) * (1 - ease((q - .16) / .2)) if p == hit and not (n.tick == 0 and n.i is not None) else 0.; far = math.hypot(x - X3, y - Y3); ring = math.exp(-((new - .1 - far / 420) / .1) ** 2) if p != 'd3' else 0.; side = max(0., n.w * x / 175) ** 1.3
