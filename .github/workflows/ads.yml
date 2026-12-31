@@ -43,6 +43,7 @@ jobs:
         if: always()
         with: { name: dials-0, path: out/dials, compression-level: 0, retention-days: 5 }
       - name: The tall watches
+        if: ${{ needs.plan.outputs.look == '' }}
         run: |
           python -c "import json; print(json.dumps([['reel', 'sonot', i] for i in (0, 8)]))" > work.json; python ads/dials.py work.json dialst; mkdir -p plates
           ~/blender/blender -b --factory-startup -P ads/watch.py -- work.json dialst/index.json plates $(python -c "import json; p = json.load(open('ads/job.json'))['plates']; print(p['spp'], p['percent'])") 2>&1 | grep -E '##|Error|error|Traceback|File '; ls plates | wc -l

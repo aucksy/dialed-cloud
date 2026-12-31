@@ -1,1 +1,1 @@
-{"dials": {"machines": 1, "px": 540, "spp": 12}, "plates": {"spp": 20, "percent": 40}, "one": 1, "probe": 1, "look": [["tempo", 3.27], ["tempo", 20.5], ["typist", 7.43], ["typist", 7.5], ["typist", 7.57], ["desk", 14.9], ["desk", 15.0], ["desk", 15.0334], ["desk", 15.0667], ["desk", 15.1], ["desk", 15.1667], ["desk", 15.3], ["desk", 15.5]]}
+{"dials": {"machines": 1, "px": 540, "spp": 12}, "plates": {"spp": 20, "percent": 40}, "one": 1, "probe": 1, "look": [["desk", 15.0], ["desk", 15.0334], ["desk", 15.1]]}
