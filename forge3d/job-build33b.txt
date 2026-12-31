@@ -1,0 +1,5 @@
+# max 5
+parts deepsix 0 1440 90
+parts deepsix 1 1440 90
+parts deepsix 2 1440 90
+parts deepsix 3 1440 90
