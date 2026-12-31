@@ -1,0 +1,5 @@
+# max 5
+info 600 40 paddock2.0 s w1
+info 600 40 monobloc2.0 s w1
+info 600 40 railway.0 s
+info 600 40 blueprint2.0 s w.35
