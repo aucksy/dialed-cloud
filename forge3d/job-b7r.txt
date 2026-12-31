@@ -1,0 +1,7 @@
+# max 5
+parts railway 0 1440 90 base0 base1 base2 track track1 track2 track.on over ball ball.on
+parts railway 0 1440 90 dots dots.on figure?
+parts railway 0 1440 90 figure0.on figure1.on figure2.on figure3.on figure4.on figure5.on figure6.on figure7.on figure8.on figure9.on
+parts railway 1 1440 90 base0 track over dots figure?
+parts railway 2 1440 90 base0 track over dots figure?
+parts railway 3 1440 90 base0 track over dots figure?
