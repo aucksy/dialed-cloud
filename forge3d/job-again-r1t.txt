@@ -1,0 +1,5 @@
+# max 5
+info 300 16 stones2.0 f0-3 f58-64 f68 f74 f80 f87 f94 f100
+info 300 16 colourworks2.0 f0-3 f58-64 f68 f74 f80 f87 f94 f100
+info 600 40 stones2.0 s f74
+info 600 40 colourworks2.0 s f61
