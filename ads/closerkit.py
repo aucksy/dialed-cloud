@@ -45,21 +45,21 @@ def main(src, out, only=''):
     def save(name, fn):
         if only and name not in only.split(','): return
         a = fn(); jpg(os.path.join(out, name + '.jpg'), np.clip(T.grain(a, 3, .8) + .5, 0, 255).astype(np.uint8), 96); print(name, a.shape[1], a.shape[0], flush=True)
-    def p(face, w, h, R, say=(), y=0, z=0, x=None, al='c', **q): a = pic(src, face, w, h, R, **q); write(a, face, say, y, z, x, al) if say else None; return a
-    save('1-1', lambda: p('Ramen', 1080, 1440, 390, ['Look at the egg.'], 196, 150, cy=820))
-    save('1-2', lambda: p('Ramen', 1080, 1440, 900, cx=540, cy=720, deep=1, turn=-8, mid=True))
-    save('1-3', lambda: p('Ramen', 1080, 1440, 4300, cx=540, cy=720, deep=1, turn=-20, mid=True))
-    save('1-4', lambda: p('Pleat', 1080, 1440, 390, ['Another watch.'], 196, 150, cy=820))
-    save('1-5', lambda: p('Pleat', 1080, 1440, 2150, cx=540, cy=720, deep=1, turn=14, mid=True))
-    save('1-6', lambda: p('Poise', 1080, 1440, 390, ['And another.'], 196, 150, cy=820))
+    def p(face, w, h, R, say=(), y=0, z=0, x=None, al='c', col=None, **q): a = pic(src, face, w, h, R, **q); write(a, face, say, y, z, x, al, col) if say else None; return a
+    save('1-1', lambda: p('FrontDesk', 1080, 1440, 390, ['Take the white key.'], 206, 150, cy=820))
+    save('1-2', lambda: p('FrontDesk', 1080, 1440, 1000, cx=540, cy=720, deep=1, turn=-8, mid=True))
+    save('1-3', lambda: p('FrontDesk', 1080, 1440, 5000, cx=540, cy=720, deep=1, turn=-20, mid=True))
+    save('1-4', lambda: p('Railway', 1080, 1440, 390, ['Another watch.'], 196, 150, cy=820))
+    save('1-5', lambda: p('Railway', 1080, 1440, 2900, cx=540, cy=720, deep=1, turn=14, mid=True))
+    save('1-6', lambda: p('WindRose', 1080, 1440, 390, ['And another.'], 196, 150, cy=820, col=(255, 255, 255)))
     save('2-1', lambda: np.vstack([np.hstack([p(K.W[r * 3 + c]['face'], 360, 480, 138, cy=240) for c in range(3)]) for r in range(3)]))
-    save('3-1', lambda: p('Eclipse', 1080, 1440, 440, deep=1))
+    save('3-1', lambda: p('NightSky', 1080, 1440, 440, deep=1))
     for i, t in enumerate(('', ' with words')):
-        save('google-wide' + t, lambda: p('Peacock', 1200, 628, 252, ['Look', 'closer.'] if i else (), 290, 128, x=80, al='l', cx=850, cy=314))
-        save('google-square' + t, lambda: p('Regatta', 1200, 1200, 350 if i else 420, ['Look closer.'] if i else (), 200, 170, cy=700 if i else 600))
-        save('google-tall' + t, lambda: p('Ramen', 1200, 1500, 420 if i else 460, ['Hungry?'] if i else (), 240, 200, cy=870 if i else 750))
-    save('story', lambda: p('Regatta', 1080, 1920, 354, ['Look closer.'], 430, 168, cy=1062, deep=1))
-    save('pin', lambda: p('Peacock', 1000, 1500, 370, ['Look closer.'], 210, 160, cy=860))
+        save('google-wide' + t, lambda: p('FrontDesk', 1200, 628, 252, ['Look', 'closer.'] if i else (), 290, 128, x=80, al='l', cx=850, cy=314))
+        save('google-square' + t, lambda: p('DeepSix', 1200, 1200, 350 if i else 420, ['Look closer.'] if i else (), 200, 170, cy=700 if i else 600))
+        save('google-tall' + t, lambda: p('NightSky', 1200, 1500, 420 if i else 460, ['Full moon?'] if i else (), 240, 200, cy=870 if i else 750))
+    save('story', lambda: p('DeepSix', 1080, 1920, 354, ['Look closer.'], 430, 168, cy=1062, deep=1))
+    save('pin', lambda: p('Cupola', 1000, 1500, 370, ['Look closer.'], 210, 160, cy=860))
 
 
 if __name__ == '__main__': main(*sys.argv[1:4])

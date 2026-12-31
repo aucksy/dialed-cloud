@@ -41,6 +41,7 @@ def pyr(a):
     return L
 
 
+NAME = 'closer'
 FAR, NEARPX = 3000, 1800
 TO_LIGHT = lin(np.arange(256, dtype=np.float32) / 255)
 u8 = lambda a: np.clip(a * 255 + .5, 0, 255).astype(np.uint8)
@@ -56,7 +57,7 @@ def spot(im, half):
 def plate(src, k):
     w = K.W[k]; out = []
     for n, px in ((k, FAR), (10 + k, NEARPX)):
-        im = cv2.imread(os.path.join(src, f'closer-{n:04d}.png'))
+        im = cv2.imread(os.path.join(src, f'{getattr(K, "NAME", "closer")}-{n:04d}.png'))
         if im is None:
             im = np.full((800, 800, 3), rgb(w['room']), np.float32); q = 400 / (K.NEAR if n >= 10 else K.HALF)
             cv2.rectangle(im, (int(400 - .5 * q), 0), (int(400 + .5 * q), 800), rgb(w['strap']).tolist(), -1); cv2.circle(im, (400, 400), int(1.22 * q), [190, 190, 195], -1, cv2.LINE_AA); cv2.circle(im, (400, 400), int(1.06 * q), [3, 3, 3], -1, cv2.LINE_AA)
@@ -146,14 +147,14 @@ def one(a):
 
 def film(src, mus, dst, only=None):
     n = int(os.environ.get('CORES') or os.cpu_count()); forms = os.environ.get('FORMS', 'tall,square,wide').split(','); small = lambda a, h: cv2.resize(a, (a.shape[1] * h // a.shape[0], h), interpolation=cv2.INTER_AREA)
-    only = only or [int(x) for x in os.environ.get('LOOK', '').split(',') if x]; name = lambda k: 'dialed-closer.mp4' if k == 'tall' else f'closer-{k}.mp4'
+    only = only or [int(x) for x in os.environ.get('LOOK', '').split(',') if x]; name = lambda k: f'dialed-{NAME}.mp4' if k == 'tall' else f'{NAME}-{k}.mp4'
     if only:
         S = {k: [] for k in forms}
         with pool(n) as ex:
             for f, r in zip(only, ex.map(one, [(f, src, forms) for f in only])):
-                for k, a in zip(forms, r): jpg(os.path.join(dst, f'closer-test-{f:04d}-{k}.jpg'), a); S[k].append(small(a, 480))
+                for k, a in zip(forms, r): jpg(os.path.join(dst, f'{NAME}-test-{f:04d}-{k}.jpg'), a); S[k].append(small(a, 480))
                 print('drawn', f, flush=True)
-        for k, v in S.items(): v += [np.zeros_like(v[0])] * (-len(v) % 8); jpg(os.path.join(dst, f'closer-sheet-{k}.jpg'), np.vstack([np.hstack(v[i:i + 8]) for i in range(0, len(v), 8)]), 90)
+        for k, v in S.items(): v += [np.zeros_like(v[0])] * (-len(v) % 8); jpg(os.path.join(dst, f'{NAME}-sheet-{k}.jpg'), np.vstack([np.hstack(v[i:i + 8]) for i in range(0, len(v), 8)]), 90)
         return
     part = os.environ.get('PART', '')
     if '/' in part:
@@ -170,8 +171,8 @@ def film(src, mus, dst, only=None):
         L = sorted(x for x in os.listdir(src) if x.startswith(k + '-') and x.endswith('.mkv')); open('list.txt', 'w').write(''.join(f"file '{os.path.abspath(os.path.join(src, x))}'\n" for x in L)); o = os.path.join(dst, name(k))
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', 'list.txt', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'slow', '-crf', '14', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', o], check=True)
         c = int(subprocess.run(['ffprobe', '-v', 'error', '-count_packets', '-select_streams', 'v', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', o], capture_output=True, text=True).stdout.strip().strip(',')); assert c == N, (k, c)
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', o, '-vf', 'fps=3,scale=-2:300,tile=12x4', '-frames:v', '1', os.path.join(dst, f'closer-sheet-{k}.jpg')], check=True)
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '0.1', '-i', o, '-frames:v', '1', '-q:v', '1', os.path.join(dst, f'closer-cover-{k}.jpg')], check=True); print(k, c)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', o, '-vf', 'fps=3,scale=-2:300,tile=12x4', '-frames:v', '1', os.path.join(dst, f'{NAME}-sheet-{k}.jpg')], check=True)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '0.1', '-i', o, '-frames:v', '1', '-q:v', '1', os.path.join(dst, f'{NAME}-cover-{k}.jpg')], check=True); print(k, c)
 
 
 if __name__ == '__main__': film(*sys.argv[1:4])
