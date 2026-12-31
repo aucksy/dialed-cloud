@@ -1,0 +1,19 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Asset tooling
+tools/assets/node_modules/
+
+collection3-tools/gen/node_modules/
+forge/__pycache__/
+*.pyc
+shots/
+_look/
+_lab/
