@@ -47,7 +47,7 @@ JEW = [(x * KW, y * KW) for x, y in ((-34, 52), (16, 22), (62, -6), (48, -56), (
 def fact(a, s, t):
     q = RF + (1.5 if a % 90 else 0); x, y = q * S(a), q * C(a)
     if a == 0: return [], word('WED', x, y + 14.5, 22.5, gap=.05) + word('17', x, y - 14.5, 22.5)
-    return [[(x + p * 24, y + 15.5 + q * 24) for p, q in c] for c in SIGNS[s]], word(t, x + (2 if '°' in t else 0), y - 13., 22.5)
+    return [[(x + p * 24, y + 15.5 + q * 24) for p, q in c] for c in SIGNS[s]], word(t, x + (2 if '°' in t else -4 if '10%' in t else 0), y - 13., 22.5)
 
 
 DIM, RD = [], 150.                                                                                      # a chain of dimensions: a fine line from the middle of the works out between two facts, and below each fact an arc with an arrow at both ends

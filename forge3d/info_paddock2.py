@@ -64,7 +64,7 @@ def pose(n):
         if k == int(n.s / 4 + .5) and not flash: v = max(v, LIT * max(0., 1 - 2.6 * n.f))
         if flash: v = LIT * 1.4 if blink else .02
         shine(LAMP[k], v)
-    down, up = ease((new + .45) / .4), ease((new - .02) / .42) + .05 * spring(new - .34, 2.6, 6.); move('d8', z=-10 * down, show=new < 0); move('d9', z=-10 * (1 - up), show=new >= 0)
+    down, up = ease((new + .3) / .3), ease((new + .04) / .34) + .05 * spring(new - .34, 2.6, 6.); move('d8', z=-10 * down, show=new < 0); move('d9', z=-10 * (1 - up), show=new >= 0)
     for kk, t, x, q, s in KNOBS:
         c = 1.6 * spring(n.f, 3., 9.) if kk == 'steps' and n.i is not None else 3.5 * n.pulse if kk == 'heart' else 0.; move(kk, a=-135 + 270 * q + c, about=(x, KY))
     w = n.w if n.i is None else .55 * n.w + .45 * late(n, .10); move('wheel', a=-WHEEL * w)

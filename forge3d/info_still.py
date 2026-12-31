@@ -61,7 +61,7 @@ def build():
     n0 = set(col.objects)
     for i in range(12): plate('hour', [shift(rr(3.4 if i % 3 == 0 else 1.7, 11, .6, 0, RW + 11.5), a=i * 30)], 12.45, .5, gold, .12)
     leaf = metal('leaf', P['gold'], .3); psh(leaf).inputs['Emission Color'].default_value = (*P['gold'], 1); psh(leaf).inputs['Emission Strength'].default_value = .38
-    around('WED 17', 0, RW + 32, 19.5, 12.6, leaf, 'jost_500', 1.06, thick=.15, bevel=.05); [around(t, a, RW + 32, 19.5, 12.6, leaf, 'jost_500', 1.06, True, s, 23, thick=.15, bevel=.05) for a, s, t in ((180, 'steps', '6,432'), (232, 'heart', '68'), (128, 'battery', '78%'))]
+    around('WED 17', 0, RW + 32, 19.5, 12.6, leaf, 'jost_600', 1.06, thick=.15, bevel=.05); [around(t, a, RW + 32, 19.5, 12.6, leaf, 'jost_600', 1.06, True, s, 23, thick=.15, bevel=.05) for a, s, t in ((180, 'steps', '6,432'), (232, 'heart', '68'), (128, 'battery', '78%'))]
     for o in set(col.objects) - n0: o.visible_shadow = False
     sky('#07080c', '#7f8ba0', .45); lamp(318, 40, (4.4, 4.4), 8., (1, .94, .86), see='matt'); lamp(120, 50, (8, 8), 1.2, (.7, .82, 1), see='matt'); lamp(320, 40, (4.6, 1.6), 6., (1, .95, .88), see='shine'); lamp(290, 26, (4.5, 1.2), 2., (1, .95, .9), see='shine'); lamp(60, 30, (4.5, 1.2), 2.6, (1, .86, .78), see='shine'); lamp(180, 26, (6, 1.), 1.6, (1., .72, .74), see='shine')
 

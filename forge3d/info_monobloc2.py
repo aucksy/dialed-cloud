@@ -43,7 +43,7 @@ def build():
     A, B, C = rr(414, 172, 62, 0, YT, 24), rr(400, 158, 55, 0, YT, 24), rr(386, 144, 48, 0, YT, 24); word_ = []
     for s, t, x, ys, yn, hs in FACTS: word_ += [shift(P, x, ys, 0, hs) for P in SIGNS[s]] + mill(t, x + (3 if '°' in t else 0), yn, 28)
     word_ += mill('WED 17', 0, -189, 20, gap=.13)
-    o = plate('top', [disc(219.5, n=360), A] + word_, 0, 13, body, 1.0, 3); o.data.offset -= .45 * U; [plate('line', [rr(w + 4, h + 4, r + 2, 0, YT, 24), rr(w - 1, h - 1, r - .5, 0, YT, 24)], z - 7, 7.6, pol, 1.1, 4) for w, h, r, z in ((414, 172, 62, 13), (400, 158, 55, 9.4), (386, 144, 48, 5.8))]; plate('s1', [rr(430, 188, 70, 0, YT, 24), B], -4, 13.4, tone[0], 2.2, 4); plate('s2', [rr(416, 174, 63, 0, YT, 24), C], -6, 11.8, tone[1], 2.2, 4)
+    plate('top', [disc(219.5, n=360), A] + word_, 0, 13, body, 1.0, 3); [tube('line', [(x, y, z - .5) for x, y in rr(w + 1, h + 1, r + .5, 0, YT, 24)], 1.25, pol, 12, True) for w, h, r, z in ((414, 172, 62, 13), (400, 158, 55, 9.4), (386, 144, 48, 5.8))]; plate('s1', [rr(430, 188, 70, 0, YT, 24), B], -4, 13.4, tone[0], 2.2, 4); plate('s2', [rr(416, 174, 63, 0, YT, 24), C], -6, 11.8, tone[1], 2.2, 4)
     base = [rr(402, 160, 56, 0, YT, 24)]
     part('barold'); block(base + flat(F) + colon, tone[2]); part('barnew'); block(base + flat(N) + colon, tone[2]); part('')
     plate('foot', [disc(238)], -60, 8, deep, .5)

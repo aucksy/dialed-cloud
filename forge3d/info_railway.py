@@ -26,7 +26,7 @@ def width(c, size, font): P = np.concatenate([np.array(o) for o in glyphs(c, 0, 
 
 def build():
     global BALL; J = json.load(open(os.path.join(prep, 'track.json'))); BALL = np.array(J['ball']).T; P = np.array(J['P']); lx, ly = J['loop']; T = np.roll(P, -1, 0) - np.roll(P, 1, 0); T /= np.linalg.norm(T, axis=1, keepdims=True); N = np.column_stack([T[:, 1], -T[:, 0], 0 * T[:, 0]]); N /= np.linalg.norm(N, axis=1, keepdims=True)
-    en = mat('enamel', GROUND, .42, 0., Coat_Weight=1., Coat_Roughness=.035, Coat_IOR=1.62, Specular_IOR_Level=.4); e = photo(en, 'enamel.png'); link(en, e.outputs[0], psh(en).inputs['Base Color']); psh(en).inputs['Metallic'].default_value = .55; e = photo(en, 'engraved.png', True); bump(en, e.outputs[0], .018, .4); brass, steel = metal('brass', RAIL, .11), metal('ball', (1., 1., 1.), .035, Emission_Color='#ffffff', Emission_Strength=.10); ivory = gloss('ivory', IVORY, .06); ink = matte('ink', INK, .5); satin = metal('satin', RAIL, .26)
+    en = mat('enamel', GROUND, .42, 0., Coat_Weight=1., Coat_Roughness=.10, Coat_IOR=1.62, Specular_IOR_Level=.4); e = photo(en, 'enamel.png'); link(en, e.outputs[0], psh(en).inputs['Base Color']); psh(en).inputs['Metallic'].default_value = .55; e = photo(en, 'engraved.png', True); bump(en, e.outputs[0], .018, .4); brass, steel = metal('brass', RAIL, .11), metal('ball', (1., 1., 1.), .035, Emission_Color='#ffffff', Emission_Strength=.10); ivory = gloss('ivory', IVORY, .06); ink = matte('ink', INK, .5); satin = metal('satin', RAIL, .26)
     # the ground: one plate of enamel with a soft raised border, in a brass ring
     lathe('ground', [(0, 0), (214, 0), (220, .6), (225, 2.4), (229, 5.4), (231.5, 6.4), (233.5, 6.)], en, 720, 0); lathe('rim', [(232.4, -6), (232.4, 7.4), (233.4, 9), (235, 9.6), (238, 8.8), (240.4, 5.6), (240.6, -20)], brass, 720, 0)
     # the rails, the sleepers under them, the posts
@@ -51,9 +51,9 @@ def build():
         if i == 1: mid = x - col / 2
     part(''); [(lathe('dot', [(0, 9.2), (7.6, 9.2), (8.4, 8.6)], ivory, 60, xy=(mid, y)), lathe('dotb', [(8.2, 8.7), (9., 8.2), (10., 7.), (10., -1)], brass, 60, xy=(mid, y))) for y in (22, -22)]
     part('ball'); ball('ball', (0, 0, 0), RB, steel, seg=96); part('')
-    glints(2.4, 110.); sky('#3a1c12', '#fff3e2', .62); lamp(314, 47, (1.5, 1.5), 104, (1, .955, .88), see='matt', dist=13); lamp(130, 60, (8, 8), .85, (.92, .95, 1), see='matt'); lamp(320, 44, (4.6, 4.4), 3.4, (1, .98, .94), see='shine'); lamp(333, 64, (6, .6), 9, see='shine'); lamp(104, 38, (4.6, 2.4), 2., (.9, .95, 1), see='shine'); lamp(200, 36, (5, 2), 2.2, (1, .92, .84), see='shine')
+    glints(2.4, 110.); sky('#3a1c12', '#fff3e2', .62); lamp(314, 47, (1.5, 1.5), 104, (1, .955, .88), see='matt', dist=13); lamp(130, 60, (8, 8), .85, (.92, .95, 1), see='matt'); lamp(320, 44, (4.6, 4.4), 2.5, (1, .98, .94), see='shine'); lamp(333, 64, (6, .6), 9, see='shine'); lamp(104, 38, (4.6, 2.4), 2., (.9, .95, 1), see='shine'); lamp(200, 36, (5, 2), 2.2, (1, .92, .84), see='shine')
 
 
 def pose(n):
     glint(n, 980., 1330.); t = n.s * 20 % 1200; i = int(t); f = t - i; p = BALL[i] * (1 - f) + BALL[(i + 1) % 1200] * f; move('ball', x=p[0], y=p[1], z=p[2] + math.sqrt((RB + RR) ** 2 - GAUGE ** 2))
-    new = n.new; down = ease((new + .5) / .45); up = ease((new - .02) / .5) + .04 * spring(new - .4, 2.4, 5.); move('d3', z=-13 * down, show=new < 0); move('new', z=-13 * (1 - up), show=new >= 0)
+    new = n.new; down = ease((new + .3) / .3); up = ease((new + .05) / .36) + .04 * spring(new - .4, 2.4, 5.); move('d3', z=-13 * down, show=new < 0); move('new', z=-13 * (1 - up), show=new >= 0)
