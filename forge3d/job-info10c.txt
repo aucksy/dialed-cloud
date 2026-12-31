@@ -1,0 +1,7 @@
+# max 8
+info 640 40 stonegarden.0 f0-29
+info 640 40 stonegarden.0 f30-59
+info 640 40 stonegarden.0 f60-89
+info 640 40 stonegarden.0 f90-119
+info 1200 110 stonegarden.0 s
+info 600 40 stonegarden.1 s
