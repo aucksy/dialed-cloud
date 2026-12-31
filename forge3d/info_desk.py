@@ -2,7 +2,7 @@
 PARTS = 'APART' in globals()                                                          # taken apart for the watch (info_parts.py)
 LEAN, SWING, GLOW, EXP = 9., 34., .2, .5
 APART = dict(live=('words', 'old', 'new'), base=dict(clear=True, w=(0, -1, 1), lean=False, behind=('win',)),
-             layers=dict(win=dict(parts=('win',)), covers=dict(parts=('covers',), also=True), plain0=dict(parts=('plain0',)), plain1=dict(parts=('plain1',)), ledon=dict(parts=('ledon',)), needle0=dict(parts=('needle0',)), caps=dict(parts=('cap?',), shade=True),
+             layers=dict(win=dict(parts=('win',)), covers=dict(parts=('covers',), also=True), plain0=dict(parts=('plain0',)), plain1=dict(parts=('plain1',)), ledlit=dict(parts=('ledlit',)), leddark=dict(parts=('leddark',)), needle0=dict(parts=('needle0',)), caps=dict(parts=('cap?',), shade=True),
                          needle1=dict(parts=('needle1',)), **{f'cap{i}': dict(parts=(f'cap{i}',)) for i in range(5)}))
 BODY, DARK = [('#f3ead6', '#1a1613'), ('#2b2d31', '#0e0f11'), ('#c3cdc6', '#16191a'), ('#c65a3a', '#1c1310')][look]
 CAPS = ['#e4572e', '#f0a830', '#2f6fb2', '#3f8f6b', '#e9e4da']
@@ -54,8 +54,9 @@ def build():
     part('')
     for i in range(12): x = -165 + i * 30; m = light(f'led{i}', (1., .16, .05) if i > 9 else (1., .55, .12), .1); None if PARTS else LEDS.append(m); lathe('ledr', [(3.6, 7), (3.6, 9.4), (4.6, 9.8), (5.6, 8.8), (5.8, 7)], chrome, 40, 40, (x, -36.5)); ball('led', (x, -36.5, 8.2), 3.4, m, (1, 1, .6), seg=20)
     if PARTS:                                                                             # the same lamps once more, all on
-        part('ledon')
-        for i in range(12): x = -165 + i * 30; m = light(f'lon{i}', (1., .16, .05) if i > 9 else (1., .55, .12), 3.2); lathe('ledr', [(3.6, 7), (3.6, 9.4), (4.6, 9.8), (5.6, 8.8), (5.8, 7)], chrome, 40, 40, (x, -36.5)); ball('led', (x, -36.5, 8.2), 3.4, m, (1, 1, .6), seg=20)
+        for lay, k in (('ledlit', 1.1), ('leddark', .03)):                                      # clear orange and red, never nearly white; dark at rest (build33/DESK-BEAT.txt, part 2)
+          part(lay)
+          for i in range(12): x = -165 + i * 30; m = light(f'{lay}{i}', (1., .03, .01) if i > 9 else (1., .27, .005), k); lathe('ledr', [(3.6, 7), (3.6, 9.4), (4.6, 9.8), (5.6, 8.8), (5.8, 7)], chrome, 40, 40, (x, -36.5)); ball('led', (x, -36.5, 8.2), 3.4, m, (1, 1, .6), seg=20)
         part('')
     # words on tape: the next event above, the day below
     plate('tape', [shift(rr(132, 26, .8), 0, 194, -1.)], 8, .5, tape, .1); part('words'); text('LUNCH 12:30', 0, 193.5, 8.5, 25, ink, 'marker_400', .08, .02); part(''); plate('tape', [shift(rr(82, 24, .8), 0, -208, 1.2)], 8, .5, tape, .1); part('words'); text('WED 17', 0, -208.5, 8.5, 24, ink, 'marker_400', .08, .02); part('')
