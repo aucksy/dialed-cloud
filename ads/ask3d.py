@@ -14,7 +14,8 @@ exec(cut('# ---------- shapes ----------', "strap = principled('strap'")); exec(
 R = 1.0
 exec(cut("lathe('edge'", 'TH = []'))
 lathe('dark', [(1.0, -.002), (.5, -.002), (.001, -.002)], black)
-hexc = lambda h: tuple(((c := int(h[i:i + 2], 16) / 255) / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4) for i in (1, 3, 5))
+_lin = lambda c: c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4
+hexc = lambda h: tuple(_lin(int(h[i:i + 2], 16) / 255) for i in (1, 3, 5))
 FLOOR = -.62
 
 # ---------- the room ----------
