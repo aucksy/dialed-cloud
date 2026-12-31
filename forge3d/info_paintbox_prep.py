@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from scipy import ndimage as nd
 look, out = int(sys.argv[1]), sys.argv[2]; H = os.path.dirname(os.path.abspath(__file__)); os.makedirs(out, exist_ok=True); W = 290; K = 7; N = W * K      # the field 260 x 260 round the middle
 def soft(s, seed): q = nd.gaussian_filter(np.random.default_rng(seed).normal(size=(N // 2, N // 2)), s * K / 2, mode='wrap'); return nd.zoom(q / q.std(), 2, order=1)
-Y, X = np.mgrid[0:N, 0:N] / K - W / 2; PAINT = [((38, 74, 168), (118, 52, 156)), ((20, 96, 110), (30, 60, 140)), ((196, 58, 62), (226, 130, 40)), ((30, 32, 44), (60, 64, 84))][look]
+Y, X = np.mgrid[0:N, 0:N] / K - W / 2; PAINT = [((38, 74, 168), (118, 52, 156)), ((206, 26, 74), (238, 122, 18)), ((16, 140, 150), (206, 84, 160)), ((168, 62, 20), (62, 44, 92))][look]
 paper = 246 + 2.2 * soft(.5, 1) + 1.2 * soft(3, 2); paper = np.stack([paper, paper * .99, paper * .955], -1); Image.fromarray(paper.clip(0, 255).astype(np.uint8)).save(os.path.join(out, 'paper.png')); grain = 128 + 30 * soft(.55, 1) + 18 * soft(1.4, 3); Image.fromarray(grain.clip(0, 255).astype(np.uint8)).save(os.path.join(out, 'grain.png'))
 F = ImageFont.truetype(os.path.join(H, 'fonts', 'outfit_600.ttf'), int(131 * K)); XS = (-98, -41.5, 40, 95.5)
 
