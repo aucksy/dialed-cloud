@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lucent · Astrolabe</string>
+    <string name="cfg_look">Colours</string>
+    <string name="look_0">Midnight</string>
+    <string name="look_1">Malachite</string>
+    <string name="look_2">Plum</string>
+    <string name="look_3">Ivory</string>
+    <string name="slot_1">Date</string>
+    <string name="slot_2">Steps</string>
+</resources>
