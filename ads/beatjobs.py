@@ -57,7 +57,14 @@ def all_(share):
     return bad
 
 
+def check(d, w):
+    """before the cut: is each picture there? (the cut takes the nearest one without a word)"""
+    miss = [f'{k}-{p[0]}' for L in work() for k, p in L if not os.path.exists(f'{d}/{k}-{p[0]}.png')] + [n for n in [f'sono-{i:04d}' for i in range(9)] + ['sonot-0000', 'sonot-0008'] if not os.path.exists(f'{w}/{n}.png')]
+    print('missing', len(miss), miss[:40]); return bool(miss)
+
+
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['check']: sys.exit(check(*sys.argv[2:4]))
     if len(sys.argv) > 2: J['dials']['probe'] = int(sys.argv[2])                    # first only a few of each face
-    if len(sys.argv) < 2: print('shards=' + json.dumps(list(range(J['dials']['machines'])) if 'dials' in J else [])); print('plates=' + str(J.get('plates', {}).get('spp', ''))); print('one=' + str(J.get('one', ''))); print('look=' + ('1' if J.get('look') else ''))
+    if len(sys.argv) < 2: print('shards=' + json.dumps(J['dials'].get('part', list(range(J['dials']['machines']))) if 'dials' in J else [])); print('plates=' + str(J.get('plates', {}).get('spp', ''))); print('side=' + str(J.get('side', 5))); print('film=' + ('' if J.get('nofilm') else '1')); print('again=' + str(J.get('again', ''))); print('one=' + str(J.get('one', ''))); print('look=' + ('1' if J.get('look') else ''))
     else: sys.exit(1 if all_(work()[int(sys.argv[1])]) else 0)

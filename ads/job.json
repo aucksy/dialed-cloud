@@ -1,1 +1,1 @@
-{"dials": {"machines": 1, "px": 540, "spp": 12}, "plates": {"spp": 20, "percent": 40}, "one": 1, "probe": 1, "look": [["desk", 15.0], ["desk", 15.0334], ["desk", 15.1]]}
+{"dials": {"machines": 10, "px": 1200, "spp": 24, "small": [480, 16], "part": [0, 1, 2, 3]}, "side": 2, "nofilm": 1}

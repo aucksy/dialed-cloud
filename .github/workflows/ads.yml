@@ -8,7 +8,8 @@ concurrency: { group: '${{ github.ref }}', cancel-in-progress: true }
 jobs:
   plan:
     runs-on: ubuntu-latest
-    outputs: { shards: '${{ steps.p.outputs.shards }}', plates: '${{ steps.p.outputs.plates }}', one: '${{ steps.p.outputs.one }}', look: '${{ steps.p.outputs.look }}' }
+    timeout-minutes: 10
+    outputs: { shards: '${{ steps.p.outputs.shards }}', plates: '${{ steps.p.outputs.plates }}', one: '${{ steps.p.outputs.one }}', look: '${{ steps.p.outputs.look }}', side: '${{ steps.p.outputs.side }}', film: '${{ steps.p.outputs.film }}', again: '${{ steps.p.outputs.again }}' }
     steps:
       - uses: actions/checkout@v4
       - id: p
@@ -61,8 +62,8 @@ jobs:
     needs: plan
     if: ${{ needs.plan.outputs.shards != '[]' && needs.plan.outputs.one == '' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 355
-    strategy: { fail-fast: false, matrix: { shard: '${{ fromJson(needs.plan.outputs.shards) }}' } }
+    timeout-minutes: 240
+    strategy: { fail-fast: false, max-parallel: '${{ fromJson(needs.plan.outputs.side) }}', matrix: { shard: '${{ fromJson(needs.plan.outputs.shards) }}' } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -83,7 +84,7 @@ jobs:
     needs: plan
     if: ${{ needs.plan.outputs.plates != '' && needs.plan.outputs.one == '' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -104,17 +105,20 @@ jobs:
         with: { name: plates, path: out, compression-level: 0, retention-days: 30 }
   film:
     needs: [plan, dials, plates]
-    if: ${{ needs.plan.outputs.one == '' }}
+    if: ${{ !cancelled() && needs.plan.outputs.film == '1' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - uses: actions/download-artifact@v4
-        with: { pattern: 'dials-*', path: dials, merge-multiple: true }
-      - uses: actions/download-artifact@v4
-        with: { name: plates, path: plates }
-      - run: pip install -q numpy pillow opencv-python-headless; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null; ls dials | wc -l; ls plates; python ads/cut_sono.py plates dials film | grep -v "^picture" | head -40
+      - name: All pictures, also from the runs before
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir -p dials plates
+          for r in ${{ needs.plan.outputs.again }}; do for n in $(seq 180); do [ "$(gh run view $r -R ${{ github.repository }} --json status -q .status)" = completed ] && break; sleep 60; done; done
+          for r in ${{ needs.plan.outputs.again }} ${{ github.run_id }}; do gh run download $r -R ${{ github.repository }} -p 'dials-*' -D "got-$r" || echo "no dials in $r"; gh run download $r -R ${{ github.repository }} -n plates -D plates || echo "no watches in $r"; [ -d "got-$r" ] && find "got-$r" -name '*.png' -exec mv -f {} dials/ \; || true; done
+          ls plates; python ads/beatjobs.py check dials plates
+      - run: pip install -q numpy pillow opencv-python-headless; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null; python ads/cut_sono.py plates dials film | grep -v "^picture" | head -40
       - uses: actions/upload-artifact@v4
         with: { name: film, path: film, compression-level: 0, retention-days: 30 }
