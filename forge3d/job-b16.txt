@@ -1,5 +1,4 @@
 # max 5
-info 720 48 jewel2.0 s
-info 720 48 jewel2.1 s
-info 720 48 jewel2.2 s
-info 720 48 jewel2.3 s
+info 720 48 jewelp.3 s
+info 720 48 jewelp.1 s
+parts jewelp 0 960 24
