@@ -17,6 +17,5 @@ system | Lucent-Barograph | slot1=WORLD_CLOCK:SHORT_TEXT slot2=DAY_AND_DATE:SHOR
 none | Lucent-Barograph | | time=10:08:36 take=STEPS,HEART,DATA wait=9 aod=0
 wake | Lucent-Barograph | | time=09:59:52 wake=1 wait=5 aod=0
 turn | Lucent-Barograph | look=1 | film=09:59:56:8 aod=0
-sky | Lucent-BarographSky | | time=10:08:36 wait=9 film=09:59:56:8
-sky2 | Lucent-BarographSky | look=1 | time=10:08:36 tilt=4:6:6 wait=9 aod=0
-sky3 | Lucent-BarographSky | look=2 slots=EDCBA | time=17:20:20 tilt=-4:6:6 wait=9 aod=0
+min2 | Lucent-Barograph | look=1 | film=22:46:57:5 aod=0
+min3 | Lucent-Barograph | look=2 | film=23:59:57:5 aod=0
