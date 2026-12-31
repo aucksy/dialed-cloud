@@ -32,6 +32,10 @@ WEIGHT = {
     'barlowsemicondensed_500': 'MEDIUM', 'barlowsemicondensed_600': 'MEDIUM',
     # Mixing Desk: a pen; Railway: the narrow one stands beside barlowsemicondensed_700
     'marker_400': 'LIGHT', 'bigshoulders_rail': 'BLACK',
+    # Lanes: one figure in twelve waves; whichever the watch takes, it is the same figure
+    **{f'lanes_{k}': 'NORMAL' for k in ('rest', *(f'w{i}' for i in range(8)), *(f's{i}' for i in range(4)))},
+    # Neon Alley: figures that are bent from tubes, and the same in the wet street
+    **{f'neon_{k}': 'NORMAL' for k in ('t', 'c', 'g', 'h')}, **{f'neon_{k}': 'LIGHT' for k in ('line', *(f'm{i}' for i in range(6)), *(f'r{i}' for i in range(12)))},
 }
 
 
