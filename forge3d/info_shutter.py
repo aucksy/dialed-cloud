@@ -52,7 +52,7 @@ def curtain(w, phase, gust):
 
 
 def build():
-    wall = mat('wall', '#f6efe2', .88, 0., Specular_IOR_Level=.15); picture(wall, 'plaster.png', 500); bump(wall, image(wall, 'plaster_h.png', 500, data=True).outputs[0], .16, 1.)
+    wall = mat('wall', '#f6efe2', .88, 0., Specular_IOR_Level=.15); picture(wall, 'plaster.png', 500); bump(wall, image(wall, 'plaster_h.png', 500, data=True).outputs[0], .10, .9)
     wood = mat('wood', '#4a8f86', .5, 0., Coat_Weight=.12, Coat_Roughness=.35); picture(wood, 'paint.png', 200, 300, 0, 0); iron = metal('iron', (.10, .09, .085), .42); sto = mat('sill', STONE, .62, 0., Specular_IOR_Level=.3); noise(sto, 16, 6, dist=.012, k=.45); shine_w = light('time', '#ffffff', 1.12)
     # the far view
     vw = light('view', '#ffffff', 1.); i = picture(vw, 'view00.png', 440, 360, 0, 45); link(vw, i.outputs[0], psh(vw).inputs['Emission Color']); [vw.node_tree.links.remove(l) for l in list(psh(vw).inputs['Base Color'].links)]; psh(vw).inputs['Specular IOR Level'].default_value = 0.; PIC['node'] = i; part('view'); mesh('view', [(-220, -135, -330), (220, -135, -330), (220, 225, -330), (-220, 225, -330)], [(0, 1, 2, 3)], vw, 0)

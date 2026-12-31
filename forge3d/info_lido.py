@@ -1,15 +1,15 @@
 """LIDO, second try: a round thermal bath at dusk, from above. Lamps burn under the water in the wall, the figures lie on the floor in pale stone, thin steam goes over it, one white flower swims and turns once a minute. The facts are cut into the stone rim."""
 exec(open(os.path.join(HERE, 'info_r4kit.py'), encoding='utf8').read(), globals())
 LEAN, SWING, GLOW, EXP = 9., 14., .30, 0.
-P = [dict(ink='#1d120c', lamp='#ffcf8a', core='#fff0d2', dusk=(.62, .74, 1.)), dict(ink='#231218', lamp='#ffc890', core='#fff0e0', dusk=(.85, .70, 1.)), dict(ink='#10161e', lamp='#ffe2b4', core='#fff8ea', dusk=(.7, .82, 1.)), dict(ink='#f3ecd8', lamp='#ffd98a', core='#fff3d0', dusk=(.7, .9, .95))][look]
-RW, DEEP, SEA = 167., -36., -3.; W = {}; LAMP = []
+P = [dict(ink='#1d120c', lamp='#ffcf8a', core='#fff0d2', dusk=(1., .90, .78)), dict(ink='#231218', lamp='#ffc890', core='#fff0e0', dusk=(.85, .70, 1.)), dict(ink='#10161e', lamp='#ffe2b4', core='#fff8ea', dusk=(.7, .82, 1.)), dict(ink='#f3ecd8', lamp='#ffd98a', core='#fff3d0', dusk=(.7, .9, .95))][look]
+RW, DEEP, SEA = 178., -36., -3.; W = {}; LAMP = []
 
 
 def floor_stuff():
     m = bpy.data.materials.new('floor'); m.use_nodes = True; m.node_tree.nodes.remove(psh(m)); c = node(m, 'TexCoord').outputs['Object']; t = node(m, 'TexNoise', noise_dimensions='4D'); t.inputs['Scale'].default_value, t.inputs['Detail'].default_value = 2.3, 1.2; link(m, c, t.inputs['Vector']); W['time'] = t.inputs['W']
     a, b, v = node(m, 'VectorMath', operation='SUBTRACT'), node(m, 'VectorMath', operation='SCALE'), node(m, 'VectorMath', operation='ADD'); a.inputs[1].default_value = (.5, .5, .5); link(m, t.outputs['Color'], a.inputs[0]); link(m, a.outputs[0], b.inputs[0]); b.inputs['Scale'].default_value = .042; link(m, c, v.inputs[0]); link(m, b.outputs[0], v.inputs[1]); v = v.outputs[0]
     old, new = tex(m, 'floor_old.png', v, 480)[0], tex(m, 'floor_new.png', v, 480)[0]; x = node(m, 'MixRGB'); W['new'] = x.inputs[0]; x.inputs[0].default_value = 0.; link(m, old.outputs[0], x.inputs[1]); link(m, new.outputs[0], x.inputs[2])
-    n0, W['n0'] = tex(m, 'net0.png', v, 230., 0., True, True); n1, W['n1'] = tex(m, 'net1.png', v, 270., 35., True, True); q = calc(m, 'MINIMUM', n0.outputs[0], n1.outputs[0]); q = calc(m, 'MULTIPLY', q, q); reach = tex(m, 'reach.png', c, 480, 0., True)[0]; e = node(m, 'Emission'); link(m, x.outputs[0], e.inputs[0]); link(m, calc(m, 'ADD', .86, calc(m, 'MULTIPLY', calc(m, 'MULTIPLY', q, 3.4), reach.outputs[0])), e.inputs[1]); link(m, e.outputs[0], end(m)); return m
+    n0, W['n0'] = tex(m, 'net0.png', v, 230., 0., True, True); n1, W['n1'] = tex(m, 'net1.png', v, 270., 35., True, True); q = calc(m, 'MINIMUM', n0.outputs[0], n1.outputs[0]); q = calc(m, 'MULTIPLY', q, q); reach = tex(m, 'reach.png', c, 480, 0., True)[0]; e = node(m, 'Emission'); link(m, x.outputs[0], e.inputs[0]); link(m, calc(m, 'ADD', 1., calc(m, 'MULTIPLY', calc(m, 'MULTIPLY', q, 3.4), reach.outputs[0])), e.inputs[1]); link(m, e.outputs[0], end(m)); return m
 
 
 def water():
@@ -26,19 +26,19 @@ def flower(r):
 
 
 def build():
-    part('water'); fl = floor_stuff(); lathe('floor', [(.01, DEEP), (90, DEEP), (153, DEEP), (153.3, -22), (160.5, -22), (160.8, -12), (RW + 4, -12)], fl, 240, 30); a = disc(RW + 1.5, n=240); mesh('sea', [(0, 0, SEA)] + [(*p, SEA) for p in a], [(0, i + 1, (i + 1) % 240 + 1) for i in range(240)], water(), 0); part('')
+    part('water'); fl = floor_stuff(); lathe('floor', [(.01, DEEP), (90, DEEP), (153, DEEP), (153.3, -22), (160.5, -22), (160.8, -12), (171, -12)], fl, 240, 30).scale = (RW / 167, RW / 167, 1); a = disc(RW + 1.5, n=240); mesh('sea', [(0, 0, SEA)] + [(*p, SEA) for p in a], [(0, i + 1, (i + 1) % 240 + 1) for i in range(240)], water(), 0); part('')
     st_ = mat('stone', '#c9b79d', .55, 0., Coat_Weight=.22, Coat_Roughness=.3); picture(st_, 'stone.png', 480); bump(st_, image(st_, 'stone_h.png', 480, data=True).outputs[0], .03, .7)
     lathe('lip', [(RW, -14), (RW, 1), (RW + 1.2, 3.4), (RW + 3.4, 4.4), (RW + 17, 4.6), (RW + 17.6, 4.4)], st_, 480, 35); lathe('rim', [(RW + 17.6, 0), (RW + 17.6, 10.5), (RW + 18.6, 12.4), (RW + 20.6, 13.2), (RW + 78, 14.2), (RW + 86, 6)], st_, 480, 35)
     brass = metal('brass', (.80, .60, .34), .25)
     for i in range(12):
         x, y, _ = at(i * 30, RW + 10.2); m = light(f'l{i}', P['core'], 1.3); LAMP.append((m, [])); lathe('cup', [(5.3, 4.2), (5.3, 5.6), (4.2, 5.9), (3.9, 4.9)], brass, 40, xy=(x, y)); ball('glow', (x, y, 4.6), 3.9, m, (1, 1, .45), seg=28)
         for r, z, e, s in ((RW + 8.5, 15, .34, .06), (RW - 5, 9, .42, .08)): p = at(i * 30, r, z); d = bpy.data.lights.new('lamp', 'POINT'); d.energy, d.color, d.shadow_soft_size = e, hexc(P['lamp'])[:3], s; o = bpy.data.objects.new('lamp', d); o.location = [v * U for v in p]; o.visible_camera = o.visible_glossy = False; col.objects.link(o); LAMP[-1][1].append((d, e))
-    ink = mat('ink', P['ink'], .75); z = 13.75; r = RW + 46.5
+    ink = mat('ink', P['ink'], .75); z = 13.75; r = RW + 41.
     for a, s, t in ((-45, 'sun', '21°'), (0, None, 'WED 17'), (45, 'heart', '68')): around(t, a, r, 20.5, z, ink, 'jost_600', 1.05, False, s, 25)
     for a, s, t in ((135, 'battery', '78%'), (180, 'steps', '6,432'), (225, 'mail', '2')): around(t, a, r, 20.5, z, ink, 'jost_600', 1.05, True, s, 25)
     part('flower'); flower(19.); part('')
-    for i, (z_, k) in enumerate(((6, .50), (22, .40), (40, .30))): part(f's{i}'); m = decal(f's{i}', 'steam.png', 400, k=.62); W[f's{i}'] = m; o = mesh('steam', [(-200, -200, z_), (200, -200, z_), (200, 200, z_), (-200, 200, z_)], [(0, 1, 2, 3)], m, 0); o.visible_shadow = o.visible_glossy = o.visible_diffuse = False; fade_(m, k)
-    part(''); sky('#0b1220', '#6f86b4', .75); lamp(318, 36, (5, 5), 3.6, P['dusk'], see='matt'); lamp(120, 55, (8, 8), .8, (.75, .80, 1), see='matt'); lamp(285, 24, (5, 3), 1.3, (1, .72, .55), see='shine'); lamp(330, 58, (5, 1.), 1.6, P['dusk'], see='shine')
+    for i, (z_, k) in enumerate(((6, .17), (22, .17), (40, .15))): part(f's{i}'); m = decal(f's{i}', 'steam.png', 400, k=.62); W[f's{i}'] = m; o = mesh('steam', [(-200, -200, z_), (200, -200, z_), (200, 200, z_), (-200, 200, z_)], [(0, 1, 2, 3)], m, 0); o.visible_shadow = o.visible_glossy = o.visible_diffuse = False; fade_(m, k)
+    part(''); sky('#0b1220', '#6f86b4', .75); lamp(318, 36, (5, 5), 11.5, P['dusk'], see='matt'); lamp(120, 55, (8, 8), 1.4, (.75, .80, 1), see='matt'); lamp(285, 24, (5, 3), 1.3, (1, .72, .55), see='shine'); lamp(330, 58, (5, 1.), 1.6, P['dusk'], see='shine')
 
 
 def fade_(m, v): m.node_tree.nodes['fade'].inputs[0].default_value = v
@@ -47,5 +47,5 @@ def pose(n):
     W['n0'].inputs['Location'].default_value = (.5 + n.t * .012 + .05 * w, .5 + n.t * .008, 0); W['n1'].inputs['Location'].default_value = (.5 - n.t * .010 + .05 * w, .5 + n.t * .011, 0)
     for i, (m, L) in enumerate(LAMP):
         d = (n.s / 5 - i) % 12; v = .62 + .75 * max(0., 1 - min(d, 12 - d)) ** 1.2 if k < 0 or k > 1.6 else .62 + .9 * math.exp(-((k * 7.5 - min(i, 12 - i) - .5) / 1.1) ** 2) + .4 * (i == 0) * ease(k); shine(m, 1.75 * v); [setattr(q, 'energy', e * v * 1.25) for q, e in L]
-    v = n.t * 2 * math.pi / 12; move('flower', n.second, x=70 + 3 * math.sin(v), y=-103 + 2.4 * math.cos(v * 2), z=SEA, tip=3 * math.sin(v * 3), toward=n.t * 40)
+    v = n.t * 2 * math.pi / 12; move('flower', n.second, x=76 + 3 * math.sin(v), y=-112 + 2.4 * math.cos(v * 2), z=SEA, tip=3 * math.sin(v * 3), toward=n.t * 40)
     for i, (sx, sy, q) in enumerate(((5, 2, .5), (-4, 3, .4), (3, -4, .3))): move(f's{i}', a=(1.1, -.8, .7)[i] * n.t + 40 * i, x=(6 + 5 * i) * w)

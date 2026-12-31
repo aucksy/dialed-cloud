@@ -20,9 +20,9 @@ def build():
     # the numbers lie in the stone, black and polished
     for a, s, t in FACTS:
         x, y = at(a, 169)[:2]; y += -1. if a == 180 else 0.
-        if a % 180: q = lambda R: math.sqrt(R * R - y * y); x = math.copysign((q(146.) + q(192.6)) / 2, x)
+        q = lambda v: x if a % 180 == 0 else math.copysign((math.sqrt(146. ** 2 - v * v) + math.sqrt(192.6 ** 2 - v * v)) / 2, x); xs, xn = q(y + 12), q(y - 11.4 - (4 if y > 0 else -4))
         if not s: G = figure('WED', x, y + 11., 15., FONT) + figure('17', x, y - 10., 20., FONT)
-        else: G = [shift(P, x, y + 12., 0, 21) for P in SIGNS[s]] + figure(t, x, y - 11.4, 18.8, FONT)
+        else: G = [shift(P, xs, y + 12., 0, 21) for P in SIGNS[s]] + figure(t, xn, y - 11.4, 18.2, FONT)
         plate('fact', G, .9, .62, ink, .10, 2)
     # the arcade: columns, a beam, a roof of old copper
     for R0 in (217.5, 233.):

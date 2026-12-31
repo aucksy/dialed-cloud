@@ -6,7 +6,7 @@ from scipy.ndimage import gaussian_filter as blur
 from scipy.spatial import cKDTree
 look, out = int(sys.argv[1]), sys.argv[2]; os.makedirs(out, exist_ok=True); Q = 5; N = 480 * Q; exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'info_paddock_prep.py'), encoding='utf8').read(), 'weave', 'exec'), dict(__name__='weave'))
 rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float32) / 255
-HIDE, MARK = [('#cfcbc2', '#e23a17'), ('#7a4526', '#f2efe6'), ('#23262b', '#ffc21a'), ('#1f4a38', '#e9e2cf')][look]
+HIDE, MARK = [('#8e532b', '#c41808'), ('#7a4526', '#f2efe6'), ('#23262b', '#ffc21a'), ('#1f4a38', '#e9e2cf')][look]
 v = (np.arange(N, dtype=np.float32) + .5) / Q - 240; X, Y = np.meshgrid(v, -v); R = np.hypot(X, Y); A = np.degrees(np.arctan2(X, Y)) % 360; on = (R > 201) & (R < 242)
 r = np.random.default_rng(3); M = 26000; a, q = r.uniform(0, 2 * np.pi, M), np.sqrt(r.uniform(199 ** 2, 243 ** 2, M)); d = cKDTree(np.column_stack([q * np.sin(a), q * np.cos(a)])).query(np.column_stack([X[on], Y[on]]).astype(np.float32), k=2)[0]
 h = np.ones((N, N), np.float32); h[on] = np.clip((d[:, 1] - d[:, 0]) / .75, 0, 1) ** .6; h = blur(h, 1.0); soft = blur(r.standard_normal((N, N)).astype(np.float32), 40); soft /= soft.std()
