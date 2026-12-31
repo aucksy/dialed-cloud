@@ -1,13 +1,15 @@
 """EIGHT STONES, second drawing. Three great circles cut the dial into eight stones: malachite, cream onyx, pale jade, black onyx, all in one green mood. Hair-thin raised gold wire between them, polish as deep as water, gold leaf numbers, broad gold hands. A gold ball rolls round the edge. When the wrist turns, one stone after the other answers the light."""
 exec(open(os.path.join(HERE, 'info_r1_kit.py'), encoding='utf8').read(), globals())
 LEAN, SWING, GLOW, EXP = 5., 32., .05, .34
-GOLDC = [(1., .735, .36), (1., .76, .42), (1., .70, .50), (.96, .80, .58)][look]; DARK = ['#0a1a13', '#080f22', '#25080f', '#121315'][look]
+GOLDC = [(1., .735, .36), (1., .76, .42), (1., .70, .50), (.96, .80, .58)][look]; DARK = ['#0a1a13', '#080f22', '#25080f', '#1a0b27'][look]
 KINDS = ('ink', 'mal', 'jade', 'cream', 'cream', 'jade', 'mal', 'ink'); ST = []
+WATCH = 'ONLY' in globals()                                                          # info_parts.py takes it apart for the watch: no band and no flash; lit = the stones with the light of the band everywhere
+APART = dict(live=('facts',), base=dict(w=(0, -1, 1), lean=False), turn=dict(hour=8, min=8, sec=8), layers=dict(hub=dict(parts=('hub',), shade=True), lit=dict(parts=('dial',), also=True, t=999)))
 
 
 def slab(i):
     m = mat(f'st{i}', '#ffffff', .26, 0., Coat_Weight=1., Coat_Roughness=.03, Coat_IOR=1.6, IOR=1.5); a, b = photo(m, 'stones_a.png'), photo(m, 'stones_b.png'); p = psh(m); link(m, a.outputs[0], p.inputs['Base Color']); link(m, b.outputs[0], p.inputs['Emission Color']); c, d = node(m, 'TexCoord'), node(m, 'VectorMath', operation='DOT_PRODUCT'); d.inputs[1].default_value = (.77, -.64, 0); link(m, c.outputs['Object'], d.inputs[0]); g = lambda tag: mth(m, 'EXPONENT', mth(m, 'MULTIPLY', mth(m, 'POWER', mth(m, 'ABSOLUTE', mth(m, 'DIVIDE', mth(m, 'SUBTRACT', d.outputs['Value'], value(m, tag, -9.)), .56)), 2.), -1.))
-    lo, up = dict(mal=(.12, .62), jade=(.10, .30), cream=(.06, .22), ink=(.02, .7))[KINDS[i]]; link(m, mth(m, 'ADD', mth(m, 'MULTIPLY', mth(m, 'ADD', g('band1'), g('band2')), up), lo), p.inputs['Emission Strength']); return m
+    lo, up = dict(mal=(.12, .62), jade=(.10, .30), cream=(.06, .22), ink=(.02, .7))[KINDS[i]]; link(m, mth(m, 'ADD', mth(m, 'MULTIPLY', mth(m, 'ADD', mth(m, 'ADD', g('band1'), g('band2')), value(m, 'flat', 0.)), up), lo), p.inputs['Emission Strength']); return m
 
 
 def wire(i):
@@ -54,3 +56,4 @@ def pose(n):
     for m in ST: setv(m, 'band1', -2.75 + 5.3 * n.w); setv(m, 'band2', 2.75 + 5.3 * n.w)
     q = n.new - .05; on = 0 < q < 1.2 and not b
     for j, m in enumerate(RUN): setv(m, 'run', q * 2.6 if on else -1.); setv(m, 'runk', 5. * (1 - ease((q - .5) / .5)) if on else 0.); setv(m, 'flash', 2.6 * math.exp(-((abs(n.w) - (.30, .60, .90, 9.)[j]) / .10) ** 2))
+    if WATCH: [(setv(m, 'band1', -9.), setv(m, 'band2', -9.), setv(m, 'flat', float(n.t > 900))) for m in ST]; [(setv(m, 'run', -1.), setv(m, 'runk', 0.), setv(m, 'flash', 0.)) for m in RUN]

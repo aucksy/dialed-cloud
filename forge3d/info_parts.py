@@ -4,10 +4,11 @@ In the cloud: a job line  parts <face> <look> <pixels> <samples> [<name> ...]   
 The scene file says in one dict what is what (all names are those of part('..'); * works; leave out what you do not need):
 APART = dict(
   live=('facts', 'colon'),                       never drawn: the watch writes these words
-  base=dict(clear=True, w=(0, -1, 1)),           the ground = all that no line names. clear: what is behind it can be seen. w: the wrist (0 = base0, -1 = base1, 1 = base2)
+  base=dict(clear=True, w=(0, -1, 1), behind=('win',)),   behind: these parts are not drawn, but their light still falls on the ground |           the ground = all that no line names. clear: what is behind it can be seen. w: the wrist (0 = base0, -1 = base1, 1 = base2)
   layers=dict(earth=dict(parts=('earth', 'air'), wide=1.3), key=dict(parts=('key',), shade=True)),      parts that slide, swing or fade, each alone, see-through.
                                                  wide = a larger picture than the dial | w = as above | shade=True: its true shadow on the ground, a picture of its own | t = seconds since 10:08:00 | lean=False: only the lamps go with the wrist | behind=('earth',): these stand behind it and cut it (else you see the far side of a clear ball) | cast=('stones',): these are not seen, but their shadow falls on it | also=True: only one more picture, its parts stay in the ground too | box=(x0, y0, x1, y1): only this piece of the dial
   turn=dict(hour=8, min=8, sec=4),               hands: they lie at 12, under so many places of the lamp. The dial stays in their mirror. (n=1: once)
+  mirror=('heaven',),                            what the hands of `turn` see in their mirror although it is a part of its own (never seen by the camera): it goes round with the lamp
   figures=dict(make=digit, at=[(x, y), ...]))    figures 0 to 9 in the matter of the face: digit(d, x, y) makes one. Each is drawn at the first place, with its shadow; `at` = all places
 The shadow of a hand is made by info_take.py from its outline, because it must not turn with the hand."""
 import os
@@ -39,13 +40,15 @@ def main():
     things = [o for o in col.objects if o.type in ('MESH', 'CURVE', 'FONT')]; who = lambda o: o.name.split('|')[0] if '|' in o.name else ''; seen = {o.name: (o.visible_camera, o.visible_shadow, o.visible_diffuse, o.visible_glossy) for o in things}; fits = lambda p, P: any(fnmatch(p, q) for q in P); moving = [q for L in layers.values() if not L.get('also') for q in L['parts']]
     named = lambda o: bool(who(o)) and (fits(who(o), moving) or fits(who(o), tuple(turn)) or who(o).startswith('figure') and bool(fig)); dead = lambda o: bool(who(o)) and fits(who(o), live) and not fits(who(o), moving); J = dict(name=name, look=look, px=px, pics={}, turn=turn, at=fig and fig['at'], away=[])
 
-    def shot(file, show, n, clear=True, wide=1., lamp_=0., ghost=None, lean=True, raw=False, hole=(), box=None):
+    def shot(file, show, n, clear=True, wide=1., lamp_=0., ghost=None, lean=True, raw=False, hole=(), box=None, stay=()):
         """show(o): the camera sees it. All other parts stay in the mirrors, but throw no shadow on it (an own shadow would turn with the hand). ghost(o): not seen, but its shadow is"""
         if ONLY and not any(fnmatch(file, q) for q in ONLY): return
         pose(n)
         for o in things:
-            a = show(o); q = ghost and ghost(o); v = seen[o.name]; o.hide_render = o.hide_render or dead(o) or (named(o) and not a and not q and not fits(who(o), hole)); o.is_holdout = fits(who(o), hole); o.visible_camera = v[0] and (a or o.is_holdout); o.visible_shadow = v[1]; o.visible_diffuse, o.visible_glossy = (v[2], v[3]) if not q else (False, False)
+            a = show(o); q = ghost and ghost(o); v = seen[o.name]; o.hide_render = o.hide_render or dead(o) or (named(o) and not a and not q and not fits(who(o), hole) and not (bool(who(o)) and fits(who(o), stay))); o.is_holdout = fits(who(o), hole); o.visible_camera = v[0] and (a or o.is_holdout); o.visible_shadow = v[1]; o.visible_diffuse, o.visible_glossy = (v[2], v[3]) if not q else (False, False)
         bpy.context.view_layer.update(); w = n.w; s = far * math.tan(math.radians(g['LEAN'] * w)) if lean else 0.; cam.data.sensor_width = 4.8 * wide; cam.matrix_world = Matrix.Translation((s, 0, far)); cam.data.shift_x = -s / (4.8 * wide); a = g['SWING'] * w + lamp_
+        for o in things:                                                             # what a hand sees in its mirror goes round with the lamp
+            if stay and who(o) and fits(who(o), stay): o.matrix_world = Matrix.Rotation(math.radians(-lamp_), 4, 'Z') @ o.matrix_world
         for o, M in lights: o.matrix_world = Matrix.Rotation(math.radians(-a), 4, 'Z') @ M
         for k in spin_: k.inputs['Angle'].default_value = math.radians(a)
         r.resolution_x = r.resolution_y = round(px * wide / 2) * 2; h = 240 * wide; b = [-h, -h, h, h]
@@ -57,13 +60,13 @@ def main():
         for o in things: o.hide_render = o.is_holdout = False
 
     ground = lambda o: not named(o) and not dead(o); B = {**dict(clear=False, w=(0,), t=36.), **K.get('base', {})}
-    for w in B['w']: shot(f'base{ {0: 0, -1: 1, 1: 2}.get(w, w)}', ground, At12(B['t'], w), B['clear'], lean=B.get('lean', True), raw=True)
+    for w in B['w']: shot(f'base{ {0: 0, -1: 1, 1: 2}.get(w, w)}', ground, At12(B['t'], w), B['clear'], lean=B.get('lean', True), raw=True, hole=B.get('behind', ()))
     for p, L in layers.items():
         mine = lambda o, L=L: fits(who(o), L['parts'])
         for w in L.get('w', (0,)): shot(p + {0: '', -1: '1', 1: '2'}.get(w, str(w)), mine, At12(L.get('t', 36.), w), L.get('clear', True), L.get('wide', 1.), hole=L.get('behind', ()), lean=L.get('lean', True), ghost=(lambda o, L=L: fits(who(o), L['cast'])) if L.get('cast') else None, box=L.get('box'))
         if L.get('shade'): shot(f'{p}.on', ground, At12(L.get('t', 36.), 0), False, ghost=mine, raw=True); J['away'].append(p)
     for p, n in turn.items():
-        for k in range(n): shot(f'{p}{k}' if n > 1 else p, lambda o, p=p: who(o) == p, At12(), lamp_=-360. / n * k)
+        for k in range(n): shot(f'{p}{k}' if n > 1 else p, lambda o, p=p: who(o) == p, At12(), lamp_=-360. / n * k, stay=K.get('mirror', ()))
     if fig:
         for d in range(10): mine = lambda o, d=d: who(o) == f'figure{d}'; shot(f'figure{d}', mine, At12()); shot(f'figure{d}.on', ground, At12(), False, ghost=mine, raw=True)
         J['away'] += [f'figure{d}' for d in range(10)]
