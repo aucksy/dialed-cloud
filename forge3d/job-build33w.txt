@@ -1,0 +1,5 @@
+# max 4
+wowkit metronome 0 960 24
+wowkit deskfan 0 960 24
+wowkit swing 0 960 24
+wowkit sector 0 960 24
