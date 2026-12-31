@@ -10,7 +10,7 @@ for r in J.get('reels', []):
 for j in J.get('stories', []): work += shots.story.work(j)
 work += [['still', s, 0] for s in (shots.STILLS if J.get('stills') == 'all' else J.get('stills', []) + [s for s in shots.STILLS for k in J.get('kits', []) if s.startswith(f'kit-{k}-') or s == 'kit-' + k])]
 if J.get('cut'): work = []                # the pictures are there already (again = their run): only words and sound are new
-if J.get('part'): work = work[J['part'][0]::J['part'][1]]   # only the pictures of one machine that did not finish: [its number, how many there were]
+if J.get("part"): k, n = J["part"]; work = sum([work[q::n] for q in (k if isinstance(k, list) else [k])], [])      # only the share of the machines k of n
 N = min(J.get('machines', 4), len(work))
 a = sys.argv[1] if len(sys.argv) > 1 else None
 if a is None:
