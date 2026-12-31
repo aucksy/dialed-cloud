@@ -1,0 +1,4 @@
+# max 4
+cloth5 a 1200 110 linen
+cloth5 a 600 110 linen.12
+cloth5 a 600 110 linen.58
