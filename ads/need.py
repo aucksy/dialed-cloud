@@ -32,9 +32,12 @@ def main(name, full):
     films([story.scene(name, f) for f in range(0, S['frames'], 12 if any(x.get('speed', 1) > 1 for x in S['shots']) else 1)], full)
 
 
-def films(states, full):
+def films(states, full, exact=False):
+    """exact: each state is drawn at its own part of a second (31 Dec: a gear that turns four times a second had pictures that no full second shows)."""
     runs = {}
-    for st in states:
+    if exact:
+        for st in states: d = st['dial']; runs.setdefault(d['face'], {})[repr((d['time'], d['tilt'], d['date']))] = (d['time'], d['conf'], d['date'], False, d['tilt'])
+    for st in ([] if exact else states):
         ds = [st['dial']] + [dict(st['dial'], face=x['face'], conf=x['conf']) for x in [st['dial'].get('from')] if x and isinstance(x, dict)]
         for d in ds:
             for dark in (False, True):
