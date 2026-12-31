@@ -55,3 +55,9 @@ def frost(n, color, rough=.42, k=.35, scale=150., edge=.09):
 def window_light(lit_, z=300., az=315., el=40.):
     """a wall with holes before the sun: only the outlines lit_ (given where they fall on the dial) are in the light. Its own part: `shade`"""
     global TAG; old = TAG; TAG = 'shade'; d = z / math.tan(math.radians(el)); a = math.radians(az); dx, dy = d * math.sin(a), d * math.cos(a); o = plate('shade', [rr(3400, 3400, 1, dx, dy)] + [shift(P, dx, dy) for P in lit_], z, 3, matte('shadem', '#000000'), .1); o.visible_camera = o.visible_glossy = o.visible_diffuse = o.visible_transmission = False; TAG = old; return o
+
+
+def band(x=-1.75, y=1.75, a=45., L=7., w=1.3, k=1., color=(1, .98, .94)):
+    """a long soft band of light in the polish (x, y = where it hangs, 10.5 over the dial; it lies on the dial at 70 % of that): five strips in each other make its edges soft"""
+    for i in range(5):
+        d = bpy.data.lights.new('band', 'AREA'); q = w * (1 - i * .19); d.shape, d.size, d.size_y, d.color = 'RECTANGLE', L, q, color; d.energy = k * .2 * math.pi * L * q; o = bpy.data.objects.new('band', d); col.objects.link(o); o.matrix_world = Matrix.Translation((x, y, 10.5 + i * .01)) @ Matrix.Rotation(math.radians(a), 4, 'Z'); o.visible_diffuse = o.visible_camera = False

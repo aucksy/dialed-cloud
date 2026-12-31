@@ -1,5 +1,17 @@
-# max 4
-wowkit metronome 0 960 24
-wowkit deskfan 0 960 24
-wowkit swing 0 960 24
-wowkit sector 0 960 24
+# max 5
+wowkit metronome 0 1440 64
+wowkit metronome 1 1440 64
+wowkit metronome 2 1440 64
+wowkit metronome 3 1440 64
+wowkit deskfan 0 1440 64
+wowkit deskfan 1 1440 64
+wowkit deskfan 2 1440 64
+wowkit deskfan 3 1440 64
+wowkit swing 0 1440 64
+wowkit swing 1 1440 64
+wowkit swing 2 1440 64
+wowkit swing 3 1440 64
+wowkit sector 0 1440 64
+wowkit sector 1 1440 64
+wowkit sector 2 1440 64
+wowkit sector 3 1440 64
