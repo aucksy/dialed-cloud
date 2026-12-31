@@ -1,0 +1,13 @@
+# Colour Fan: words of other apps on narrow cards
+warm-a | Zz-Probe | | aod=0
+warm-b | Zz-Probe | | aod=0
+warm-c | Zz-Probe | | aod=0
+warm-d | Zz-Probe | | aod=0
+warm-e | Zz-Probe | | aod=0
+warm-f | Zz-Probe | | aod=0
+other | Lucent-ColourFan | slots=ABCDEFGH | time=10:08:36 wait=9
+other2 | Lucent-ColourFan | slots=HGFEDCBA look=1 | time=10:08:36 wait=9
+system | Lucent-ColourFan | slot1=WORLD_CLOCK:SHORT_TEXT slot2=DAY_AND_DATE:SHORT_TEXT slot3=STEP_COUNT:SHORT_TEXT slot8=WATCH_BATTERY:RANGED_VALUE | time=10:08:36 wait=9
+left | Lucent-ColourFan | slots=ABCDEFGH | time=10:08:36 tilt=-4:6:6 wait=9 aod=0
+right | Lucent-ColourFan | slots=HGFEDCBA | time=10:08:36 tilt=4:6:6 wait=9 aod=0
+own | Lucent-ColourFan | | time=10:08:36 wait=9
