@@ -1,7 +1,2 @@
 # max 5
-info 720 32 pool.1 s
-info 720 32 pool.2 s
-info 720 32 pool.3 s
-info 720 32 neon2.1 s
-info 720 32 neon2.2 s
-info 720 32 neon2.3 s
+parts pool 0 960 24
