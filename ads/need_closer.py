@@ -9,4 +9,5 @@ if __name__ == '__main__':
         for q in range(-6, int(D * 4) + 2):
             u = q / 4; t = K.tm(w['sec'] + u)
             st.append({'dial': dict(face=w['face'], conf=w['conf'], date=w.get('date', '2026-06-17'), time=t, tilt=round(w['sway'] * math.sin(2 * math.pi * u / 4) * 2) / 2)})
+        st.append({'dial': dict(K.state(i)['dial'])})      # the moment of the still pictures
     need.films(st, sys.argv[1])
