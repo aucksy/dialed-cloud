@@ -13,6 +13,7 @@ The shadow of a hand is made by info_take.py from its outline, because it must n
 import os
 _h = os.path.dirname(os.path.abspath(__file__)); exec(compile(open(os.path.join(_h, 'info.py'), encoding='utf8').read().split('# ---------- the picture ----------')[0], 'info.py', 'exec'), globals())
 from fnmatch import fnmatch
+from bpy_extras.object_utils import world_to_camera_view
 ONLY = SHOTS; APART = {}
 
 
@@ -44,7 +45,7 @@ def main():
         for k in spin_: k.inputs['Angle'].default_value = math.radians(a)
         r.resolution_x = r.resolution_y = round(px * wide / 2) * 2; h = 240 * wide; b = [-h, -h, h, h]
         if wide == 1. and clear and not raw:                                          # only the piece where something is
-            P = [o.matrix_world @ Vector(c) for o in things if show(o) and not o.hide_render for c in o.bound_box]; b = [max(-240, math.floor(min(v.x for v in P) / U - 4)), max(-240, math.floor(min(v.y for v in P) / U - 4)), min(240, math.ceil(max(v.x for v in P) / U + 4)), min(240, math.ceil(max(v.y for v in P) / U + 4))]
+            bpy.context.view_layer.update(); P = [world_to_camera_view(sc, cam, o.matrix_world @ Vector(c)) * 480 - Vector((240, 240, 0)) for o in things if show(o) and not o.hide_render for c in o.bound_box]; b = [max(-240, math.floor(min(v.x for v in P) - 4)), max(-240, math.floor(min(v.y for v in P) - 4)), min(240, math.ceil(max(v.x for v in P) + 4)), min(240, math.ceil(max(v.y for v in P) + 4))]      # as the camera sees it: deep things stand elsewhere
         r.film_transparent = clear; im.color_mode = 'RGBA' if clear else 'RGB'; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = [(v + h) / (2 * h) for v in (b[0], b[2], b[1], b[3])]; r.filepath = os.path.abspath(os.path.join(out, file + '.png')); bpy.ops.render.render(write_still=True); J['pics'][file] = dict(box=b, clear=clear, w=w); print(f'## {file} {b} {time.time() - t0:.0f}s', flush=True)
         for o in things: o.hide_render = False
 

@@ -9,7 +9,7 @@ def seen(o, camera=True, glossy=True): o.visible_camera, o.visible_glossy = came
 def water():
     """black water: a mirror for what hangs over it, with a deep colour below"""
     m = bpy.data.materials.new('water'); m.use_nodes = True; t = m.node_tree; t.nodes.remove(t.nodes['Principled BSDF']); a, b, x, d, l, e = node(m, 'Emission'), node(m, 'BsdfGlossy'), node(m, 'MixShader'), node(m, 'TexCoord'), node(m, 'VectorMath', operation='LENGTH'), node(m, 'MixRGB'); b.inputs['Roughness'].default_value = .0; b.inputs[0].default_value = (1, 1, 1, 1); x.inputs[0].default_value = .74
-    link(m, d.outputs['Object'], l.inputs[0]); r = calc(m, 'DIVIDE', l.outputs['Value'], U); v = node(m, 'Value'); W['gold'] = v.outputs[0]; g = calc(m, 'DIVIDE', calc(m, 'SUBTRACT', r, v.outputs[0]), 9.); g = calc(m, 'EXPONENT', calc(m, 'MULTIPLY', calc(m, 'MULTIPLY', g, g), -1.)); link(m, g, e.inputs[0]); e.inputs[1].default_value = hexc('#060b16'); e.inputs[2].default_value = (1.6, .95, .38, 1); link(m, e.outputs[0], a.inputs[0]); link(m, a.outputs[0], x.inputs[1]); link(m, b.outputs[0], x.inputs[2]); link(m, x.outputs[0], end(m)); return m
+    link(m, d.outputs['Object'], l.inputs[0]); r = calc(m, 'DIVIDE', l.outputs['Value'], U); v = node(m, 'Value'); W['gold'] = v.outputs[0]; g = calc(m, 'DIVIDE', calc(m, 'SUBTRACT', r, v.outputs[0]), 4.); g = calc(m, 'EXPONENT', calc(m, 'MULTIPLY', calc(m, 'MULTIPLY', g, g), -1.)); link(m, g, e.inputs[0]); e.inputs[1].default_value = hexc('#060b16'); e.inputs[2].default_value = (1.6, .95, .38, 1); link(m, e.outputs[0], a.inputs[0]); link(m, a.outputs[0], x.inputs[1]); link(m, b.outputs[0], x.inputs[2]); link(m, x.outputs[0], end(m)); return m
 
 
 NR, NA = 200, 360
@@ -40,17 +40,17 @@ def withuv(o, UV): q = np.zeros(len(o.data.loops), np.int32); o.data.loops.forea
 
 
 def build():
-    gold = metal('gold', P['gold'], .14); lac = mat('lacquer', P['body'], .03, 0., Coat_Weight=.55, Coat_Roughness=.015, Coat_IOR=1.45)
+    gold = metal('gold', P['gold'], .14); lac = mat('lacquer', P['body'], .03, 0., Coat_Weight=.22, Coat_Roughness=.015, Coat_IOR=1.45, Specular_IOR_Level=.27)
     lathe('rim', [(RW - 8, -30), (RW - 1, -2), (RW + 1.6, 9), (RW + 3.5, 11.6), (RW + 7, 12.5), (RW + 16, 12.7), (RW + 34, 12.5), (RW + 46, 11.4), (RW + 54, 7), (RW + 60, -12)], lac, 480, 60)
     a = np.linspace(0, 2 * np.pi, 480, endpoint=False); tube('lip', np.stack([(RW + 2.4) * np.sin(a), (RW + 2.4) * np.cos(a), np.full(480, 11.4)], -1), 1.9, gold, 16, True)
     part('water'); i, j = np.meshgrid(np.arange(NR - 1), np.arange(NA), indexing='ij'); j2 = (j + 1) % NA; W['o'] = mesh('water', skin(0.), np.stack([i * NA + j, (i + 1) * NA + j, (i + 1) * NA + j2, i * NA + j2], -1).reshape(-1, 4), water(), 0); part('')
     # what the water sees: the sky and one branch
-    sk = light('sky', '#ffffff', 1.2); i = image(sk, 'sky.png', 960); i.extension = 'EXTEND'; link(sk, i.outputs[0], psh(sk).inputs['Emission Color']); seen(mesh('sky', [(-2600, -2600, 1900), (2600, -2600, 1900), (2600, 2600, 1900), (-2600, 2600, 1900)], [(0, 1, 2, 3)], sk, 0), False)
-    q = 240 * (1 + H_ / 2400.); seen(mesh('branch', [(-q, -q, H_), (q, -q, H_), (q, q, H_), (-q, q, H_)], [(0, 1, 2, 3)], decal('branch', 'branch.png', 2 * q, k=1.), 0), False)
+    part('heaven'); sk = light('sky', '#ffffff', 1.2); i = image(sk, 'sky.png', 960); i.extension = 'EXTEND'; link(sk, i.outputs[0], psh(sk).inputs['Emission Color']); seen(mesh('sky', [(-2600, -2600, 1900), (2600, -2600, 1900), (2600, 2600, 1900), (-2600, 2600, 1900)], [(0, 1, 2, 3)], sk, 0), False)
+    part('branch'); q = 240 * (1 + H_ / 2400.); seen(mesh('branch', [(-q, -q, H_), (q, -q, H_), (q, q, H_), (-q, q, H_)], [(0, 1, 2, 3)], decal('branch', 'branch.png', 2 * q, k=1.), 0), False)
     part('petal'); m = matte('petal', '#ffffff', .5); r, u, s = node(m, 'ValToRGB'), node(m, 'TexCoord'), node(m, 'SeparateXYZ'); link(m, u.outputs['UV'], s.inputs[0]); link(m, s.outputs[0], r.inputs[0]); e = r.color_ramp.elements; e[0].position, e[1].position = .0, .55; e[0].color, e[1].color = hexc(P['pet'][0]), hexc(P['pet'][1]); link(m, r.outputs[0], psh(m).inputs['Base Color']); link(m, r.outputs[0], psh(m).inputs['Emission Color']); psh(m).inputs['Emission Strength'].default_value = .5; V, F, UV = petal(36.); withuv(mesh('petal', V, F, m, 0), UV)
     # slim hands, and their image in the water
-    hg = metal('hands', P['gold'], .16); psh(hg).inputs['Emission Color'].default_value = (*P['gold'], 1); psh(hg).inputs['Emission Strength'].default_value = .52; gim = light('gim', tuple(np.array(P['gold']) * (.7, .55, .42)), .20)
-    for p, L, w, t in (('hour', 124, 7.4, 46), ('minute', 178, 5.6, 46)):
+    pale = tuple(np.array(P['gold']) * .55 + np.array((1., .97, .86)) * .45); hg = metal('hands', pale, .16); psh(hg).inputs['Emission Color'].default_value = (*pale, 1); psh(hg).inputs['Emission Strength'].default_value = .68; gim = light('gim', tuple(np.array(P['gold']) * (.7, .55, .42)), .20)
+    for p, L, w, t in (('hour', 124, 9.7, 46), ('minute', 178, 6.2, 46)):
         b = t + (L - t) * .24; V = np.array([(0, t, 0), (w, b, 0), (0, L, 0), (-w, b, 0), (0, b, 3.6)]); part(p); o = mesh(p, V + (0, 0, 30 if p == 'hour' else 35), [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], hg, 1); o.visible_glossy = False
         part(p + 'im'); seen(mesh('im', V * (.8, 1, 0) + (0, 0, 44), [(0, 1, 2, 3)], gim, 0), False)
     clear = mat('clear', '#ffffff', 0., 0., Transmission_Weight=1., IOR=1.36)
@@ -60,7 +60,7 @@ def build():
     # inlays of gold in the lacquer: twelve hours, four facts
     n0 = set(col.objects); leaf = metal('leaf', P['gold'], .3); psh(leaf).inputs['Emission Color'].default_value = (*P['gold'], 1); psh(leaf).inputs['Emission Strength'].default_value = .5
     for i in range(12): plate('hour', [shift(rr(4. if i % 3 == 0 else 2.2, 12, .8, 0, RW + 11.8), a=i * 30)], 12.6, .5, leaf, .12)
-    around('WED 17', 0, RW + 32, 19.5, 12.6, leaf, 'jost_600', 1.06, thick=.15, bevel=.05); [around(t, a, RW + 32, 19.5, 12.6, leaf, 'jost_600', 1.06, True, s, 23, thick=.15, bevel=.05) for a, s, t in ((180, 'steps', '6,432'), (232, 'heart', '68'), (128, 'battery', '78%'))]
+    around('WED 17', 0, RW + 32, 19.5, 12.6, leaf, 'jost_600', 1.06, thick=.15, bevel=.05); [around(t, a, RW + 32 + 2. * (s == 'battery'), 19.5, 12.6, leaf, 'jost_600', 1.06, True, s, 20.5 if s == 'battery' else 23, thick=.15, bevel=.05) for a, s, t in ((180, 'steps', '6,432'), (232, 'heart', '68'), (128, 'battery', '78%'))]
     for o in set(col.objects) - n0: o.visible_shadow = False
     sky('#07080c', '#7f8ba0', .45); lamp(318, 40, (4.4, 4.4), 8., (1, .94, .86), see='matt'); lamp(120, 50, (8, 8), 1.2, (.7, .82, 1), see='matt'); lamp(320, 40, (4.6, 1.6), 6., (1, .95, .88), see='shine'); lamp(290, 26, (4.5, 1.2), 2., (1, .95, .9), see='shine'); lamp(60, 30, (4.5, 1.2), 2.6, (1, .86, .78), see='shine'); lamp(180, 26, (6, 1.), 1.6, (1., .72, .74), see='shine')
 
@@ -69,6 +69,6 @@ def pose(n):
     u = (n.t + .16) % 1.; refresh(W['o'], skin(n.t)); on = u < .40; refresh(W['c'], crown(min(u, .399))); move('crown', show=on); q = u / .40
     for i in range(NC): k = CH[i] * .55 + .45; r = (30 + 30 * q * k) * (.55 + .45 * min(1, q * 2)); z = max(.5, 34 * k * math.sin(math.pi * min(1, .12 + .9 * q))); move(f'b{i}', x=r * math.sin(CA[i]), y=r * math.cos(CA[i]), z=z, k=.35 + .55 * k, show=on and q > .1)
     j = (u - .36) / .30; move('jet', k=(1, 1, max(.05, math.sin(math.pi * min(1, max(0, j))))), show=0 < j < 1); d = (u - .72) / .28; move('drop', z=300 * (1 - d * d) if d > 0 else 0, k=1.4 if -.6 < n.new < 0 else 1., show=d > 0)
-    for p, a in (('hour', n.hour), ('minute', n.minute)): move(p, a); move(p + 'im', a, x=6., y=-10.)
-    v = n.t * 2 * math.pi; move('petal', 118 + n.t * 6, x=-96 + 1.6 * math.sin(v / 5) + 7 * n.w, y=-62 + 1.4 * math.cos(v / 4), z=.35 * math.sin(v), tip=2.5 * math.sin(v - .6), toward=57)
+    for p, a in (('hour', n.hour), ('minute', n.minute)): move(p, a); move(p + 'im', a, x=6. + 9 * n.w, y=-10.)
+    move('heaven', x=170 * n.w, y=60 * n.w); move('branch', x=24 * n.w, y=6 * n.w); v = n.t * 2 * math.pi; move('petal', 118 + n.t * 6, x=-96 + 1.6 * math.sin(v / 5) + 7 * n.w, y=-62 + 1.4 * math.cos(v / 4), z=.35 * math.sin(v), tip=2.5 * math.sin(v - .6), toward=57)
     W['gold'].default_value = 5 + 47 * (n.new + .16) ** .94 * 1.6 if 0 <= n.new < 2.4 else -99.
