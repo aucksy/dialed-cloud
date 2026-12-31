@@ -1,0 +1,6 @@
+# max 5
+info 640 40 monobloc2.0 w.4 w1
+info 300 16 monobloc2.0 f52-59
+info 300 16 monobloc2.0 f60-67
+info 300 16 monobloc2.0 f68-75
+info 300 16 monobloc2.0 f76-85 f96 f119
