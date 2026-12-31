@@ -1,0 +1,4 @@
+# max 3
+info 640 40 badges.0 f62-78
+info 640 40 badges.0 f79-95
+info 640 40 badges.0 f96-112
