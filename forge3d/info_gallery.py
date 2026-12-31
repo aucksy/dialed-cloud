@@ -7,7 +7,7 @@ W, H = 62, 52
 _alone = lambda p, behind: dict(parts=(p,), behind=(behind,))
 APART = dict(live=('words', 'pupil*', 'spark*', 'lid*'), base=dict(w=(0, -1, 1), lean=False),
              layers={'big': dict(parts=('big', 'oile'), shade=True), 'date': dict(parts=('date',), also=True), 'flame': dict(parts=('flame',)), **{f'p_{n}': dict(parts=(f'p_{n}',), shade=True) for n, *_ in PICS},
-                     **{f'wax{k}': _alone(f'wax{k}', 'p_candle') for k in range(4)}, **{f'oil{d}': _alone(f'oil{d}', 'big') for d in '0123456789d'}})      # wax = the candle at four heights, oil = the big painting with one figure at the last place (e = none, d = the two dots)
+                     **{f'wax{k}': _alone(f'wax{k}', 'p_candle') for k in range(4)}, **{f'oil{d}': _alone(f'oil{d}', 'big') for d in '0123456789d'}})      # wax = the candle at four heights, oil = the big painting with one figure at the third place (e = none, d = the two dots)
 WIDE = dict(sun=68, lunch=82, rain=74, heart=62, owl=80, road=84, mail=60, candle=62)      # plates that hold every number
 
 

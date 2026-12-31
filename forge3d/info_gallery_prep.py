@@ -97,13 +97,13 @@ for d_ in ('1008', '1009'):
     for y in (.36, .64): c.oval(.5, y, .017, .017 * w / h, INK_)
     st.append(c.im)
 BIG = [(5., 0), (2.6, 30), (1.3, 60)]; one = paint(st[0], BIG, seed=21, jitter=8); save('time0', *one); o = Image.new('L', one[0].size); two = paint(st[1], BIG, one, (.77 * w * K, 0, w * K, h * K), 8, 22, [o]); save('time1', *two); o.save(os.path.join(out, 'order.png'))
-# for the watch: the empty painting, and each figure painted over it at the last place (d = the two dots)
+# for the watch: the empty painting, and each figure painted over it at the third place, where no frame throws a shadow on it (d = the two dots)
 def ground():
     c = Canvas(w, h, A, B); c.glow(.2, .1, .5, lerp(A, (255, 150, 90), .45), .7)
     for x, y, s in ((.1, .8, .12), (.9, .15, .14), (.5, .95, .2)): c.glow(x, y, s, lerp(B, (0, 0, 0), .3), .6)
     return c
 zero = paint(ground().im, BIG, seed=21, jitter=8); save('fige', *zero)
 for t in '0123456789d':
-    c = ground(); t == 'd' or c.d.text((.884 * c.w, .5 * c.h), t, font=f, fill=INK_, anchor='mm')
+    c = ground(); t == 'd' or c.d.text((.640 * c.w, .5 * c.h), t, font=f, fill=INK_, anchor='mm')
     for y in (.36, .64) if t == 'd' else (): c.oval(.5, y, .017, .017 * w / h, INK_)
-    save('fig' + t, *paint(c.im, BIG, zero, ((.44 if t == 'd' else .77) * w * K, 0, (.56 if t == 'd' else 1) * w * K, h * K), 8, 22))
+    save('fig' + t, *paint(c.im, BIG, zero, ((.44 if t == 'd' else .52) * w * K, 0, (.56 if t == 'd' else .76) * w * K, h * K), 8, 22))

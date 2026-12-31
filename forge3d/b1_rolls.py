@@ -10,7 +10,7 @@ for j in sorted(glob.glob(os.path.join(sys.argv[1], '**', 'parts*.json'), recurs
         global size
         im.save(f'{d}/{name}.webp', quality=q, method=6, alpha_quality=85); A['art'][name] = [int(x), int(y), im.width * k, im.height * k, 'webp']; size += os.path.getsize(f'{d}/{name}.webp')
     base = get('base0'); put('base0', pic(back(base[..., :3])), -240, -240, q=93); g = back(base[..., :3]).mean(-1); yy, xx = np.mgrid[:480, :480] - 239.5; round_ = np.clip(241 - np.hypot(xx, yy), 0, 1)
-    p = back(base[..., :3]); A['paper'] = np.median(p[330:350, 165:235].reshape(-1, 3), 0).tolist(); A['ink'] = np.percentile(p[45:85, 110:370].reshape(-1, 3), 2, 0).tolist()
+    p = back(base[..., :3]); A['paper'] = np.median(p[330:350, 165:235].reshape(-1, 3), 0).tolist(); A['ink'] = np.percentile(p[45:85, 110:370].reshape(-1, 3), 2 if n < 3 else 98, 0).tolist()
     for name in J['pics']:
         if name == 'base0' or name.endswith('.on'): continue
         b = J['pics'][name]['box']; a = plain(get(name)); o = back(get(name + '.on')[..., :3]).mean(-1); al = np.clip(1 - o / np.maximum(g, .02) - .02, 0, 1) * round_; F = np.zeros((480, 480, 4), np.float32); F[..., 3] = al; x, y = round(b[0]) + 240, 240 - round(b[3]); h, w = a.shape[:2]; P = F[y:y + h, x:x + w]; v = a[..., 3:]; out = v + P[..., 3:] * (1 - v); P[..., :3] = a[..., :3] * v / np.maximum(out, 1e-4); P[..., 3:] = out; F[..., 3] *= round_

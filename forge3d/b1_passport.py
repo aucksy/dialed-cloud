@@ -21,7 +21,7 @@ def put(name, a, q=82):
 def ink_(m, seed):
     """a mask of the big stamp with the life of its ink: the fibres of the paper stand up in it, and the colours of the page shine through where the ink is thin. The face gives it the ink divided by BASE"""
     g = .7 * cloud(m.shape, 9, seed, n=3) + .9 * fibres(N, seed, 1500) - .9 * fibres(N, seed + 1, 1500); gy, gx = np.gradient(blur(g, 1.4)); rel = np.clip((gx + gy) * 2.2, -.4, .4); t = np.clip(cloud(m.shape, 120, seed + 2, n=3) - .1, 0, 1)[..., None]; u = np.clip(cloud(m.shape, 150, seed + 3, n=3), 0, 1)[..., None]
-    c = np.array((.45, .50, .55)) * (1 + rel[..., None]) + t * (.60, .16, .04) + u * (.05, .24, .14); return np.dstack([np.clip(c, 0, 1), m])
+    c = np.array((.45, .50, .55)) * (1 + .7 * rel[..., None]) + t * (.20, .07, .02) + u * (.03, .10, .05); return np.dstack([np.clip(c, 0, 1), m * (.97 - np.clip(.27 * t + .08 * u, 0, .24)[..., 0])])
 
 
 what = sys.argv[1:] or ['stamps', 'big', 'bird']
