@@ -1,0 +1,5 @@
+# max 5
+info 720 48 dome.0 s w1
+info 720 48 observatory2.0 s w1
+info 720 48 shutter.0 s w1
+info 720 48 cargo2.0 s w1

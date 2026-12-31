@@ -1,0 +1,5 @@
+# max 5
+info 600 40 stones2.0 s w1
+info 600 40 jewel2.0 s w1
+info 600 40 colourworks2.0 s w1
+info 600 40 daylight.0 s w1
