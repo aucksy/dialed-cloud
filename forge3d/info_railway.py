@@ -6,7 +6,7 @@ LEAN, SWING, GLOW, EXP = 11., 40., .08, .22
 GROUND, IVORY, RAIL, INK = [('#8c1016', '#fff4dc', (1., .74, .37), '#4a0a0d'), ('#0a4a4a', '#fff4dc', (1., .74, .37), '#062a2b'), ('#f0a81c', '#2a1c0c', (.93, .94, .96), '#fff4dc'), ('#15213f', '#f4f1ea', (.97, .62, .45), '#0d1630')][look]
 GAUGE, RR, RB = 6.2, 2.0, 14.6
 SIDE = dict(w=(0, -1, 1), lean=False)
-APART = dict(live=('words', 'd?', 'new'), base=SIDE, figures=dict(make=lambda d, x, y: figure(str(d), x, y, 151., -.3, 9., bpy.data.materials['ivory'], bpy.data.materials['brass'], 'jost_600'), at=[(0, 0)]),
+APART = dict(live=('words', 'd?', 'new'), base=SIDE, figures=dict(make=lambda d, x, y: figure(str(d), x, y, 151., -.3, 9., bpy.data.materials['ivory'], bpy.data.materials['brass'], 'jost_600'), at=[(112.2, 0)]),
              layers=dict(track=dict(parts=('track',), shade=True, **SIDE), over=dict(parts=('over',)), dots=dict(parts=('dots',), shade=True), ball=dict(parts=('ball',), shade=True)))
 STATIONS = [('sun', '21°', 1, 1), ('heart', '68', 1, -1), ('steps', '6432', -1, -1), ('battery', '78%', -1, 1)]
 

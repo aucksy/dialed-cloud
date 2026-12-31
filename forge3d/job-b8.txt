@@ -1,5 +1,5 @@
 # max 5
-parts stones2 0 1440 90
-parts stones2 1 1440 90
-parts stones2 2 1440 90
-parts stones2 3 1440 90
+parts dome 0 1440 90
+parts dome 1 1440 90 base0 sky clouds iron fr* hour* min* ball* cap
+parts dome 2 1440 90 base0 sky clouds iron fr* hour* min* ball* cap
+parts dome 3 1440 90 base0 sky clouds iron fr* hour* min* ball* cap

@@ -16,10 +16,10 @@ for k in range(3):
 c = 5.25; i, j = np.floor(x / c).astype(int) + 60, np.floor(y / c).astype(int) + 60; tone = rng.standard_normal((130, 130)).astype(np.float32)[j, i]; t2 = rng.standard_normal((130, 130)).astype(np.float32)[j, i]
 base = np.ones((n, n, 3), np.float32) * rgb(P['floor']); base *= (1 + .045 * tone)[..., None]; base[..., 0] *= 1 + .05 * t2; dark = np.ones((n, n, 3), np.float32) * rgb(P['fig']) * (1 + .20 * tone)[..., None] + .012 * np.maximum(t2, 0)[..., None] * np.array([.2, .8, 1.6], np.float32)
 gr = np.clip((.36 - np.minimum(np.abs(x % c - c * (x % c > c / 2)), np.abs(y % c - c * (y % c > c / 2)))) * s.K + .5, 0, 1)
-for v in ('old', 'new'):
-    m = None
-    for ch, xx in zip('1008' if v == 'old' else '1009', (-126, -42, 42, 126)): m = s.words(ch, xx, 0, 138, 'bigshouldersdisplay_800', m)
-    m = s.out(m); im = mixin(base, m, 0) + dark * m[..., None]; edge = np.clip(1 - np.abs(nd.distance_transform_edt(m > .5) - nd.distance_transform_edt(m <= .5)) / 2.2, 0, 1); im = mixin(im, gr * (1 - .4 * m), rgb('#d9f4f3') * (.9 - .55 * m[..., None]), .5); im = mixin(im, edge, rgb('#e8fbfa'), .55); save(im, out, f'floor_{v}.png')
+for v in ('old', 'new', 'none'):      # none: for the watch, it writes the figures itself
+    m = s.new()
+    for ch, xx in zip(dict(old='1008', new='1009', none='')[v], (-126, -42, 42, 126)): m = s.words(ch, xx, 0, 138, 'bigshouldersdisplay_800', m)
+    m = s.out(m); im = mixin(base, m, 0) + dark * m[..., None]; edge = np.clip(1 - np.abs(nd.distance_transform_edt(m > .5) - nd.distance_transform_edt(m <= .5)) / 2.2, 0, 1); im = mixin(im, gr * (1 - .4 * m), rgb('#d9f4f3') * (.9 - .55 * m[..., None]), .5); im = mixin(im, edge * (v != 'none'), rgb('#e8fbfa'), .55); save(im, out, f'floor_{v}.png')
 # ---------- the deck: pale stone slabs, the date let in as dark stone
 g, h = cloudy(n, 2.4, 1), cloudy(n, 1.2, 2); a, b = np.floor(x / 42).astype(int) + 9, np.floor((np.abs(y) - 111) / 26).astype(int) + 9; im = np.ones((n, n, 3), np.float32) * rgb(P['deck']) * (1 + .022 * rng.standard_normal((30, 30)).astype(np.float32)[b % 30, a % 30] + .018 * g + .022 * h)[..., None]
 d = np.minimum(np.abs((x + 21) % 42 - 21), np.abs((np.abs(y) - 111 + 13) % 26 - 13)); im = mixin(im, np.clip(1.1 - d / .5, 0, 1), rgb('#a4977f'), .6); save(im, out, 'deck.png')

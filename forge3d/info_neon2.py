@@ -81,7 +81,7 @@ def build():
         G = 27.; ws_ = [s + (9 if s else 0) + (sum(FIG[c][0] for c in t) + .20 * (len(t) - 1)) * h for _, s, t in items]; u = -(sum(ws_) + G * (len(items) - 1)) / 2
         plate('rail', [rr(sum(ws_) + G * (len(items) - 1) + 14, 2.6, 1.2, 0, y + 7)], WALL + 3, 2, steel, .5)
         for (f, s, t), q in zip(items, ws_):
-            if f: f(u + s / 2, y)
+            if f: f(u + s / 2, y); SIGNS_AT[f.__name__] = (u + s / 2, y)
             tw = q - s - (9 if s else 0); words(t, u + q - tw / 2, y, h, wm, r); light_('w', [(u + q - tw, y), (u + q, y)], WARM, 1.1, 3, 13.); s and light_('i', [(u, y), (u + s, y)], A if f is heart else B, 1.8, 1, 13.); u += q + G
     P_ = lambda P, m, close=False, sm=1.2: pipe_(P, r, m, 9., close, sm=sm, step=.8)
     def heart(x, y): t = np.linspace(0, 2 * np.pi, 90, endpoint=False); P_(np.stack([x + 13 * np.sin(t) ** 3, y + 1 + .83 * (13 * np.cos(t) - 5 * np.cos(2 * t) - 2 * np.cos(3 * t) - np.cos(4 * t))], -1), HEART, True, .5)
@@ -117,3 +117,78 @@ def pose(n):
     for key, v in (('old', o), ('new', b), ('colon', q)):
         for d, e in L_[key]: d.energy = e * v
     refresh(W['o'], street(n.t))
+
+
+# ---------- for the watch: a job line  parts neon2 <look> <pixels> <samples> [wall]   draws its own pictures (not those of info_parts.py):
+# wall = plaster, rails and cables in the light of all tubes, the tubes themselves left out | off0 .. 3, offc = the same with one figure (the two dots) off, look 0 only | street = the wet ground, it sees only the wall
+# n0 .. n9 = a lit figure alone, k0 .. k9 = the same glass dark, n10, k10 = the two dots | heart, mail, sun, cell, mana, manb = the small signs. All see-through; the soft light round them comes later (forge/neon_art.py)
+def apart():
+    global TAG; far = 24.; build_all = list(col.objects); mats = lambda o: [m.name for m in o.data.materials] if o.type in ('MESH', 'CURVE') else []
+    who = lambda o: o.name.split('|')[0] if '|' in o.name else ''
+    cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); col.objects.link(cam); sc.camera = cam; cam.data.type, cam.data.sensor_width, cam.data.lens, cam.data.clip_end = 'PERSP', 4.8, far, 500; cam.matrix_world = Matrix.Translation((0, 0, far))
+    r = sc.render; r.engine = 'CYCLES'; cy = sc.cycles; cy.device, cy.samples, cy.use_adaptive_sampling, cy.adaptive_threshold = 'CPU', spp, True, .015; cy.use_denoising, cy.denoiser = True, 'OPENIMAGEDENOISE'; r.use_persistent_data = True
+    cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces, cy.transparent_max_bounces = 6, 3, 4, 2, 10; cy.caustics_reflective = cy.caustics_refractive = False; cy.sample_clamp_indirect = 6; sc.view_settings.view_transform, sc.view_settings.exposure = 'Khronos PBR Neutral', EXP; im = r.image_settings; im.file_format, im.color_depth = 'PNG', '8'; r.resolution_x = r.resolution_y = px; r.use_border = r.use_crop_to_border = True; os.makedirs(out, exist_ok=True); J = {}
+    lamps = lambda k, on: [setattr(d, 'energy', e * on) for d, e in L_.get(k, [])]
+
+    def shot(f, b, clear):
+        r.film_transparent = clear; im.color_mode = 'RGBA' if clear else 'RGB'; r.border_min_x, r.border_min_y, r.border_max_x, r.border_max_y = [(v + 240) / 480 for v in b]; r.filepath = os.path.abspath(os.path.join(out, f + '.png')); bpy.context.view_layer.update(); bpy.ops.render.render(write_still=True); J[f] = list(b); print(f'## {f} {time.time() - t0:.0f}s', flush=True)
+    base = [o for o in build_all if o.type != 'LIGHT' and not who(o) and not any(o.name.startswith(q) for q in ('gas', 'glass', 'bend', 'end', 'foot', 'clip', 'ring', 'ray', 'limb', 'cap', 'bar')) or o.name == 'foot' or o.name.startswith('street')]
+    walls = [o for o in base if not o.name.startswith('street')]; street_ = [o for o in base if o.name.startswith('street')]; tubes = [o for o in build_all if o.type != 'LIGHT' and o not in base]
+    kerb = [o for o in tubes if o.name.startswith('foot') and any(m == 'kerb' for m in mats(o))]; walls += kerb; tubes = [o for o in tubes if o not in kerb]
+    pose(Now(36.)); lamps('new', 0.); lamps('colon', 1.)
+    for o in tubes: o.hide_render = True; o.visible_camera = o.visible_glossy = False      # only their lamps light the wall: no shape of one figure, no feet
+    for o in street_: o.hide_render = True
+    ALL, FULL = SHOTS or ['*'], (-240, -240, 240, 240)
+    from fnmatch import fnmatch
+    want = lambda f: any(fnmatch(f, q) for q in ALL)
+    if want('wall'): shot('wall', FULL, False)
+    if look == 0:
+        G = {}
+        for i in range(4):      # the lamps of figure i: those that hang near it
+            P = [o for o in tubes if who(o) == f'd{i}old']; X_ = [v for o in P for v in ((o.matrix_world @ Vector(c)).x / U for c in o.bound_box)]; G[i] = (min(X_), max(X_))
+        for i in range(4):
+            if not want(f'off{i}'): continue
+            for o in bpy.data.objects:
+                if o.type == 'LIGHT' and o.name.startswith('halo') and o.location.y / U < 90: o['was'] = o.data.energy; a, b = G[i]; o.data.energy *= 0. if a - 4 < o.location.x / U < b + 4 or a - 4 < o.location.x / U - 36 < a + 4 and False else 1.
+            shot(f'off{i}', FULL, False)
+            for o in bpy.data.objects:
+                if 'was' in o: o.data.energy = o['was']; del o['was']
+        if want('offc'): lamps('colon', 0.); level(COLON, 0.); shot('offc', FULL, False); lamps('colon', 1.); level(COLON, 1.)
+    if want('street'):
+        for o in street_: o.hide_render = False; o.visible_diffuse = True
+        for o in tubes: o.visible_glossy = False
+        shot('street', (-240, -240, 240, math.ceil(FY) + 4), False)
+        for o in street_: o.hide_render = True
+    # one thing alone, see-through
+    for o in walls + street_: o.visible_camera = False
+    for o in tubes: o.hide_render = True
+    for k in L_: lamps(k, 0.)
+    H, Y0 = 134., 2.; ONE = gas('one', A)
+    for c in '0123456789':
+        if not (want('n' + c) or want('k' + c)): continue
+        part('fig' + c); w = FIG[c][0] * H; [pipe_([(p[0] * H - w / 2, Y0 - H / 2 + p[1] * H) for p in S], 6.3, ONE, Z, clips=(.2, .5, .8), sm=5. if c == '1' else 3.6) for S in FIG[c][1]]; part('')
+        mine = [o for o in col.objects if who(o) == 'fig' + c]; b = (-math.ceil(w / 2 + 16), -84, math.ceil(w / 2 + 16), 88)
+        for v, k in (('n', 1.), ('k', 0.)): level(ONE, k); want(v + c) and shot(v + c, b, True)
+        for o in mine: o.hide_render = True
+    COL = [o for o in tubes if who(o) == 'colon']
+    for o in COL: o.hide_render = False; o.visible_camera = True
+    bb = [(o.matrix_world @ Vector(c)) / U for o in COL for c in o.bound_box]; b = (math.floor(min(v.x for v in bb)) - 3, math.floor(min(v.y for v in bb)) - 3, math.ceil(max(v.x for v in bb)) + 3, math.ceil(max(v.y for v in bb)) + 3)
+    for v, k in (('n10', 1.), ('k10', 0.)): level(COLON, k); want(v) and shot(v, b, True)
+    for o in COL: o.hide_render = True
+    # the small signs: all thin tubes left of their words
+    fact = [o for o in tubes if not who(o) and not any(m == 'warm' for m in mats(o))]; cen = lambda o: sum(((o.matrix_world @ Vector(c)) / U for c in o.bound_box), Vector()) / 8
+    for f, (x0, y0) in SIGNS_AT.items():
+        if not (want(f) or want(f[:3] + '*')): continue
+        S = [o for o in fact if abs(cen(o).x - x0) < 17 and abs(cen(o).y - y0) < 19]
+        for o in S: o.hide_render = False; o.visible_camera = True
+        level(HEART, 1.)
+        for v, a, b_ in ((('mana', .95, 0.), ('manb', 0., .95)) if f == 'man' else ((f, .95, 0.),)): level(LEGA, a); level(LEGB, b_); shot(v, (round(x0) - 20, round(y0) - 21, round(x0) + 20, round(y0) + 21), True)
+        for o in S: o.hide_render = True
+    json.dump(dict(look=look, px=px, box=J, signs={k: list(v) for k, v in SIGNS_AT.items()}), open(os.path.join(out, 'neon.json'), 'w')); print('## done', flush=True); os._exit(0)
+
+
+SIGNS_AT = {}
+if 'ONLY' in globals():
+    build_scene = build
+
+    def build(): build_scene(); apart()

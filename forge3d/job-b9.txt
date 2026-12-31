@@ -1,0 +1,5 @@
+# max 5
+parts neon2 0 1440 64
+parts neon2 1 1440 64
+parts neon2 2 1440 64
+parts neon2 3 1440 64

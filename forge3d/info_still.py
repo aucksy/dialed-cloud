@@ -6,7 +6,7 @@ RW, H_ = 186., 150.; W = {}
 # for the watch (info_parts.py): the bowl with its hole; the middle of the water with one drop, a row of pictures; the drop alone; the quiet water. Sky, branch and the rings outside are worked out by forge/still_art.py with the same water
 WATCH, ROW, FLAT = 'ONLY' in globals(), 10, 100.
 if WATCH: APART = dict(mirror=('heaven',), live=('branch', '*im', 'facts'), base=dict(clear=True, w=(0, -1, 1)), turn=dict(hour=8, minute=8),
-                       layers={**{f'row{i:02d}': dict(parts=('water', 'heaven', 'crown', 'b[0-9]*', 'jet'), t=36 + i / ROW + .025 - .16, box=(-84, -84, 84, 84)) for i in range(ROW)}, 'flat': dict(parts=('water', 'heaven'), t=FLAT), 'drop': dict(parts=('water', 'heaven', 'drop'), t=2 * FLAT, box=(-20, -20, 20, 20)), 'petal': dict(parts=('petal',)), 'lip': dict(parts=('lip', 'marks', 'water', 'heaven'), t=FLAT)})
+                       layers={**{f'row{i:02d}': dict(parts=('water', 'heaven', 'crown', 'b[0-9]*', 'jet'), t=36 + i / ROW + .05 - .16, box=(-84, -84, 84, 84)) for i in range(ROW)}, 'flat': dict(parts=('water', 'heaven'), t=FLAT), 'drop': dict(parts=('water', 'heaven', 'drop'), t=2 * FLAT, box=(-20, -20, 20, 20)), 'petal': dict(parts=('petal',)), 'lip': dict(parts=('lip', 'marks', 'water', 'heaven'), t=FLAT)})
 
 
 def seen(o, camera=True, glossy=True): o.visible_camera, o.visible_glossy = camera, glossy; o.visible_diffuse = False; o.visible_shadow = camera; return o
