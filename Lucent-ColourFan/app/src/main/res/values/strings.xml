@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lucent · Colour Fan</string>
+    <string name="cfg_look">Colours</string>
+    <string name="look_0">Sunrise</string>
+    <string name="look_1">Autumn</string>
+    <string name="look_2">Ice cream</string>
+    <string name="look_3">Poster</string>
+    <string name="slot_1">Steps</string>
+    <string name="slot_6">Messages</string>
+    <string name="slot_2">Weather</string>
+    <string name="slot_5">Rain</string>
+    <string name="slot_3">Heart rate</string>
+    <string name="slot_4">Battery</string>
+    <string name="slot_7">Date</string>
+    <string name="slot_8">Next event</string>
+</resources>

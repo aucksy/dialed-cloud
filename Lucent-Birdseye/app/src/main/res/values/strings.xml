@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lucent · Birdseye</string>
+    <string name="cfg_look">Colours</string>
+    <string name="look_0">Midnight</string>
+    <string name="look_1">Onyx</string>
+    <string name="look_2">Forest</string>
+    <string name="look_3">Claret</string>
+    <string name="slot_1">Date</string>
+</resources>
