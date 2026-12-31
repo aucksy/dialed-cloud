@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lucent · Front Desk</string>
+    <string name="cfg_look">Colours</string>
+    <string name="look_0">Grand</string>
+    <string name="look_1">Opera</string>
+    <string name="look_2">Seaside</string>
+    <string name="look_3">Midnight</string>
+    <string name="slot_1">Heart rate</string>
+    <string name="slot_2">Rain</string>
+    <string name="slot_3">Steps</string>
+    <string name="slot_4">Battery</string>
+    <string name="slot_5">Sunrise and sunset</string>
+    <string name="slot_6">Messages</string>
+    <string name="slot_7">Next event</string>
+    <string name="slot_8">Weather</string>
+    <string name="slot_9">Date</string>
+</resources>
