@@ -18,6 +18,7 @@ if a is None:
     print('parts=' + json.dumps([f"{i}/{J['parts']}" for i in range(J['parts'])] if J.get('parts') else []))
     print('again=' + str(J.get('again', '')))
     print('takes=' + str(J.get('takes', '')))
+    print('look=' + str(J.get('look', '')))
 elif a == 'names': print(' '.join(J['names'] if J.get('names') else [r['name'] for r in J.get('reels', [])] + [j['name'] + ('.wide' if j.get('wide') else '') for j in J.get('stories', [])]))
 elif a == 'quality': print(J.get('samples', 64), J.get('percent', 100))
-else: print(json.dumps(work[int(a)::N]))
+else: print(json.dum

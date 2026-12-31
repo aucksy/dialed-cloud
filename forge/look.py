@@ -158,6 +158,7 @@ class Env:
             'ACCELEROMETER_ANGLE_X': tilt, 'ACCELEROMETER_ANGLE_Y': tilty, 'ACCELEROMETER_ANGLE_XY': tilt,
             'WEATHER.IS_AVAILABLE': 1, 'WEATHER.TEMPERATURE': 21, 'WEATHER.CONDITION': 1, 'WEATHER.IS_DAY': int(6 <= d.hour < 18), 'WEATHER.TEMPERATURE_UNIT': 1,
             'WEATHER.CONDITION_NAME': 'Clear', 'WEATHER.CHANCE_OF_PRECIPITATION': 20, 'WEATHER.UV_INDEX': 4,
+            'WEATHER.DAY_TEMPERATURE_HIGH': 24, 'WEATHER.DAY_TEMPERATURE_LOW': 14, 'WEEK_IN_YEAR': d.isocalendar()[1],
         }
         age = ((d - datetime.datetime(2000, 1, 6, 18, 14)).total_seconds() / 86400) % 29.530588853
         self.v['MOON_PHASE_POSITION'] = age
@@ -636,6 +637,11 @@ class Look:
             s, e = e, s
         if e - s < 0.05:
             return
+        st = n.find('Stroke')
+        if st is not None and n.find('Fill') is None and float(self.attrs(st).get('thickness', 1)) > 60:  # a very wide line (a mask): drawn as a filled piece of a ring, or fine cracks show between its bits
+            t, th = np.radians(np.linspace(s, e, max(4, int(e - s)))), float(self.attrs(st)['thickness']) / 2; piece = ET.Element('Arc'); piece.append(ET.Element('Fill', color=st.get('color')))
+            side = lambda r, t: np.stack([cx + r * np.sin(t), cy - r * np.cos(t)], 1)
+            return self.shape(piece, m, dst, np.concatenate([side(w / 2 + th, t), side(max(0, w / 2 - th), t[::-1])]))
         t = np.radians(np.linspace(s, e, max(4, int((e - s) / 2))))
         self.shape(n, m, dst, np.stack([cx + w / 2 * np.sin(t), cy - h / 2 * np.cos(t)], 1), False)
 
@@ -667,9 +673,9 @@ class Look:
         yy, xx = np.mgrid[0:shape[0], 0:shape[1]] + 0.5
         x, y = inv[0, 0] * xx + inv[0, 1] * yy + inv[0, 2], inv[1, 0] * xx + inv[1, 1] * yy + inv[1, 2]
         w, h = g('width'), g('height')
-        if b.tag == 'BoundingArc':
+        if b.tag == 'BoundingArc':  # its outer edge is the circle itself, the thickness goes inward (lab, 30 Dec 2026)
             r, t = np.hypot(x - g('centerX'), y - g('centerY')), np.degrees(np.arctan2(x - g('centerX'), g('centerY') - y))
-            ok = (np.abs(r - w / 2) <= g('thickness') / 2) & ((t - g('startAngle')) % 360 <= g('endAngle') - g('startAngle'))
+            ok = (r <= w / 2) & (r >= w / 2 - g('thickness')) & ((t - g('startAngle')) % 360 <= g('endAngle') - g('startAngle'))
         elif b.tag == 'BoundingOval':
             ok = ((x - g('x') - w / 2) / (w / 2)) ** 2 + ((y - g('y') - h / 2) / (h / 2)) ** 2 <= 1
         else:

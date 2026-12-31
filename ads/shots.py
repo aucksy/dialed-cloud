@@ -387,8 +387,8 @@ REELS.update(story.reels())
 
 
 # ---------- the bright film: ads/pop.py ----------
-import pop, tick, monday, wheel
-REELS.update(pop.REELS); REELS.update(tick.REELS); REELS.update(monday.REELS); REELS.update(wheel.REELS)
+import pop, tick, monday, wheel, closer
+REELS.update(pop.REELS); REELS.update(tick.REELS); REELS.update(monday.REELS); REELS.update(wheel.REELS); REELS.update(closer.REELS)
 
 
 # ---------- the still pictures of each day: ads/kits.py, ads/kits/*.json ----------
@@ -397,4 +397,4 @@ STILLS.update(kits.stills())
 import popkit
 STILLS.update(popkit.stills())
 SIZE = {'grand': (1920, 1080), **{n + e: (1920, 1080) for n in STORIES for e in ('.wide', '.wide.b')}}
-SIZE.update(pop.SIZE); SIZE.update(tick.SIZE); SIZE.update(monday.SIZE); SIZE.update(wheel.SIZE)
+SIZE.update(pop.SIZE); SIZE.update(tick.SIZE); SIZE.update(monday.SIZE); SIZE.update(wheel.SIZE); SIZE.update(closer.SIZE)
