@@ -31,7 +31,8 @@ def pose(n):
     move('hook', 0, x=-(DX['d'] - (W - SW) / 2), y=-(CY - H / 4), z=LIFT + HI + .5); move('load', 0, x=(W - SW) / 2, y=-(CY - H / 4 - .225), z=LIFT)
 
 
-ST = [*SEGS, 'flag', 'dot', 'tl', 'tr', 'bl', 'br']      # tl .. br = the corners of a figure that has no upright there; _3 = (0, -1, 1)
+# tl .. br = the corners of a figure that has no upright there
+ST = [*SEGS, 'flag', 'dot', 'tl', 'tr', 'bl', 'br']; _3 = (0, -1, 1)
 APART = dict(live=('ropes',), base=dict(clear=True),
              layers=dict(sea=dict(parts=('sea',), clear=False, wide=1.1, box=(-256, -256, 256, -100), t=50.), seax=dict(parts=('sea',), also=True, clear=False, wide=1.1, box=(-256, -256, 256, -100), t=200.), courtx=dict(parts=('court',), also=True, t=100.),
                          small=dict(parts=('small',)), folk=dict(parts=('folk',)), mast=dict(parts=('mast',)), rows=dict(parts=('rows',), w=_3, lean=False), rowsl=dict(parts=('rows',), w=(-1, 1)), rowsx=dict(parts=('rows',), t=100.),
