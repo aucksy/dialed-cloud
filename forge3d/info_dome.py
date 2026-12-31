@@ -5,6 +5,9 @@ IRON, NAVY, LEAFS, TINT, SUNC = [('#fbf4e4', '#0d1f4d', ('#3f8a34', '#1c5530', '
 RG = 184.; RINGS = [184., 170., 149., 121., 88., 52., 27.]; Z = lambda r: -9 - 135 * math.sqrt(max(0., 1 - (r / 190.) ** 2)); FONT = 'jost_600'
 FACTS = [(315, None, 'WED 17'), (45, 'sun', '21°'), (135, 'heart', '68'), (225, 'steps', '6,432')]
 BIRDS, FRONDS = [], []
+WATCH = 'ONLY' in globals()                                                          # info_parts.py takes it apart for the watch: nothing sways, the clouds stand alone, no birds
+APART = dict(live=('fact', 'b[0-9]*'), base=dict(clear=True, w=(0, -1, 1), lean=False), turn=dict(hour=8, min=8, ball=8),
+             layers=dict(sky=dict(parts=('sky',), wide=1.15, clear=False), clouds=dict(parts=('clouds',), wide=1.15), sun=dict(parts=('sun',)), glass=dict(parts=('glass',), w=(0, -1, 1), lean=False), iron=dict(parts=('iron',), w=(0, -1, 1), lean=False), cap=dict(parts=('cap',)), **{f'fr{k}': dict(parts=(f'fr{k}',)) for k in range(6)}))
 
 
 def bars(pile, angles, r0, r1, w0, w1, d, lift=0., c=.45, n=40):
@@ -67,10 +70,11 @@ def only(lamp_, things, but=False):
 def build():
     ir = mat('iron', IRON, .42, 0., Coat_Weight=.25, Coat_Roughness=.2, Emission_Color=hexc(IRON), Emission_Strength=.13); hand = metal('handgold', (1., .73, .35), .40); psh(hand).inputs['Emission Color'].default_value = hexc('#e0a040'); psh(hand).inputs['Emission Strength'].default_value = .22; grain(ir, 26, .10, .003); go = metal('gold', GOLD, .20); go2 = metal('gold2', (1., .70, .33), .30); navy = mat('navy', NAVY, .55, 0., Specular_IOR_Level=.12)
     # the sky, far behind the glass
-    sk = light('sky', '#ffffff', 1.); i = picture(sk, 'sky.png', 660); link(sk, i.outputs[0], psh(sk).inputs['Emission Color']); [sk.node_tree.links.remove(l) for l in list(psh(sk).inputs['Base Color'].links)]; psh(sk).inputs['Specular IOR Level'].default_value = 0.
+    sk = light('sky', '#ffffff', 1.); i = picture(sk, 'blue.png' if WATCH else 'sky.png', 660); link(sk, i.outputs[0], psh(sk).inputs['Emission Color']); [sk.node_tree.links.remove(l) for l in list(psh(sk).inputs['Base Color'].links)]; psh(sk).inputs['Specular IOR Level'].default_value = 0.
     part('sky'); mesh('sky', [(-330, -330, -430), (330, -330, -430), (330, 330, -430), (-330, 330, -430)], [(0, 1, 2, 3)], sk, 0); part('sun'); mesh('sun', [(-70, -70, 0), (70, -70, 0), (70, 70, 0), (-70, 70, 0)], [(0, 1, 2, 3)], decal('sunlight', 'sun.png', 140, k=2.6), 0); part('')
+    if WATCH: part('clouds'); mesh('clouds', [(-330, -330, -429), (330, -330, -429), (330, 330, -429), (-330, 330, -429)], [(0, 1, 2, 3)], decal('clouds', 'clouds.png', 660, k=1.), 0)
     # iron
-    B = Pile(); H12 = [k * 30 for k in range(12)]; bars(B, H12, RG, 26, 9.8, 5., 5., 0., 1.1); bars(B, H12, RG, 26, 4.4, 2.2, 4.2, 3.4, .8); bars(B, [k * 6 for k in range(60) if k % 5], RG, 88, 2.2, 1.6, 3.6, -1., .5); bars(B, [k * 15 for k in range(1, 24, 2)], 88, 52, 2., 1.5, 3.2, -1., .5)
+    part('iron'); B = Pile(); H12 = [k * 30 for k in range(12)]; bars(B, H12, RG, 26, 9.8, 5., 5., 0., 1.1); bars(B, H12, RG, 26, 4.4, 2.2, 4.2, 3.4, .8); bars(B, [k * 6 for k in range(60) if k % 5], RG, 88, 2.2, 1.6, 3.6, -1., .5); bars(B, [k * 15 for k in range(1, 24, 2)], 88, 52, 2., 1.5, 3.2, -1., .5)
     B.make('bars', ir, 35)
     for r, w in zip(RINGS, (5., 3., 2.4, 2.8, 5., 2.8, 5.)): hoop('hoop', r, w, 5.4, ir, .8)
     hoop('hoop2', 88, 2.2, 3., ir, 3.6); hoop('hoop3', 27, 2.2, 3., ir, 4.2); hoop('hoop4', 15.5, 2.4, 4., ir, 1.)
@@ -87,13 +91,14 @@ def build():
     A.make('arches', ir, 40)
     N = Pile(); bolts(N, [(*(np.array(at(a, r)[:2]) + s * (1.75 + 1.9 * (r - 26) / 158) * np.array([math.cos(math.radians(a)), -math.sin(math.radians(a))])), Z(r) - .1) for a in H12 for r in np.arange(34, 180, 9.2) for s in (-1, 1)], .62, .7); bolts(N, [(*at(a, 88 + s * 1.75)[:2], Z(88) + .8) for a in np.arange(3.75, 360, 7.5) for s in (-1, 1)], .5, .6); bolts(N, [(*at(k * 6, 184)[:2], Z(184) + .7) for k in range(60)], .95, 1.); N.make('bolts', ir, 40)
     # glass: each pane leans a little in its own way
-    g = np.random.default_rng(4); G = [Pile() for _ in range(3)]
+    part('glass'); g = np.random.default_rng(4); G = [Pile() for _ in range(3)]
     for r1, r0 in zip(RINGS, RINGS[1:]):
         st_ = 6 if r0 >= 88 else 15 if r0 >= 52 else 30
         for k in range(360 // st_):
             a0, a1 = k * st_, (k + 1) * st_; m = np.array(at((a0 + a1) / 2, (r0 + r1) / 2)[:2]); P = [np.array(at(a, r)[:2]) for a, r in ((a0, r0), (a0, r1), (a1, r1), (a1, r0))]; tx, ty = g.normal(0, .035, 2) - m * .0016; G[g.choice(3, p=(.5, .3, .2))].add([(*p, Z((r0 + r1) / 2) - 7 + (p - m) @ (tx, ty)) for p in P], [(3, 2, 1, 0)])
     for b, c in zip(G, TINT): b.make('glass', pane('glass' + c, c, .9), 0)
     # the stone gallery
+    part('')
     sto = mat('stone', '#e9e0cf', .55, 0.); picture(sto, 'stone.png', 490); grain(sto, 70, .14, .004); sh = Z(184)
     lathe('gallery', [(186.6, -70), (186.6, -8), (187.4, -7), (190, -7)], sto, 360, 30); lathe('rail', [(189, -9), (189, -5)] + [(191.4 - 2.4 * math.cos(q), -5 + 2.6 * math.sin(q)) for q in np.linspace(0, math.pi, 9)] + [(193.8, -9)], go, 360, 40)
     o = lathe('cornice', [(193.6, -14), (193.6, -3.2), (194.2, -2.6), (204.6, -2.6), (204.6, 1.), (205.6, 2.2), (207., 2.2), (207.4, .6), (212.2, .6), (212.6, 2.2), (213.4, 3.), (237.4, 3.), (238, 3.6), (238.6, 6)] + [(241.6 - 3 * math.cos(q), 6 + 2.2 * math.sin(q)) for q in np.linspace(0, math.pi / 2, 5)] + [(250, 8.2)], sto, 360, 28)
@@ -105,6 +110,7 @@ def build():
         a = k * 30; w = 5.2 if k % 3 else 7.4
         for q in ((-4.9, 4.9) if k == 0 else (0,)): c = at(a, 225.4)[:2]; plate('hour', [shift(rr(w, 21, 1.4), c[0] + q, c[1], a)], 2, 5.6, go, .8, 3)
     ink = mat('ink', NAVY, .35, 0., Coat_Weight=.4)
+    part('fact')
     for a, s, t in FACTS: plate('fact', bend(fact(s, t, 16.5, FONT, 22), 225.2, a, 90 < a < 270), 2.4, .95, ink, .12, 2)
     part('ball'); ball('ball', (0, 0, 0), 3.7, go, seg=32); part('')
     # palms at the edge
@@ -120,13 +126,14 @@ def build():
     for p in ('hour', 'min', 'cap'):
         for o in of(p): o.visible_shadow = False
     sky('#5d86bd', '#dfeaf6', .72); S1 = sun(318, 33, 4.3, SUNC, .6); S2 = sun(322, 58, 3.4, SUNC, .5); S3 = sun(341, -56, 7.5, SUNC, 1.2); only(S1, FR, True); only(S3, FR); only(S2, [o for o in col.objects if o.type == 'MESH' and o.active_material and o.active_material.name.startswith('iron')])
-    for o in of('sky') + of('sun'): o.visible_shadow = False
+    for o in of('sky') + of('sun') + of('clouds'): o.visible_shadow = False
     lamp(318, 44, (4.5, 4.5), 4.4, SUNC, see='shine'); lamp(338, 66, (7, .5), 13., see='shine'); lamp(300, 70, (.6, 7), 9., see='shine'); lamp(100, 40, (5, 2.4), 1.6, (.8, .9, 1), see='shine'); lamp(200, 34, (6, 1.4), 1.2, (1, .9, .78), see='shine')
 
 
 def pose(n):
     sc.cycles.transparent_max_bounces = 28
     v = n.t - 57 if n.i is not None else 0.; move('hour', n.hour); move('min', n.minute); a = n.second; x, y = at(a, 209.8)[:2]; move('ball', 0, x, y, 4.)
+    if WATCH: move('sky', x=-4); move('clouds', x=-4); move('sun', x=-52, y=146, z=-428); return
     move('sky', x=1.5 * v - 4, y=.35 * v); move('sun', x=-52, y=146, z=-428)
     for p, bx, by, a0, s in FRONDS: move(p, 1.5 * math.sin(n.t * 1.25 + s * 1.7) + 2.6 * late(n, .16 + .03 * (s % 4)), about=(bx, by))
     for i, (ox, oy, ph, s) in enumerate(BIRDS):

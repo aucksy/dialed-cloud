@@ -4,9 +4,9 @@ LEAN, SWING, GLOW, EXP, GLASS = 5., 16., .10, 0., True
 P = [dict(gold=(1., .76, .40), body='#050507', pet=('#e58aa2', '#fff1ee')), dict(gold=(.93, .94, .95), body='#04110d', pet=('#e8c868', '#fffbe9')), dict(gold=(1., .66, .50), body='#16060a', pet=('#c98ae0', '#fbf0ff')), dict(gold=(.92, .93, .95), body='#08090c', pet=('#e88a72', '#fff3ec'))][look]
 RW, H_ = 186., 150.; W = {}
 # for the watch (info_parts.py): the bowl with its hole; the middle of the water with one drop, a row of pictures; the drop alone; the quiet water. Sky, branch and the rings outside are worked out by forge/still_art.py with the same water
-WATCH, ROW, FLAT = 'ONLY' in globals(), 20, 100.
-if WATCH: APART = dict(live=('branch', '*im'), base=dict(clear=True, w=(0, -1, 1)), turn=dict(hour=8, minute=8),
-                       layers={**{f'row{i:02d}': dict(parts=('water', 'heaven', 'crown', 'b[0-9]*', 'jet'), t=36 + (i + .5) / ROW - .16, box=(-84, -84, 84, 84)) for i in range(ROW)}, 'flat': dict(parts=('water', 'heaven'), t=FLAT), 'drop': dict(parts=('water', 'heaven', 'drop'), t=2 * FLAT, box=(-20, -20, 20, 20)), 'petal': dict(parts=('petal',))})
+WATCH, ROW, FLAT = 'ONLY' in globals(), 10, 100.
+if WATCH: APART = dict(mirror=('heaven',), live=('branch', '*im', 'facts'), base=dict(clear=True, w=(0, -1, 1)), turn=dict(hour=8, minute=8),
+                       layers={**{f'row{i:02d}': dict(parts=('water', 'heaven', 'crown', 'b[0-9]*', 'jet'), t=36 + i / ROW + .025 - .16, box=(-84, -84, 84, 84)) for i in range(ROW)}, 'flat': dict(parts=('water', 'heaven'), t=FLAT), 'drop': dict(parts=('water', 'heaven', 'drop'), t=2 * FLAT, box=(-20, -20, 20, 20)), 'petal': dict(parts=('petal',)), 'lip': dict(parts=('lip', 'marks', 'water', 'heaven'), t=FLAT)})
 
 
 def seen(o, camera=True, glossy=True): o.visible_camera, o.visible_glossy = camera, glossy; o.visible_diffuse = False; o.visible_shadow = camera; return o
@@ -46,8 +46,8 @@ def withuv(o, UV): q = np.zeros(len(o.data.loops), np.int32); o.data.loops.forea
 
 def build():
     gold = metal('gold', P['gold'], .14); lac = mat('lacquer', P['body'], .03, 0., Coat_Weight=.22, Coat_Roughness=.015, Coat_IOR=1.45, Specular_IOR_Level=.27)
-    lathe('rim', [(RW - 8, -30), (RW - 1, -2), (RW + 1.6, 9), (RW + 3.5, 11.6), (RW + 7, 12.5), (RW + 16, 12.7), (RW + 34, 12.5), (RW + 46, 11.4), (RW + 54, 7), (RW + 60, -12)], lac, 480, 60)
-    a = np.linspace(0, 2 * np.pi, 480, endpoint=False); tube('lip', np.stack([(RW + 2.4) * np.sin(a), (RW + 2.4) * np.cos(a), np.full(480, 11.4)], -1), 1.9, gold, 16, True)
+    lathe('rim', ([(RW - 8, -30), (RW - 1, -2)] if not WATCH else [(RW - .2, -2)]) + [ (RW + 1.6, 9), (RW + 3.5, 11.6), (RW + 7, 12.5), (RW + 16, 12.7), (RW + 34, 12.5), (RW + 46, 11.4), (RW + 54, 7), (RW + 60, -12)], lac, 480, 60)
+    a = np.linspace(0, 2 * np.pi, 480, endpoint=False); part('lip' if WATCH else ''); tube('lip', np.stack([(RW + 2.4) * np.sin(a), (RW + 2.4) * np.cos(a), np.full(480, 11.4)], -1), 1.9, gold, 16, True)
     part('water'); i, j = np.meshgrid(np.arange(NR - 1), np.arange(NA), indexing='ij'); j2 = (j + 1) % NA; W['o'] = mesh('water', skin(0.), np.stack([i * NA + j, (i + 1) * NA + j, (i + 1) * NA + j2, i * NA + j2], -1).reshape(-1, 4), water(), 0); part('')
     # what the water sees: the sky and one branch
     part('heaven'); sk = light('sky', '#ffffff', 1.2); i = image(sk, 'sky.png', 960); i.extension = 'EXTEND'; link(sk, i.outputs[0], psh(sk).inputs['Emission Color']); seen(mesh('sky', [(-2600, -2600, 1900), (2600, -2600, 1900), (2600, 2600, 1900), (-2600, 2600, 1900)], [(0, 1, 2, 3)], sk, 0), False)
@@ -64,8 +64,11 @@ def build():
     part('jet'); lathe('jet', [(9, .2), (5.2, 4), (3.4, 11), (2.8, 20), (0, 23)][::-1], clear, 48); ball('jetb', (0, 0, 27), 5.4, clear, seg=32); part('drop'); ball('drop', (0, 0, 0), 7., clear, (1, 1, 1.12), seg=40); part('')
     # inlays of gold in the lacquer: twelve hours, four facts
     n0 = set(col.objects); leaf = metal('leaf', P['gold'], .3); psh(leaf).inputs['Emission Color'].default_value = (*P['gold'], 1); psh(leaf).inputs['Emission Strength'].default_value = .5
+    part('marks' if WATCH else '')
     for i in range(12): plate('hour', [shift(rr(4. if i % 3 == 0 else 2.2, 12, .8, 0, RW + 11.8), a=i * 30)], 12.6, .5, leaf, .12)
+    part('facts' if WATCH else '')
     around('WED 17', 0, RW + 32, 19.5, 12.6, leaf, 'jost_600', 1.06, thick=.15, bevel=.05); [around(t, a, RW + 32 + 2. * (s == 'battery'), 19.5, 12.6, leaf, 'jost_600', 1.06, True, s, 20.5 if s == 'battery' else 23, thick=.15, bevel=.05) for a, s, t in ((180, 'steps', '6,432'), (232, 'heart', '68'), (128, 'battery', '78%'))]
+    part('')
     for o in set(col.objects) - n0: o.visible_shadow = False
     sky('#07080c', '#7f8ba0', .45); lamp(318, 40, (4.4, 4.4), 8., (1, .94, .86), see='matt'); lamp(120, 50, (8, 8), 1.2, (.7, .82, 1), see='matt'); lamp(320, 40, (4.6, 1.6), 6., (1, .95, .88), see='shine'); lamp(290, 26, (4.5, 1.2), 2., (1, .95, .9), see='shine'); lamp(60, 30, (4.5, 1.2), 2.6, (1, .86, .78), see='shine'); lamp(180, 26, (6, 1.), 1.6, (1., .72, .74), see='shine')
 

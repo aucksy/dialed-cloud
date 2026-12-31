@@ -1,6 +1,5 @@
 # max 5
 parts still 0 960 24
-parts pinball 0 960 24 base0 base1 base2 lit hot caps.on cap0 cap1 cap2 cap3 caplit0 caplit1 caplit2 caplit3 fl fr fl.on fr.on ball ball.on wait0 wait0.on colon figure0 figure1 figure2 figure3 figure4 figure5 figure6 figure7 figure8 figure9
-parts pinball 1 960 24 base0 lit caps.on cap0 cap1 cap2 cap3 fl fr fl.on ball wait0 colon figure0 figure1 figure2 figure3 figure4 figure5 figure6 figure7 figure8 figure9
-parts pinball 2 960 24 base0 lit caps.on cap0 cap1 cap2 cap3 fl fr fl.on ball wait0 colon figure0 figure1 figure2 figure3 figure4 figure5 figure6 figure7 figure8 figure9
-parts pinball 3 960 24 base0 lit caps.on cap0 cap1 cap2 cap3 fl fr fl.on ball wait0 colon figure0 figure1 figure2 figure3 figure4 figure5 figure6 figure7 figure8 figure9
+parts still 1 960 24 base0 lip petal drop flat row00 row01 row02 row03 row04 row05 row06 row07 row08 row09 hour0 hour2 hour4 minute0 minute2 minute4
+parts still 2 960 24 base0 lip petal drop flat row00 row01 row02 row03 row04 row05 row06 row07 row08 row09 hour0 hour2 hour4 minute0 minute2 minute4
+parts still 3 960 24 base0 lip petal drop flat row00 row01 row02 row03 row04 row05 row06 row07 row08 row09 hour0 hour2 hour4 minute0 minute2 minute4
