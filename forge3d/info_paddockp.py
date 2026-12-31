@@ -31,6 +31,6 @@ def figure(d, x, y): plate('d', word(str(d), x, y, 95, 'saira'), -4, 9, bpy.data
 
 
 ALL = ('', 'wheel', 'steps', 'heart', 'batt', 'glint*')
-APART = dict(glow=GLOW, live=('dig', 'd8', 'd9', 'word'), base=dict(w=(0, -1, 1, -.5, .5), t=.9),
+APART = dict(glow=GLOW, live=('dig', 'd8', 'd9', 'word'), base=dict(w=(0, -1, 1, -.5, .5), t=.9, lean=False),
              layers=dict(lit=dict(parts=ALL, t=59.9, clear=False, also=True, box=(-150, 100, 150, 200)), colon=dict(parts=('colon',), shade=True), pt=dict(parts=('ptheart',)), ptoff=dict(parts=('ptsteps', 'ptbatt')),
                          knobl=dict(parts=('steps',), also=True), knobm=dict(parts=('heart',), also=True), knobr=dict(parts=('batt',), also=True)), figures=dict(make=figure, at=[(-70, 40)]))

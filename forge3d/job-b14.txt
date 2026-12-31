@@ -1,5 +1,6 @@
 # max 5
-parts paddockp 0 960 32
-parts paddockp 1 480 24 base0 lit
-parts paddockp 2 480 24 base0 lit
-parts paddockp 3 480 24 base0 lit
+parts paddockp 0 1440 90 base0 base1 base2 lit
+parts paddockp 0 1440 90 base-0.5 base0.5 colon colon.on pt knob* figure*
+parts paddockp 1 1440 90 base0 lit colon pt knob*
+parts paddockp 2 1440 90 base0 lit colon pt knob*
+parts paddockp 3 1440 90 base0 lit colon pt knob*

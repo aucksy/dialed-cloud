@@ -3,7 +3,7 @@ LEAN, SWING, GLOW, EXP = 11., 46., .12, .34
 RIM = ['#24407e', '#e0a21c', '#ea8fa3', '#7a2c1b'][look]; TIN = ['#f5f3ec', '#15161a', '#fbeceb', '#ead9ba'][look]
 WHITE = ['#fffdf6', '#fffdf6', '#fffdf6', '#fff6e4'][look]; INK = ['#1b2338', '#f4efe2', '#4a3048', '#3a2015'][look]
 PARTS = 'ONLY' in globals()                                                          # taken apart for the watch (info_parts.py)
-APART = dict(live=('word', 'bead'), base=dict(w=(0, -1, 1), lean=False), layers=dict(paper=dict(parts=('paper',)), **{f'pool{k}': dict(parts=(f'pool{k}',)) for k in range(8)}, **{f'pearl{k}': dict(parts=(f'pearl{k}',)) for k in range(8)}))
+APART = dict(live=('word', 'bead'), base=dict(w=(0, -1, 1), lean=False), layers=dict(paper=dict(parts=('paper',)), **{f'pool{k}': dict(parts=(f'pool{k}',), behind=(f'bowl{k}',)) for k in range(8)}, **{f'pearl{k}': dict(parts=(f'pearl{k}',)) for k in range(8)}))
 #        sign      text     angle colour of the paint
 PANS = [('calendar', 'WED 17', 0, '#f2b705'), ('sun', '21°', 45, '#ee7a12'), ('heart', '68', 90, '#cf1f2e'), ('mail', '2', 135, '#b0347c'), ('steps', '6432', 180, '#5a3a9e'), ('drop', '10%', 225, '#1f57b5'), ('battery', '78', 270, '#0f8a78'), ('event', '12:30', 315, '#6fa526')]
 HUES = [None, ['#ffc400', '#ff7a00', '#ee1530', '#e0218a', '#7a3ff0', '#1273f0', '#00a88f', '#7cc81e'], ['#f6cf5e', '#f7a176', '#ee7d93', '#d58ad6', '#a08fe6', '#7fb0ee', '#73cbbb', '#aad57c'], ['#d8961a', '#bd5a1f', '#98261a', '#a34d52', '#5d3a29', '#3c5874', '#3c6d5e', '#7f8430']][look]
@@ -24,7 +24,7 @@ def build():
     lathe('groove', [(131.6, -1.2), (132.4, -.3), (133.4, -4.6), (136, -5.9), (138.6, -4.4), (140, 0)], tin, 256)
     global WET; WET = []
     for k, (s, t, a, c) in enumerate(PANS):
-        part(''); m = mat(f'paint{k}', c, .34, 0., Coat_Weight=1., Coat_Roughness=.05); noise(m, 7, 5., (1, 1, 1), .05, .7); n = len(curved(a, 204, 138, 45, 13)); O = [np.array(curved(a, 204, 138, 45, 13, d)) for d in (0, 0)]; loft('paint', [(O[0], -16), (O[0], -4.6)], m, dish=5.2, inner=10, sharp=0)
+        part(f'bowl{k}'); m = mat(f'paint{k}', c, .34, 0., Coat_Weight=1., Coat_Roughness=.05); noise(m, 7, 5., (1, 1, 1), .05, .7); n = len(curved(a, 204, 138, 45, 13)); O = [np.array(curved(a, 204, 138, 45, 13, d)) for d in (0, 0)]; loft('paint', [(O[0], -16), (O[0], -4.6)], m, dish=5.2, inner=10, sharp=0)
         w = mat(f'wet{k}', tuple(q * .50 for q in hexc(c)[:3]), .1, 0., Coat_Weight=1., Coat_Roughness=.015); part(f'pool{k}'); g = np.random.default_rng(40 + k); u = np.linspace(0, 2 * math.pi, 72, endpoint=False); r = 1 + .16 * np.sin(2 * u + g.uniform(0, 6)) + .10 * np.sin(3 * u + g.uniform(0, 6)) + .05 * np.sin(5 * u + g.uniform(0, 6)); L = np.column_stack([31 * r * np.cos(u), 14. * r * np.sin(u)]); bend = lambda k_: np.array([at(a + math.degrees(x / 204), 204 + y)[:2] for x, y in L * k_]); loft('pool', [(bend(1.), -10.2), (bend(.985), -9.3), (bend(.95), -8.7), (bend(.88), -8.35)], w, dish=-.25, inner=5, sharp=0)
         part('word'); X, Y, _ = at(a, 204); sign(s, X, Y, -8.2, 27, white, 1.3, .5); X, Y, _ = at(a, 160.5 if a % 180 else 160); text(t, X, Y - .5, 1.5, 32 if len(t) < 5 else 28, ink, 'outfit_600', .12, .06)
     part('')

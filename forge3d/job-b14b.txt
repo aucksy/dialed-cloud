@@ -1,4 +1,2 @@
 # max 5
-parts blueprintp 0 960 32
-parts blueprintp 1 480 24 base0
-parts blueprintp 2 480 24 base0
+parts blueprintp 0 960 40 barrel0 centre0 third0 fourth0 escape0 base0
