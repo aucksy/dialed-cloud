@@ -95,4 +95,4 @@ def frame(name, t, w):
 
 way = lambda i: (lambda x: math.sin(2 * math.pi * (x - .55 * math.sin(2 * math.pi * x) / (2 * math.pi))))(min(1., max(0., (i - 62) / 50)))
 frame('s', 1.05, 0)
-for q in sorted({round(t * 15) / 15 for n_, t, v in LIST}): frame(f'{q:.3f}', q + .4, 0)
+for z in sorted({round(t * 15) / 15 for n_, t, v in LIST}): frame(f'{z:.3f}', z + .4, 0)

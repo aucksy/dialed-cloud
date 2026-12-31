@@ -36,6 +36,7 @@ jobs:
         if: always()
         with: { name: probe, path: out/dials, compression-level: 0, retention-days: 5 }
       - name: Watches
+        if: ${{ !cancelled() }}
         run: |
           python -c "import json; print(json.dumps([['reel', 'sono', i] for i in range(9)]))" > work.json; python ads/dials.py work.json dials
           ~/blender/blender -b --factory-startup -P ads/watch.py -- work.json dials/index.json plates $(python -c "import json; p = json.load(open('ads/job.json'))['plates']; print(p['spp'], p['percent'])") 2>&1 | grep -E '##|Error|error|Traceback|File '; ls plates | wc -l
@@ -43,6 +44,7 @@ jobs:
         if: always()
         with: { name: plates, path: plates, compression-level: 0, retention-days: 30 }
       - name: All dials
+        if: ${{ !cancelled() }}
         run: python ads/beatjobs.py 0
       - uses: actions/upload-artifact@v4
         if: always()
