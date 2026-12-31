@@ -1,0 +1,10 @@
+# Morning Paper (31 Dec 2026). name | FaceDir | overrides | options
+warm-a | Zz-Probe | | aod=0
+warm-b | Zz-Probe | | aod=0
+warm-c | Zz-Probe | | aod=0
+warm-d | Zz-Probe | | aod=0
+warm-e | Zz-Probe | | aod=0
+warm-f | Zz-Probe | | aod=0
+own-0 | Lucent-MorningPaper | | time=10:08:36 wait=9 log=1
+w | Lucent-MorningPaper | | film=09:59:46:17,10:00:46:17 aod=0
+b | Lucent-MorningPaperB | | film=09:59:46:17,10:00:46:17 aod=0
