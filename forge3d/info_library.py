@@ -50,10 +50,12 @@ def build():
     # the cat
     part('cat'); fur = mat('fur', '#1d1c20', .46, 0., Sheen_Weight=.9); B = bpy.data.metaballs.new('cat'); B.resolution = B.render_resolution = .035; B.threshold = .3; o = bpy.data.objects.new('cat|body', B); B.materials.append(fur); col.objects.link(o)
     for x, y, z, r, s in ((86, 108, -24, 30, (1.5, .86, .9)), (112, 107, -22, 26, (1., .9, .9)), (56, 107, -18, 22, (1., .85, .9)), (32, 105, -12, 21, (1.08, .92, 1.)), (44, 94, -6, 11, (1.7, .6, .8)), (106, 94, -8, 12, (1.7, .6, .8))): e = B.elements.new(type='ELLIPSOID'); e.co = (x * U, y * U, z * U); e.radius = r * U * 1.35; e.size_x, e.size_y, e.size_z = s
+    if PARTS:                                                                             # info_parts.py hides and shows only real bodies
+        bpy.context.view_layer.update(); M = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); M.materials.clear(); M.materials.append(fur); col.objects.link(bpy.data.objects.new('cat|mesh', M)); bpy.data.objects.remove(o)
     for x, a in ((21, -16), (41, 14)): plate('ear', [shift([(-6.5, 0), (6.5, 0), (1, 14), (-1, 14)], x, 118, a)], -14, 5, fur, 2.2)
     lid = matte('lid', '#8d857a', .6)
     for x in (24.5, 39): tube('eye', [(x + 4.2 * math.cos(t), 105.5 + 2.4 * math.sin(t), 6.5) for t in np.linspace(math.pi, 2 * math.pi, 9)], .65, lid, 8)
-    q = lambda t: (127 + 5 * math.sin(t * 3.2), 101 - 62 * t, 4 + 9 * ease(t * 3)); part('tail'); tube('tail', [(120, 101, -18), (124, 102, -6)] + [q(t) for t in np.linspace(0, .6, 14)], 5.6, fur, 16); part('tip'); T = np.linspace(.55, 1.15, 14); tube('tip', [q(t) for t in T], 5.6 * np.sqrt(np.clip(1 - np.linspace(0, .97, 14) ** 6, .02, 1)), fur, 16); ball('joint', q(.6), 5.6, fur)
+    q = lambda t: (127 + 5 * math.sin(t * 3.2), 101 - 62 * t, 4 + 9 * ease(t * 3)); part('tail'); tube('tail', [(120, 101, -18), (124, 102, -6)] + [q(t) for t in np.linspace(0, .68 if PARTS else .6, 14)], 5.6, fur, 16); part('tip'); T = np.linspace(.55, 1.15, 14); tube('tip', [q(t) for t in T], 5.6 * np.sqrt(np.clip(1 - np.linspace(0, .97, 14) ** 6, .02, 1)), fur, 16); ball('joint', q(.6), 5.6, fur)
     global TIP; TIP = q(.6); studio(.85, 15, (1, .945, .86), 45)
 
 

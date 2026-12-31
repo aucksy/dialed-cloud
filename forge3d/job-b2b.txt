@@ -1,2 +1,5 @@
 # max 5
-parts typist 0 960 24
+parts typist 0 1440 90
+parts typist 1 1440 90
+parts typist 2 1440 90
+parts typist 3 1440 90

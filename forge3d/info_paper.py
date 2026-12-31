@@ -12,7 +12,7 @@ def rolled(p, m, dir_, c, R):
     """only the part of the sheet that has left the page: cut straight along the fold, so its edge is clean"""
     import bmesh
     part(p); o, V = sheet('curl', m, 239.2, 110); u = np.array(at(dir_, 1)[:2]); b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.bisect_plane(b, geom=b.verts[:] + b.edges[:] + b.faces[:], plane_co=(u[0] * (c + .6) * U, u[1] * (c + .6) * U, 0), plane_no=(u[0], u[1], 0), clear_inner=True); b.to_mesh(o.data); b.free()
-    V = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', V); V = V.reshape(-1, 3).astype(float) / U; r = np.hypot(V[:, 0], V[:, 1]); V[:, 2] = (1.3 * np.sin(V[:, 0] / 66 + .2) * np.sin(V[:, 1] / 71 + 1.2) + .9 * np.sin((V[:, 0] + V[:, 1]) / 37)) * np.clip(r / 200, .25, 1) + 1.6; bend(o, curl(V, dir_, c, R)); part('')
+    V = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', V); V = V.reshape(-1, 3).astype(float) / U; r = np.hypot(V[:, 0], V[:, 1]); V[:, 2] = (1.3 * np.sin(V[:, 0] / 66 + .2) * np.sin(V[:, 1] / 71 + 1.2) + .9 * np.sin((V[:, 0] + V[:, 1]) / 37)) * np.clip(r / 200, .25, 1) + 4.2; bend(o, curl(V, dir_, c, R)); part('')
 
 
 def leaf(x, y, a, L, w): t = np.linspace(0, 1, 14); q = [(w * math.sin(math.pi * v ** .8), L * v) for v in t] + [(-w * math.sin(math.pi * v ** .8), L * v) for v in t[::-1][1:-1]]; return shift(q, x, y, a)

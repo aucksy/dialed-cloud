@@ -1,6 +1,8 @@
 """NIGHT SKY: a grand watch. Blue aventurine glass full of copper sparks, the true star figures of the north in gold, which turn over it once in a day, three silver dials, a pearl moon in gold clouds, white gold leaf hands."""
 exec(open(os.path.join(HERE, 'info_b3kit.py'), encoding='utf8').read(), globals())
 LEAN, SWING, GLOW, EXP = 7., 30., .16, 0.
+APART = dict(live=('words', 'streak', 'twinkle'), base=dict(clear=True, w=(0, -1, 1), lean=False), layers=dict(plate=dict(parts=('plate',), clear=False, w=(0, -1, 1), lean=False), sky=dict(parts=('sky',)), pearl=dict(parts=('pearl',), behind=('clouds',))), turn=dict(hour=8, min=8, sec=8, power=8, dot=8))      # info_parts.py: for the watch
+APARTED = 'At12' in globals()                                                          # True while info_parts.py draws
 SPARK, GOLDY, WG, BLUED, PALE = [('#ffc98a', (1., .74, .42), (.93, .92, .90), '#1b3f9c', '#e9ebee'), ('#ffe0a0', (1., .76, .42), (.95, .80, .50), '#0a5a48', '#efe9da'), ('#ffb9a0', (.98, .66, .48), (.97, .74, .60), '#7a1846', '#f3e6e0'), ('#ffffff', (.9, .9, .92), (.93, .92, .90), '#16181d', '#e9ebee')][look]
 SKY = {      # hours of right ascension, degrees north; then which star joins which
     'bear': ([(11.06, 61.75, 3), (11.03, 56.4, 2), (11.9, 53.7, 2), (12.26, 57, 1), (12.9, 56, 3), (13.4, 54.9, 2), (13.79, 49.3, 3)], '01 12 23 30 34 45 56'),
@@ -47,7 +49,7 @@ def build():
     g = mat('glass', '#0a1a48', .4, 0., Coat_Weight=.4, Coat_Roughness=.22); picture(g, 'glass.png', 430); i = image(g, 'sparks.png', 430, data=True); s = node(g, 'SeparateColor'); link(g, i.outputs[0], s.inputs[0]); SP = []; last = None
     for c in range(3): u = node(g, 'Math', operation='MULTIPLY'); u.inputs[1].default_value = 1.; link(g, s.outputs[c], u.inputs[0]); SP.append(u); last = u.outputs[0] if last is None else (lambda a: (link(g, last, a.inputs[0]), link(g, u.outputs[0], a.inputs[1]), a.outputs[0])[2])(node(g, 'Math', operation='ADD'))
     psh(g).inputs['Emission Color'].default_value = hexc(SPARK); u = node(g, 'Math', operation='MULTIPLY'); u.inputs[1].default_value = 2.1; link(g, last, u.inputs[0]); link(g, u.outputs[0], psh(g).inputs['Emission Strength']); part('plate'); plate('glass', [disc(214)], -22, 4, g, .2)
-    part('sky'); f = lambda q: at(-q[0] * 15 + 150, (90 - q[1]) * 1.90, -13.)
+    part('sky'); f = lambda q: at(q[0] * 15 - 57, (90 - q[1]) * 1.90, -13.)      # as you see it when you look north: the hours run clockwise, 3.8 h stands on top at 10:08 on 17 June (the first picture had the sky as in a mirror)
     for st, li in SKY.values():
         P = [f(q) for q in st]
         for a, b in li.split(): p, q = np.array(P[int(a)]), np.array(P[int(b)]); d = (q - p) / np.linalg.norm(q - p); e = lambda k: st[k][2] * .55 + 1.6; tube('line', np.linspace(p + d * e(int(a)), q - d * e(int(b)), 3), .66, au, 6)
@@ -56,23 +58,24 @@ def build():
     part('twinkle'); TW = beam('tw', '#fff2d8', 3.); q = f(SKY['lyre'][0][0]); plate('tw', [[(q[0] + r * math.sin(a), q[1] + r * math.cos(a)) for j in range(16) for a, r in [(j * math.pi / 8, (9 if j % 4 == 0 else 4 if j % 4 == 2 else 1.3))]]], -11.4, .3, TW, .05)
     part('streak'); STREAK = decal('streak', 'streak.png', 130, 9, 3.4); plate('streak', [rr(130, 9, .5)], -10.8, .1, STREAK, .02)
     part('dials')
-    small(DAY); small(DATE); small(POWER); T = lambda t, p, dx, dy, s, f='jost_600': text(t, p[0] + dx, p[1] + dy, -3.4, s, ink, f, .12, .04)
+    small(DAY); small(DATE); small(POWER); part('words'); T = lambda t, p, dx, dy, s, f='jost_600': text(t, p[0] + dx, p[1] + dy, -3.4, s, ink, f, .12, .04)
     T('WED', DAY, 0, .5, 29); T('17', DATE, 0, 7, 40); T('JUN', DATE, 0, -20, 19)
-    for i in range(7): x, y = at(i * 360 / 7, RS - 5.5)[:2]; ball('dot', (DAY[0] + x, DAY[1] + y, -2.4), 2.2 if i != 2 else 3.7, ink if i != 2 else au, (1, 1, .6), seg=16)
+    sign('bolt', POWER[0] - 15, POWER[1] - 23.5, -3.4, 16, ink, .3, .05); T('78', POWER, 5, -23.5, 24); part('dials')
+    for i in range(7): x, y = at(i * 360 / 7, RS - 5.5)[:2]; ball('dot', (DAY[0] + x, DAY[1] + y, -2.4), 2.2, ink, (1, 1, .6), seg=16)
     for i in range(31): a = i * 360 / 31; p0, p1 = at(a, RS - 9)[:2], at(a, RS - (2.4 if i % 5 == 0 else 5))[:2]; tube('t', [(DATE[0] + p0[0], DATE[1] + p0[1], -2.4), (DATE[0] + p1[0], DATE[1] + p1[1], -2.4)], .5 if i % 5 else .85, ink, 6)
-    x, y = at(16 * 360 / 31, RS - 5.5)[:2]; ball('dot', (DATE[0] + x, DATE[1] + y, -2.2), 3.7, au, (1, 1, .6), seg=20)
     for i in range(21): a = -120 + i * 12; p0, p1 = at(a, RS - 9)[:2], at(a, RS - (2.4 if i % 5 == 0 else 5))[:2]; tube('t', [(POWER[0] + p0[0], POWER[1] + p0[1], -2.4), (POWER[0] + p1[0], POWER[1] + p1[1], -2.4)], .5 if i % 5 else .95, ink, 6)
-    sign('bolt', POWER[0] - 15, POWER[1] - 23.5, -3.4, 16, ink, .3, .05); T('78', POWER, 5, -23.5, 24)
+    part('dot'); ball('dot', (0, RS - 5.5, -2.2), 3.7, au, (1, 1, .6), seg=24)
+    if not APARTED: part('dot2'); ball('dot', (0, RS - 5.5, -2.2), 3.7, au, (1, 1, .6), seg=24)
     part('power'); o = leaf('pw', 38, 2.3, ink, 1.8, 11, 0, 1.1); lathe('cap', [(3.8, 0), (3.8, 2.4), (2.6, 3.2), (0, 3.4)], WGM, 48); 
     part('moon'); ring('foot', [(RS + 3.4, -14), (RS + 3.4, -1), (RS + 2.4, .6), (RS + .8, .9), (RS, .2), (RS - .4, -13), (0, -14)], WGM, MOON); deep = gloss('deep', ('#050c26', '#021510', '#17040f', '#060609')[look], .03); ring('deep', [(RS - .3, -11), (0, -11)], deep, MOON); [ball('st', (MOON[0] + x, MOON[1] + y, -10.6), r, au, seg=10) for x, y, r in ((-33, 12, 1.4), (-25, 28, 1.), (-38, -3, .9), (33, 16, 1.2), (24, 31, 1.5), (38, 0, 1.), (-12, 39, 1.1), (10, 40, .9))]
-    pearl = gloss('pearl', '#f2eee6', .06); picture(pearl, 'moon.png', 54, 54, MOON[0], MOON[1] + 6); psh(pearl).inputs['Emission Color'].default_value = hexc('#fff3da'); psh(pearl).inputs['Emission Strength'].default_value = .16; ball('moon', (MOON[0], MOON[1] + 6, -12), 25.5, pearl, (1, 1, .42), seg=96)
-    cl = metal('cloud', GOLDY, .24); psh(cl).inputs['Emission Color'].default_value = hexc('#ffb45a'); psh(cl).inputs['Emission Strength'].default_value = .10; RR = RS - .7
+    part('pearl'); pearl = gloss('pearl', '#f2eee6', .06); picture(pearl, 'moon.png', 54, 54, MOON[0], MOON[1] + 6); psh(pearl).inputs['Emission Color'].default_value = hexc('#fff3da'); psh(pearl).inputs['Emission Strength'].default_value = .16; ball('moon', (MOON[0], MOON[1] + 6, -12), 25.5, pearl, (1, 1, .42), seg=96)
+    part('clouds'); cl = metal('cloud', GOLDY, .24); psh(cl).inputs['Emission Color'].default_value = hexc('#ffb45a'); psh(cl).inputs['Emission Strength'].default_value = .10; RR = RS - .7
     for z, B in ((-10.5, [(-37, -13, 12), (-20, -14, 13), (-2, -20, 12), (15, -15, 13), (35, -12, 13)]), (-8., [(-40, -22, 11), (-26, -23, 11), (-9, -27, 12), (8, -26, 11), (25, -23, 12), (40, -22, 11)]), (-5.5, [(-30, -34, 11), (-15, -34, 10), (1, -36, 11), (17, -34, 11), (31, -33, 10)])):
         X = np.linspace(-RR + .3, RR - .3, 200); top = np.max([np.where(np.abs(X - a) < r, b + np.sqrt(np.maximum(r * r - (X - a) ** 2, 0)), -99) for a, b, r in B], 0); low = -np.sqrt(RR * RR - X * X); ok = np.where(top > low + .8)[0]; ok = ok[(top[ok] < -low[ok])]; O = lambda d: [(MOON[0] + X[i], MOON[1] + max(top[i] - d, low[i] + .3)) for i in ok] + [(MOON[0] + X[i], MOON[1] + low[i]) for i in ok[::-1]]
         plate('cloud', [O(0)], z, 2.2, cl, .7, 3); plate('cloud', [O(2.6)], z + 1.2, 1.9, cl, .6, 3)
     part('windows')
     for x, s, t, dx in ((-106, 'steps', '6,432', 9), (106, 'heart', '68', 9)):
-        w = 88 if x < 0 else 66; plate('frame', [rr(w, 32, 16, x, -110), rr(w - 6, 26, 13, x, -110)], -14, 14, WGM, 1.2, 4); plate('in', [rr(w - 5, 27, 13, x, -110)], -14, 9, SILK, .2); sign(s, x - (28 if x < 0 else 16), -110, -4.9, 17, ink, .3, .05); text(t, x + dx, -110, -4.9, 24, ink, 'jost_600', .12, .04)
+        w = 88 if x < 0 else 66; plate('frame', [rr(w, 32, 16, x, -110), rr(w - 6, 26, 13, x, -110)], -14, 14, WGM, 1.2, 4); plate('in', [rr(w - 5, 27, 13, x, -110)], -14, 9, SILK, .2); part('words'); sign(s, x - (28 if x < 0 else 16), -110, -4.9, 17, ink, .3, .05); text(t, x + dx, -110, -4.9, 24, ink, 'jost_600', .12, .04); part('windows')
     part('rim'); blue = gloss('chapter', ('#0c1c4d', '#05332a', '#3a0c2a', '#1a1b20')[look], .04); lathe('chapter', [(197, -14), (197, -2), (198, -.8), (199.6, -.6), (199.8, -1.2), (229.8, 1.6), (230, 2)], blue, 360, 20); lathe('wire', [(196.4, -14), (196.4, -1), (197.4, .4), (199, .5), (199.9, -.8)], WGM, 360, 30); lathe('rim', [(229.6, 0), (229.6, 7), (231, 9), (233, 9.6), (233.6, 8.4), (234.4, 8.4), (235, 10.6), (238, 12), (241, 9), (242, -14)], WGM, 360, 25)
     for i in range(60):
         if i % 5: ball('min', (*at(i * 6, 222)[:2], .9), 1.35, WGM, (1, 1, .6), seg=12)
@@ -87,9 +90,11 @@ def build():
 def pose(n):
     w = n.w * 2.2 + .25 * math.sin(n.t * .9)
     for c, u in enumerate(SP): u.inputs[1].default_value = .55 + .62 * math.cos(2.1 * w + c * 2.094) + .75 * abs(n.w) * max(0, math.cos(2.1 * w + c * 2.094))
-    sw = n.hour / 12 * 0 + 7. * late(n, .12)
+    if APARTED: [setattr(u.inputs[1], 'default_value', 0.) for u in SP]
+    sw = 7. * late(n, .12)
     for p in ('sky', 'twinkle'): move(p, sw)
     fade(TW, max(0., math.sin(n.t * math.pi * .5)) ** 6); k = (n.new - .02) / .95; move('streak', 118, -150 + 250 * k, 178 - 133 * k, show=0 < k < 1); fade(STREAK, math.sin(max(0., min(1., k)) * math.pi) ** .6)
     move('streak', 28, -165 + 260 * k, 172 - 138 * k, show=0 < k < 1)
-    move('power', -120 + 240 * D['battery'] / 100, *POWER, -1.6)
+    move('power', 0 if APARTED else -120 + 240 * D['battery'] / 100, *POWER, -1.6); move('dot', 0 if APARTED else 2 * 360 / 7, *DAY)
+    if not APARTED: move('dot2', 16 * 360 / 31, *DATE)
     a = n.new; move('hour', n.hour); move('min', n.minute); move('sec', n.second, show=True)
