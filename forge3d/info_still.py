@@ -3,6 +3,10 @@ exec(open(os.path.join(HERE, 'info_r4kit.py'), encoding='utf8').read(), globals(
 LEAN, SWING, GLOW, EXP, GLASS = 5., 16., .10, 0., True
 P = [dict(gold=(1., .76, .40), body='#050507', pet=('#e58aa2', '#fff1ee')), dict(gold=(.93, .94, .95), body='#04110d', pet=('#e8c868', '#fffbe9')), dict(gold=(1., .66, .50), body='#16060a', pet=('#c98ae0', '#fbf0ff')), dict(gold=(.92, .93, .95), body='#08090c', pet=('#e88a72', '#fff3ec'))][look]
 RW, H_ = 186., 150.; W = {}
+# for the watch (info_parts.py): the bowl with its hole; the middle of the water with one drop, a row of pictures; the drop alone; the quiet water. Sky, branch and the rings outside are worked out by forge/still_art.py with the same water
+WATCH, ROW, FLAT = 'ONLY' in globals(), 20, 100.
+if WATCH: APART = dict(live=('branch', '*im'), base=dict(clear=True, w=(0, -1, 1)), turn=dict(hour=8, minute=8),
+                       layers={**{f'row{i:02d}': dict(parts=('water', 'heaven', 'crown', 'b[0-9]*', 'jet'), t=36 + (i + .5) / ROW - .16, box=(-84, -84, 84, 84)) for i in range(ROW)}, 'flat': dict(parts=('water', 'heaven'), t=FLAT), 'drop': dict(parts=('water', 'heaven', 'drop'), t=2 * FLAT, box=(-20, -20, 20, 20)), 'petal': dict(parts=('petal',))})
 
 
 def seen(o, camera=True, glossy=True): o.visible_camera, o.visible_glossy = camera, glossy; o.visible_diffuse = False; o.visible_shadow = camera; return o
@@ -16,9 +20,10 @@ NR, NA = 200, 360
 def skin(t):
     """the water at the time t: the rings of the last five drops, each runs out, gets longer and weaker, and a breath of wind"""
     r = np.linspace(.5, RW, NR)[:, None]; a = np.linspace(0, 2 * np.pi, NA, endpoint=False)[None]; h = np.zeros((NR, NA)); u = (t + .16) % 1.
-    for j in range(6):
+    for j in range(1 if WATCH else 6):
         g = u + j; r0, lam, w, s = 5 + 47 * g ** .94, 8.5 + 4.6 * g, 9 + 7.5 * g, .105 * math.exp(-.72 * g) * ease(g / .1); q = r - r0 + (.5 + .5 * g) * np.sin(3 * a + j * 2.1) * .5; h += s * lam / 6.283 * np.cos(6.283 * q / lam) * np.exp(-(np.abs(q) / w) ** 1.9)
-    h -= 3.2 * np.exp(-(r / 15.) ** 2) * ease(u / .1) * (1 - ease((u - .25) / .2)); x, y = r * np.sin(a), r * np.cos(a); h += .02 * np.sin(x / 13. + y / 21. + t * 1.05) + .02 * np.sin(-x / 23. + y / 12. + t * 1.05 * 2); h *= 1 - ease_np((r - RW + 14) / 14) * .6; return np.stack([x, y, h], -1).reshape(-1, 3)
+    if WATCH and t >= FLAT: h *= 0; u = .9
+    h -= 3.2 * np.exp(-(r / 15.) ** 2) * ease(u / .1) * (1 - ease((u - .25) / .2)); x, y = r * np.sin(a), r * np.cos(a); h += (not WATCH) * (.02 * np.sin(x / 13. + y / 21. + t * 1.05) + .02 * np.sin(-x / 23. + y / 12. + t * 1.05 * 2)); h *= 1 - ease_np((r - RW + 14) / 14) * .6; return np.stack([x, y, h], -1).reshape(-1, 3)
 def ease_np(x): x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)
 
 
@@ -66,7 +71,7 @@ def build():
 
 
 def pose(n):
-    u = (n.t + .16) % 1.; refresh(W['o'], skin(n.t)); on = u < .40; refresh(W['c'], crown(min(u, .399))); move('crown', show=on); q = u / .40
+    u = (n.t + .16) % 1. if not (WATCH and n.t >= FLAT) else .71 + .1 * (n.t > FLAT); refresh(W['o'], skin(n.t)); on = u < .40; refresh(W['c'], crown(min(u, .399))); move('crown', show=on); q = u / .40
     for i in range(NC): k = CH[i] * .55 + .45; r = (30 + 30 * q * k) * (.55 + .45 * min(1, q * 2)); z = max(.5, 34 * k * math.sin(math.pi * min(1, .12 + .9 * q))); move(f'b{i}', x=r * math.sin(CA[i]), y=r * math.cos(CA[i]), z=z, k=.35 + .55 * k, show=on and q > .1)
     j = (u - .36) / .30; move('jet', k=(1, 1, max(.05, math.sin(math.pi * min(1, max(0, j))))), show=0 < j < 1); d = (u - .72) / .28; move('drop', z=300 * (1 - d * d) if d > 0 else 0, k=1.4 if -.6 < n.new < 0 else 1., show=d > 0)
     for p, a in (('hour', n.hour), ('minute', n.minute)): move(p, a); move(p + 'im', a, x=6. + 9 * n.w, y=-10.)

@@ -22,4 +22,8 @@ for v in ('old', 'new'):
     for ch, X, Y in zip('10:08' if v == 'old' else '10:09', (-122, -59, -3, 53, 127), (0, 0, -3, 0, 0)):
         q = s.words(ch, 0, Y, 101, 'rubik_700'); bx = q.getbbox(); q = q.crop((bx[0], 0, bx[2], n)); q = q.resize((round(q.width * .79), n), Image.LANCZOS); W_ = s.new(); W_.paste(q, (round((240 + X) * s.K - q.width / 2), 0)); M = np.maximum(M, s.out(W_))
     d = nd.distance_transform_edt(M > .5) / s.K; k = np.clip(d / 10.5, 0, 1); k = nd.gaussian_filter(k, 4); hot = [rgb(c) for c in (('#ff6a12', '#ffa63a', '#ffe3a6'), ('#ff3d86', '#ff8fbd', '#ffe3ee'), ('#35c98a', '#9cf0bd', '#effff0'), ('#ff7a12', '#ffb63a', '#fff0b6'))[look]]; g = np.where(k[..., None] < .5, hot[0] + (hot[1] - hot[0]) * k[..., None] * 2, hot[1] + (hot[2] - hot[1]) * (k[..., None] * 2 - 1)); save(g, out, f'glow_{v}.png')
+# the ten figures of the watch and the two dots, each in the middle of a field 100 x 130
+for ch in '0123456789:':
+    q = s.words(ch, 0, -3 if ch == ':' else 0, 101, 'rubik_700'); bx = q.getbbox(); q = q.crop((bx[0], 0, bx[2], n)); q = q.resize((round(q.width * .79), n), Image.LANCZOS); W_ = s.new(); W_.paste(q, (round(240 * s.K - q.width / 2), 0)); M = s.out(W_)[n // 2 - 65 * s.K:n // 2 + 65 * s.K, n // 2 - 50 * s.K:n // 2 + 50 * s.K]
+    d = nd.distance_transform_edt(M > .5) / s.K; k = nd.gaussian_filter(np.clip(d / 10.5, 0, 1), 4); g = np.where(k[..., None] < .5, hot[0] + (hot[1] - hot[0]) * k[..., None] * 2, hot[1] + (hot[2] - hot[1]) * (k[..., None] * 2 - 1)); save(g, out, f'glow_{"dots" if ch == ":" else "d" + ch}.png')
 save(im * (1 + .02 * cloudy(n, 1.5, 2))[..., None], out, 'field.png')

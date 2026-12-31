@@ -1,5 +1,6 @@
 """info_tidy.py <key> <what> ...: the last touch on pictures of info_take.py, before the face is written.
   shade=<name>:x0,x1,y0,y1[/more fields][:less]   a shadow lives only inside this field (y up), soft at its edge; a weak grain is taken away
+  near=<n>:<less>                    each shadow of the face lives only n around its own part
   sharp=<name>:percent,look,k         clearer threads; in this look the darkest dots are lifted by k
   soft=<name>:n                      its upper n rows fade in (it hangs from another part)
   right=<name>:x                     nothing left of x
@@ -9,9 +10,16 @@ import numpy as np
 from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 key, *do = sys.argv[1:]
+
+
+def near(q):
+    t = q.split('=')[0] == 'near'; v = q.partition('=')[2].split(':') if t else [0, 0]
+    return t, float(v[0]), v[1]
+
+
 for look in sorted(os.listdir(os.path.join(ROOT, 'forge', 'art', key))):
     d = os.path.join(ROOT, 'forge', 'art', key, look); J = json.load(open(os.path.join(d, 'art.json')))
-    for q in do:
+    for q in [f'shade={k}:{b[0] - n},{b[0] + b[2] + n},{-b[1] - b[3] - n},{-b[1] + n}:{less}' if t else q for q in do for t, n, less in [near(q)] for k, b in ([(k, J['art'][k[:-5]]) for k in list(J['art']) if k.endswith('shade') and k[:-5] in J['art']] if t else [(0, 0)])]:
         how, _, r = q.partition('='); name, v = r.split(':', 1)
         if name not in J['art']: continue
         x, y, w, h, kind = J['art'][name]; f = os.path.join(d, name + '.webp'); im = Image.open(f).convert('RGBA'); a = np.asarray(im, np.float32).copy(); X, Y = np.arange(w) + x + .5, -(np.arange(h) + y + .5)

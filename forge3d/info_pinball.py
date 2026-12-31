@@ -6,12 +6,23 @@ CX, CY, RC = 104., 117., 41.; BA = math.degrees(math.atan2(CX, CY)); ORB = 211.5
 CAPS = [('sun', '21°', 1, 1, 'cr'), ('battery', '78', 1, -1, 'cor'), ('heart', '68', -1, -1, 'cr'), ('steps', '6432', -1, 1, 'cor')]      # in the order of the ball
 TIME = [('1', -122), ('0', -59), (':', -3), ('0', 53), ('8', 127)]; F = 'rubik_700'
 L = {}
+# for the watch (info_parts.py): the table with its lamps low (base), all lamps lit, all bulbs hot (forge/pinball_art.py cuts the light out of these two); caps, balls, flippers and the ten figures alone
+WATCH, LIT, HOT = 'ONLY' in globals(), 100., 200.
+if WATCH: APART = dict(live=('facts',), glow=.30, base=dict(clear=False, w=(0, -1, 1), lean=False),
+                       layers={'lit': dict(parts=('', 'cap?r'), also=True, clear=False, t=LIT), 'hot': dict(parts=('', 'cap?r'), also=True, clear=False, t=HOT), 'caps': dict(parts=('cap?',), shade=True), **{f'cap{i}': dict(parts=(f'cap{i}',)) for i in range(4)}, **{f'caplit{i}': dict(parts=(f'cap{i}',), t=LIT) for i in range(4)},
+                               **{k: dict(parts=(k,), shade=True) for k in ('fl', 'fr', 'ball', 'wait0')}, 'colon': dict(parts=('colon',)), 'spare': dict(parts=('wait1',))},
+                       figures=dict(make=lambda d, x, y: digit(str(d), x, y), at=[(TIME[0][1], 0), (TIME[1][1], 0), (TIME[3][1], 0), (TIME[4][1], 0)]))
+
+
+def digit(t, x, y):
+    g = L['d' + t] = light('d' + t, P['fig'], 1.12); link(g, picture(g, f'glow_{"dots" if t == ":" else "d" + t}.png', 100, 130, x, y).outputs[0], psh(g).inputs['Emission Color']); O = [[(x + .79 * p[0], p[1]) for p in q] for q in figure(t, 0, 0 if t != ':' else -3, 101, F)]; plate('glass', O, .5, 5.2, g, 1.5, 3); [tube('edge', [(p[0], p[1], 2.2) for p in thin(q)], 1.35, CHROME, 8, True) for q in O]
 
 
 def cap(i, s, t, x, y, c):
     """a pop bumper: a dark foot, a chrome ring, a body that lets light through, a wide soft cap"""
     k = f'cap{i}'; lathe('foot', [(47, 0), (47, 2.4), (45, 3.4), (40, 3.4)], DARK, 128, 30, (x, y)); lathe('rubber', [(39, 3), (41, 5), (41.6, 8), (41, 11), (39, 13)], CREAM, 128, 0, (x, y)); g = L[k + 'b'] = light(k + 'b', '#ffb45c', 2.); lathe('body', [(34, 3), (34, 24)], g, 96, 30, (x, y)); part(k + 'r'); lathe('ring', [(37.5, 14.5), (43.5, 14.5), (45, 15.8), (45, 17), (43.5, 18.2), (37.5, 18.2)], CHROME, 128, 40, (x, y)); part(k)
     m = L[k] = mat(k, P[c], .32, 0., Coat_Weight=1., Coat_Roughness=.05, Emission_Color=P[c] if c == 'cr' else P['hot'], Emission_Strength=.3); top = [(RC * math.cos(q), 26 + 11 * math.sin(q)) for q in np.linspace(0, math.pi / 2, 12)]; top = [(RC - 1.5, 23.4)] + [(r, z) for r, z in top if r > 29.5] + [(29.5, 35.8), (28.6, 36.6), (.01, 36.6)]; lathe('cap', top, m, 160, 28, (x, y)); lathe('trim', [(29.4, 35.4), (30, 36.6), (31.1, 36.9), (32, 36.4), (32.4, 35)], CHROME, 128, 0, (x, y))
+    if WATCH: part('facts')
     ink = NAVY if c == 'cr' else LIT_; sign(s, x, y + 13.5, 36.4, 18, ink, .9, .2); put(t, x, y - 8.5, 19.5 if len(t) < 4 else 17.5, 36.4, .9, ink, 'barlowsemicondensed_700', bevel=.2); part('')
 
 
@@ -23,7 +34,8 @@ def build():
     for i in range(36): a = i * 10 + 5; x, y = at(a, 232.6)[:2]; g = L[f'rim{i}'] = light(f'rim{i}', '#ffb45c', 2.); lathe('ring', [(3.6, 18.2), (3.5, 19.3), (2.7, 19.6), (2.5, 18.9)], CHROME, 24, 0, (x, y)); lathe('bulb', [(2.6, 18.4), (2.2, 19.6), (1.2, 20.4), (.01, 20.6)], g, 20, 0, (x, y))
     for i, (s, t, u, v, c) in enumerate(CAPS): cap(i, s, t, u * CX, v * CY, c)
     # the time: glowing glass in chrome frames
-    for i, (t, x) in enumerate(TIME):
+    if WATCH: part('colon'); digit(':', -3, 0); part('')
+    for i, (t, x) in enumerate(TIME if not WATCH else ()):
         for v in (('old', 'new') if i == 4 else ('',)):
             g = L[f'fig{i}{v}'] = light(f'fig{i}{v}', P['fig'], 1.5); part('f' + v if v else ''); link(g, picture(g, f'glow_{v or "old"}.png').outputs[0], psh(g).inputs['Emission Color']); O = figure('9' if v == 'new' else t, 0, 0 if t != ':' else -3, 101, F); O = [[(x + .79 * p[0], p[1]) for p in q] for q in O]; plate('glass', O, .5, 5.2, g, 1.5, 3); [tube('edge', [(p[0], p[1], 2.2) for p in thin(q)], 1.35, CHROME, 8, True) for q in O]
     part('')
@@ -33,8 +45,9 @@ def build():
         for a in (90 * s - 21, 90 * s, 90 * s + 21): x, y = at(a, 190)[:2]; lathe('post', [(4.4, 0), (4.4, 1.5), (2.6, 3), (2.6, 11), (3.6, 12), (3.6, 14), (2, 15.4), (.01, 15.8)], CHROME if a != 90 * s else CREAM, 32, 30, (x, y))
     # the windows with the date (above) and the next event (below)
     for s, t, y, w in (('', 'WED 17', 128, 104), ('event', '12:30', -108, 104)):
-        g = L['win' + s] = light('win' + s, P['fig'], 1.); o = rr(w, 33, 8, 0, y, 10); plate('frame', [rr(w + 7, 40, 11, 0, y, 10), o], 0, 6.5, CHROME, 1.8, 4); plate('win', [o], .2, 2., NAVY, .3); put(t, 14 if s else 0, y, 19.5, 2., 1.4, g, 'barlowsemicondensed_700', bevel=.3, gap=1.03)
+        g = L['win' + s] = light('win' + s, P['fig'], 1.); o = rr(w, 33, 8, 0, y, 10); plate('frame', [rr(w + 7, 40, 11, 0, y, 10), o], 0, 6.5, CHROME, 1.8, 4); plate('win', [o], .2, 2., NAVY, .3); part('facts' if WATCH else ''); put(t, 14 if s else 0, y, 19.5, 2., 1.4, g, 'barlowsemicondensed_700', bevel=.3, gap=1.03)
         if s: sign(s, -34, y, 2., 20, g, 1.4, .3)
+        part('')
     # three small lamps between the caps above, one arrow row below
     for i, x in enumerate((-30, 0, 30)): g = L[f'dot{i}'] = light(f'dot{i}', P['cor'], 2.); y = math.sqrt(177 ** 2 - x * x); lathe('dring', [(7.4, 0), (7.2, 1.8), (5.8, 2.2), (5.4, 1)], CHROME, 40, 0, (x, y)); lathe('dlamp', [(5.8, .4), (4.8, 2), (2.6, 2.8), (.01, 3)], g, 40, 0, (x, y))
     # flippers
@@ -44,7 +57,7 @@ def build():
     part('')
     # the tray with the balls that wait: the messages
     tray = [at(a, 212)[:2] for a in np.linspace(155, 205, 40)]; plate('tray', [ribbon(tray, 25, True)], 0, 1.4, mat('trayf', '#123f8c', .3, 0., Coat_Weight=1., Coat_Roughness=.05, Emission_Color='#1d6fd0', Emission_Strength=.16), .4); tube('lip', [(*p, 2.2) for p in ribbon(tray, 25, True)], 1.5, CHROME, 10, True)
-    sign('mail', 0, -186, .2, 19, L.setdefault('mail', light('mail', '#ffc878', 1.6)), 1.6, .3)
+    part('facts' if WATCH else ''); sign('mail', 0, -186, .2, 19, L.setdefault('mail', light('mail', '#ffc878', 1.6)), 1.6, .3); part('')
     for i in range(2): part(f'wait{i}'); ball('b', (0, 0, 9.6), 8.6, CHROME, seg=64)
     part('ball'); ball('b', (0, 0, 9.4), 9.2, CHROME, seg=64); part('')
     studio6(.80, 11, (1, .93, .84), 46, .22)
@@ -70,7 +83,16 @@ def path(t):
     return x, y
 
 
+def still_lamps(n):
+    """for the watch: every lamp low, or lit, or hot; the ball where the loved picture has it"""
+    q = float(n.t >= LIT); h = float(n.t >= HOT); move('ball', x=path(3636.17)[0], y=path(3636.17)[1]); move('fl', a=24, about=(-62, -150)); move('fr', a=-24, about=(62, -150)); p = at(180 - 2.42, 212); move('wait0', x=p[0], y=p[1]); move('wait1', x=p[0], y=p[1])
+    for i, c in enumerate(CAPS): c = c[4]; shine(L[f'cap{i}'], (.30 if c == 'cor' else .22) + .75 * q); shine(L[f'cap{i}b'], 1.6 + 9 * q)
+    for i in range(36): shine(L[f'rim{i}'], 1.6 + 1.6 * q * (i % 3 == 0) + 9 * h)
+    for i in range(3): shine(L[f'dot{i}'], 1.1 + 2.4 * q)
+
+
 def pose(n):
+    if WATCH: return still_lamps(n)
     t = n.t + 3600 if n.i is not None else 3636.17; x, y = path(t); X2, Y2 = path(t + .01); move('ball', x=x, y=y); k = int(t) % 4; f = t - int(t); w = late(n, .12); u = n.new if n.i is not None else -9.
     for i, (s, tt, a, b, c) in enumerate(CAPS):
         g = math.exp(-f / .30) if i == k else 0.; v = math.exp(-((u - .12 - .13 * ((i + 1) % 4)) / .16) ** 2) + math.exp(-((u - .78 - .1 * ((i + 1) % 4)) / .16) ** 2); q = max(g, v); shine(L[f'cap{i}'], (.30 if c == 'cor' else .22) + (.75 if c == 'cor' else .75) * q); shine(L[f'cap{i}b'], 1.6 + 9 * q); move(f'cap{i}r', z=-8 * g); move(f'cap{i}', z=-2.5 * g)
