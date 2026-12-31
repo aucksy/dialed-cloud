@@ -53,7 +53,7 @@ def main(key, root, *opt):
             cut(name, get(name))
         if O['side'] == 'shared' and n == 0 and 'base1' in P:
             for k in (1, 2):
-                a, b = get(f'base{k}'), base; v = base[..., 3]; f = lambda q: back((q[..., :3] @ np.array([.3, .59, .11], np.float32)) / np.maximum(q[..., 3], .02)); A, B = f(a), f(b); up = np.clip((A - B) / np.maximum(1 - B, .05), 0, 1); dn = np.clip(1 - A / np.maximum(B, .03), 0, 1); al = np.where(A > B, up, dn) * (v > .6) * v; g = np.dstack([(A > B) * 1.] * 3 + [al]); g[..., :3] *= al[..., None]
+                a, b = get(f'base{k}'), base; v = base[..., 3]; f = lambda q: back((q[..., :3] @ np.array([.3, .59, .11], np.float32)) / np.maximum(q[..., 3], .02)); A, B = f(a), f(b); up = np.clip((A - B) / np.maximum(1 - B, .05), 0, 1); dn = np.clip(1 - A / np.maximum(B, .03), 0, 1); al = np.where(A > B, up, dn) * (v > .9) * v; g = np.dstack([(A > B) * 1.] * 3 + [al]); g[..., :3] *= al[..., None]
                 h = g.reshape(240, 2, 240, 2, 4).mean((1, 3)); put(f'side{k}', pic(np.dstack([h[..., :3] / np.maximum(h[..., 3:], 1e-3), h[..., 3]])), -240, -240)
         if O['rest'] == 'crush': put('rest', crush(pic(plain(base, True))), -240, -240)
         if O['rest'] == 'edges':
