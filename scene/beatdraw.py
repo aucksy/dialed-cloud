@@ -13,16 +13,13 @@ def before():
     """small changes of the scene for this film"""
     g = globals()
     if name in ('passport', 'paper'): g['when'] = lambda n: 's' if name == 'passport' else f'{round(n.t * 15) / 15:.3f}'      # the living picture of the paper: 15 a second
-    if name == 'desk':                                                                   # the heart beats once a second: 60
-        old = g['text']; g['text'] = lambda t, *q, **k: old('60' if t == '68' else t, *q, **k)
 
 
 def after(n):
-    if name == 'desk':                                                                   # boom: both needles jump on the full second and fall back; at the new minute as the face does it
-        x = n.t - math.floor(n.t + 1e-6); j = min(1., (x + .02) / .05) * math.exp(-max(0., x - .05) / .19); A = 46
-        for i, (v, k) in enumerate(((-A + 2 * A * 20 / 120, 74.), (-A + 2 * A * .643, 36.))): X, Y = VU[i]; move(f'needle{i}', a=min(48., v + k * j), about=(X, Y - 30))
-        for i, m in enumerate(LEDS):                                                     # the row of small lamps is the level of the bass: up with the boom, then it falls back
-            u = min(1., max(0., 12.6 * j - i)); shine(m, max(.12 if n.s < i * 5 else 1.5, 5.5 * u))
+    if name == 'desk':                                                                   # boom, on each full second (the numbers for the real face: DESK-BEAT.txt)
+        x = n.t - math.floor(n.t + 1e-6); g = lambda up, end: math.sin(math.pi / 2 * x / up) if x < up else (lambda u: (1 - u) ** 2 * (1 + 2 * u))(min(1., (x - up) / (end - up)))
+        for i, v in enumerate((-46 + 92 * 28 / 120, -46 + 92 * .643)): X, Y = VU[i]; move(f'needle{i}', a=v + 14. * g(.07, .60), about=(X, Y - 30))      # from the true value 14 degrees up, never more
+        for i, m in enumerate(LEDS): u = min(1., max(0., 12. * g(.10, .55) - i)); shine(m, max(.12 if n.s < i * 5 else .5, 5.5 * u))                        # the row of small lamps is the level of the bass
 
 
 sys.argv = sys.argv[:sys.argv.index('--') + 1] + _a[:5] + ['s']

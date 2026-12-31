@@ -23,7 +23,7 @@ def rows(n):
     """the small windows of n earlier watches, at the top"""
     if n < 1: return [], 0
     if n <= 3: return [(i * W / n, 0, W / n, 480) for i in range(n)], 480
-    a, b = {4: (2, 2), 5: (2, 3), 6: (3, 3), 7: (3, 4)}[n]; h = 430
+    a, b = {4: (2, 2), 5: (2, 3), 6: (3, 3), 7: (3, 4)}[n]; h = 430 if n < 7 else 330             # the desk needs a large window: its needles are small
     return [(i * W / a, 0, W / a, h) for i in range(a)] + [(i * W / b, h, W / b, h) for i in range(b)], 2 * h
 
 
@@ -40,12 +40,13 @@ def view(r):
     """the whole watch in this window: middle x, y and radius of the dial"""
     x, y, w, h = r
     if h > 1500: return x + w / 2, y + 1090, 438
-    if h > 1200: return x + w / 2, y + 800, 440
+    if h > 1300: return x + w / 2, y + 800, 440
+    if h > 1200: return x + w / 2, y + 728, 440
     if h > 900: return x + w / 2, y + 640, 392
     R = min(w * .405, h * .362); return x + w / 2, y + h * .605, R
 
 
-def sits(r): return 440 if r[3] > 1500 else 215 if r[3] > 1200 else 156     # the foot of the large word
+def sits(r): return 440 if r[3] > 1500 else 215 if r[3] > 1300 else 190 if r[3] > 1200 else 156     # the foot of the large word
 
 
 def windows(t):
