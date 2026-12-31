@@ -1,0 +1,3 @@
+# max 5
+parts nightsky 0 960 24
+parts worldtime 0 960 24
