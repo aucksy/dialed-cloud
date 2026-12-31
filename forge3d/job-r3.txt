@@ -1,2 +1,3 @@
 # max 5
-info 900 72 observatory2.0 s w1
+info 700 50 observatory2.0 s
+info 300 16 observatory2.0 f0 f20 f40 f50 f56 f60 f64 f70 f78 f87 f96 f104 f111

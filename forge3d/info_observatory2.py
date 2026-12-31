@@ -1,10 +1,10 @@
-"""OBSERVATORY: the sun court of an old observatory, straight from above on a clear morning. A tall brass needle stands on the axle of the hands; its long shadow walks over white marble and pink stone. A broad ring of still water mirrors the sky, two doves cross the court, a small boat sails round it once a minute. The numbers are cut into the paving and filled with dark bronze. When the wrist turns, the sun walks and every shadow with it."""
+"""OBSERVATORY: the sun court of an old observatory, straight from above on a clear morning. A tall brass needle stands on the axle of the hands; its shadow walks over the white marble with the seconds and points to the boat. A broad ring of still water mirrors the sky, two doves cross the court, a small boat sails round it once a minute. The numbers are cut into the paving and filled with dark bronze. When the wrist turns, the sun walks and every shadow with it."""
 exec(open(os.path.join(HERE, 'info_r3kit.py'), encoding='utf8').read(), globals())
-LEAN, SWING, GLOW, EXP = 9., 52., .0, .06; BRONZE = (.120, .066, .036)
+LEAN, SWING, GLOW, EXP = 9., 24., .0, .06; BRONZE = (.120, .066, .036)
 INK, ROOF, SUNC, SAIL = [('#211611', '#8dbcab', (1, .91, .78), '#d8432b'), ('#0f1a2c', '#c9d3dc', (.88, .94, 1.), '#e0662c'), ('#2a1c0c', '#7f9f8a', (1, .87, .68), '#b83a2a'), ('#1c1430', '#c7b0a0', (1, .85, .80), '#d8506a')][look]
 FONT = 'barlow_condensed_semibold'; RW = 127.6; NEEDLE = 126.
 FACTS = [(0, None, 'WED 17'), (60, 'sun', '21°'), (120, 'heart', '68'), (180, 'steps', '6,432'), (240, 'battery', '78%'), (300, 'event', '12:30')]
-DOVES = [(91., -141., 5., 1.35, 0.), (55., -190., 5., 1.08, .31)]; MIR = {}
+DOVES = [(91., -141., 3., 1.35, 0.), (67., -200., 3., 1.0, .31)]; MIR = {}
 
 
 def swell(G, d):
@@ -87,10 +87,19 @@ def build():
     # hands, and the needle that stands on their axle
     part('hour'); blade('h', 76, 9.6, 4.6, 24, 5.2, 4.6, br, dk, 1.5, 1.2, .56); part('min'); blade('m', 109, 7.6, 3.8, 28, 10.6, 4.2, br, dk, 1.4, 1., .58); part('needle'); lathe('hub', [(10.6, 3), (10.6, 16.4), (9.8, 17.4), (7, 17.8), (6.4, 20)], dk, 120, 28); lathe('hub2', [(8.2, 17.6), (8.2, 19.8), (7.4, 20.8), (5, 21.4), (3.6, 24)], gp, 120, 28)
     lathe('needle', [(3.7, 23), (2.6, NEEDLE * .5), (1.7, NEEDLE - 16)], gp, 48, 28); ball('sun', (0, 0, NEEDLE - 14), 4.3, gp); lathe('tip', [(1.5, NEEDLE - 11), (0, NEEDLE)], gp, 24, 28); part('')
-    sky(('#7f98bd', '#7f98bd', '#9a93a0', '#8a7fae')[look], ('#dcebfa', '#dcebfa', '#f3e6cf', '#f3d6e0')[look], .60); sun(331, 36, 4.4, SUNC, .55); lamp(331, 40, (4, 4), 3.4, SUNC, see='shine'); lamp(300, 62, (6, .6), 7., see='shine'); lamp(110, 40, (5, 2.4), 1.8, (.8, .9, 1), see='shine')
+    sky(('#7f98bd', '#7f98bd', '#9a93a0', '#8a7fae')[look], ('#dcebfa', '#dcebfa', '#f3e6cf', '#f3d6e0')[look], .60); sun(331, 47, 4.1, SUNC, .55); lamp(331, 40, (4, 4), 3.4, SUNC, see='shine'); lamp(300, 62, (6, .6), 7., see='shine'); lamp(110, 40, (5, 2.4), 1.8, (.8, .9, 1), see='shine')
+
+
+def walk(a):
+    """the sun walks round the court with the seconds, so the shadow of the needle points to the second a (degrees). The kit turns the lamps for the wrist, this turns them once more."""
+    if 'sun' not in MIR:
+        e = MIR['sun'] = bpy.data.objects.new('walk', None); col.objects.link(e)
+        for o in [o for o in col.objects if o.type == 'LIGHT']: c = o.constraints.new('CHILD_OF'); c.target = e; c.inverse_matrix = Matrix.Identity(4)
+    MIR['sun'].matrix_world = Matrix.Rotation(math.radians(-(a - 151)), 4, 'Z')
 
 
 def pose(n):
+    walk(n.second)
     move('hour', n.hour); move('min', n.minute); a = n.second; x, y = at(a, RW)[:2]; move('boat', a + 90 + 3 * math.sin(n.t * 2.1), x, y, .3 * math.sin(n.t * 3), tip=3 + 5 * late(n, .2), toward=a, k=1.25)
     # the sky in the water: it drifts, and it slides against the stone when you look from the side
     MIR['map'].inputs['Location'].default_value = (.5 + .0016 * (n.t - 36) - .10 * n.w, .5 + .0007 * (n.t - 36), 0)

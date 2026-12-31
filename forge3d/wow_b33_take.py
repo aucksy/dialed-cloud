@@ -54,7 +54,7 @@ def tempo(s):
         for q in ('rod', 'weight'): b = s.B[q]; s.shade(q + 'shade', s.get(q)[..., 3], b[0], -b[3], 1.8)
         im = Image.new('L', (1920, 1920)); w = lambda y: 34 + (140 - y) * .148 - 16; ImageDraw.Draw(im).polygon([((240 + x) * 4, (240 - y) * 4) for x, y in ((-w(-60), -60), (-w(121), 121), (w(121), 121), (w(-60), -60))], fill=255); s.put('window', white(np.asarray(im.resize((480, 480), Image.LANCZOS), np.float32) / 255), q=60)
         [s.one(q) for q in ('rod', 'weight', 'hub')]
-        g = edge(t[..., 3], 1.3); win = np.asarray(im.resize((480, 480), Image.LANCZOS), np.float32) / 255; line = np.maximum(g * (Y < 151) * .62, edge(win, 1.2) * .5); line = np.maximum(line, np.clip(1.2 - np.abs(Y - 153), 0, 1) * (RR < 236) * .62); KEEP['night'] = line; s.put('night', white(line), q=60, alpha=80)
+        g = edge(t[..., 3], 1.3); win = np.asarray(im.resize((480, 480), Image.LANCZOS), np.float32) / 255; line = np.maximum(g * (Y < 151) * .95, edge(win, 1.2) * .8); line = np.maximum(line, np.clip(1.2 - np.abs(Y - 153), 0, 1) * (RR < 236) * .9); KEEP['night'] = line; s.put('lines', white(line), q=60, alpha=80)
     m = (np.abs(X - 100) < 30) & (np.abs(Y - 20) < 60); s.L.update(shade=HEX(np.median(base[m], 0) * (KEEP['r'] if s.n == 0 else np.array([.76, .75, .77]))), wall=HEX(np.clip(np.median(base[m], 0) * 1.12, 0, 1))); s.one('tower'); s.one('shelf')
 
 
@@ -62,8 +62,8 @@ def swing(s):
     base = s.get('base')[..., :3] * ROUND[..., None]; s.put('base', base, q=88); s.put('sky', base[:136], q=90)
     if s.n == 0:
         f = s.get('full')[..., :3]; r = (f @ LUM) / np.maximum(base @ LUM, .01); a = s.get('swing'); b = s.B['swing']; where = (r < .85) & (Y > 80) & (Y < 112) & (np.abs(X - 40) < 40); KEEP['r'] = np.percentile((f / np.maximum(base, .01))[where], 30, axis=0); print('   shade', KEEP['r'].round(2), where.sum())
-        s.one('swing'); s.shade('swingshade', a[..., 3], b[0], -b[3], 1.3)
-    m = (np.abs(X) < 60) & (np.abs(Y - 40) < 30); s.L.update(shade=HEX(np.median(base[m], 0) * KEEP['r']), wall=HEX(np.median(base[m], 0)))
+        s.one('swing'); s.shade('swingshade', a[..., 3], b[0], -b[3], 1.3); y = np.arange(a.shape[0]) - b[3]; seat = a[..., 3] * ((y > 62) & (y < 82))[:, None]; s.shade('seatshade', seat, b[0], -b[3], 1.3)
+    m = (np.abs(X) < 60) & (np.abs(Y - 40) < 30); s.L.update(shade=HEX(np.median(base[m], 0) * (KEEP['r'] if s.n == 0 else .75)), wall=HEX(np.median(base[m], 0)))
 
 
 def leaves(s, base):
@@ -76,14 +76,14 @@ def leaves(s, base):
         w = np.linspace(1.9, .5, len(P)); [d.line(q([P[i], P[i + 1]]), fill=255, width=round((w[i] + w[i + 1]) * k)) for i in range(n)]
         def leaf(p, a, L, w, H, dr): t = np.linspace(0, 1, 14); wd = w * np.sin(np.pi * t ** .8) ** .9; A = math.radians(a); e, m = np.array([math.sin(A), math.cos(A)]), np.array([math.cos(A), -math.sin(A)]); mid = np.array(p)[None] + e[None] * (t * L)[:, None] + m[None] * (dr * t ** 2 * L)[:, None]; d.polygon(q(np.concatenate([mid + m * wd[:, None], (mid - m * wd[:, None])[::-1]])), fill=255)
         for i, p in enumerate(P[1:], 1): [leaf(p, a0 + bend * i / n + sd * g.uniform(34, 62), g.uniform(46, 64) * (1 - .3 * i / n), g.uniform(6., 8.4), H, sd * g.uniform(-.1, .25)) for sd in (-1, 1)]
-        v = nd.gaussian_filter(np.asarray(im.resize((N, N), Image.BOX), np.float32) / 255, 1.2 + H / 110); c = v[120:600, 120:600]; ok = (c > .9) & (RR < 200); print('   leaves', j, ok.sum(), np.median(r[ok]).round(3) if ok.any() else ''); KEEP.setdefault('dark', .27)
+        v = nd.gaussian_filter(np.asarray(im.resize((N, N), Image.BOX), np.float32) / 255, 1.2 + H / 110); c = v[120:600, 120:600]; ok = (c > .9) & (RR < 200); print('   leaves', j, ok.sum(), np.median(r[ok]).round(3) if ok.any() else ''); KEEP.setdefault('dark', .245)
         o = np.zeros((N // 2, N // 2, 4)); o[..., 3] = v.reshape(N // 2, 2, N // 2, 2).mean((1, 3)) * KEEP['dark']; s.put(f'leaves{j}', o, -360, -360, 60, 80)
 
 
 def veranda(s):
     if s.n == 0:
         base = s.get('base')[..., :3]; s.put('base', base * ROUND[..., None], q=91); leaves(s, base); a = np.maximum(ramp(RR, 205.6, 206.6) * ramp(RR, 210.6, 209.6), ramp(RR, 236.4, 237.4)) * ROUND; s.put('rings', np.dstack([base, a]), q=88, alpha=70)
-        dark = 1 - ramp(base @ LUM, .30, .72); dark = dark * (1 - a) * (RR < 236); dark = np.maximum(dark * ~((RR < 150) & (np.hypot(X, Y - 98) > 48)), 0) * .9; s.put('night', white(np.maximum(dark, ring_line(237, 1.1) * .4)), q=60, alpha=90)
+        dark = 1 - ramp(base @ LUM, .30, .72); dark = dark * (1 - a) * (RR < 236); dark = np.maximum(dark * ~((RR < 150) & (np.hypot(X, Y - 98) > 48)), 0) * .9; s.put('lines', white(np.maximum(dark, ring_line(237, 1.1) * .4)), q=60, alpha=90)
     s.hands(); q = [s.get(f'second-{k}') for k in range(4)]; a = max(q, key=lambda v: over(v).sum()); a[..., 3] = np.clip(a[..., 3] * 1.25, 0, 1); s.one('second', a); b = s.B['second']; s.shade('secondshade', a[..., 3], b[0], -b[3], .8)
 
 
@@ -100,7 +100,7 @@ def breeze(s):
         c = full(s, 'cage'); n = ring_line(214, 1.4) * .8 + ring_line(40, 1.2) * .6 * (RR < 60); t = np.degrees(np.arctan2(X, -Y)); d = np.abs((t + 15) % 30 - 15); n = np.maximum(n, np.clip(1.1 - np.radians(d) * RR, 0, 1) * (RR > 41) * (RR < 213) * .34)
         for q in range(12): h = math.radians(q * 30); n = np.maximum(n, np.clip((5.4 if q % 3 else 7.2) - np.hypot(X - 214 * math.sin(h), Y + 214 * math.cos(h)) + .5, 0, 1) * .85)
         s.put('night', n[..., None] * rgb('#f0c987'), q=84)
-    M[..., :3] = (M[..., :3] * KEEP['top']).clip(0, 1); s.one('blades', M, q=86); m = RR < 200; s.L.update(shade=HEX(np.median(base[m], 0) * KEEP['r'])); s.hands()
+    M[..., :3] = (M[..., :3] * KEEP['top']).clip(0, 1); s.one('blades', M, q=86); m = RR < 200; s.L.update(shade=HEX(np.median(base[m], 0) * (KEEP['r'] if s.n == 0 else .74))); s.hands()
 
 
 if __name__ == '__main__':
