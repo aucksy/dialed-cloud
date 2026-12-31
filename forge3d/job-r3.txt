@@ -1,3 +1,6 @@
 # max 5
-info 700 50 observatory2.0 s
-info 300 16 observatory2.0 f0 f20 f40 f50 f56 f60 f64 f70 f78 f87 f96 f104 f111
+info 640 40 observatory2.0 f0-29
+info 640 40 observatory2.0 f30-59
+info 640 40 observatory2.0 f60-89
+info 640 40 observatory2.0 f90-119
+info 1200 110 observatory2.0 s
