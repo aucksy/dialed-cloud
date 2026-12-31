@@ -7,7 +7,7 @@ FACTS = [(315, None, 'WED 17'), (45, 'sun', '21°'), (135, 'heart', '68'), (225,
 BIRDS, FRONDS = [], []
 WATCH = 'ONLY' in globals()                                                          # info_parts.py takes it apart for the watch: nothing sways, the clouds stand alone, no birds
 APART = dict(live=('fact', 'b[0-9]*'), base=dict(clear=True, w=(0, -1, 1), lean=False), turn=dict(hour=8, min=8, ball=8),
-             layers=dict(sky=dict(parts=('sky',), wide=1.15, clear=False), clouds=dict(parts=('clouds',), wide=1.15), sun=dict(parts=('sun',)), glass=dict(parts=('glass',), w=(0, -1, 1), lean=False), iron=dict(parts=('iron',), w=(0, -1, 1), lean=False), cap=dict(parts=('cap',)), **{f'fr{k}': dict(parts=(f'fr{k}',)) for k in range(6)}))
+             layers=dict(sky=dict(parts=('sky',), wide=1.15, clear=False), clouds=dict(parts=('clouds',), wide=1.15), sun=dict(parts=('sun',)), glass=dict(parts=('glass',), w=(0, -1, 1), lean=False), iron=dict(parts=('iron',), w=(0, -1, 1), lean=False), cap=dict(parts=('cap',)), **{f'fr{k}': dict(parts=(f'fr{k}',), behind=('',), cast=tuple(f'fr{j}' for j in range(6) if j != k)) for k in range(6)}))
 
 
 def bars(pile, angles, r0, r1, w0, w1, d, lift=0., c=.45, n=40):
