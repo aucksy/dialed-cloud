@@ -1,5 +1,6 @@
 """info_tidy.py <key> <what> ...: the last touch on pictures of info_take.py, before the face is written.
-  shade=<name>:x0,x1,y0,y1[:less]   a shadow lives only inside this field (y up), soft at its edge; a weak grain is taken away
+  shade=<name>:x0,x1,y0,y1[/more fields][:less]   a shadow lives only inside this field (y up), soft at its edge; a weak grain is taken away
+  soft=<name>:n                      its upper n rows fade in (it hangs from another part)
   above=<name>:y                     nothing of this picture below y (it stands behind a shelf)"""
 import json, os, sys
 import numpy as np
@@ -13,7 +14,8 @@ for look in sorted(os.listdir(os.path.join(ROOT, 'forge', 'art', key))):
         if name not in J['art']: continue
         x, y, w, h, kind = J['art'][name]; f = os.path.join(d, name + '.webp'); im = Image.open(f).convert('RGBA'); a = np.asarray(im, np.float32).copy(); X, Y = np.arange(w) + x + .5, -(np.arange(h) + y + .5)
         if how == 'shade':
-            v, _, less = v.partition(':'); x0, x1, y0, y1 = [float(t) for t in v.split(',')]; e = lambda t: np.clip(t / 8, 0, 1); m = (e(X - x0) * e(x1 - X))[None] * (e(Y - y0) * e(y1 - Y))[:, None]; a[..., 3] = np.clip(a[..., 3] - float(less or 4), 0, 255) * m; a[..., :3] = 0
+            v, _, less = v.partition(':'); e = lambda t: np.clip(t / 8, 0, 1); m = np.max([(e(X - x0) * e(x1 - X))[None] * (e(Y - y0) * e(y1 - Y))[:, None] for x0, x1, y0, y1 in ([float(t) for t in r.split(',')] for r in v.split('/'))], 0); from PIL import ImageFilter; a[..., 3] = np.asarray(im.getchannel('A').filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.GaussianBlur(1)), np.float32); a[..., 3] = np.clip(a[..., 3] - float(less or 4), 0, 255) * m; a[..., :3] = 0
+        elif how == 'soft': a[..., 3] *= np.clip((np.arange(h) - 1) / float(v), 0, 1)[:, None]
         else: a[Y < float(v), 3] = 0
         im = Image.fromarray(a.astype(np.uint8)); b = im.getchannel('A').point(lambda t: 255 if t > 2 else 0).getbbox()
         if not b: print('empty', name); continue

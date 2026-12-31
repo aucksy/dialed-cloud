@@ -89,7 +89,7 @@ def veranda(s):
     if s.n == 0:
         base = s.get('base')[..., :3]; s.put('base', base * ROUND[..., None], q=91); leaves(s, base); a = np.maximum(ramp(RR, 205.6, 206.6) * ramp(RR, 210.6, 209.6), ramp(RR, 236.4, 237.4)) * ROUND; s.put('rings', np.dstack([base, a]), q=88, alpha=70)
         dark = 1 - ramp(base @ LUM, .30, .72); dark = dark * (1 - a) * (RR < 236); dark = np.maximum(dark * ~((RR < 150) & (np.hypot(X, Y - 98) > 48)), 0) * .9; s.put('lines', white(np.maximum(dark, ring_line(237, 1.1) * .4)), q=60, alpha=90)
-    s.hands(); q = [s.get(f'second-{k}') for k in range(4)]; a = max(q, key=lambda v: over(v).sum()); a[..., 3] = np.clip(a[..., 3] * 1.25, 0, 1); s.one('second', a); b = s.B['second']; s.shade('secondshade', a[..., 3], b[0], -b[3], .8)
+    s.hands(); q = [s.get(f'second-{k}') for k in range(4)]; k = max(range(4), key=lambda j: over(q[j]).sum()); a = q[k]; s.B[f'second-{k}'] = s.B['second']; s.fine(f'second-{k}'); s.out['second'] = s.out.pop(f'second-{k}'); [os.replace(os.path.join(s.d, f'second-{k}.{e}'), os.path.join(s.d, f'second.{e}')) for e in ('webp', 'png') if os.path.exists(os.path.join(s.d, f'second-{k}.{e}'))]; b = s.B['second']; s.shade('secondshade', a[..., 3], b[0], -b[3], .8)
 
 
 def breeze(s):

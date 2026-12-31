@@ -4,6 +4,10 @@ LEAN, SWING, GLOW, EXP = 6., 34., .12, 0.
 GOLDC, NAVY, WHITE, INK, FIELD = [((1., .76, .42), '#0a1c50', '#f6f1e4', '#0d1f55', '#123a94'), ((1., .74, .50), '#5a1626', '#fbf1e2', '#4d1220', '#8a2a3c'), ((.92, .92, .92), '#15181f', '#eceef0', '#15181f', '#323a48'), ((1., .78, .46), '#231a6b', '#fff4f0', '#231a6b', '#4a3fc0')][look]
 H0 = 36516 / 3600; HOME = 5.5
 CITY = {12: 'AKL', 11: 'NOU', 10: 'SYD', 9: 'TYO', 8: 'SIN', 7: 'BKK', 6: 'DAC', 5: 'KHI', 4: 'DXB', 3: 'IST', 2: 'PAR', 1: 'LON', 0: 'DKR', -1: 'RAI', -2: 'FEN', -3: 'RIO', -4: 'NYC', -5: 'CHI', -6: 'DEN', -7: 'LAX', -8: 'ANC', -9: 'GMR', -10: 'HNL', -11: 'PPG'}
+WINTER = {12: 'SUV', 11: 'SYD', 10: 'BNE', 2: 'JNB', 1: 'PAR', 0: 'LON', -4: 'SJU', -5: 'NYC', -6: 'CHI', -7: 'DEN', -8: 'LAX', -9: 'ANC', -11: 'AKL'}      # who stands there when CITY has no summer time (Sydney and Auckland: when they have it): so each name always reads its true hour
+APART = dict(live=('words', 'night'), base=dict(w=(0, -1, 1), lean=False), turn=dict(hour=8, min=8, sec=8, here=1),      # info_parts.py: for the watch. Night and towns are made by forge/worldtime.py
+             layers=dict(hours=dict(parts=('hours',), w=(0, -1, 1, 4), lean=False), home=dict(parts=('home',)), **{f's{k + 11}': dict(parts=(f's{k + 11}',)) for k in CITY}, **{f'w{k + 11}': dict(parts=(f'w{k + 11}',)) for k in WINTER}))
+APARTED = 'At12' in globals()                                                          # True while info_parts.py draws
 PIN = [(174.8, -36.8), (151, -33), (139.7, 35.7), (103.8, 1.4), (100.5, 13.8), (90.4, 23.8), (67, 24.9), (55.3, 25.2), (29, 41), (2.4, 48.9), (-.1, 51.5), (-17.4, 14.7), (-43.2, -22.9), (-74, 40.7), (-87.6, 41.9), (-105, 39.7), (-118, 34), (-150, 61.2), (-157.9, 21.3)]
 FACTS = [(0, None, 'WED 17'), (60, 'sun', '21°'), (120, 'heart', '68'), (180, 'steps', '6,432'), (240, 'mail', '2'), (300, 'battery', '78')]
 
@@ -24,7 +28,7 @@ def build():
     for a, b in PIN:
         r = (90 - b) / 122 * 121
         if r < 117: ball('pin', (*at(82.5 - a, r)[:2], -.7), 1.15, au, (1, 1, .7), seg=14)
-    r = (90 - 28.6) / 122 * 121; ball('home', (*at(82.5 - 77.2, r)[:2], -.2), 2.5, gloss('ruby', '#c3122f', .03), (1, 1, .8), seg=24); lathe('set', [(3.3, -1.5), (3.3, .1), (2.8, .7), (2.3, .3)], au, 32, xy=at(82.5 - 77.2, r)[:2])
+    r = (90 - 28.6) / 122 * 121; part('here'); ball('home', (*at(82.5 - 77.2, r)[:2], -.2), 2.5, gloss('ruby', '#c3122f', .03), (1, 1, .8), seg=24); lathe('set', [(3.3, -1.5), (3.3, .1), (2.8, .7), (2.3, .3)], au, 32, xy=at(82.5 - 77.2, r)[:2])
     part('night'); NM = decal('night', 'night.png', 252); psh(NM).inputs['Emission Color'].default_value = hexc('#1c4fc0'); psh(NM).inputs['Emission Strength'].default_value = .06; plate('night', [disc(121.3, n=200)], .35, .05, NM, .01)
     plate('towns', [disc(121.2, n=200)], .55, .05, decal('towns', 'towns.png', 252, k=1.7), .01)
     # the field with six windows
@@ -33,27 +37,30 @@ def build():
     W = lambda a, g: cell(a, 30, 129.5 - g, 170 + g, 12 - 2 * g, 9 + g); plate('field', [disc(177, n=300), disc(121.5, n=240)] + [W(a, 1.) for a in range(0, 360, 60)], -4, 5.2, f, .5)
     sea = gloss('sea', FIELD, .04); noise(sea, 5., 3., (1, 1, 1), .01, .25); iv = matte('ivory', WHITE, .4); psh(iv).inputs['Emission Color'].default_value = hexc(WHITE); psh(iv).inputs['Emission Strength'].default_value = .25
     for a, s_, t in FACTS:
-        plate('rim', [W(a, 1.6), W(a, -.6)], -4, 6.6, au, .9, 4); plate('in', [W(a, 0)], -4, 3.2, sea, .1); x, y = at(a, 149.8)[:2]; z = -.75
+        part('field'); plate('rim', [W(a, 1.6), W(a, -.6)], -4, 6.6, au, .9, 4); plate('in', [W(a, 0)], -4, 3.2, sea, .1); x, y = at(a, 149.8)[:2]; z = -.75; part('words')
         if a == 0: text(t, x, y, z, 26, iv, 'jost_600', .2, .06)
         elif a == 180: sign(s_, x - 34, y, z, 18, iv, .5, .08); text(t, x + 10, y, z, 25, iv, 'jost_600', .2, .06)
         else: sign(s_, x + (0, 0)[0], y + 12, z, 16.5, iv, .5, .08); text(t, x + (2 if '°' in t else 0), y - 8.5, z, 25.5, iv, 'jost_600', .2, .06)
+    part('field')
     for a in range(30, 390, 60): P = [shift([p], *at(a, 150)[:2], a)[0] for p in [(-2.6, -20), (-3.6, 19), (0, 22), (3.6, 19), (2.6, -20), (0, -22)]]; Q = [shift([p], *at(a, 150)[:2], a)[0] for p in [(-.1, -17), (-.1, 17), (0, 17.6), (.1, 17), (.1, -17), (0, -17.6)]]; loft('mark', [(P, 0), (P, 2.6), (Q, 5.4)], au, 0., 1, 1)
     lathe('inner', [(120.6, -4), (120.6, 1.6), (121.6, 2.8), (122.6, 2.8), (123.4, 1.2)], au, 300, 25)
     lathe('minutes', [(174.4, -4), (174.4, 2.2), (175.6, 3.4), (182.4, 3.4), (183.6, 2.2), (183.6, -4)], aub, 360, 25)
     for i in range(60): ball('m', (*at(i * 6, 179)[:2], 3.5), 1.25 if i % 5 else 2.3, navy, (1, 1, .5), seg=12)
     # the ring of 24 hours: it turns
     sung = gloss('sung', '#e88a12', .06); part('hours'); D0, D1 = 6 * 15, 18 * 15; day, nig = sector(-D1, -D0, 184.4, 208.4, 120), sector(-D0, -D1 + 360, 184.4, 208.4, 120); plate('day', [day], -4, 5, wh, .3); plate('nig', [nig], -4, 5, navy, .3)
-    for a in (-D0, -D1): plate('bar', [sector(a - .22, a + .22, 184.4, 208.4, 3)], -4, 5.6, au, .2)
+    for a in (-D0, -D1): [plate('bar', [sector(a - .22, a + .22, *q, 3)], -4, 5.6, au, .2) for q in ((184.4, 187.2), (205.2, 208.4))]
     for h in range(24):
-        m = ink if 6 < h < 18 else iv; a = -h * 15
+        m = sung if h in (6, 18) else ink if 6 < h < 18 else iv; a = -h * 15      # 6 and 18 stand half on the day and half on the night: the colour of the sun can be read on both
         if h in (0, 12): x, y = at(a, 196.4)[:2]; sign('sun' if h else 'moon', x, y, 1., 20, sung if h else iv, .6, .1, a)
         else: turned(str(h), a, 196.2, 1.05, 18.5, m, 'jost_600')
         if h not in (6, 18) and 0: pass
     lathe('w', [(208.2, -4), (208.2, 1.8), (209, 2.8), (210, 2.8), (210.8, 1.8), (210.8, -4)], au, 360, 25)
     # the cities
     part('cities'); lathe('ring', [(210.6, 0), (211, 1.6), (234, 4.2), (234.4, 4)], navy, 360, 20); CITYM = []
-    for k, t in CITY.items():
-        a = -(k - HOME) * 15; b = (a + 180) % 360 - 180; m = mat(f'c{k}', '#ffe2ad', .35, 0.); psh(m).inputs['Emission Color'].default_value = hexc('#ffd489'); CITYM.append((b % 360, m)); o = turned(t, a, 222.4, 3.2, 21.5, m, 'jost_600', .5, .14, abs(b) > 97); ball('p', (*at(a + 7.5, 222.6)[:2], 2.9), 1.2, auw, (1, 1, .6), seg=10)
+    for q, C_ in (('s', CITY), *([('w', WINTER)] if APARTED else [])):
+        for k, t in C_.items():
+            a = -(k - HOME) * 15; b = (a + 180) % 360 - 180; m = mat(f'c{q}{k}', '#ffe2ad', .35, 0.); psh(m).inputs['Emission Color'].default_value = hexc('#ffd489'); CITYM.append((b % 360, m)); part(f'{q}{k + 11}'); turned(t, a, 222.4, 3.2, 21.5, m, 'jost_600', .5, .14, abs(b) > 97); part('cities')
+            if q == 's': ball('p', (*at(a + 7.5, 222.6)[:2], 2.9), 1.2, auw, (1, 1, .6), seg=10)
     lathe('rim', [(233.6, 0), (233.6, 6.4), (234.6, 7.6), (236.4, 8), (237, 7), (237.8, 7), (238.4, 8.6), (240.4, 8), (242, 4), (242, -10)], au, 360, 25)
     part('home'); plate('you', [[(-6.5, 240), (6.5, 240), (0, 227)]], 4, 6, gloss('ruby2', '#c3122f', .03), 1.2, 4)
     # hands
@@ -66,7 +73,7 @@ def build():
 
 
 def pose(n):
-    move('hours', H0 * 15 + (n.t - 36) / 240); move('night', (n.t - 36) / 240); move('hour', n.hour); move('min', n.minute); move('sec', n.second)
+    move('hours', 0 if APARTED else H0 * 15 + (n.t - 36) / 240); move('night', (n.t - 36) / 240); move('hour', n.hour); move('min', n.minute); move('sec', n.second)
     for a, m in CITYM:
         k = 0.
         if n.new > -.1: d = (n.new * 200 - a); k = math.exp(-(d / 26) ** 2) * 2.6

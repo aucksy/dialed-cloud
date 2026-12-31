@@ -34,12 +34,24 @@ WOOL = [None, '#43527e', '#fff3e2', '#46464c']                                  
 KEEP = {}
 
 
-class Pin(Look):
-    def thin(s):
-        """the seconds hand with its glass ball: the line is made clear, the ball keeps its light and gets the colour of the look"""
-        a = Look.thin(s); a[..., 3] /= 1.4; q = np.mean([s.get(f'second-{j}') for j in range(4)], 0); q[..., :3] = .35 * q[..., :3] + .65 * np.max([s.get(f'second-{j}')[..., :3] for j in range(4)], 0); y = np.arange(a.shape[0]) - s.K['boxes']['second'][3]; ball = (y > 45)[:, None, None]
-        if s.n: v, w = q[..., :3].max(-1, keepdims=True), q[..., :3].min(-1, keepdims=True); c = rgb(CORD[s.n]); q[..., :3] = (c / c.max() * v * (1 - w) + w).clip(0, 1)
-        return np.where(ball, q, a)
+def twice(s, f, box):
+    """a picture with twice as many dots as it is shown with: a thin hand stays one sharp line at every angle"""
+    a = np.asarray(Image.open(s.P(f)).convert('RGBA'), np.float32) / 255; W, H = box[2] - box[0], box[3] - box[1]; a[..., :3] *= a[..., 3:]; c = np.dstack([np.asarray(Image.fromarray(a[..., i]).resize((2 * W, 2 * H), Image.LANCZOS)) for i in range(4)]).clip(0, 1); return np.dstack([(c[..., :3] / np.maximum(c[..., 3:], 1e-3)).clip(0, 1), c[..., 3]])
+
+
+LINE = dict(copper='#ff9a63', gold='#f7cf86', rose='#ffb191', steel='#f2f5f9', white='#f4f4f5')      # a line of one dot: the full colour of its metal, or the cloth shines through it
+
+
+def second(s, ball=None):
+    """the seconds hand: its brightest side, sharp. ball = where a glass ball begins (y): it gets its own four pictures, because its light must not turn with the hand"""
+    b = s.K['boxes']['second']; q = [twice(s, f'second-{j}', b) for j in range(4)]; a = max(q, key=lambda v: (v[..., :3] * v[..., 3:]).sum()).copy(); m = s.L.get('metal', c6.OWN[s.face]); a[..., :3] = rgb(c6.THIN[m]) if m in c6.THIN else np.maximum(a[..., :3] * .6, rgb(LINE.get(m, s.metal))); a[..., 3] = np.clip((a[..., 3] - .48) * 1.7 if ball else a[..., 3] * 2.1, 0, 1); y = (np.arange(a.shape[0]) + .5) / 2 - b[3]
+    if ball:
+        a[..., 3] *= (y < ball)[:, None]; k = [int((ball + b[3]) * 2), 2 * (b[3] - b[1])]
+        for j, v in enumerate(q):
+            v = v[k[0]:k[1]].copy()
+            if s.n: t, w = v[..., :3].max(-1, keepdims=True), v[..., :3].min(-1, keepdims=True); c = rgb(CORD[s.n]); v[..., :3] = (c / c.max() * t * (1 - w) + w).clip(0, 1)
+            v[..., :3] = v[..., :3].clip(0, 1); s.put(f'ball{j}', v, b[0], ball, 95); s.out[f'ball{j}'][2:4] = [b[2] - b[0], (k[1] - k[0]) // 2]
+    s.put('second', a, b[0], -b[3], 95); s.out['second'][2:4] = [b[2] - b[0], b[3] - b[1]]
 
 
 def flannel(s):
@@ -66,4 +78,4 @@ if __name__ == '__main__':
     face, src = sys.argv[1:3]
     for n in range(4):
         d = sorted(glob.glob(os.path.join(src, f'kit7-{face}-{n}-*')))
-        if d: s = (Pin if face == 'flannel' else Look)(face, n, d[0]); FACES[face](s); s.done()
+        if d: s = Look(face, n, d[0]); FACES[face](s); second(s, 45 if face == 'flannel' else None); s.done()
