@@ -48,6 +48,8 @@ def score(Story):
     for fn in (kick, hat, snapclap, funk, bite, drop, whoosh): CODE[fn.__name__] = fn
     NO.update({'hat', 'snapclap', 'bite', 'whoosh'})
 
+    M = Story(33, bpm=120, loud=-14.0, human=.003); p = M.play; M.halls.update(club=(.9, 10, .75, .7), small=(.45, 5, .8, .6)); M.tilt = (.5, 1.5); M.body = .35; X = dict(exact=True)
+    M.mark(16, 18, 20, 22, 23.5, 25, 26, 27, 28, 32)
     C = {'F': ('F1', 'A3 C4 F4 A4', 'F2 C3'), 'C': ('E1', 'G3 C4 E4 G4', 'E2 C3'), 'D': ('D2', 'A3 C4 F4 A4', 'D2 A2'), 'A': ('A1', 'G3 C4 E4 G4', 'A2 E3'), 'B': ('Bb1', 'A3 D4 F4 A4', 'Bb2 F3'), 'G': ('C2', 'Bb3 D4 F4 G4', 'C3 G3'), 'E': ('C2', 'G3 C4 E4 G4', 'C3 G3')}
     def stab(t, n, d, v, tone=None, vel=.7):
         v -= 3.5; p('piano', t, n, d, v, vel=vel, release=.07, tone=tone, wide=.45, hall='club', send=-12); p('upright', t, n, d, v - 5, vel=.7, release=.07, tone=tone, wide=-.4, hall='small', send=-10)
