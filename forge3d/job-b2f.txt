@@ -1,6 +1,2 @@
 # max 5
-parts frontdesk 0 1440 90 base0 base1 base2 hooks colon colon.on
-parts frontdesk 0 1440 90 tag_heart tag_heart.on tag_rain tag_rain.on tag_steps tag_steps.on tag_battery tag_battery.on tag_rise tag_rise.on
-parts frontdesk 0 1440 90 key_heart key_heart.on key_rain key_rain.on key_steps key_steps.on key_battery key_battery.on key_rise key_rise.on
-parts frontdesk 0 1440 90 figure0 figure0.on figure1 figure1.on figure2 figure2.on figure3 figure3.on figure4 figure4.on
-parts frontdesk 0 1440 90 figure5 figure5.on figure6 figure6.on figure7 figure7.on figure8 figure8.on figure9 figure9.on
+parts frontdesk 0 1440 90 figure8.on figure9 figure9.on
