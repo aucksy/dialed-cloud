@@ -41,7 +41,7 @@ def build():
     for x, y in ((-108, 132), (108, 132), (108, -132)): plate('pit', [disc(63, x, y, 120)], -3.5, 1.5, dark, .2)
     lathe('rim', [(234, -8), (234, 15), (235.2, 16.6), (238.6, 16.6), (240.5, 14), (240.5, -8)], pol, 360)
     # the window of the time
-    plate('frame', [rr(330, 128, 24)] + well, -4, 25, ch, 3.2, 4); plate('lip', [rr(306, 108, 15), rr(300, 102, 12)], 10, 6, dark, 1.5, 2); plate('behind', [rr(312, 112, 14)], -3.4, .8, black, .1)
+    plate('frame', [rr(330, 128, 24)] + well, -4, 25, ch, 3.2, 4); plate('lip', [rr(306, 108, 15), rr(300, 102, 12)], 10, 6, dark, 1.5, 2); plate('behind', [rr(312, 112, 14)], -2.6, 1.6, black, .1)
     for q, col_ in zip(('wink', 'wback'), L['wheel']):
         wm = mat(q, col_, .42, 0., Coat_Weight=.2, Coat_Roughness=.25); part(q)
         for x in WX: drum('w', x - 33, x + 33, 0, 11, 160, wm, 181, 180)
@@ -51,7 +51,7 @@ def build():
     # the wheels
     for k, x, y, pale in (('steps', -108, 132, 0), ('temp', 108, 132, 1), ('batt', 108, -132, 1)):
         knurl('kn', x, y, 59.5, -2, 30, pol if pale else dark, 64); part('r' + k); lathe('top', [(34, 30.2), (52.2, 30.2), (53.4, 29.6)], spun('sp' + k, CHROME if pale else L['top'], x, y, .26, .16), 240, xy=(x, y)); part('')
-        window(k + 'w', 'r' + k, x, y, 34, 31, pol, glass, black); part('marks'); plate('mark', [[(x - 3.6, y + 37.6), (x + 3.6, y + 37.6), (x, y + 32)][::-1]], 35.5, 1.4, red, .3); part('')
+        window(k + 'w', 'r' + k, x, y, 34, 31, pol, glass, black); part('marks'); q = plate('mark', [[(x - 3.6, y + 37.6), (x + 3.6, y + 37.6), (x, y + 32)][::-1]], 35.5, 1.4, red, .3); q.visible_shadow = False; part('')      # its shadow would turn with the ring
     # the heart: a needle over cream paper
     pen = matte('pen', '#141414', .5); x, y = -108, -132; part('rheart'); lathe('hr', [(50, 11), (50, 17), (51.5, 19), (57, 19), (59.5, 16.5), (59.5, 13)], pol, 240, xy=(x, y)); part(''); plate('paper', [disc(51, x, y)], 13.5, .8, matte('paper', L['paper'], .6), .1)
     for i in range(29):
@@ -71,6 +71,6 @@ def pose(n): glint(n, 980., 1330.)
 
 
 R_ = lambda *q: dict(parts=q, also=True)
-APART = dict(base=dict(w=(0, -1, 1), lean=False), turn=dict(crank=12),
+APART = dict(base=dict(w=(0, -1, 1), lean=False), turn=dict(crank=12), mirror=('glintl', 'glintr'),
              layers=dict(ink=dict(parts=('wink', ''), clear=False, box=(-170, -68, 170, 68)), back=dict(parts=('wback', ''), clear=False, box=(-170, -68, 170, 68)), needle=dict(parts=('needle',)), cap=R_('cap'), marks=R_('marks'),
                          **{k: R_(k) for k in ('rsteps', 'rtemp', 'rbatt', 'rheart', 'rdate', 'rmail', 'rrain', 'rseat')}))

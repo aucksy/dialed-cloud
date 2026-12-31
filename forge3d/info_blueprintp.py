@@ -8,6 +8,10 @@ def build():
     _build()
     for o in list(col.objects):
         if o.name[:5] == 'screw' and '|' in o.name: o.name = 'balance|screw'
+    # Blender leaves a gap in the rim of each wheel, always at the lower left. The same wheel once more, made upside down and turned back, has it at the upper right: together they are whole
+    P = json.load(open(os.path.join(prep, 'parts.json')))['parts']
+    for n, m in dict(barrel='brass', centre='gold', third='brass', fourth='brass', escape='steel').items(): part(n); plate(n, [[(-u, -v) for u, v in o] for o in P[n]['o']], -.02, P[n]['h'], bpy.data.materials[m], .8, 3).rotation_euler[2] = math.pi
+    part('')
 
 
 def pose(n):

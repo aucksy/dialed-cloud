@@ -1,6 +1,7 @@
 """METRO, taken apart for the watch: info_metro.py as it is, each thing in its own part. The words and the signs on the tiles are never taken from here: the watch writes them."""
 exec(compile(open(os.path.join(HERE, 'info_metro.py'), encoding='utf8').read(), 'info_metro.py', 'exec'), globals())
 _build = build
+if look == 1: C['plate'] = '#12306e'      # a clear deep blue, not almost black as look 3
 WORDS = {t for _, _, t, _, _ in STOPS} | {s for s, *_ in STOPS} | {'WED 17', '1', '0', '8', '9'}
 
 

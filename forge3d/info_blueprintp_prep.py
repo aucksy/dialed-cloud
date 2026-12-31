@@ -1,6 +1,7 @@
 """Blueprint: the paper in four colours, and the drawing in pieces: out/line_<piece>.png = how much ink (grey, 1920 wide, the whole dial). The wheels stand alone so that they can turn.   python info_blueprintp_prep.py <look> <folder>"""
 import os, sys
 _h = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, _h); _s = open(os.path.join(_h, 'info_blueprint2_prep.py'), encoding='utf8').read(); a = 'np.array([.32, .50, .72])'; assert _s.count(a) == 1
+b = 'soft_ * .10'; assert _s.count(b) == 1; _s = _s.replace(b, 'soft_ * 0.')      # no trace of the drawing on the bare paper: the wheels turn, it would be a second line
 exec(compile(_s.replace(a, 'np.array([(.32, .50, .72), (.99, .97, .92), (.80, .42, .46), (.42, .68, .60)][look])'), 'info_blueprint2_prep.py', 'exec'))
 if look == 0:
     os.makedirs('out', exist_ok=True); quiet_ = lambda I: np.asarray(Image.fromarray((np.clip(I.out(), 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)), np.float32) / 255 * .80 * wear
