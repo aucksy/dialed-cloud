@@ -77,8 +77,8 @@ def score(Story):
     def once(o):
         for k in range(9):
             a, d = AT[k + 1], DIVE[k]; g = a - d; w = .55 * d
-            p('drop', o + g - .06, ('F4', 'G4', 'A4', 'Bb4', 'C5', 'D5', 'E5', 'F5', 'C5')[k], .2, -21, send=-12, hall='small', layer='pop', **X)
-            p('whoosh', o + a - w - .04, None, w + .05, -23.5 + .4 * k, send=-13, hall='club', pan=-.25 if k % 2 else .25, **X)
+            p('drop', o + g - .06, ('F4', 'G4', 'A4', 'Bb4', 'C5', 'D5', 'E5', 'F5', 'C5')[k], .2, -18, send=-12, hall='small', layer='pop', **X)
+            p('whoosh', o + a - w - .04, None, w + .05, -14.5 + .4 * k, send=-13, hall='club', pan=-.25 if k % 2 else .25, **X)
             n = 5 if d > .9 else 4
             for i in range(n): p('harp', o + a - d * .62 + i * d * .62 / n, F_[min(len(F_) - 1, k + i)], .4, -27 + .5 * i, pan=-.4 + .8 * i / n, release=.3, **sp)
             p('glock', o + a, TOP[k + 1] if k < 8 else 'F5', 1.0, -29, release=.6, pan=.1, **sp); p('marimba', o + a, TOP[k + 1][:-1] + str(int(TOP[k + 1][-1]) - 1), .5, -23, vel=.7, release=.3, pan=-.15, **sp)
