@@ -6,7 +6,7 @@
 Each tour line:  name | FaceDir | config overrides | options
   overrides:  theme=2 pureBlack=TRUE
   overrides also: slots=ABC, slot1=STEP_COUNT:SHORT_TEXT (see pack.py)
-  options:    log=1 (what the watch says about the slots)  take=STEPS,HEART,DATA (without these permissions)  time=22:14:05  date=2026-06-17  zone=Asia/Kolkata (time and date are those of Greenwich)  tilt=3:2:9  aod=0  batt=34  wait=8  wake=1  letters=0 (the fonts without their own weights)
+  options:    log=1 (what the watch says about the slots)  take=STEPS,HEART,DATA (without these permissions)  time=22:14:05  date=2026-06-17  zone=Asia/Kolkata (time and date are those of Greenwich)  tilt=3:2:9  aod=0  batt=34  wait=8  wake=1  dark=4  naps=20  letters=0 (the fonts without their own weights)
 Every shot writes shots/<name>.png (awake) and shots/<name>~aod.png (ambient).
 wake=1 also films the watch as it wakes: shots/<name>~wake.mp4 (forge/strip.py turns it into a sheet of frames).
 """
@@ -143,10 +143,24 @@ for i, (name, face, conf, opts) in enumerate(rows):
             time.sleep(1.2)
             adb('shell', 'screenrecord', '--time-limit', secs, '--bit-rate', '16000000', '/sdcard/f.mp4', t=int(secs) + 20)
             adb('pull', '/sdcard/f.mp4', f'shots/{name}~film{k}.mp4')
+    for c in o.get('pre', '').split(','):  # pre=settings+put+global+x+1: any command of the watch (^ stands for a pipe), before the photos of going dark
+        if c: print('   ', c, sh(c.replace('+', ' ').replace('^', chr(124)))[:3000])
     if o.get('dark'):  # dark=1: a film of the watch going dark, <name>~dark.mp4
         film(name, 'KEYCODE_SLEEP', 'dark')
+        for r in range(int(o['dark']) - 1):  # dark=4: also three rows of photos, one after another as fast as the watch can (the film jumps over the fade): <name>~dark<row>-<photo>.png, the times stand in the log
+            sh('input keyevent KEYCODE_WAKEUP')
+            time.sleep(2.5)
+            print('   dark', r, sh('rm -f /sdcard/b*.png; (sleep 0.%d; %s) & for i in 00 01 02 03 04 05 06 07 08 09 10 11 12 13 14; do screencap -p /sdcard/b$i.png; date +%%s.%%N | cut -c8-14; done; wait' % (2 + r % 8, 'true' if o.get('by') == 'time' else 'input keyevent KEYCODE_SLEEP'), t=60).split())
+            for k in range(15):
+                adb('pull', f'/sdcard/b{k:02d}.png', f'shots/{name}~dark{r}-{k:02d}.png')
         sh('input keyevent KEYCODE_WAKEUP')
         time.sleep(2)
+    for k in range(int(o.get('naps', 0))):  # naps=20: goes to sleep so many times, one photo 3 seconds later. Now and then the test watch stops half way through the fade: only so it can be seen (<name>~nap<k>.png)
+        sh('input keyevent KEYCODE_WAKEUP')
+        time.sleep(1.2 + k % 4 * .5)
+        sh('input keyevent KEYCODE_SLEEP')
+        time.sleep(3)
+        cap(f'{name}~nap{k:02d}')
     if o.get('aod', '1') == '1':
         sh('input keyevent KEYCODE_SLEEP')
         time.sleep(3.2)

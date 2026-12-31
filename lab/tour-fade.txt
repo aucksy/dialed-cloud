@@ -1,0 +1,26 @@
+# Going dark (31 Dec 2026): does something stay lit? Read the photos ~nap
+ectint | Lucent-ZzEctint | | time=10:08:30 wait=8 naps=30 aod=0
+lidotint | Lucent-ZzLido | | time=10:08:30 wait=8 naps=30 aod=0
+ecmove | Lucent-ZzEcmove | | time=10:08:30 wait=8 naps=30 aod=0
+stonegarden | Lucent-StoneGarden | | time=10:08:30 wait=8 naps=20 aod=0
+railway | Lucent-Railway | | time=10:08:30 wait=8 naps=30 aod=0
+badges | Lucent-Badges | | time=10:08:30 wait=8 naps=10 aod=0
+barograph | Lucent-Barograph | | time=10:08:30 wait=8 naps=10 aod=0
+collector | Lucent-Collector | | time=10:08:30 wait=8 naps=10 aod=0
+corduroy | Lucent-Corduroy | | time=10:08:30 wait=8 naps=10 aod=0
+cupola | Lucent-Cupola | | time=10:08:30 wait=8 naps=10 aod=0
+daylight | Lucent-Daylight | | time=10:08:30 wait=8 naps=10 aod=0
+denim | Lucent-Denim | | time=10:08:30 wait=8 naps=10 aod=0
+flannel | Lucent-Flannel | | time=10:08:30 wait=8 naps=10 aod=0
+frontdesk | Lucent-FrontDesk | | time=10:08:30 wait=8 naps=10 aod=0
+goldenseam | Lucent-GoldenSeam | | time=10:08:30 wait=8 naps=10 aod=0
+lanes | Lucent-Lanes | | time=10:08:30 wait=8 naps=10 aod=0
+library | Lucent-Library | | time=10:08:30 wait=8 naps=10 aod=0
+linen | Lucent-Linen | | time=10:08:30 wait=8 naps=10 aod=0
+morningpaper | Lucent-MorningPaper | | time=10:08:30 wait=8 naps=10 aod=0
+paintbox | Lucent-Paintbox | | time=10:08:30 wait=8 naps=10 aod=0
+passport | Lucent-Passport | | time=10:08:30 wait=8 naps=10 aod=0
+pinball | Lucent-Pinball | | time=10:08:30 wait=8 naps=10 aod=0
+still | Lucent-Still | | time=10:08:30 wait=8 naps=10 aod=0
+tartan | Lucent-Tartan | | time=10:08:30 wait=8 naps=10 aod=0
+worldtime | Lucent-WorldTime | | time=10:08:30 wait=8 naps=10 aod=0
