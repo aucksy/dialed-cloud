@@ -1,1 +1,1 @@
-{"machines": 1, "samples": 128, "percent": 100, "cut": true, "again": "53002046760", "reels": [{"name": "ball", "frames": [0, 1]}], "names": ["ball"], "look": "395,405,412,425,440,455,500,530"}
+{"machines": 1, "samples": 128, "percent": 100, "cut": true, "again": "53002046760", "reels": [{"name": "ball", "frames": [0, 1]}], "names": ["ball"], "parts": 8}
