@@ -6,7 +6,7 @@
 Each tour line:  name | FaceDir | config overrides | options
   overrides:  theme=2 pureBlack=TRUE
   overrides also: slots=ABC, slot1=STEP_COUNT:SHORT_TEXT (see pack.py)
-  options:    log=1 (what the watch says about the slots)  take=STEPS,HEART,DATA (without these permissions)  time=22:14:05  date=2026-06-17  tilt=3:2:9  aod=0  batt=34  wait=8  wake=1  letters=0 (the fonts without their own weights)
+  options:    log=1 (what the watch says about the slots)  take=STEPS,HEART,DATA (without these permissions)  time=22:14:05  date=2026-06-17  zone=Asia/Kolkata (time and date are those of Greenwich)  tilt=3:2:9  aod=0  batt=34  wait=8  wake=1  letters=0 (the fonts without their own weights)
 Every shot writes shots/<name>.png (awake) and shots/<name>~aod.png (ambient).
 wake=1 also films the watch as it wakes: shots/<name>~wake.mp4 (forge/strip.py turns it into a sheet of frames).
 """
@@ -98,6 +98,7 @@ for i, (name, face, conf, opts) in enumerate(rows):
         bad += 1
         continue
     print(name, adb('install', '-r', '--no-incremental', 'f.apk', t=60).splitlines()[-1:])
+    sh(f"cmd alarm set-timezone {o.get('zone', 'UTC')}")                                  # zone=Asia/Kolkata: the watch lives there; time= and date= stay those of Greenwich
     clock(o.get('date', '2026-06-17'), o.get('time', '10:08:36'))
     sh(f"dumpsys battery set level {o.get('batt', 78)}")
     adb('emu', 'sensor', 'set', 'acceleration', o.get('tilt', '0:0:9.81'))
