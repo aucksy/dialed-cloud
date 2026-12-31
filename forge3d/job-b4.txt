@@ -1,0 +1,5 @@
+# max 5
+parts worldtime 0 1440 90
+parts worldtime 1 1440 90 base0 hour? hours4 min? sec?
+parts worldtime 2 1440 90 base0 hour? hours4 min? sec?
+parts worldtime 3 1440 90 base0 hour? hours4 min? sec?

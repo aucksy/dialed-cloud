@@ -1,0 +1,5 @@
+# max 5
+parts paddockp 0 960 32
+parts paddockp 1 480 24 base0 lit
+parts paddockp 2 480 24 base0 lit
+parts paddockp 3 480 24 base0 lit

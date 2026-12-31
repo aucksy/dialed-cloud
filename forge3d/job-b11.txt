@@ -1,0 +1,5 @@
+# max 5
+parts controlp 0 1440 90
+parts controlp 1 1440 90 frame full dark wide
+parts controlp 2 1440 90 frame full dark wide
+parts controlp 3 1440 90 frame full dark wide

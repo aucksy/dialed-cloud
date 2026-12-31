@@ -1,0 +1,10 @@
+# max 5
+parts fan 0 1440 90
+parts kintsugi 0 1440 90
+parts passport 0 1440 90
+parts kintsugi 1 1440 90 base0 lit hour* minute* second* cap*
+parts kintsugi 2 1440 90 base0 hour* minute* second* cap*
+parts kintsugi 3 1440 90 base0 hour* minute* second* cap*
+parts passport 1 1440 90 base0 stamp dots
+parts passport 2 1440 90 base0 stamp dots
+parts passport 3 1440 90 base0 stamp dots
