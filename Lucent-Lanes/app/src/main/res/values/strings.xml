@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lucent · Lanes</string>
+    <string name="cfg_look">Colours</string>
+    <string name="look_0">Turquoise</string>
+    <string name="look_1">Salmon</string>
+    <string name="look_2">Deep blue</string>
+    <string name="look_3">Mint</string>
+    <string name="slot_1">Steps</string>
+    <string name="slot_2">Heart rate</string>
+    <string name="slot_3">Weather</string>
+    <string name="slot_4">Battery</string>
+    <string name="slot_5">Messages</string>
+    <string name="slot_6">Rain</string>
+    <string name="slot_7">Next event</string>
+    <string name="slot_8">Sunrise and sunset</string>
+</resources>
