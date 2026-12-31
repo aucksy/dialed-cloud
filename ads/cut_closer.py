@@ -146,6 +146,7 @@ def one(a):
 
 
 def film(src, mus, dst, only=None):
+    os.makedirs(dst, exist_ok=True)
     n = int(os.environ.get('CORES') or os.cpu_count()); forms = os.environ.get('FORMS', 'tall,square,wide').split(','); small = lambda a, h: cv2.resize(a, (a.shape[1] * h // a.shape[0], h), interpolation=cv2.INTER_AREA)
     only = only or [int(x) for x in os.environ.get('LOOK', '').split(',') if x]; name = lambda k: f'dialed-{NAME}.mp4' if k == 'tall' else f'{NAME}-{k}.mp4'
     if only:

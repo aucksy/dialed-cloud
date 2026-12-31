@@ -10,9 +10,9 @@ from dials import lin, srgb
 C.K = K; C.N = int(K.END * 30); C.NEARPX = 2400
 FPS = 30
 # width, height, middle of the watch and size of the dial in the whole room, middle of the words, their base line and size | six rooms: columns, how far apart, middle and scale | near: the middle and the scale
-FORM = {'tall': (1080, 1920, 540, 1062, 354, 540, 410, 150, 2, (3.05, 3.60), (540, 960), 177, (540, 900), 740),
-        'square': (1080, 1080, 540, 655, 290, 540, 150, 118, 3, (3.05, 3.60), (540, 540), 146, (540, 520), 620),
-        'wide': (1920, 1080, 1250, 540, 398, 392, 470, 150, 3, (3.05, 3.60), (960, 540), 150, (960, 520), 700)}
+FORM = {'tall': (1080, 1920, 540, 1062, 354, 540, 410, 150, 2, (3.05, 3.60), (540, 960), 177, (540, 900), 1040),
+        'square': (1080, 1080, 540, 655, 290, 540, 150, 118, 3, (3.05, 3.60), (540, 540), 146, (540, 540), 860),
+        'wide': (1920, 1080, 1250, 540, 398, 392, 470, 150, 3, (3.05, 3.60), (960, 540), 150, (960, 540), 900)}
 C.FORM = {k: v[:8] for k, v in FORM.items()}
 smooth = C.smooth
 TONE = dict(red=(.62, .012, .015), steel=(.50, .53, .58), gold=(.72, .42, .10))
@@ -67,7 +67,7 @@ def view(t, form):
     """middle of the picture in the world, scale, and where that middle stands on the screen; `alone`: only the first room"""
     W, H, cx, cy, s0, *_ = FORM[form]; cols, (dx, dy), M1, s1, M2, s2 = FORM[form][8:]; far = (0j, s0, complex(cx, cy)); full = (complex((cols - 1) * dx / 2, (math.ceil(K.N / cols) - 1) * dy / 2), s1, complex(*M1))
     if t >= K.WIPE: return (0j, s0 * (1 + .012 * (t - K.WIPE) / (K.END - K.WIPE)), far[2]), True
-    k = max(i for i in range(K.N) if i == 0 or t >= K.W[i - 1]['leave']); at = lambda i: home(i, form)[0] + .72 * place(i, t); c, s = at(k), s2
+    k = max(i for i in range(K.N) if i == 0 or t >= K.W[i - 1]['leave']); at = lambda i: home(i, form)[0] + .80 * place(i, t); c, s = at(k), s2
     if k and t < K.W[k]['land'] + .25:
         a = K.W[k - 1]['leave'] - .0; u = (t - a) / (K.W[k]['land'] + .25 - a); e = smooth(u); c = at(k - 1) * (1 - e) + c * e; s = s2 * (1 - .42 * math.sin(math.pi * u) ** 2)
     m = complex(*M2)
