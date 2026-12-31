@@ -18,18 +18,24 @@ WEIGHT = {
     # plain
     'archivo_600': 'EXTRA_LIGHT', 'archivo_500': 'EXTRA_LIGHT', 'spacegrotesk_500': 'EXTRA_LIGHT',
     # elegant
-    'marcellus_400': 'LIGHT', 'marcellus_regular': 'LIGHT', 'bodonimoda_600': 'LIGHT', 'bodonimoda_400': 'LIGHT',
+    'marcellus_400': 'LIGHT', 'marcellus_regular': 'LIGHT', 'bodonimoda_600': 'LIGHT', 'bodonimoda_stamp': 'LIGHT', 'bodonimoda_400': 'LIGHT',
     'cormorant_garamond_medium_italic': 'LIGHT', 'cormorant_garamond_semibold_italic': 'LIGHT',
     # round and light
     'jost_500': 'NORMAL', 'jost_400': 'NORMAL', 'jost_300': 'NORMAL', 'outfit_300': 'NORMAL',
     # an old print letter: Morning Paper has it beside bodonimoda_600, so not LIGHT
     'oldstandard_700': 'NORMAL', 'oldstandard_400': 'NORMAL',
     # Golden Seam, Colour Fan (two of one family: two weights)
-    'mincho_850': 'LIGHT', 'mincho_800': 'LIGHT', 'manrope_600': 'NORMAL', 'manrope_800': 'BOLD', 'barlowsemicondensed_700': 'MEDIUM',
+    'jost_650': 'BOLD', 'mincho_850': 'LIGHT', 'mincho_800': 'LIGHT', 'manrope_600': 'NORMAL', 'manrope_800': 'BOLD', 'barlowsemicondensed_700': 'MEDIUM',
     # narrow
     'bigshouldersdisplay_800': 'MEDIUM', 'bigshouldersdisplay_600': 'MEDIUM', 'bigshouldersdisplay_400': 'MEDIUM',
     'sairasemicondensed_700': 'MEDIUM', 'sairasemicondensed_600': 'MEDIUM', 'barlow_condensed_bold': 'MEDIUM', 'barlow_condensed_semibold': 'MEDIUM',
     'barlowsemicondensed_500': 'MEDIUM', 'barlowsemicondensed_600': 'MEDIUM',
+    # Mixing Desk: a pen; Railway: the narrow one stands beside barlowsemicondensed_700
+    'marker_400': 'LIGHT', 'bigshoulders_rail': 'BLACK',
+    # Lanes: one figure in twelve waves; whichever the watch takes, it is the same figure
+    **{f'lanes_{k}': 'NORMAL' for k in ('rest', *(f'w{i}' for i in range(8)), *(f's{i}' for i in range(4)))}, 'barlow_lanes': 'MEDIUM',
+    # Neon Alley: figures that are bent from tubes, and the same in the wet street
+    **{f'neon_{k}': 'NORMAL' for k in ('t', 'c', 'g', 'h')}, **{f'neon_{k}': 'LIGHT' for k in ('line', *(f'm{i}' for i in range(6)), *(f'r{i}' for i in range(12)))},
 }
 
 

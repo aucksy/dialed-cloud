@@ -4,6 +4,8 @@
     <string name="cfg_look">Colours</string>
     <string name="look_0">Cream</string>
     <string name="look_1">Pink</string>
+    <string name="look_2">White</string>
+    <string name="look_3">Night edition</string>
     <string name="slot_7">Date</string>
     <string name="slot_1">Weather</string>
     <string name="slot_2">Rain</string>
