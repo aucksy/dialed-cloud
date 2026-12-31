@@ -106,7 +106,7 @@ def camera(f):
 
 # ---------- the film ----------
 RIGHT = 584                                 # the words end here, the strap is their "?" and "!"
-PILED = [('Mail', 60, 330, 170, -8), ('Steps', 470, 1720, 180, 5), ('Warm', 40, 1560, 150, -6), ('Pulse', 40, 640, 150, 6), ('Rain', 690, 270, 135, 7), ('Lunch', 30, 1050, 160, -4), ('Battery', 30, 1310, 140, 7), ('Date', 690, 1560, 140, -7)]
+PILED = [('Mail', 60, 330, 170, -8), ('Steps', 470, 1720, 180, 5), ('Warm', 40, 1560, 150, -6), ('Pulse', 40, 640, 150, 6), ('Rain', 690, 270, 135, 7), ('Lunch', 30, 1050, 160, -4), ('Battery', 30, 1310, 140, 7), ('Date', 745, 480, 125, -6)]
 
 
 def lines(img, rows, f, a, size, y, gap, step=3):
