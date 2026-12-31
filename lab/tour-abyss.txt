@@ -1,0 +1,13 @@
+# Abyss (31 Dec 2026). name | FaceDir | overrides | options
+warm-a | Zz-Probe | | aod=0
+warm-b | Zz-Probe | | aod=0
+warm-c | Zz-Probe | | aod=0
+warm-d | Zz-Probe | | aod=0
+warm-e | Zz-Probe | | aod=0
+warm-f | Zz-Probe | | aod=0
+own-0 | Lucent-Abyss | | time=10:08:36 wait=9 log=1
+other | Lucent-Abyss | slots=BA | time=10:08:36 wait=9
+other2 | Lucent-Abyss | slots=AB | time=10:08:36 wait=9
+other3 | Lucent-Abyss | slots=IC | time=10:08:36 wait=9
+other4 | Lucent-Abyss | slots=CF | time=10:08:36 wait=9
+system | Lucent-Abyss | slot1=WORLD_CLOCK:SHORT_TEXT slot2=DAY_AND_DATE:SHORT_TEXT | time=10:08:36 wait=9
