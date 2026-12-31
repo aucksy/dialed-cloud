@@ -19,3 +19,4 @@ wake | Lucent-NightSky | | time=09:59:52 wake=1 wait=5 aod=0
 moon-22 | Lucent-NightSky | | date=2026-06-22 time=22:10:20 wait=8 aod=0
 moon-29 | Lucent-NightSky | | date=2026-06-29 time=22:10:20 wait=8
 moon-07 | Lucent-NightSky | | date=2026-07-07 time=22:10:20 wait=8 aod=0
+other-full | Lucent-NightSky | slots=ABCDFE | time=10:08:36 wait=9
