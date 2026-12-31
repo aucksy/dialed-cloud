@@ -1,0 +1,16 @@
+# max 5
+info 640 40 neon2.0 f0-29
+info 640 40 neon2.0 f30-59
+info 640 40 neon2.0 f60-89
+info 640 40 neon2.0 f90-119
+info 1200 110 neon2.0 s
+info 640 40 lido.0 f0-29
+info 640 40 lido.0 f30-59
+info 640 40 lido.0 f60-89
+info 640 40 lido.0 f90-119
+info 1200 110 lido.0 s
+info 640 40 giant.0 f0-29
+info 640 40 giant.0 f30-59
+info 640 40 giant.0 f60-89
+info 640 40 giant.0 f90-119
+info 1200 110 giant.0 s

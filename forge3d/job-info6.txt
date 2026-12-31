@@ -1,0 +1,4 @@
+# max 8
+info 600 40 pinball.1 s
+info 600 40 pool.1 s
+info 600 40 metro.1 s
