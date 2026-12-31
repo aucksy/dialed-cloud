@@ -1,0 +1,7 @@
+# max 8
+info 600 40 paddock2.0 s
+info 600 40 railway.0 s w1
+info 600 40 blueprint2.0 s
+info 300 16 paddock2.0 f0-4 f58-66 f70 f78 f87 f96
+info 300 16 railway.0 f0-4 f58-66 f70 f78 f87 f96
+info 300 16 blueprint2.0 f0-4 f58-66 f70 f78 f87 f96
