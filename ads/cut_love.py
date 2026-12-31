@@ -23,7 +23,7 @@ def words(img, f):
     for a, b, lines, where, k in A.WORDS:
         if not a <= f < b: continue
         ink = k; out = A.clamp((b - f) / 6) if b not in (72,) and b != 40 else 1; size = fit(lines, 104 if len(lines) == 1 or where == 'top' else 98); gap = size * .98
-        y = (398 if len(lines) == 1 else 352) if where == 'top' else (1200 if len(lines) == 1 else 1142); n = 0
+        y = (388 if len(lines) == 1 else 316) if where == 'top' else (1165 if len(lines) == 1 else 1142); n = 0
         for i, l in enumerate(lines):
             F = font(size); x = W / 2 - F.getlength(l) / 2
             for w in l.split(' '):

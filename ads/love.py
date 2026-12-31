@@ -14,7 +14,7 @@ S = [dict(k='stones', face='EightStones', look=2, a=0, e=144, ref=0, t=(17, 12, 
      dict(k='jewel', face='JewelBox', look=3, a=360, e=504, ref=360, t=(19, 31, 6), day=17, fact=(.62, .34, .34), yaw=(-13, 12), pitch=(4, -4), cam=[(360, at(.62, .34, 600, 540, 880)), (504, at(.62, .34, 900, 540, 850))], heart=92, steps=8440, batt=65, rain=60, temp=20, room='jewel'),
      dict(k='pool', face='Lido', look=3, a=504, e=576, ref=504, t=(22, 46, 20), day=17, fact=(0, 0, .74), yaw=(10, -8), pitch=(-3, 3), cam=[(504, (540, 1005, 430)), (576, (540, 1000, 462))], heart=96, steps=9870, batt=31, rain=10, temp=19, room='pool'),
      dict(k='saturn', face='Saturn', look=0, a=576, e=648, ref=600, t=(0, 0, 0), day=18, fact=(0, .70, .30), yaw=(-9, 8), pitch=(3, -2), cam=[(576, (540, 1010, 470)), (648, (540, 1005, 430))], heart=88, steps=12940, batt=9, rain=0, temp=18, room='stars'),
-     dict(k='court', face='Observatory', look=0, a=648, e=890, ref=648, t=(8, 8, 12), day=18, fact=(-.65, .36, .27), yaw=(-10, 7), pitch=(4, -3), cam=[(648, at(-.65, .36, 600, 480, 905)), (716, at(-.65, .36, 625, 485, 900)), (770, (540, 1010, 405)), (816, (540, 1010, 398)), (846, (540, 690, 300)), (890, (540, 690, 296))], heart=58, steps=212, batt=100, rain=0, temp=18, room='morning')]
+     dict(k='court', face='Observatory', look=0, a=648, e=890, ref=648, t=(8, 8, 12), day=18, fact=(-.65, .36, .27), yaw=(-10, 7), pitch=(4, -3), cam=[(648, at(-.65, .36, 600, 480, 905)), (716, at(-.65, .36, 625, 485, 900)), (770, (540, 1010, 405)), (816, (540, 1010, 398)), (846, (540, 655, 282)), (890, (540, 655, 278))], heart=58, steps=212, batt=100, rain=0, temp=18, room='morning')]
 GOLDLIGHT, YOU, HEART, NIGHT, BACK, TELL, END = 336, 336, 432, 600, 720, 744, 822
 # words: (from, to, lines, 'top' or 'low', ink)
 WORDS = [(6, 40, ['A love story.'], 'top', 0), (40, 72, ['A love story.', 'In numbers.'], 'top', 0), (86, 144, ['Dinner at', 'half past seven.'], 'low', 0), (150, 216, ['It may rain.', 'You go anyway.'], 'top', 0), (222, 288, ['You walk faster.'], 'top', 0), (292, 334, ['Half past seven.'], 'top', 0),
@@ -65,7 +65,7 @@ def lights(f):
     if k == 'pool': return .55, [(*F, up)]
     if k == 'saturn': g = ease((f - NIGHT) / 10); return .52 + .46 * g, [(*F, up)]
     if k == 'court': g = ease((f - BACK - 14) / 40); return .66 + .34 * g, [(*F, up)]
-    return dict(garden=.52, plate=.50, jewel=.46)[k], [(*F, up)]
+    return dict(garden=.66, plate=.58, jewel=.52)[k], [(*F, up)]
 
 
 if __name__ == '__main__':

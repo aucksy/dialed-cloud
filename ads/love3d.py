@@ -27,7 +27,7 @@ def lamp(name, at, to, w, h):
 
 
 def aim(o, at, to): o.matrix_world = Matrix.Translation(at) @ (Vector(at) - Vector(to)).to_track_quat('Z', 'Y').to_matrix().to_4x4()
-KEY, RIM, STRIP = lamp('key', (-3.6, 4.4, 4.5), (0, 0, 0), 2.6, 1.6), lamp('rim', (4.4, -1.5, 1.2), (0, 0, -.3), .5, 4), lamp('strip', (0, 0, 6), (0, 0, 0), .35, 5)
+KEY, RIM, STRIP = lamp('key', (-3.6, 4.4, 4.5), (0, 0, 0), 2.6, 1.6), lamp('rim', (4.4, -1.5, 1.2), (0, 0, -.3), .5, 4), lamp('strip', (0, 0, 6), (0, 0, 0), 1.5, 4)
 
 # ---------- eight lights ----------
 # far = the colour behind, low and high | balls = (colour, how strong, how many, size, depth) | key, rim, strip = colour and strength | go = how far the balls move in a second
@@ -59,15 +59,15 @@ def room(s):
     for o, *_ in balls: clear(o)
     balls.clear()
     for i, (c, p, n, r, (z0, z1)) in enumerate(q['balls']):
-        m = emitter('ball', c, p)
+        kinds = [emitter('ball', c, p * w * (1 if s['room'] in ('stars', 'morning') else .42)) for w in (.45, .8, 1.3)]
         for _ in range(n):
-            z = rnd.uniform(z0, z1); wide = (6.8 - z) * .24; me = bpy.data.meshes.new('ball'); k = r * rnd.uniform(.6, 1.35); me.from_pydata([(k * math.cos(j * math.pi / 16), k * math.sin(j * math.pi / 16), 0) for j in range(32)], [], [tuple(range(32))]); me.materials.append(m)
+            z = rnd.uniform(z0, z1); wide = (6.8 - z) * .24; me = bpy.data.meshes.new('ball'); k = r * rnd.uniform(.6, 1.35); me.from_pydata([(k * math.cos(j * math.pi / 16), k * math.sin(j * math.pi / 16), 0) for j in range(32)], [], [tuple(range(32))]); me.materials.append(kinds[rnd.randrange(3)])
             o = bpy.data.objects.new('ball', me); sc.collection.objects.link(o); o.visible_diffuse = False; balls.append((o, rnd.uniform(-1, 1) * wide, rnd.uniform(-.75, 1) * wide * 1.75, z, wide, rnd.uniform(0, 6.28), rnd.uniform(.7, 1.3)))
-    fm.inputs[6].default_value, fm.inputs[7].default_value = (*q['far'][0], 1), (*q['far'][1], 1); inp(strap, 'Base Color').default_value = (*q['leather'], 1); inp(thread, 'Base Color').default_value = (.50, .30, .15, 1) if s['room'] != 'morning' else (.95, .90, .80, 1)
+    fm.inputs[6].default_value, fm.inputs[7].default_value = (*[v * (.40 if s['room'] != 'morning' else .88) for v in q['far'][0]], 1), (*[v * (.45 if s['room'] != 'morning' else .90) for v in q['far'][1]], 1); inp(strap, 'Base Color').default_value = (*q['leather'], 1); inp(thread, 'Base Color').default_value = (.50, .30, .15, 1) if s['room'] != 'morning' else (.95, .90, .80, 1)
     day = s['room'] == 'morning'; mx.inputs[6].default_value = (.75, .74, .74, 1) if day else (.012, .012, .014, 1)
-    for i, (p, v) in enumerate(((0, .02), (.42, .05), (.62, .50), (1, .10)) if not day else ((0, .35), (.42, .6), (.62, 1.6), (1, 1.0))):
+    for i, (p, v) in enumerate(((0, .03), (.36, .30), (.45, .010), (.57, .010), (.66, 1.1), (.80, .25), (1, .10)) if not day else ((0, .35), (.30, .9), (.45, .10), (.57, .10), (.66, 1.7), (.80, 1.1), (1, .8))):
         e = E[i] if i < len(E) else E.new(p); e.position = p; e.color = (*[v * w for w in q['key'][0]], 1)
-    for o, k in ((KEY, 'key'), (RIM, 'rim')): o.data.color, o.data.energy = q[k][0], q[k][1]
+    for o, k in ((KEY, 'key'), (RIM, 'rim')): o.data.color, o.data.energy = q[k][0], q[k][1] * (2.1 if s['room'] != 'morning' else .62)
     STRIP.data.color = q['strip']
 
 
@@ -86,7 +86,7 @@ RAIN = obj('rain', V, F, water, 60); RAIN.visible_shadow = False; RAIN.parent = 
 
 # ---------- the camera ----------
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam; C = cam.data; C.sensor_fit = 'HORIZONTAL'; C.sensor_width = 36; C.lens = 36 * FPX / A.W; C.dof.use_dof = True; C.dof.aperture_fstop = .34; C.clip_end = 200
-r = sc.render; r.engine = 'CYCLES'; c = sc.cycles; c.samples = SPP; c.use_denoising = True; c.max_bounces = 7; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 4; c.use_adaptive_sampling = True; c.adaptive_threshold = .02; r.use_persistent_data = True
+r = sc.render; r.engine = 'CYCLES'; c = sc.cycles; c.samples = SPP; c.use_denoising = True; c.max_bounces = 7 if os.environ.get('FINE') else 5; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 4; c.use_adaptive_sampling = True; c.adaptive_threshold = .02; r.use_persistent_data = True
 r.resolution_x, r.resolution_y, r.resolution_percentage = A.W, A.H, PCT; sc.view_settings.view_transform = 'Standard'; r.image_settings.color_depth = '8'; r.image_settings.compression = 15
 try: c.denoiser = 'OPENIMAGEDENOISE'
 except Exception: pass
@@ -100,8 +100,8 @@ for f in F:
     if old: bpy.data.images.remove(old)
     yaw, pitch = A.turn(f); M = Matrix.Rotation(math.radians(yaw), 4, 'Y') @ Matrix.Rotation(math.radians(pitch), 4, 'X'); WATCH.matrix_world = M; DISC.matrix_world = M
     cx, cy, R = A.camera(f); D = FPX / R; cam.location = ((A.W / 2 - cx) / R, (cy - A.H / 2) / R, D); C.dof.focus_distance = D - (M @ Vector((s['fact'][0] * .6, s['fact'][1] * .6, 0))).z
-    RAIN.hide_render = s['room'] != 'rain'
+    RAIN.hide_render = s['room'] != 'rain'; C.dof.aperture_fstop = 2.2 if s['room'] == 'stars' else .34
     for o, x, y, z, w, ph, sp in balls:
         x = (x + q['go'][0] * sp * g + w) % (2 * w) - w; o.location = (x + cam.location.x * .6, y + q['go'][1] * sp * g + cam.location.y * .6, z); k = 1 + (.10 * math.sin(7 * g * sp + ph) * math.sin(3.1 * g + 2 * ph) if s['room'] in ('table', 'pool') else .3 * math.sin(4 * g * sp + ph) if s['room'] == 'stars' else 0); o.scale = (k, k, k)
-    x = -4.2 + 8.4 * u; aim(STRIP, (x + cam.location.x, 1.2, 6.2), (0, 0, 0)); STRIP.data.energy = (16 if s['room'] != 'morning' else 10) * (1 if s['room'] != 'gold' else .6 + 1.8 * A.ease((f - A.GOLDLIGHT) / 6))
+    x = -4.2 + 8.4 * u; aim(STRIP, (x + cam.location.x, 1.2, 6.2), (0, 0, 0)); STRIP.data.energy = (11 if s['room'] != 'morning' else 8) * (1 if s['room'] != 'gold' else .6 + 1.8 * A.ease((f - A.GOLDLIGHT) / 6))
     r.filepath = p; bpy.ops.render.render(write_still=True); print('##', f, round(time.time() - t, 1), flush=True)
