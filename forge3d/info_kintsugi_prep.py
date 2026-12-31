@@ -31,7 +31,8 @@ def sign(n, x, y, s):
     q = np.zeros((N, N), bool)
     for u in S[n]: t = Image.new('1', (N, N)); ImageDraw.Draw(t).polygon([P(x + s * p[0], y + s * p[1]) for p in u], fill=1); q ^= np.asarray(t)
     im.paste(255, mask=Image.fromarray((q * 255).astype(np.uint8)))
-for s, t, x, y in (('sun', '21°', -2, 168), ('steps', '6432', 112, 122), ('heart', '68', 178, 12), ('mail', '2', 128, -112), ('event', '12:30', 20, -158), ('drop', '10%', -96, -134), ('battery', '78', -172, -24)): sign(s, x, y + 17, 25); write(t, x, y - 15, 32 if len(t) > 4 else 36)
-write('WED', -124, 118, 27); write('17', -124, 88, 38)
+KIT = 'kit' in sys.argv or os.environ.get('GITHUB_REF_NAME', '').startswith('model/b1')      # for the watch: the glaze with its rings, no words
+for s, t, x, y in () if KIT else (('sun', '21°', -2, 168), ('steps', '6432', 112, 122), ('heart', '68', 178, 12), ('mail', '2', 128, -112), ('event', '12:30', 20, -158), ('drop', '10%', -96, -134), ('battery', '78', -172, -24)): sign(s, x, y + 17, 25); write(t, x, y - 15, 32 if len(t) > 4 else 36)
+if not KIT: write('WED', -124, 118, 27); write('17', -124, 88, 38)
 for r_, w_ in ((221, 1.5), (217, .7)): q = np.asarray(im, float); q = np.maximum(q, 255 * np.clip((w_ - np.abs(R - r_)) * K / 2 + .5, 0, 1)); im = Image.fromarray(q.astype(np.uint8)); dr = ImageDraw.Draw(im)
-q = np.asarray(im.filter(ImageFilter.GaussianBlur(1.6)), float) / 255; q = np.clip(q * (1.06 + .10 * big(soft(5, 12)) + .05 * big(soft(1.2, 13))), 0, 1)[..., None]; halo = np.asarray(im.filter(ImageFilter.GaussianBlur(9)), float)[..., None] / 255 * .10; q = np.clip(q * .95 + halo, 0, 1); a = a * (1 - q) + np.array(ink, float) * q; Image.fromarray(a.clip(0, 255).astype(np.uint8)).save(os.path.join(out, 'glaze.png'))
+q = np.asarray(im.filter(ImageFilter.GaussianBlur(1.6)), float) / 255; q = np.clip(q * (1.06 + .10 * big(soft(5, 12)) + .05 * big(soft(1.2, 13))), 0, 1)[..., None]; halo = np.asarray(im.filter(ImageFilter.GaussianBlur(9)), float)[..., None] / 255 * .10; q = np.clip(q * .95 + halo, 0, 1); a = a * (1 - q) + np.array(ink, float) * q; Image.fromarray(a.clip(0, 255).astype(np.uint8)).save(os.path.join(out, 'glaze_kit.png' if KIT else 'glaze.png'))

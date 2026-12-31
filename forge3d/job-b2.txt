@@ -1,0 +1,4 @@
+# max 5
+parts library 0 960 24 base0 book* cat* tail* tip* left.on right.on [abc][0-9] figure[0-9]
+parts frontdesk 0 960 24
+parts badges 0 960 24

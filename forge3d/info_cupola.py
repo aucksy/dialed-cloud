@@ -7,7 +7,7 @@ R0, RIN, RA, RB = 149., 164., 165.5, 228.
 R, C = 886., (0., -650., -1500.); A0, B0_, TILT = 66., -27., 14.
 FACTS = [(0, 'sun', '21°'), (60, 'battery', '78%'), (120, 'heart', '68'), (180, 'steps', '6,432'), (240, 'mail', '2'), (300, 'sunrise', '5:24')]
 
-APART = dict(live=('facts', 'colon', 'd?old', 'd?new', 'l[0-9]*'), base=dict(clear=True, w=(0, -1, 1), lean=False), layers=dict(earth=dict(parts=('earth', 'stars'), wide=1.3), clouds=dict(parts=('clouds', 'air'), wide=1.3)))      # info_parts.py: for the watch
+APART = dict(live=('facts', 'colon', 'd?old', 'd?new', 'l[0-9]*'), base=dict(clear=True, w=(0, -1, 1), lean=False), layers=dict(earth=dict(parts=('earth', 'stars'), wide=1.3), clouds=dict(parts=('clouds', 'air'), behind=('earth',), wide=1.3)))      # info_parts.py: for the watch
 
 def globe(n, r, m, k=430):
     """a part of a ball with the map on it: longitude 12 .. 152, latitude -50 .. 75"""

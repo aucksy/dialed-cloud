@@ -3,10 +3,18 @@ exec(compile(open(os.path.join(HERE, 'info_b5_kit.py'), encoding='utf8').read(),
 LEAN, SWING, GLOW, EXP = 9., 40., .15, .30
 NAVY = [(.005, .012, .105), (.05, .006, .17), (.21, .006, .035), (.006, .06, .09)][look]; COVER = ['#5a1020', '#14234f', '#0f3b33', '#3b1650'][look]
 
+KIT = 'At12' in globals()          # info_parts.py takes this face apart for the watch
+APART = dict(base=dict(w=(0, -1, 1), lean=False), layers=dict(stamp=dict(parts=('stamp',), shade=True), dots=dict(parts=('dot[0-9]*',), shade=True, t=59.9)))
+
+
+def blank(n, c):
+    i = bpy.data.images.new(n, 8, 8, alpha=True); i.pixels = list(c) * 64; return i
+
 
 def build():
     global OBJ, FLAT, HOLO, TIME, WET
-    m = mat('page', '#ffffff', .55, 0., Coat_Roughness=.08, Coat_IOR=1.6); a, s, t, h, hh = print_(m, 'page.png'), print_(m, 'stamps.png'), print_(m, 'time_old.png', data=True), print_(m, 'holo_s.png'), print_(m, 'page_h.png', data=True); HOLO, TIME = h, t; p = psh(m)
+    m = mat('page', '#ffffff', .55, 0., Coat_Roughness=.08, Coat_IOR=1.6); a, s, t, h, hh = print_(m, 'page.png'), print_(m, 'page.png' if KIT else 'stamps.png'), print_(m, 'page.png' if KIT else 'time_old.png', data=not KIT), print_(m, 'page.png' if KIT else 'holo_s.png'), print_(m, 'page_h.png', data=True); HOLO, TIME = h, t; p = psh(m)
+    if KIT: s.image, t.image, h.image = blank('w', (1, 1, 1, 1)), blank('k', (0, 0, 0, 1)), blank('n', (0, 0, 0, 0))      # the watch prints the stamps, the time and the bird
     c = mixc(m, h.outputs[1], a.outputs[0], h.outputs[0]); c = mixc(m, 1., c, s.outputs[0], 'MULTIPLY'); c = mixc(m, t.outputs[0], c, (*NAVY, 1)); k = node(m, 'Math', operation='MULTIPLY'); k.inputs[1].default_value = .30; link(m, h.outputs[1], k.inputs[0]); c = mixc(m, k.outputs[0], c, h.outputs[0]); link(m, c, p.inputs['Base Color'])
     e = node(m, 'Math', operation='MULTIPLY'); e.inputs[1].default_value = .30; link(m, h.outputs[1], e.inputs[0]); link(m, e.outputs[0], p.inputs['Emission Strength']); link(m, h.outputs[0], p.inputs['Emission Color'])          # the foil sends light back
     WET = node(m, 'Math', operation='MULTIPLY'); WET.inputs[1].default_value = 0.; q = node(m, 'Math', operation='ADD'); link(m, t.outputs[0], WET.inputs[0]); link(m, WET.outputs[0], q.inputs[0]); link(m, h.outputs[1], q.inputs[1]); link(m, q.outputs[0], p.inputs['Coat Weight']); bump(m, hh.outputs[0], .02, .55)
@@ -24,6 +32,9 @@ def build():
 
 
 def pose(n):
+    if KIT:
+        for i in range(60): x, y, _ = at(i * 6, 225.6); move(f'dot{i}', z=-1.5, about=(x, y, 0), show=0 < i <= n.tick)
+        move('stamp', z=1.5); return
     q = n.new if n.i is not None else -9.; s = when(n); HOLO.image = img(f'holo_{s}.png' if n.i is None or 61 <= n.i <= 112 else 'holo_s.png'); new = q >= 0; TIME.image = img(f'time_{"new" if new else "old"}.png', True); WET.inputs[1].default_value = .85 * math.exp(-max(0, q - .1) / .9) if new else 0.
     V = FLAT.copy(); X = V[:, 0] / 232; V[:, 2] += 15 * (n.w * X + abs(n.w)) * np.abs(X) ** 1.5 + 3 * abs(n.w) * np.sin(V[:, 1] / 60); V[:, 2] -= 5 * np.exp(-((q - .06) / .10) ** 2) * np.exp(-(V[:, 0] / 190) ** 6 - (V[:, 1] / 85) ** 6); bend(OBJ, V); move('page')
     c = n.tick if n.i is not None else 36

@@ -2,6 +2,7 @@
 import sys
 from info_b5_draw import *
 look, out = int(sys.argv[1]), sys.argv[2]; os.makedirs(out, exist_ok=True); Q = 4; N = 480 * Q; R = np.random.default_rng(4)
+KIT = 'kit' in sys.argv or os.environ.get('GITHUB_REF_NAME', '').startswith('model/b1')      # only what the parts for the watch need
 PAPER, INK, RED = [(rgb(a), rgb(b), rgb(c)) for a, b, c in (('#efe5cf', '#16120f', '#c2281c'), ('#f3c9ad', '#1b1311', '#8c1d2c'), ('#e9edf0', '#13213f', '#d0352a'), ('#20211f', '#efe6d0', '#e0a03a'))][look]
 B, S = 'bodonimoda_600', 'oldstandard_700'
 
@@ -18,6 +19,12 @@ def letters(seed, cols, q=2):
 
 def page(t, words):
     K, C = Ink(Q), Ink(Q)
+    if KIT:                                                                          # only what never changes: the name of the paper and the lines
+        K.text('The Daily Dial', 0, 176, 47, 'fraktur_700', gap=.6)
+        for y, w in ((149, 2.6), (145, .8), (119.5, .8)): r = 212 if y < 130 else 178; L = min(r, math.sqrt(229 ** 2 - y * y)); K.line([(-L, y), (L, y)], w)
+        for y, w in ((-24, 1.8), (-28, .8), (-137, .9), (-194, .9)): L = math.sqrt(226 ** 2 - y * y) - 2; K.line([(-L, y), (L, y)], w)
+        for u in (-82, 82): K.line([(u, -32), (u, -133)], .7)
+        K.line([(0, -144), (0, -189)], .7); return K.out(), C.out()
     K.text('The Daily Dial', 0, 176, 47, 'fraktur_700', gap=.6)
     for y, w in ((149, 2.6), (145, .8), (119.5, .8)): r = 212 if y < 130 else 178; L = min(r, math.sqrt(229 ** 2 - y * y)); K.line([(-L, y), (L, y)], w)
     K.text('WEDNESDAY 17 JUNE', 0, 132.3, 20.5, S, gap=1.1)
@@ -38,10 +45,11 @@ base = 1 + .022 * cloud((N, N), 500, 1)[..., None] + .020 * cloud((N, N), 7, 2, 
 paper = PAPER * base - .10 * f1[..., None] * (1, 1.05, 1.2) + .05 * f2[..., None]; paper = lay(paper, (.45, .36, .26), specks * .5)
 cols = [(a, a + 72, -230, 118) for a in (-232, -154, -76, 2, 80, 158)]; thru = letters(5, cols, 4); thru.text('NEWS', 0, 170, 90, B); through = blur(thru.out()[:, ::-1], 2.2)
 tex = .5 + .05 * cloud((N, N), 9, 8, n=3) + .10 * f1 - .05 * f2
-for t, words, name in (('10:08', 'ALL AGREE: IT IS EIGHT PAST TEN', 'old'), ('10:09', 'ALL AGREE: IT IS NINE PAST TEN', 'new')):
+for t, words, name in (('', '', 'kit'),) if KIT else (('10:08', 'ALL AGREE: IT IS EIGHT PAST TEN', 'old'), ('10:09', 'ALL AGREE: IT IS NINE PAST TEN', 'new')):
     k, c = [bite(m, 20 + i) for i, m in enumerate(page(t, words))]; wear = np.clip(.95 + .05 * cloud((N, N), 5, 31, n=2) - .10 * np.clip(cloud((N, N), 260, 32), 0, 1) - .55 * (cloud((N, N), 4, 33, n=2) > 1.75), 0, 1)
     a = lay(paper, PAPER * .62, through * .13); a = lay(a, INK, k * wear); a = lay(a, RED, c * wear); save(a, f'{out}/page_{name}.png'); h = tex - .34 * blur(np.maximum(k, c), 1.6); save(h, f'{out}/page_{name}_h.png')
 b = letters(9, [(a, a + 72, -230, y) for a, y in zip((-232, -154, -76, 2, 80, 158), (40, 40, 40, 60, 60, 60))], 4); b.text('SPORT', -108, 82, 64, B, fat=.6); b.text('CHESS', 122, 96, 44, B); k = bite(b.out(), 7); save(lay(paper, INK, k * .9), f'{out}/back.png')
+if KIT: save(np.zeros((8, 8, 4)), f'{out}/pic_kit.png'); sys.exit()          # the picture is made for the watch by forge3d/b1_print.py
 
 # ---------- the picture that moves ----------
 q, W, HH = 6, 154, 96; X, Y = np.meshgrid((np.arange(W * q) + .5) / q - W / 2, HH / 2 - (np.arange(HH * q) + .5) / q); u, v = (X + Y) / 2 ** .5, (X - Y) / 2 ** .5; P = 2.5; screen = .5 + .25 * (np.cos(2 * np.pi * u / P) + np.cos(2 * np.pi * v / P)); R = np.random.default_rng(8)

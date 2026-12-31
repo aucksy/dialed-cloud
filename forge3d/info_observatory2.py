@@ -1,19 +1,38 @@
-"""OBSERVATORY: the sun court of an old observatory, straight from above on a clear morning. A tall brass needle stands on the axle of the hands; its long shadow walks over white marble and pink stone. A broad ring of still water mirrors the sky, two doves cross the court, a small boat sails round it once a minute. The numbers are cut into the paving and filled with dark bronze. When the wrist turns, the sun walks and every shadow with it."""
+"""OBSERVATORY: the sun court of an old observatory, straight from above on a clear morning. A tall brass needle stands on the axle of the hands; its shadow walks over the white marble with the seconds and points to the boat. A broad ring of still water mirrors the sky, two doves cross the court, a small boat sails round it once a minute. The numbers are cut into the paving and filled with dark bronze. When the wrist turns, the sun walks and every shadow with it."""
 exec(open(os.path.join(HERE, 'info_r3kit.py'), encoding='utf8').read(), globals())
-LEAN, SWING, GLOW, EXP = 9., 52., .0, .06; BRONZE = (.120, .066, .036)
+LEAN, SWING, GLOW, EXP = 9., 24., .0, .06; BRONZE = (.120, .066, .036)
 INK, ROOF, SUNC, SAIL = [('#211611', '#8dbcab', (1, .91, .78), '#d8432b'), ('#0f1a2c', '#c9d3dc', (.88, .94, 1.), '#e0662c'), ('#2a1c0c', '#7f9f8a', (1, .87, .68), '#b83a2a'), ('#1c1430', '#c7b0a0', (1, .85, .80), '#d8506a')][look]
 FONT = 'barlow_condensed_semibold'; RW = 127.6; NEEDLE = 126.
 FACTS = [(0, None, 'WED 17'), (60, 'sun', '21°'), (120, 'heart', '68'), (180, 'steps', '6,432'), (240, 'battery', '78%'), (300, 'event', '12:30')]
-DOVES = [(92., -140., 5., 1.15, 0.), (57., -192., 5., .95, .31)]; MIR = {}
+DOVES = [(91., -141., 3., 1.35, 0.), (67., -200., 3., 1.0, .31)]; MIR = {}
 
 
 def swell(G, d):
     """outlines a little larger by d units, their holes smaller: for the cut in the stone and the second line round a letter"""
     G = [np.array(fine(P, 2.), float) for P in G]; out = []
-    def inside(p, Q): x, y = p; a, b = Q, np.roll(Q, -1, 0); c = (a[:, 1] > y) != (b[:, 1] > y); return np.sum(c & (x < (b[:, 0] - a[:, 0]) * (y - a[:, 1]) / np.where(b[:, 1] == a[:, 1], 1e-9, b[:, 1] - a[:, 1]) + a[:, 0])) % 2 == 1
+    inside = _in
     for i, P in enumerate(G):
-        P = P[np.linalg.norm(P - np.roll(P, 1, 0), axis=1) > 1e-3]; hole = sum(inside(P[0], Q) for j, Q in enumerate(G) if j != i) % 2; b = np.roll(P, -1, 0); ccw = np.sum(P[:, 0] * b[:, 1] - b[:, 0] * P[:, 1]) > 0; e = b - P; e /= np.linalg.norm(e, axis=1, keepdims=True); m = np.column_stack([e[:, 1], -e[:, 0]]) * (1 if ccw else -1); m0 = np.roll(m, 1, 0); k = m + m0; k /= np.maximum(1 + (m * m0).sum(1, keepdims=True), .45); out.append([tuple(q) for q in P + k * d * (-1 if hole else 1)])
+        P = P[np.linalg.norm(P - np.roll(P, 1, 0), axis=1) > 1e-2]; hole = sum(inside(P[0], Q) for j, Q in enumerate(G) if j != i) % 2; b = np.roll(P, -1, 0); ccw = np.sum(P[:, 0] * b[:, 1] - b[:, 0] * P[:, 1]) > 0
+        for _ in range(12):                                                          # points that would turn back on themselves go away
+            e = np.roll(P, -1, 0) - P; e /= np.linalg.norm(e, axis=1, keepdims=True) + 1e-9; m = np.column_stack([e[:, 1], -e[:, 0]]) * (1 if ccw else -1); m0 = np.roll(m, 1, 0); k = m + m0; k /= np.maximum(1 + (m * m0).sum(1, keepdims=True), .45); R = P + k * d * (-1 if hole else 1); bad = ((np.roll(R, -1, 0) - R) * e).sum(1) < .02
+            if not bad.any() or len(P) < 8: break
+            keep = ~bad; keep[np.flatnonzero(bad)[1:][np.diff(np.flatnonzero(bad)) == 1]] = True; P = P[keep]
+        out.append([tuple(q) for q in R])
     return out
+
+
+def slab(a, G, pk, gp, bz):
+    """one paving slab with the outlines G cut through it, brass line and bronze lie in the cut. If the cut fails the letters lie on the slab."""
+    w = lambda r: 15 - math.degrees(.22 / r); S = [at(q, 193.2)[:2] for q in np.linspace(a - w(193.2), a + w(193.2), 60)] + [at(q, 145.8)[:2] for q in np.linspace(a + w(145.8), a - w(145.8), 60)]; ar = lambda P: abs(sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(P, P[1:] + P[:1]))) / 2; up = 1.1
+    for d in ((.62, .5, .38) if G else ()):
+        C = swell(G, d); o = plate('pave', [S] + C, -3, 4.2, pk, .30, 3); bpy.context.view_layer.update(); e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = e.to_mesh(); top = sum(f.area for f in me.polygons if f.normal.z > .95) / U ** 2; e.to_mesh_clear(); par = lambda P, i: sum(_in(P[0], Q) for j, Q in enumerate(C) if j != i) % 2; want = ar(S) - sum(ar(P) * (-1 if par(P, i) else 1) for i, P in enumerate(C)); print(f'## slab {a} cut {d}: {top:.0f} of {want:.0f}', flush=True)
+        if .90 < top / want < 1.02: up = 0.; break
+        bpy.data.objects.remove(o)
+    if up: plate('pave', [S], -3, 4.2, pk, .30, 3)
+    if G: plate('brassline', swell(G, .56 if not up else .5), -.6 + up, 1.4, gp, .12, 1); plate('fact', swell(G, .06), -.5 + up, 1.55, bz, .28, 3)
+
+
+def _in(p, Q): x, y = p; a, b = np.array(Q), np.roll(np.array(Q), -1, 0); c = (a[:, 1] > y) != (b[:, 1] > y); return np.sum(c & (x < (b[:, 0] - a[:, 0]) * (y - a[:, 1]) / np.where(b[:, 1] == a[:, 1], 1e-9, b[:, 1] - a[:, 1]) + a[:, 0])) % 2 == 1
 
 
 def build():
@@ -29,14 +48,14 @@ def build():
         if i % 5: plate('m', [disc(.95, *at(a, 101.6)[:2], n=20)], -.2, .55, ink, .1)
         else: w = 5.4 if i % 15 else 6.6; plate('m', [shift([(-w / 2, 8), (-w / 2 * .55, -8), (w / 2 * .55, -8), (w / 2, 8)], *at(a, 99.2)[:2], a)], -.2, .7, ink, .12)
     # the numbers: cut into the stone, a thin brass line at the wall of the cut, dark bronze in it
-    CUT = []; bz = metal('bronze', BRONZE, .34); psh(bz).inputs['Coat Weight'].default_value = .5; psh(bz).inputs['Coat Roughness'].default_value = .22
+    bz = metal('bronze', BRONZE, .34); psh(bz).inputs['Coat Weight'].default_value = .5; psh(bz).inputs['Coat Roughness'].default_value = .22
     for a, s, t in FACTS:
         x, y = at(a, 169.5)[:2]; y += -1. if a == 180 else 0.
         q = lambda v: x if a % 180 == 0 else math.copysign((math.sqrt(146. ** 2 - v * v) + math.sqrt(192.6 ** 2 - v * v)) / 2, x); xs = xn = q(y - 11.4 - (4 if y > 0 else -4))
         if not s: G = figure('WED', x, y + 11., 15., FONT, gap=1.10) + figure('17', x, y - 10., 20., FONT, gap=1.08)
-        else: G = [shift(P, xs, y + 12., 0, 21) for P in SIGNS[s]] + figure(t, xn, y - 11.4, 18.2, FONT, gap=1.09)
-        CUT += swell(G, .80); plate('brassline', swell(G, .74), -.6, 1.5, gp, .12, 1); plate('fact', swell(G, .12), -.5, 1.62, bz, .28, 3)
-    plate('pave', [disc(250, n=300), disc(145.6, n=300)] + CUT, -3, 4.2, pk, .30, 3)
+        else: G = [shift(P, xs, y + 12., 0, 21) for P in SIGNS[s]] + figure(t, xn, y - 11.4, 15.8 if ':' in t else 18.2, FONT, gap=1.06 if ':' in t else 1.09)
+        slab(a, G, pk, gp, bz); slab(a + 30, [], pk, gp, bz)
+    plate('pave', [disc(250, n=300), disc(193.4, n=300)], -3, 4.2, pk, .30, 3)
     # the arcade: columns, a beam, a roof of old copper
     for R0 in (217.5, 233.):
         C = Pile(); t = np.linspace(0, 2 * np.pi, 12, endpoint=False)
@@ -68,15 +87,24 @@ def build():
     # hands, and the needle that stands on their axle
     part('hour'); blade('h', 76, 9.6, 4.6, 24, 5.2, 4.6, br, dk, 1.5, 1.2, .56); part('min'); blade('m', 109, 7.6, 3.8, 28, 10.6, 4.2, br, dk, 1.4, 1., .58); part('needle'); lathe('hub', [(10.6, 3), (10.6, 16.4), (9.8, 17.4), (7, 17.8), (6.4, 20)], dk, 120, 28); lathe('hub2', [(8.2, 17.6), (8.2, 19.8), (7.4, 20.8), (5, 21.4), (3.6, 24)], gp, 120, 28)
     lathe('needle', [(3.7, 23), (2.6, NEEDLE * .5), (1.7, NEEDLE - 16)], gp, 48, 28); ball('sun', (0, 0, NEEDLE - 14), 4.3, gp); lathe('tip', [(1.5, NEEDLE - 11), (0, NEEDLE)], gp, 24, 28); part('')
-    sky(('#7f98bd', '#7f98bd', '#9a93a0', '#8a7fae')[look], ('#dcebfa', '#dcebfa', '#f3e6cf', '#f3d6e0')[look], .60); sun(331, 36, 4.4, SUNC, .55); lamp(331, 40, (4, 4), 3.4, SUNC, see='shine'); lamp(300, 62, (6, .6), 7., see='shine'); lamp(110, 40, (5, 2.4), 1.8, (.8, .9, 1), see='shine')
+    sky(('#7f98bd', '#7f98bd', '#9a93a0', '#8a7fae')[look], ('#dcebfa', '#dcebfa', '#f3e6cf', '#f3d6e0')[look], .60); sun(331, 47, 4.1, SUNC, .55); lamp(331, 40, (4, 4), 3.4, SUNC, see='shine'); lamp(300, 62, (6, .6), 7., see='shine'); lamp(110, 40, (5, 2.4), 1.8, (.8, .9, 1), see='shine')
+
+
+def walk(a):
+    """the sun walks round the court with the seconds, so the shadow of the needle points to the second a (degrees). The kit turns the lamps for the wrist, this turns them once more."""
+    if 'sun' not in MIR:
+        e = MIR['sun'] = bpy.data.objects.new('walk', None); col.objects.link(e)
+        for o in [o for o in col.objects if o.type == 'LIGHT']: c = o.constraints.new('CHILD_OF'); c.target = e; c.inverse_matrix = Matrix.Identity(4)
+    MIR['sun'].matrix_world = Matrix.Rotation(math.radians(-(a - 151)), 4, 'Z')
 
 
 def pose(n):
+    walk(n.second)
     move('hour', n.hour); move('min', n.minute); a = n.second; x, y = at(a, RW)[:2]; move('boat', a + 90 + 3 * math.sin(n.t * 2.1), x, y, .3 * math.sin(n.t * 3), tip=3 + 5 * late(n, .2), toward=a, k=1.25)
     # the sky in the water: it drifts, and it slides against the stone when you look from the side
     MIR['map'].inputs['Location'].default_value = (.5 + .0016 * (n.t - 36) - .10 * n.w, .5 + .0007 * (n.t - 36), 0)
     # the doves cross the court every twelve seconds: they glide, then they beat their wings
-    p = (n.t + 6) % 12 - 6; way = 60 * p + (24 * p * p if p > 0 else 0.)
+    p = (n.t + 6) % 12 - 6; way = 60 * p + (34 * p * p if p > 0 else 0.)
     for k, (x0, y0, hd, s, ph) in enumerate(DOVES):
         a = math.radians(hd); X, Y = x0 + way * math.sin(a), y0 + way * math.cos(a); beat = ease(p / .5); f = 7 + 2 * math.sin(n.t * 2 + ph) + beat * 34 * math.sin((n.t * 3.6 + ph) * 2 * math.pi); on = max(abs(X), abs(Y)) < 290; B = Matrix.Translation((X * U, Y * U, (24 + 1.2 * math.sin(n.t * 1.6 + ph)) * U)) @ Matrix.Rotation(-a, 4, 'Z') @ Matrix.Rotation(math.radians(2.5 * math.sin(n.t * 1.3 + ph)), 4, 'Y') @ Matrix.Scale(s, 4)
         for q, e in (('b', 0), ('l', -1), ('r', 1)):

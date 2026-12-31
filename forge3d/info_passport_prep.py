@@ -2,6 +2,7 @@
 import colorsys, sys
 from info_b5_draw import *
 look, out = int(sys.argv[1]), sys.argv[2]; os.makedirs(out, exist_ok=True); Q = 4; N = 480 * Q
+KIT = 'kit' in sys.argv or os.environ.get('GITHUB_REF_NAME', '').startswith('model/b1')      # only what the parts for the watch need
 v = (np.arange(N) + .5) / Q - 240; X, Y = np.meshgrid(v, -v); RR, AA = np.hypot(X, Y), np.arctan2(X, Y)
 IRIS = [('#f58fa6', '#fcdcc8', '#c2ecd4', '#7fcbd6'), ('#a7bdf0', '#c3b2ee', '#efb0cf', '#f6c7a8'), ('#f2d08a', '#f0b48c', '#e79a9f', '#b79bd2'), ('#9fd9cf', '#a5cbe8', '#bcb7ea', '#e7b6d6')][look]
 f1, f2 = fibres(N, 3, 1500), fibres(N, 5, 1100)
@@ -21,6 +22,7 @@ def rosette(x, y, r, n, m, k):                                                  
     page = page * (1 - k * I.out()[..., None] * (1 - iris(a, 4.)))
 rosette(0, 0, 226, 12, 9, .26); rosette(0, 0, 118, 8, 8, .16)
 page *= 1 - .30 * np.clip(RR - 205, 0, 30)[..., None] / 30 * np.array((.5, .8, .6)); tex = .5 + .05 * cloud((N, N), 7, 8, n=3) + .10 * f1 - .05 * f2; save(page, f'{out}/page.png')
+if KIT: save(tex, f'{out}/page_h.png'); sys.exit()
 
 # ---------- stamps ----------
 INKS = dict(green='#0c6b3c', violet='#64219a', black='#23262e', blue='#0b5fb4', red='#c3122c', orange='#c9500b', navy=('#0d1f6b', '#3a0f6e', '#7a0f2a', '#0b3f4a')[look]); F, F2 = 'barlowsemicondensed_700', 'barlowsemicondensed_700'
