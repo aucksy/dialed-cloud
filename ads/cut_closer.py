@@ -56,10 +56,10 @@ def spot(im, half):
 @lru_cache(4)
 def plate(src, k):
     w = K.W[k]; out = []
-    for n, px in ((w.get('pic', k), FAR), (10 + w.get('pic', k), NEARPX)):
+    for n, px in ((w.get('pic', k), FAR), (getattr(K, 'NEARNO', 10) + w.get('pic', k), NEARPX)):
         im = cv2.imread(os.path.join(src, f'{getattr(K, "NAME", "closer")}-{n:04d}.png'))
         if im is None:
-            im = np.full((800, 800, 3), rgb(w['room']), np.float32); q = 400 / (K.NEAR if n >= 10 else K.HALF)
+            im = np.full((800, 800, 3), rgb(w['room']), np.float32); q = 400 / (K.NEAR if n >= getattr(K, 'NEARNO', 10) else K.HALF)
             cv2.rectangle(im, (int(400 - .5 * q), 0), (int(400 + .5 * q), 800), rgb(w['strap']).tolist(), -1); cv2.circle(im, (400, 400), int(1.22 * q), [190, 190, 195], -1, cv2.LINE_AA); cv2.circle(im, (400, 400), int(1.06 * q), [3, 3, 3], -1, cv2.LINE_AA)
         else: im = cv2.cvtColor(im, cv2.COLOR_BGR2RGB)
         out.append(im.astype(np.uint8))

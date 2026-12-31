@@ -382,7 +382,7 @@ if __name__ == '__main__':
     src, mus, out = sys.argv[1:4]
     os.makedirs(out, exist_ok=True)
     for r in sys.argv[4:]:
-        if r in ('pop', 'tick', 'monday', 'wheel', 'closer', 'ball'):
+        if r in ('pop', 'tick', 'monday', 'wheel', 'closer', 'ball', 'sets'):
             __import__('cut_' + r).film(src, mus, out)
         elif r.removesuffix('.wide') in shots.STORIES:
             import cut_story
