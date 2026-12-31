@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lucent · Saturn</string>
+    <string name="cfg_look">Colours</string>
+    <string name="look_0">Saturn</string>
+    <string name="look_1">Neptune</string>
+    <string name="look_2">Rose</string>
+    <string name="look_3">Moonlight</string>
+    <string name="slot_1">Date</string>
+    <string name="slot_2">Weather</string>
+    <string name="slot_3">Heart rate</string>
+    <string name="slot_4">Battery</string>
+    <string name="slot_5">Steps</string>
+    <string name="slot_6">Messages</string>
+</resources>
