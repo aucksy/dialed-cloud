@@ -6,7 +6,7 @@
 Each tour line:  name | FaceDir | config overrides | options
   overrides:  theme=2 pureBlack=TRUE
   overrides also: slots=ABC, slot1=STEP_COUNT:SHORT_TEXT (see pack.py)
-  options:    log=1 (what the watch says about the slots)  take=STEPS,HEART,DATA (without these permissions)  time=22:14:05  date=2026-06-17  zone=Asia/Kolkata (time and date are those of Greenwich)  tilt=3:2:9  aod=0  batt=34  wait=8  wake=1  letters=0 (the fonts without their own weights)
+  options:    log=1 (what the watch says about the slots)  take=STEPS,HEART,DATA (without these permissions)  time=22:14:05  date=2026-06-17  zone=Asia/Kolkata (time and date are those of Greenwich)  tilt=3:2:9  aod=0  batt=34  wait=8  wake=1  dark=4  letters=0 (the fonts without their own weights)
 Every shot writes shots/<name>.png (awake) and shots/<name>~aod.png (ambient).
 wake=1 also films the watch as it wakes: shots/<name>~wake.mp4 (forge/strip.py turns it into a sheet of frames).
 """
@@ -145,6 +145,12 @@ for i, (name, face, conf, opts) in enumerate(rows):
             adb('pull', '/sdcard/f.mp4', f'shots/{name}~film{k}.mp4')
     if o.get('dark'):  # dark=1: a film of the watch going dark, <name>~dark.mp4
         film(name, 'KEYCODE_SLEEP', 'dark')
+        for r in range(int(o['dark']) - 1):  # dark=4: also three rows of photos, one after another as fast as the watch can (the film jumps over the fade): <name>~dark<row>-<photo>.png, the times stand in the log
+            sh('input keyevent KEYCODE_WAKEUP')
+            time.sleep(2.5)
+            print('   dark', r, sh('rm -f /sdcard/b*.png; (sleep 0.%d; input keyevent KEYCODE_SLEEP) & for i in 00 01 02 03 04 05 06 07 08 09 10 11 12 13 14; do screencap -p /sdcard/b$i.png; date +%%s.%%N | cut -c8-14; done; wait' % (2 + r), t=40).split())
+            for k in range(15):
+                adb('pull', f'/sdcard/b{k:02d}.png', f'shots/{name}~dark{r}-{k:02d}.png')
         sh('input keyevent KEYCODE_WAKEUP')
         time.sleep(2)
     if o.get('aod', '1') == '1':
