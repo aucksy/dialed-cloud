@@ -10,10 +10,29 @@ DOVES = [(92., -140., 5., 1.15, 0.), (57., -192., 5., .95, .31)]; MIR = {}
 def swell(G, d):
     """outlines a little larger by d units, their holes smaller: for the cut in the stone and the second line round a letter"""
     G = [np.array(fine(P, 2.), float) for P in G]; out = []
-    def inside(p, Q): x, y = p; a, b = Q, np.roll(Q, -1, 0); c = (a[:, 1] > y) != (b[:, 1] > y); return np.sum(c & (x < (b[:, 0] - a[:, 0]) * (y - a[:, 1]) / np.where(b[:, 1] == a[:, 1], 1e-9, b[:, 1] - a[:, 1]) + a[:, 0])) % 2 == 1
+    inside = _in
     for i, P in enumerate(G):
-        P = P[np.linalg.norm(P - np.roll(P, 1, 0), axis=1) > 1e-3]; hole = sum(inside(P[0], Q) for j, Q in enumerate(G) if j != i) % 2; b = np.roll(P, -1, 0); ccw = np.sum(P[:, 0] * b[:, 1] - b[:, 0] * P[:, 1]) > 0; e = b - P; e /= np.linalg.norm(e, axis=1, keepdims=True); m = np.column_stack([e[:, 1], -e[:, 0]]) * (1 if ccw else -1); m0 = np.roll(m, 1, 0); k = m + m0; k /= np.maximum(1 + (m * m0).sum(1, keepdims=True), .45); out.append([tuple(q) for q in P + k * d * (-1 if hole else 1)])
+        P = P[np.linalg.norm(P - np.roll(P, 1, 0), axis=1) > 1e-2]; hole = sum(inside(P[0], Q) for j, Q in enumerate(G) if j != i) % 2; b = np.roll(P, -1, 0); ccw = np.sum(P[:, 0] * b[:, 1] - b[:, 0] * P[:, 1]) > 0
+        for _ in range(12):                                                          # points that would turn back on themselves go away
+            e = np.roll(P, -1, 0) - P; e /= np.linalg.norm(e, axis=1, keepdims=True) + 1e-9; m = np.column_stack([e[:, 1], -e[:, 0]]) * (1 if ccw else -1); m0 = np.roll(m, 1, 0); k = m + m0; k /= np.maximum(1 + (m * m0).sum(1, keepdims=True), .45); R = P + k * d * (-1 if hole else 1); bad = ((np.roll(R, -1, 0) - R) * e).sum(1) < .02
+            if not bad.any() or len(P) < 8: break
+            keep = ~bad; keep[np.flatnonzero(bad)[1:][np.diff(np.flatnonzero(bad)) == 1]] = True; P = P[keep]
+        out.append([tuple(q) for q in R])
     return out
+
+
+def slab(a, G, pk, gp, bz):
+    """one paving slab with the outlines G cut through it, brass line and bronze lie in the cut. If the cut fails the letters lie on the slab."""
+    w = lambda r: 15 - math.degrees(.22 / r); S = [at(q, 193.2)[:2] for q in np.linspace(a - w(193.2), a + w(193.2), 60)] + [at(q, 145.8)[:2] for q in np.linspace(a + w(145.8), a - w(145.8), 60)]; ar = lambda P: abs(sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(P, P[1:] + P[:1]))) / 2; up = 1.1
+    for d in ((.62, .5, .38) if G else ()):
+        C = swell(G, d); o = plate('pave', [S] + C, -3, 4.2, pk, .30, 3); bpy.context.view_layer.update(); e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = e.to_mesh(); top = sum(f.area for f in me.polygons if f.normal.z > .95) / U ** 2; e.to_mesh_clear(); par = lambda P, i: sum(_in(P[0], Q) for j, Q in enumerate(C) if j != i) % 2; want = ar(S) - sum(ar(P) * (-1 if par(P, i) else 1) for i, P in enumerate(C)); print(f'## slab {a} cut {d}: {top:.0f} of {want:.0f}', flush=True)
+        if .90 < top / want < 1.02: up = 0.; break
+        bpy.data.objects.remove(o)
+    if up: plate('pave', [S], -3, 4.2, pk, .30, 3)
+    if G: plate('brassline', swell(G, .56 if not up else .5), -.6 + up, 1.4, gp, .12, 1); plate('fact', swell(G, .06), -.5 + up, 1.55, bz, .28, 3)
+
+
+def _in(p, Q): x, y = p; a, b = np.array(Q), np.roll(np.array(Q), -1, 0); c = (a[:, 1] > y) != (b[:, 1] > y); return np.sum(c & (x < (b[:, 0] - a[:, 0]) * (y - a[:, 1]) / np.where(b[:, 1] == a[:, 1], 1e-9, b[:, 1] - a[:, 1]) + a[:, 0])) % 2 == 1
 
 
 def build():
@@ -29,14 +48,14 @@ def build():
         if i % 5: plate('m', [disc(.95, *at(a, 101.6)[:2], n=20)], -.2, .55, ink, .1)
         else: w = 5.4 if i % 15 else 6.6; plate('m', [shift([(-w / 2, 8), (-w / 2 * .55, -8), (w / 2 * .55, -8), (w / 2, 8)], *at(a, 99.2)[:2], a)], -.2, .7, ink, .12)
     # the numbers: cut into the stone, a thin brass line at the wall of the cut, dark bronze in it
-    CUT = []; bz = metal('bronze', BRONZE, .34); psh(bz).inputs['Coat Weight'].default_value = .5; psh(bz).inputs['Coat Roughness'].default_value = .22
+    bz = metal('bronze', BRONZE, .34); psh(bz).inputs['Coat Weight'].default_value = .5; psh(bz).inputs['Coat Roughness'].default_value = .22
     for a, s, t in FACTS:
         x, y = at(a, 169.5)[:2]; y += -1. if a == 180 else 0.
         q = lambda v: x if a % 180 == 0 else math.copysign((math.sqrt(146. ** 2 - v * v) + math.sqrt(192.6 ** 2 - v * v)) / 2, x); xs = xn = q(y - 11.4 - (4 if y > 0 else -4))
         if not s: G = figure('WED', x, y + 11., 15., FONT, gap=1.10) + figure('17', x, y - 10., 20., FONT, gap=1.08)
         else: G = [shift(P, xs, y + 12., 0, 21) for P in SIGNS[s]] + figure(t, xn, y - 11.4, 18.2, FONT, gap=1.09)
-        CUT += swell(G, .80); plate('brassline', swell(G, .74), -.6, 1.5, gp, .12, 1); plate('fact', swell(G, .12), -.5, 1.62, bz, .28, 3)
-    plate('pave', [disc(250, n=300), disc(145.6, n=300)] + CUT, -3, 4.2, pk, .30, 3)
+        slab(a, G, pk, gp, bz); slab(a + 30, [], pk, gp, bz)
+    plate('pave', [disc(250, n=300), disc(193.4, n=300)], -3, 4.2, pk, .30, 3)
     # the arcade: columns, a beam, a roof of old copper
     for R0 in (217.5, 233.):
         C = Pile(); t = np.linspace(0, 2 * np.pi, 12, endpoint=False)

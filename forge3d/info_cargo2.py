@@ -3,7 +3,7 @@ exec(open(os.path.join(HERE, 'info_r3kit.py'), encoding='utf8').read(), globals(
 LEAN, SWING, GLOW, EXP = 12., 56., 0., .06
 CORAL, CREAM, PETROL, SEA, SUNC = [(('#e0573a', '#e56344', '#da4e32'), '#f5ecda', '#12505f', '#1b7480', (1, .89, .74)), (('#16447a', '#1c4e88', '#123c6e'), '#f3f1ea', '#d8432b', '#2f86a0', (1, .92, .8)), (('#1f5a4a', '#266654', '#194e40'), '#fbf0dc', '#d9803a', '#2f8a8a', (1, .86, .68)), (('#e0a02a', '#e6aa38', '#d6951e'), '#f4f1e6', '#34434f', '#3a7f8f', (1, .9, .78))][look]
 HI, W, H, SW, CY = 14., 84., 140., 26., 22.; FONT = 'barlowsemicondensed_700'; QUAY = -117.; DX = dict(a=-165., b=-85., c=43., d=147.)
-MX, MY, TOPZ, LIFT = 114., 175., 37., 17.; REACH = math.hypot(DX['d'] - (W - SW) / 2 - MX, CY - H / 4 - MY); AIM = math.degrees(math.atan2(DX['d'] - (W - SW) / 2 - MX, CY - H / 4 - MY)) % 360; REST = 270.; YELL = ['#f2ad1c', '#e8b43a', '#f0c050', '#d84a34'][look]; CALM = .26
+MX, MY, TOPZ, LIFT = 58., 175., 37., 17.; REACH = math.hypot(DX['d'] - (W - SW) / 2 - MX, CY - H / 4 - MY); AIM = math.degrees(math.atan2(DX['d'] - (W - SW) / 2 - MX, CY - H / 4 - MY)) % 360; REST = 270.; YELL = ['#f2ad1c', '#e8b43a', '#f0c050', '#d84a34'][look]; CALM = .26
 SEGS = dict(ul=(-1, 1), ur=(1, 1), ll=(-1, -1), lr=(1, -1), top=(0, 1), mid=(0, 0), low=(0, -1)); FIG = {'0': 'ul ur ll lr top low', '8': 'ul ur ll lr top mid low'}
 FACTS = [(-117, 128, 'P', 'steps', '6432'), (0, 128, 'W', 'heart', '68'), (117, 128, 'P', 'sun', '21°'), (-117, -84, 'W', 'battery', '78%'), (0, -84, 'P', 'drop', '10%'), (117, -84, 'W', 'event', '12:30')]
 
@@ -76,6 +76,7 @@ def pose(n):
     move('truck', x=-170 + 340 * n.s / 60); v = n.i / 20 if n.i is not None else 1.8; w = late(n, .3)
     move('ship', x=5 * w, y=.9 * math.sin(v * .8) - .4, z=.5 * math.sin(v), a=.3 * w, about=(0, -167)); move('sea', x=2.2 * v, y=-1.2 * v)
     # the arm: rest, round to the 8, away with two containers past the right edge, and on round to its rest
-    u = n.new if n.i is not None else -9; ang = REST + (AIM - REST) * ease((u + 2.75) / 1.45) if u < .3 else AIM - (AIM + 360 - REST) * ease((u - .3) / 2.55); a = ang - AIM; low = ease((u + 1.35) / .75); up = LIFT * (1 - low) if u < 0 else LIFT * ease(u / .45); sw = 1.4 * spring(u + 1.3, .8, 1.4) + 2.6 * spring(u - .55, .7, .9)
-    move('arm', ang, about=(MX, MY)); move('trolley', a, about=(MX, MY)); move('hook', a + sw, z=up + HI + .5, about=(MX, MY)); move('ropes', a + sw * .5, z=up + HI + 3, about=(MX, MY, 0), k=(1, 1, max(.05, (TOPZ + 2 - up - HI - 3) / 20)))
-    move('load', a + sw, z=up, about=(MX, MY), show=ang > 60) if u > 0 else move('load')
+    u = n.new if n.i is not None else -9; ang = REST + (AIM - REST) * ease((u + 2.75) / 1.45) if u < .3 else AIM - (AIM + 360 - REST) * ease((u - .3) / 2.2); a = ang - AIM; low = ease((u + 1.35) / .75); up = LIFT * (1 - low) if u < 0 else LIFT * ease(u / .45); sw = 1.4 * spring(u + 1.3, .8, 1.4) + 2.6 * spring(u - .55, .7, .9)
+    move('arm', ang, about=(MX, MY)); move('trolley', a, about=(MX, MY)); near = ease((u + 2.2) / .9) if u < .3 else 1 - ease((u - 1.1) / 1.); lx, ly = DX['d'] - (W - SW) / 2, CY - H / 4; hx, hy = shift([(lx - MX, ly - MY)], MX, MY, a + sw * .4)[0]; tw = a + sw + (AIM - 180) * (1 - near); go = dict(x=hx - lx, y=hy - ly, about=(lx, ly))
+    move('hook', tw, z=up + HI + .5, **go); move('ropes', tw, z=up + HI + 3, k=(1, 1, max(.05, (TOPZ + 2 - up - HI - 3) / 20)), **go)
+    move('load', tw, z=up, show=ang > 60, **go) if u > 0 else move('load')

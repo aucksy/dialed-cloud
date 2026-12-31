@@ -1,8 +1,6 @@
 # max 5
 info 900 72 dome.0 s w1
 info 900 72 observatory2.0 s w1
-info 900 72 shutter.0 s w1
 info 900 72 cargo2.0 s w1
-info 300 16 dome.0 f0-4 f20 f40 f50-66 f70 f78 f87 f96
-info 300 16 shutter.0 f0-4 f20 f40 f50-66 f70 f78 f87 f96
-info 300 16 cargo2.0 f0-4 f20 f40 f50-66 f70 f78 f87 f96
+info 300 16 cargo2.0 f0 f10 f14 f18 f22 f40 f60 f70 f74 f78 f82 f87 f92 f96 f104 f111
+info 300 16 observatory2.0 f0 f30 f40 f50 f56 f60 f66 f72 f78 f87 f96 f104 f111

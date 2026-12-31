@@ -1,6 +1,5 @@
 # max 5
-kit7 denim 0 1440 72
-kit7 denim 1 1440 60
-kit7 denim 2 1440 60
-kit7 denim 3 1440 60
-kit7 flannel 0 960 16
+kit7 flannel 0 1440 64
+kit7 flannel 1 1440 56
+kit7 flannel 2 1440 56
+kit7 flannel 3 1440 56

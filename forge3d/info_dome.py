@@ -36,10 +36,10 @@ def frond(p, x, y, z, a, L, curl, m, seed, wide_=1., blur=.6):
             k = min(1., (v / (v * .55 + .45 * blur + 1e-6)) ** .7) if v > .02 else 0.; W, I = v + blur * .8, max(v - blur * .8, v * .12)
             S.append([(b[0] + e[0] * c, b[1] + e[1] * c, b[2] - .42 * abs(c)) for c in (-W, -I, 0, I, W)]); soft.extend([0, k, k, k, 0]); f = q0 + (q1 - q0) * u / (len(P) - 1); tone.extend([f + .10, f, f - .10, f - .02, f + .10])
         H.add(*strip(S))
-    f = lambda B, q: float(np.interp(q * 39, np.arange(40), B)); k = int(L / 4.3); T = np.linspace(0, 1, 9)
+    f = lambda B, q: float(np.interp(q * 39, np.arange(40), B)); k = int(L / 5.1); T = np.linspace(0, 1, 9)
     for i in range(k):
         for sd in (-1, 1):
-            q = min(.995, .15 + .85 * (i + (.5 if sd > 0 else 0.) + g.uniform(-.14, .14)) / (k - .5)); ln = L * .40 * wide_ * (.30 + .70 * math.sin(math.pi * min(1., .16 + .74 * q)) ** .8) * (1 - .35 * max(0, q - .75) / .25) * g.uniform(.86, 1.1); h = f(A, q) + sd * math.radians(64 - 42 * q + g.normal() * 4.5); bow_ = g.uniform(.15, .55); w = (1.02 + .010 * ln) * g.uniform(.85, 1.1); P, N_, W = [], [], []
+            q = min(.995, .15 + .85 * (i + (.5 if sd > 0 else 0.) + g.uniform(-.14, .14)) / (k - .5)); ln = L * .45 * wide_ * (.30 + .70 * math.sin(math.pi * min(1., .16 + .74 * q)) ** .8) * (1 - .35 * max(0, q - .75) / .25) * g.uniform(.86, 1.1); h = f(A, q) + sd * math.radians(68 - 42 * q + g.normal() * 4.5); bow_ = g.uniform(.15, .55); w = (1.02 + .010 * ln) * g.uniform(.85, 1.1); P, N_, W = [], [], []
             for u in T: hh = h - sd * bow_ * u * u; P.append((f(X, q) + ln * u * math.sin(hh), f(Y, q) + ln * u * math.cos(hh), f(ZZ, q) + 6 * u - 15 * u * u)); N_.append((math.cos(hh), -math.sin(hh))); W.append(w * (min(1., u / .22) ** .7 * .75 + .25) * (1 - max(0., (u - .3) / .7) ** 1.7))
             c = g.normal(.42, .16); skin(P, N_, W, c, c + .22)
     skin([(X[i], Y[i], ZZ[i] + 1.2) for i in range(0, 40, 3)], [(math.cos(A[i]), -math.sin(A[i])) for i in range(0, 40, 3)], [1.5 * (1 - t[i]) + .35 for i in range(0, 40, 3)], .95, .75)
@@ -108,7 +108,7 @@ def build():
     for a, s, t in FACTS: plate('fact', bend(fact(s, t, 16.5, FONT, 22), 225.2, a, 90 < a < 270), 2.4, .95, ink, .12, 2)
     part('ball'); ball('ball', (0, 0, 0), 3.7, go, seg=32); part('')
     # palms at the edge
-    lf = leafy('leaf', LEAFS); FR = [frond(f'fr{k}', *at(a, 201)[:2], z, h, L, cu, lf, k + 3, w, b) for k, (a, z, h, L, cu, w, b) in enumerate([(243, -34, 8, 122, 46, .92, .55), (232, -24, 34, 128, 34, 1., .7), (224, -30, 66, 112, 30, .95, .55), (215, -12, 84, 84, 26, .95, 1.1), (250, -10, 0, 74, 34, .95, 1.1), (137, -14, 334, 74, -40, .95, .9)])]
+    lf = leafy('leaf', LEAFS); FR = [frond(f'fr{k}', *at(a, 201)[:2], z, h, L, cu, lf, k + 3, w, b) for k, (a, z, h, L, cu, w, b) in enumerate([(243, -34, 6, 122, 48, .92, .95), (231, -24, 32, 132, 36, 1., 1.15), (222, -30, 64, 116, 32, .95, .95), (213, -12, 84, 88, 26, .95, 1.7), (251, -10, 0, 76, 34, .95, 1.7), (138, -14, 330, 84, -44, 1., 1.3)])]
     # birds, far away
     bd = matte('bird', '#23406e', .8); g = np.random.default_rng(8)
     for i in range(11):
