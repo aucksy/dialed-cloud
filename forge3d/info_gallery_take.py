@@ -35,6 +35,7 @@ def main(root, place='.640'):
             m = Image.new('L', (1920, 1920)); g = ImageDraw.Draw(m); P = [(-92, 150), (0, 150), (92, 150), (-180, 19), (180, 19), (-92, -124), (0, -124), (92, -124)]
             for x, y, w, h in [(0, 6, 260, 136)] + [(x, y, 78, 68) for x, y in P]: g.rectangle([(240 + x - w / 2) * 4, (240 - y - h / 2) * 4, (240 + x + w / 2) * 4, (240 - y + h / 2) * 4], outline=255, width=5)
             for x, y in P: g.line([((240 + x + q) * 4, (240 - y - v) * 4) for q, v in ((-17, 34), (0, 44), (17, 34))], fill=255, width=4)
+            g.rectangle([(240 - 66) * 4, (240 + 56) * 4, (240 + 66) * 4, (240 + 80) * 4], fill=0)      # the date stands here
             put('rest', *T.trim(white(m.resize((480, 480), Image.LANCZOS)), -240, -240))
             r = np.random.default_rng(8); W, H = 64, 100; hit = np.full((H * 4, W * 4), 9.)      # the brush: short strokes from above to below
             for i in range(46): q = i / 46; m = Image.new('L', (W * 4, H * 4)); x, y, a, L = r.uniform(6, W - 6), 4 + (H - 8) * q + r.normal(0, 9), r.normal(.5, .5), r.uniform(14, 24); ImageDraw.Draw(m).line([((x - L * cos(a)) * 4, (y - L * sin(a)) * 4), ((x + L * cos(a)) * 4, (y + L * sin(a)) * 4)], fill=255, width=int(r.uniform(9, 14) * 4)); hit = np.where((np.asarray(m) > 0) & (hit > 5), q * 4, hit)
