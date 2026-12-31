@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lucent · Level</string>
+    <string name="cfg_look">Colours</string>
+    <string name="look_0">Sea</string>
+    <string name="look_1">Ice</string>
+    <string name="look_2">Amber</string>
+    <string name="look_3">Lime</string>
+    <string name="slot_1">Date</string>
+    <string name="slot_2">Next event</string>
+    <string name="slot_3">Steps</string>
+    <string name="slot_4">Battery</string>
+    <string name="slot_5">Heart rate</string>
+    <string name="slot_6">Weather</string>
+    <string name="slot_7">Rain</string>
+    <string name="slot_8">Sunrise and sunset</string>
+</resources>
