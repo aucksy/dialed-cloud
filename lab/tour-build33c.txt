@@ -1,0 +1,41 @@
+# Denim, Flannel, Tempo, Swing, Breeze, Veranda (31 Dec 2026). name | FaceDir | overrides | options
+warm-a | Zz-Probe | | aod=0
+warm-b | Zz-Probe | | aod=0
+warm-c | Zz-Probe | | aod=0
+warm-d | Zz-Probe | | aod=0
+warm-e | Zz-Probe | | aod=0
+warm-f | Zz-Probe | | aod=0
+denim-0 | Lucent-Denim | | time=10:08:36 wait=9
+denim-1 | Lucent-Denim | look=1 | time=22:47:20 tilt=4:6:6 wait=9
+denim-2 | Lucent-Denim | look=2 | time=06:20:10 tilt=-4:6:6 wait=9
+denim-3 | Lucent-Denim | look=3 | time=12:00:04 wait=9
+denim-hour | Lucent-Denim | | time=09:59:50 tilt=0:9:3 wait=12 aod=0
+denim-text | Lucent-Denim | slots=C | time=05:00:30 wait=12 tilt=0:6:7.7 aod=0
+flannel-0 | Lucent-Flannel | | time=10:08:36 wait=9
+flannel-1 | Lucent-Flannel | look=1 | time=22:47:20 tilt=4:6:6 wait=9
+flannel-2 | Lucent-Flannel | look=2 | time=06:20:10 tilt=-4:6:6 wait=9
+flannel-3 | Lucent-Flannel | look=3 | time=12:00:04 wait=9
+flannel-hour | Lucent-Flannel | | time=09:59:50 tilt=0:9:3 wait=12 aod=0
+flannel-text | Lucent-Flannel | slots=C | time=05:00:30 wait=12 tilt=0:6:7.7 aod=0
+tempo-0 | Lucent-Tempo | | time=10:08:36 wait=9
+tempo-1 | Lucent-Tempo | look=1 | time=22:47:20 tilt=4:6:6 wait=9
+tempo-2 | Lucent-Tempo | look=2 | time=06:20:10 tilt=-4:6:6 wait=9
+tempo-3 | Lucent-Tempo | look=3 | time=12:00:04 wait=9
+tempo-hour | Lucent-Tempo | | time=09:59:50 tilt=0:9:3 wait=12 aod=0
+tempo-text | Lucent-Tempo | slots=C | time=05:00:30 wait=12 tilt=0:6:7.7 aod=0
+swing-0 | Lucent-Swing | | time=10:08:36 wait=9
+swing-1 | Lucent-Swing | look=1 | time=22:47:20 tilt=4:6:6 wait=9
+swing-2 | Lucent-Swing | look=2 | time=06:20:10 tilt=-4:6:6 wait=9
+swing-3 | Lucent-Swing | look=3 | time=12:00:04 wait=9
+swing-hour | Lucent-Swing | | time=09:59:50 tilt=0:9:3 wait=12 aod=0
+swing-text | Lucent-Swing | slots=C | time=05:00:30 wait=12 tilt=0:6:7.7 aod=0
+breeze-0 | Lucent-Breeze | | time=10:08:36 wait=9
+breeze-1 | Lucent-Breeze | look=1 | time=22:47:20 tilt=4:6:6 wait=9
+breeze-2 | Lucent-Breeze | look=2 | time=06:20:10 tilt=-4:6:6 wait=9
+breeze-3 | Lucent-Breeze | look=3 | time=12:00:04 wait=9
+breeze-hour | Lucent-Breeze | | time=09:59:50 tilt=0:9:3 wait=12 aod=0
+veranda-0 | Lucent-Veranda | | time=10:08:36 wait=9
+veranda-1 | Lucent-Veranda | look=1 | time=22:47:20 tilt=4:6:6 wait=9
+veranda-2 | Lucent-Veranda | look=2 | time=06:20:10 tilt=-4:6:6 wait=9
+veranda-3 | Lucent-Veranda | look=3 | time=12:00:04 wait=9
+veranda-hour | Lucent-Veranda | | time=09:59:50 tilt=0:9:3 wait=12 aod=0
