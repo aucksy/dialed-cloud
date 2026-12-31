@@ -1,0 +1,19 @@
+# Sherwani (30 Dec 2026). name | FaceDir | overrides | options
+warm-a | Zz-Probe | | aod=0
+warm-b | Zz-Probe | | aod=0
+warm-c | Zz-Probe | | aod=0
+warm-d | Zz-Probe | | aod=0
+warm-e | Zz-Probe | | aod=0
+warm-f | Zz-Probe | | aod=0
+she-0 | Lucent-Sherwani | | time=10:08:36 wait=9
+she-1 | Lucent-Sherwani | look=1 | time=10:08:36 wait=9
+she-2 | Lucent-Sherwani | look=2 | time=10:08:36 wait=9
+she-3 | Lucent-Sherwani | look=3 | time=10:08:36 wait=9
+left | Lucent-Sherwani | | time=20:43:36 tilt=-4:6:6 wait=9 aod=0
+right | Lucent-Sherwani | look=1 | time=12:46:20 tilt=4:6:6 wait=9 aod=0
+text0 | Lucent-Sherwani | slots=A | time=10:30:10 wait=12 tilt=0:6:7.7
+text2 | Lucent-Sherwani | look=2 slots=C | time=05:00:30 wait=12 tilt=0:6:7.7
+range3 | Lucent-Sherwani | look=3 slots=E* | time=20:58:10 wait=12 tilt=0:6:7.7
+bare | Lucent-Sherwani | look=1 | take=STEPS,HEART,DATA time=15:45:10 wait=11
+tweed | Lucent-Tweed | | time=10:08:36 wait=9
+hounds | Lucent-Houndstooth | | time=10:08:36 wait=9
