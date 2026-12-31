@@ -112,11 +112,15 @@
         </PartText>
       </Complication>
       <Complication type="SHORT_TEXT">
-        <PartText x="0" y="0" width="46" height="32">
+        <Condition><Expressions><Expression name="eight">textLength([COMPLICATION.TEXT]) &gt; 7</Expression></Expressions><Compare expression="eight"><PartText x="0" y="0" width="46" height="32">
+          <Text align="CENTER" ellipsis="FALSE">
+            <Font family="sairasemicondensed_700" size="11" color="#fff4f6f8"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
+          </Text>
+        </PartText></Compare><Default><PartText x="0" y="0" width="46" height="32">
           <Text align="CENTER" ellipsis="FALSE" isAutoSize="TRUE" maxLines="1">
             <Font family="sairasemicondensed_700" size="24" color="#fff4f6f8"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
           </Text>
-        </PartText>
+        </PartText></Default></Condition>
       </Complication>
     </ComplicationSlot>
     <ComplicationSlot slotId="2" x="196" y="298" width="88" height="54" supportedTypes="SHORT_TEXT EMPTY" displayName="@string/slot_2" isCustomizable="TRUE">
