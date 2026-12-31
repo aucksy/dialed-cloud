@@ -1,0 +1,7 @@
+# The night fade on a hidden picture (31 Dec 2026)
+probe | Lucent-ZzFade | | time=10:08:30 wait=8 dark=4
+lighthouse | Lucent-Lighthouse | | time=10:08:30 wait=8 dark=4
+eightstones | Lucent-EightStones | | time=10:08:30 wait=8 dark=4
+windrose | Lucent-WindRose | | time=10:08:30 wait=8 dark=4
+metro | Lucent-Metro | | time=10:08:30 wait=8 dark=4
+winter | Lucent-WinterGarden | | time=10:08:30 wait=8 dark=4
