@@ -1,5 +1,6 @@
 """Blueprint 2: one sheet of true blueprint paper. A watch in the middle in fine quiet lines, eight facts of one size on one ring, each with its dimension line. Every outline goes also to parts.json: the same parts become metal later.   python info_blueprint2_prep.py <look> <folder>"""
 import sys
+from PIL import ImageFilter
 from info_b5_draw import *
 look, out = int(sys.argv[1]), sys.argv[2]; os.makedirs(out, exist_ok=True); Q = 4; N = 480 * Q; S = lambda a: math.sin(math.radians(a)); C = lambda a: math.cos(math.radians(a)); B1 = json.load(open(os.path.join(HERE, 'info_data', 'b1_fonts.json')))
 BLUE, DEEP, LINE = [tuple(rgb(a) for a in q) for q in (('#0e4a92', '#062a5e', '#f1f8ff'), ('#efe8d8', '#d9cfba', '#1b2f66'), ('#8a1f30', '#560d1b', '#fff1e6'), ('#12594a', '#07352b', '#effff6'))][look]
@@ -44,7 +45,7 @@ JEW = [(x * KW, y * KW) for x, y in ((-34, 52), (16, 22), (62, -6), (48, -56), (
 
 
 def fact(a, s, t):
-    q = RF + (5 if a % 90 else 0); x, y = q * S(a), q * C(a)
+    q = RF + (1.5 if a % 90 else 0); x, y = q * S(a), q * C(a)
     if a == 0: return [], word('WED', x, y + 14.5, 22.5, gap=.05) + word('17', x, y - 14.5, 22.5)
     return [[(x + p * 24, y + 15.5 + q * 24) for p, q in c] for c in SIGNS[s]], word(t, x + (2 if '°' in t else 0), y - 13., 22.5)
 
@@ -89,4 +90,4 @@ grid = np.maximum(np.clip(1.5 - np.abs((X + 12) % 24 - 12) * Q, 0, 1), np.clip(1
 f1, f2 = fibres(N, 3, 3400, 70), fibres(N, 4, 2000); FX, FY = -63., -63.; crease = lambda d: np.exp(-(d / .9) ** 2); cr = np.clip(crease(X - FX + .5 * cloud((N, N), 60, 21, n=2)) + crease(Y - FY + .5 * cloud((N, N), 60, 22, n=2)), 0, 1); k = np.clip((R / 240) ** 2.2 * .75 + .16 * cloud((N, N), 700, 1) + .10 * cloud((N, N), 260, 5, stretch=(1, 3)), 0, 1)[..., None]
 paper = (BLUE * (1 - k) + DEEP * k) * (1 + .035 * cloud((N, N), 60, 6)[..., None] + .04 * cloud((N, N), 6, 2, n=3)[..., None]) + .035 * f1[..., None] - .02 * f2[..., None]; paper = paper + (np.array([.32, .50, .72]) - paper) * (cr * np.clip(.48 + .30 * cloud((N, N), 9, 9), 0, .9))[..., None]
 save(.5 + .05 * cloud((N, N), 7, 8, n=3) + .10 * f1 - .05 * f2, f'{out}/h.png')
-strong, soft_ = bite(K.out(), 5, .10, 4), M.out(); wear = np.clip(.98 - .10 * np.clip(cloud((N, N), 200, 6), 0, 1), 0, 1); save(lay(paper, LINE, np.maximum(np.maximum(strong * .97, soft_ * .60), grid) * wear), f'{out}/base.png'); save(lay(paper, LINE, np.maximum(np.maximum(bite(B.out(), 5, .10, 4) * .97, soft_ * .10), grid) * wear), f'{out}/bare.png')
+strong, soft_ = bite(K.out(), 5, .10, 4), np.asarray(Image.fromarray((np.clip(M.out(), 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)), np.float32) / 255; wear = np.clip(.98 - .10 * np.clip(cloud((N, N), 200, 6), 0, 1), 0, 1); save(lay(paper, LINE, np.maximum(np.maximum(strong * .97, soft_ * .80), grid) * wear), f'{out}/base.png'); save(lay(paper, LINE, np.maximum(np.maximum(bite(B.out(), 5, .10, 4) * .97, soft_ * .10), grid) * wear), f'{out}/bare.png')

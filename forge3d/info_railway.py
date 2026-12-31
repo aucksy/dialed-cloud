@@ -3,7 +3,7 @@ In each loop stands a small station with one fact. The time stands on the enamel
 exec(compile(open(os.path.join(HERE, 'info_b1_kit.py'), encoding='utf8').read(), 'info_b1_kit.py', 'exec'), globals())
 LEAN, SWING, GLOW, EXP = 11., 40., .08, .22
 GROUND, IVORY, RAIL, INK = [('#8c1016', '#fff4dc', (1., .74, .37), '#4a0a0d'), ('#0a4a4a', '#fff4dc', (1., .74, .37), '#062a2b'), ('#f0a81c', '#2a1c0c', (.93, .94, .96), '#fff4dc'), ('#15213f', '#f4f1ea', (.97, .62, .45), '#0d1630')][look]
-GAUGE, RR, RB = 6.2, 2.0, 12.6
+GAUGE, RR, RB = 6.2, 2.0, 14.6
 STATIONS = [('sun', '21°', 1, 1), ('heart', '68', 1, -1), ('steps', '6432', -1, -1), ('battery', '78%', -1, 1)]
 
 
@@ -26,7 +26,7 @@ def width(c, size, font): P = np.concatenate([np.array(o) for o in glyphs(c, 0, 
 
 def build():
     global BALL; J = json.load(open(os.path.join(prep, 'track.json'))); BALL = np.array(J['ball']).T; P = np.array(J['P']); lx, ly = J['loop']; T = np.roll(P, -1, 0) - np.roll(P, 1, 0); T /= np.linalg.norm(T, axis=1, keepdims=True); N = np.column_stack([T[:, 1], -T[:, 0], 0 * T[:, 0]]); N /= np.linalg.norm(N, axis=1, keepdims=True)
-    en = mat('enamel', GROUND, .42, 0., Coat_Weight=1., Coat_Roughness=.035, Coat_IOR=1.62, Specular_IOR_Level=.4); e = photo(en, 'enamel.png'); link(en, e.outputs[0], psh(en).inputs['Base Color']); psh(en).inputs['Metallic'].default_value = .55; e = photo(en, 'engraved.png', True); bump(en, e.outputs[0], .03, .7); brass, steel = metal('brass', RAIL, .11), metal('ball', (.97, .975, .98), .02); ivory = gloss('ivory', IVORY, .06); ink = matte('ink', INK, .5); satin = metal('satin', RAIL, .26)
+    en = mat('enamel', GROUND, .42, 0., Coat_Weight=1., Coat_Roughness=.035, Coat_IOR=1.62, Specular_IOR_Level=.4); e = photo(en, 'enamel.png'); link(en, e.outputs[0], psh(en).inputs['Base Color']); psh(en).inputs['Metallic'].default_value = .55; e = photo(en, 'engraved.png', True); bump(en, e.outputs[0], .018, .4); brass, steel = metal('brass', RAIL, .11), metal('ball', (1., 1., 1.), .035, Emission_Color='#ffffff', Emission_Strength=.10); ivory = gloss('ivory', IVORY, .06); ink = matte('ink', INK, .5); satin = metal('satin', RAIL, .26)
     # the ground: one plate of enamel with a soft raised border, in a brass ring
     lathe('ground', [(0, 0), (214, 0), (220, .6), (225, 2.4), (229, 5.4), (231.5, 6.4), (233.5, 6.)], en, 720, 0); lathe('rim', [(232.4, -6), (232.4, 7.4), (233.4, 9), (235, 9.6), (238, 8.8), (240.4, 5.6), (240.6, -20)], brass, 720, 0)
     # the rails, the sleepers under them, the posts
@@ -40,7 +40,7 @@ def build():
     cross('post', A, B, 1.75, brass, 14)
     # the four stations
     for s, t, sx, sy in STATIONS:
-        x, y = sx * lx, sy * ly; lathe('sr', [(28.4, 2), (28.4, 5), (29.4, 6), (31, 6), (32.2, 4.8), (32.2, 0)], brass, 180, xy=(x, y)); plate('sp', [disc(28.8, x, y)], 0, 4, ivory, .4); sign(s, x, y + 11.5, 4, 17.5, ink, .7, .12); put(t, x + (2.5 if '°' in t else 0), y - 9.5, 20.5, ink, 4, 'show' if len(t) > 3 else 'din', thick=.7, k=1.)
+        x, y = sx * lx, sy * ly; lathe('sr', [(31.6, 2), (31.6, 5), (32.4, 6), (33.6, 6), (34.8, 4.8), (34.8, 0)], brass, 180, xy=(x, y)); plate('sp', [disc(32, x, y)], 0, 4, ivory, .4); sign(s, x, y + 13, 4, 18.5, ink, .7, .12); put(t, x + (2.5 if '°' in t else 0), y - 8, 20.5, ink, 4, 'show' if len(t) > 3 else 'din', thick=.7, k=1.)
     put('WED 17', 0, 122, 23, ivory, -.2, 'din', thick=2.4, bevel=.5, gap=.06); w = 58; sign('drop', -26, -122, -.2, 26, ivory, 2.4, .5); put('10%', 12, -122, 23, ivory, -.2, 'din', thick=2.4, bevel=.5)
     # the time
     F, S = 'jost_600', 151.; W = [width(c, S, F) for c in '1008']; gap, col = 13., 44.; L = sum(W) + 2 * gap + col; x = -L / 2

@@ -28,10 +28,10 @@ c = (x[np.argmin(np.abs(s - p[1]))], ) ; i = (np.abs(s - p[1]) < p[2] / 2); mid 
 print('length', round(L), 'loop at', np.round(mid, 1), 'speed', spd.min().round(1), 'to', spd.max().round(1), 'at 36:', [round(q[720]) for q in B], 'at 57/60/61/62/63', [[round(q[int(k * 20) % 1200]) for q in B] for k in (57, 60, 61, 62, 63)])
 # the ground: rays and waves cut into metal by an old engine, under clear deep enamel
 from PIL import Image
-Q = 4; n = 480 * Q; v = (np.arange(n, dtype=np.float32) + .5) / Q - 240; GX, GY = np.meshgrid(v, -v); R = np.hypot(GX, GY); A = np.arctan2(GX, GY); W = 72
-g = .5 + .5 * np.cos(W * (A + .035 * np.sin(R / 7.5))); g = g ** .8 * np.clip(R / 40, 0, 1); hexa = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float32) / 255
+Q = 4; n = 480 * Q; v = (np.arange(n, dtype=np.float32) + .5) / Q - 240; GX, GY = np.meshgrid(v, -v); R = np.hypot(GX, GY); A = np.arctan2(GX, GY); W = 112
+g = .5 + .5 * np.cos(W * (A + .022 * np.sin(R / 5.2))); g = g ** .8 * np.clip(R / 40, 0, 1); hexa = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float32) / 255
 MID, RIM = [tuple(hexa(q) for q in w) for w in (('#c01a1c', '#4c060c'), ('#0e6a68', '#042a2c'), ('#ffc02c', '#b86a08'), ('#24386e', '#080f24'))][look]
-k = np.clip((R / 232) ** 2.1, 0, 1)[..., None]; EN = (MID * (1 - k) + RIM * k) * (.86 + .14 * g[..., None])
+k = np.clip((R / 232) ** 2.1, 0, 1)[..., None]; EN = (MID * (1 - k) + RIM * k) * (.93 + .07 * g[..., None])
 Image.fromarray((EN.clip(0, 1) * 255).astype(np.uint8)).save(os.path.join(out, 'enamel.png')); Image.fromarray((g.clip(0, 1) * 255).astype(np.uint8)).save(os.path.join(out, 'engraved.png'))
 if len(sys.argv) > 3:
     from PIL import Image, ImageDraw; im = Image.new('RGB', (480, 480), '#7a1016'); d = ImageDraw.Draw(im); P = np.stack(C, 1)
