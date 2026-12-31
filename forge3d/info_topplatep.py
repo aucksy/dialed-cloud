@@ -67,10 +67,12 @@ def build():
     glints(2.2, 100.); studio(.88, 14.5, (1, .97, .93), 42); lamp(330, 79, (5, 3), .9, (1, .97, .93), see='shine')
 
 
-def pose(n): glint(n, 980., 1330.)
+def pose(n):
+    glint(n, 980., 1330.)
+    if n.t >= 100: move('crank', a=30. * round(n.t - 100), about=(0, -152))      # it stands where it stands, under the true lamp; topplate_art.py turns the picture back to 12
 
 
 R_ = lambda *q: dict(parts=q, also=True)
-APART = dict(base=dict(w=(0, -1, 1), lean=False), turn=dict(crank=12), mirror=('glintl', 'glintr'),
-             layers=dict(ink=dict(parts=('wink', ''), clear=False, box=(-170, -68, 170, 68)), back=dict(parts=('wback', ''), clear=False, box=(-170, -68, 170, 68)), needle=dict(parts=('needle',)), cap=R_('cap'), marks=R_('marks'),
+APART = dict(base=dict(w=(0, -1, 1), lean=False), 
+             layers=dict(**{f'crank{k}': dict(parts=('crank',), t=100. + k, lean=False) for k in range(12)}, ink=dict(parts=('wink', ''), clear=False, box=(-170, -68, 170, 68)), back=dict(parts=('wback', ''), clear=False, box=(-170, -68, 170, 68)), needle=dict(parts=('needle',)), cap=R_('cap'), marks=R_('marks'),
                          **{k: R_(k) for k in ('rsteps', 'rtemp', 'rbatt', 'rheart', 'rdate', 'rmail', 'rrain', 'rseat')}))
