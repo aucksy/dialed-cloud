@@ -1,6 +1,5 @@
 # max 5
-parts nightsky 0 1440 90
-parts nightsky 1 1440 90
-parts nightsky 2 1440 90
-parts nightsky 3 1440 90
-parts worldtime 0 960 24
+parts worldtime 0 1440 90
+parts worldtime 1 1440 90 base0 hour? hours4 min? sec?
+parts worldtime 2 1440 90 base0 hour? hours4 min? sec?
+parts worldtime 3 1440 90 base0 hour? hours4 min? sec?

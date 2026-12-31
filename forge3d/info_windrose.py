@@ -4,7 +4,8 @@ LEAN, SWING, GLOW, EXP = 7., 40., .0, .0
 INK, HANDC, CORAL, BLUE, PALE, DEEP = [('#10244a', '#0c1c3e', '#ee6a4c', '#86b9d0', '#fbf6ea', '#0a1a30'), ('#3b1230', '#2f0e28', '#d8a13a', '#b48fb0', '#fdf8f8', '#1c0a1a'), ('#e9d9b0', '#f4ead0', '#e0684a', '#3f6fa8', '#1b3560', '#050c18'), ('#123a34', '#0e2f2b', '#e58a3a', '#8cc0a4', '#fbfaf0', '#08201c')][look]
 CZ = -16.      # the card floats here
 FACTS = [(None, 'WED 17', 0, 166, 36), ('sun', '21°', 45, 168, 41), ('battery', '78%', 90, 168, 34), ('heart', '68', 135, 168, 41), ('steps', '6,432', 180, 166, 39), ('mail', '2', 225, 168, 41), ('drop', '10%', 270, 168, 34), ('event', '12:30', 315, 174, 32)]
-SW, CM = [], []
+SW, CM, WATCH = [], [], 'At12' in globals()      # WATCH: info_parts.py takes the scene apart, so the card lies still and the net of light is a picture of its own
+APART = dict(live=('facts', 'floor'), base=dict(clear=True, w=(0, -1, 1), lean=False), layers=dict(card=dict(parts=('card',), w=(0, -1, 1), lean=False), bubble=dict(parts=('bubble',), behind=('card',))), turn=dict(hour=8, min=8, sec=4))
 
 
 def point(n, a, L, w, r0, h, ma, mb, z):
@@ -22,10 +23,10 @@ def build():
     global SW, SW2; SW = swim(5.5, .82, .28); SW2 = swim(1., .62, .26)
     brass = metal('brass', (1., .69, .27), .11); brush = brushed('brushed', (.90, .62, .27), .24, True, .22); dark = matte('dark', DEEP, .35); deep = gloss('deep', DEEP, .05); goldc = metal('gold', (1., .72, .32), .19)
     # the ring that holds all, with two pivots
-    lathe('ring', [(228.5, -40)] + [(234.4 - 5.9 * math.cos(t), 6.5 * math.sin(t)) for t in np.linspace(0, math.pi, 20)] + [(240.3, -20)], brass, 360, 25); lathe('gap', [(232, -48), (0, -48)], dark, 180)
+    lathe('ring', [(228.5, -40)] + [(234.4 - 5.9 * math.cos(t), 6.5 * math.sin(t)) for t in np.linspace(0, math.pi, 20)] + [(240.3, -20)], brass, 360, 25); lathe('gap', [(232, -48), (209, -48)], dark, 180); part('floor'); lathe('gap', [(209, -48), (0, -48)], dark, 180); part('')
     for a in (90, 270): plate('ear', [shift(rr(17, 20, 5), *at(a, 223)[:2], a)], -4, 9.5, brush, 1.6, 4); tube('pin', [at(a, 214, 1.5), at(a, 236, 1.5)], 3.4, brass, 24)
     # the bowl
-    part('bowl'); lathe('rim', [(208.5, -34), (208.5, 5), (209, 8), (210.4, 9.4), (212, 9.2), (212.8, 7.6), (213, 5.4)] + [(219.2 - 6.2 * math.cos(t), 5.4 + 5.6 * math.sin(t)) for t in np.linspace(0, math.pi * .97, 18)] + [(225.6, 0), (225.6, -34)], brass, 360, 25); lathe('wall', [(208.4, 4), (208.6, -42), (0, -46)], deep, 360, 20)
+    part('bowl'); lathe('rim', [(208.5, -34), (208.5, 5), (209, 8), (210.4, 9.4), (212, 9.2), (212.8, 7.6), (213, 5.4)] + [(219.2 - 6.2 * math.cos(t), 5.4 + 5.6 * math.sin(t)) for t in np.linspace(0, math.pi * .97, 18)] + [(225.6, 0), (225.6, -34)], brass, 360, 25); lathe('wall', [(208.4, 4), (208.6, -42)], deep, 360, 20); part('floor'); lathe('wall', [(208.6, -42), (0, -46)], deep, 360, 20); part('bowl')
     for i in range(8): a = 22.5 + i * 45; lathe('screw', [(3.3, 7.6), (3.3, 11.2), (2.7, 11.9), (0, 11.9)], brush, 48, 25, at(a, 218.2)[:2]); plate('slot', [shift(rr(5.0, .9, .1), *at(a, 218.2)[:2], i * 37)], 11.5, .5, dark, .05)
     plate('glass', [disc(209, n=200)], 10.6, .5, pane('glass', '#ffffff', .30), .05).visible_shadow = False
     for o in of('bowl'): o.visible_shadow = False
@@ -44,6 +45,7 @@ def build():
         elif i % 15: plate('h', [shift(rr(6.4, 18, 1.2), *at(a, 118.5)[:2], a)], CZ + 1.2, 3., navy, .8, 3)
     for a in (45, 135, 225, 315): point('p2', a, 119, 19, 40, 4.4, sea, pale, CZ + .6)
     for a in (0, 90, 180, 270): point('p1', a, {0: 137, 180: 130.5}.get(a, 134), 23, 33, 6.4, nvy, coral, CZ + 4.6)
+    part('facts')
     for s, t, a, r, size in FACTS:
         x, y = at(a, r)[:2]
         if s is None: plate('num', glyphs(t, x, y + 3, size, 'jost_600'), CZ - .1, .9, ink, .15, 2); continue
@@ -60,11 +62,13 @@ def build():
 def pose(n):
     i = n.i; f = i is not None; w = n.w; q = 2 * math.pi * ((i if f else 20) / 112); calm = 1 - ease((i - 104) / 14) if f else 1.
     a = 0.6 * math.sin(q) + (SW[i] * calm if f else -3.2 * w); s = SW2[i] * calm if f else -.6 * w; x, y = 2.4 * s + .7 * math.sin(q * 2), .8 * math.cos(q) - .6 * abs(s); tip = 1.7 * s + .5 * math.sin(q + 1)
-    move('bowl', 0, tip=2.4 * w, toward=90)
-    st = n.M * 6. if not f or n.new < 0 else 48 + 6 * ease(n.new / .4) + .6 * spring(n.new - .35, 2.0, 6.)
+    if WATCH: a = x = y = tip = 0.
+    move('bowl', 0, tip=0. if WATCH else 2.4 * w, toward=90)
+    st = n.minute if WATCH else n.M * 6. if not f or n.new < 0 else 48 + 6 * ease(n.new / .4) + .6 * spring(n.new - .35, 2.0, 6.)
     H = lambda p, b: move(p, a + b, x, y, 0, tip=0)
-    move('card', a, x, y, 0, tip=tip, toward=90, about=(0, 0, CZ)); H('hour', n.hour); H('min', st); H('sec', n.second)
+    for p in ('card', 'facts'): move(p, a, x, y, 0, tip=tip, toward=90, about=(0, 0, CZ))
+    H('hour', n.hour); H('min', st); H('sec', n.second)
     b = 247.5 + 3 * math.sin(q) + (-70 * ease((late(n, .10) + 0) if late(n, .1) > 0 else 0) + 65 * ease(-late(n, .10))); bx, by = at(b, 201)[:2]; move('bubble', b, bx, by, 1.5)
     k = n.new if f else -1; R = max(0, k) * 1.7; amp = .9 * math.exp(-k * 1.5) * ease(k / .1) if k > 0 else 0.
     for m in CM:
-        slide(m, 'n1', .22 * w + .055 * math.sin(q) + .30, .05 * math.cos(q) + .1 * w); slide(m, 'n2', -.16 * w + .7 - .06 * math.cos(q), .06 + .05 * math.sin(q)); N = m.node_tree.nodes; N['ringr'].inputs[1].default_value = R; N['ringk'].inputs[1].default_value = amp * .5; N['net'].inputs[1].default_value = .10 * (1 + 2.6 * ease(abs(w) * 1.2))
+        slide(m, 'n1', .22 * w + .055 * math.sin(q) + .30, .05 * math.cos(q) + .1 * w); slide(m, 'n2', -.16 * w + .7 - .06 * math.cos(q), .06 + .05 * math.sin(q)); N = m.node_tree.nodes; N['ringr'].inputs[1].default_value = R; N['ringk'].inputs[1].default_value = amp * .5; N['net'].inputs[1].default_value = (0. if WATCH else .10) * (1 + 2.6 * ease(abs(w) * 1.2))
