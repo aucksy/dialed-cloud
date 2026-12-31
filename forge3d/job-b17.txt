@@ -1,9 +1,6 @@
 # max 5
-info 800 40 observatory2.0 s
-info 800 40 observatory2.1 s
-info 800 40 observatory2.2 s
-info 800 40 observatory2.3 s
-info 800 40 shutter.0 s
-info 800 40 shutter.1 s
-info 800 40 shutter.2 s
-info 800 40 shutter.3 s
+parts observatoryp 0 960 32
+parts seawindowp 0 960 32
+info 800 40 observatoryp.1 s
+info 800 40 observatoryp.3 s
+info 800 40 seawindowp.3 s
