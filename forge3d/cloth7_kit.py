@@ -11,9 +11,9 @@ FULL = [-240, -240, 240, 240]; LIT = 8; SLOT_BOX = [-44, 70, 44, 110]
 METAL = {n: dict(base=b, rough=r) for n, b, r in (('steel', '#e4e8ee', .11), ('gold', '#f0c987', .10), ('rose', '#eda988', .12), ('bronze', '#5a3a26', .15))}
 LOOKS = dict(
     denim=[dict(n='Indigo', thread='#c96f34'),
-           dict(n='Black', dye=['#08090b', '#26282d', '#54575e', '#94979d', '#d4d6d9'], core=('#83868d', '#f6f7f8'), thread='#b4b8bf', back='#060607', plate='#0b0c0f', metal='steel'),
-           dict(n='Tobacco', dye=['#1d0d05', '#4d2911', '#8b5829', '#c49a62', '#ecd6ac'], core=('#a88c64', '#fcf4e2'), thread='#e0b45c', back='#0d0703', plate='#1c0e06', metal='gold'),
-           dict(n='Wine', dye=['#22050f', '#611830', '#a14a62', '#d592a1', '#f3d2d6'], core=('#ab8690', '#fdf2f3'), thread='#e79a80', back='#0d0307', plate='#23060f', metal='rose')],
+           dict(n='Black', dye=['#08090b', '#26282d', '#54575e', '#7f8289', '#a6a9af'], core=('#83868d', '#d4d6da'), thread='#b4b8bf', back='#060607', plate='#0b0c0f', metal='steel'),
+           dict(n='Tobacco', dye=['#1d0d05', '#4d2911', '#84502a', '#a87246', '#cb9a68'], core=('#a88460', '#ecd3ae'), thread='#e0b45c', back='#0d0703', plate='#1c0e06', metal='gold'),
+           dict(n='Wine', dye=['#22050f', '#611830', '#a14a62', '#bd7083', '#dc9fae'], core=('#ab8690', '#f6dade'), thread='#e79a80', back='#0d0307', plate='#23060f', metal='rose')],
     flannel=[dict(n='Grey'),
              dict(n='Navy', silk=['#3a1403', '#c4661a', '#ffd894'], dot='#fff0c0', enamel='#c8641a', back='#1a0a02', metal='gold'),
              dict(n='Cream', silk=['#04103a', '#12419c', '#92c0f4'], dot='#f0ead8', enamel='#0f49b8', back='#020820', metal='bronze'),
@@ -34,7 +34,7 @@ def scene(face, L, minute=608, wrist=-13 / 17):
     def spin(sc, k, a, *r):
         if inside: REAL['spin'](sc, k, 0, *r)
         else: mark(sc, k, 'second')
-    def weave(sc, *a, **k): i = len(sc.items); k['back'] = L.get('back', k.get('back')); r = REAL['weave'](sc, *a, **k); face == 'flannel' and i == 0 and mark(sc, i, 'silk'); return r
+    def weave(sc, *a, **k): i = len(sc.items); k.update({'back': L['back']} if 'back' in L else {}); r = REAL['weave'](sc, *a, **k); face == 'flannel' and i == 0 and mark(sc, i, 'silk'); return r
     def move(sc, k, x, y):
         REAL['move'](sc, k, x, y)
         if face == 'denim': mark(sc, k, 'base', mark=1)
