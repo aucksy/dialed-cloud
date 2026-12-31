@@ -1,0 +1,9 @@
+# max 8
+info 600 40 cupola.0 s w-1
+info 600 40 nightsky.0 s w-1
+info 600 40 worldtime.0 s
+info 600 40 observatory.0 s
+info 300 16 cupola.0 f0-4 f58-66 f70 f78 f87 f96
+info 300 16 nightsky.0 f0-3 f58-60 f63 f66 f69 f72 f76 f80 f87 f96
+info 300 16 worldtime.0 f0-3 f58-60 f63 f66 f69 f72 f76 f80 f87 f96
+info 300 16 observatory.0 f0-3 f58 f62 f66 f70 f74 f78 f84 f90 f96 f104 f112 f118
