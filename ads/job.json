@@ -1,1 +1,1 @@
-{"machines":1,"samples":64,"percent":100,"cut":true,"reels":[{"name":"tick"}],"again":"52660556958 52664444861"}
+{"dials": {"machines": 2, "px": 540, "spp": 12, "probe": 3}, "plates": {"spp": 24, "percent": 40}}
