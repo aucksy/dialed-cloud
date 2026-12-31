@@ -56,11 +56,11 @@ def words(t, x, y, size, z=0.): return text(t, x, y, z + .5, size, INK, 'jost_60
 
 def build():
     global AU, FOIL, INK, EME
-    AU = metal('gold', GOLDC, .11); FOIL = metal('foil', (.98, .98, .98), .16); INK = mat('ink', INKC, .22, 0., Coat_Weight=1., Coat_Roughness=.04)
-    dia, ruby, saph, cit, ame, aqua = stone('dia', '#ffffff', 2.3, .10), stone('ruby', '#ff1f45', 1.77, .10), stone('saph', '#2f63ff', 1.77, .10), stone('cit', '#ffc93a', 1.85, .10), stone('ame', '#b060ff', 1.7, .10), stone('aqua', '#9fe4f5', 1.65, .08)
-    pearl = mat('pearl', '#ffffff', .30, 0., Coat_Weight=1., Coat_Roughness=.03, Coat_IOR=1.5, Sheen_Weight=.0, Thin_Film_Thickness=0.) if False else mat('pearl', '#ffffff', .30, 0., Coat_Weight=1., Coat_Roughness=.03, Coat_IOR=1.5); photo(pearl, 'pearl.png')
+    AU = glow_(metal('gold', GOLDC, .13), GOLDC, .10); FOIL = metal('foil', (.98, .98, .98), .16); INK = mat('ink', INKC, .22, 0., Coat_Weight=1., Coat_Roughness=.04)
+    dia, ruby, saph, cit, ame, aqua = stone('dia', '#ffffff', 2.3, .16), stone('ruby', '#ff1f45', 1.77, .14), stone('saph', '#2f63ff', 1.77, .10), stone('cit', '#ffd23e', 1.85, .34), stone('ame', '#b868ff', 1.7, .18), stone('aqua', '#a8ecfb', 1.65, .34)
+    pearl = mat('pearl', '#ffffff', .30, 0., Coat_Weight=1., Coat_Roughness=.03, Coat_IOR=1.5, Sheen_Weight=.0, Thin_Film_Thickness=0.) if False else mat('pearl', '#ffffff', .30, 0., Coat_Weight=1., Coat_Roughness=.10, Coat_IOR=1.5); photo(pearl, 'pearl.png')
     link(pearl, next(q for q in pearl.node_tree.nodes if q.bl_idname == 'ShaderNodeTexImage').outputs[0], psh(pearl).inputs['Base Color'])
-    part('plate'); SETS = [(0, 197), (150, 110), (152, -62), (0, -150), (-152, -62), (-150, 110)]; plate('pearl', [disc(231, n=360), disc(RI + 6, n=300)], -8, 8, pearl, .8, 4)
+    part('plate'); SETS = [(0, 197), (150, 110), (152, -62), (0, -156), (-152, -62), (-150, 110)]; plate('pearl', [disc(231, n=360), disc(RI + 6, n=300)], -8, 8, pearl, .8, 4)
     # gold frame, a fine rope of gold beads, the rail for the diamond
     lathe('rim', [(228.6, -4), (228.6, 1.2), (229.4, 2.4), (230.6, 2.8), (231.6, 2.2)] + [(235.8 + 4.4 * math.sin(t), 1. + 5.4 * math.cos(t)) for t in np.linspace(-1.3, 1.5, 22)] + [(240.6, -10)], AU, 480, 38)
     lathe('rail', [(RI - 2.2, -12), (RI - 2.2, 1.), (RI - 1.4, 2.4), (RI - .2, 2.8), (RI + .8, 2.), (RI + 1.1, .2), (RI + 5.9, .2), (RI + 6.2, 2.), (RI + 7.2, 2.8), (RI + 8.4, 2.4), (RI + 9.2, 1.), (RI + 9.2, -8)], AU, 480, 30)
@@ -73,23 +73,23 @@ def build():
     words('WED 17', 0, -56, 27, -5.2)
     # the six stones
     part('gems'); Z = 3.; t96 = np.linspace(0, 2 * math.pi, 96, endpoint=False); O = lambda sh, x, y, r: [(x + sh(a)[0] * r, y + sh(a)[1] * r) for a in t96]
-    (x, y) = SETS[0]; r = 22.; gem('sun', ROUND, x, y, Z, r, cit, 16); bezel(O(ROUND, x, y, r), Z, AU, 1.8, [i / 8 + 1 / 16 for i in range(8)])
+    (x, y) = SETS[0]; r = 24.; gem('sun', ROUND, x, y, Z, r, cit, 16); bezel(O(ROUND, x, y, r), Z, AU, 1.8, [i / 8 + 1 / 16 for i in range(8)])
     for i in range(16): a = i * 22.5; L = 10. if i % 2 == 0 else 6.; plate('ray', [[(x + p[0], y + p[1]) for p in shift([(-2.5, r + 2.6), (0, r + 2.6 + L), (2.5, r + 2.6)][::-1], 0, 0, a)]], .2, 2.4, AU, .5)
-    x, y = SETS[1]; gem('heart', HEARTS, x, y - 1, Z, 30., ruby, 24, .58, .30, .5, c0=(0, .06)); bezel(O(HEARTS, x, y - 1, 30.), Z, AU, 1.8, (.09, .24, .42, .58, .76, .91))
+    x, y = SETS[1]; gem('heart', HEARTS, x, y - 1, Z, 33., ruby, 24, .58, .30, .5, c0=(0, .06)); bezel(O(HEARTS, x, y - 1, 33.), Z, AU, 1.8, (.09, .24, .42, .58, .76, .91))
     x, y = SETS[2]; EME = stone('eme', '#18c878', 1.6, .0); c, s_ = node(EME, 'NewGeometry'), node(EME, 'SeparateXYZ'); link(EME, c.outputs['Position'], s_.inputs[0]); lvl = mth(EME, 'MULTIPLY', mth(EME, 'SUBTRACT', value(EME, 'top', 0.), s_.outputs[1]), 60.); k = node(EME, 'Clamp'); link(EME, lvl, k.inputs[0]); mx = node(EME, 'MixRGB'); mx.inputs[1].default_value, mx.inputs[2].default_value = hexc('#0b5a3a'), hexc('#58f0a4'); link(EME, k.outputs[0], mx.inputs[0]); link(EME, mx.outputs[0], psh(EME).inputs['Base Color']); psh(EME).inputs['Emission Color'].default_value = hexc('#2ff08c'); link(EME, mth(EME, 'MULTIPLY', k.outputs[0], value(EME, 'lit', .30)), psh(EME).inputs['Emission Strength'])
-    w, h = 18., 26.; stepgem('eme', x, y - 3, Z, w, h, 6., EME); q = oct_(w, h, 6.); Q = [tuple(np.array(q[i]) * (1 - u) + np.array(q[(i + 1) % 8]) * u + (x, y - 3)) for i in range(8) for u in np.linspace(0, 1, 12, endpoint=False)]; bezel(Q, Z, AU, 1.8, (1 / 16, 3 / 16 + .0, 5 / 16, 7 / 16 + .5 - .5, 9 / 16, 13 / 16)); plate('cap', [rr(15, 6.4, 1.6, x, y - 3 + h + 4.6)], .4, 5, AU, 1.2, 4)
-    x, y = SETS[3]; gem('ame', NAV, x, y, Z, 27., ame, 20, .56, .30, .42); bezel(O(NAV, x, y, 27.), Z, AU, 1.8, (0, .16, .34, .5, .66, .84))
-    x, y = SETS[4]; gem('drop', PEAR, x, y - 2, Z, 26., saph, 18, .55, .32, .52); bezel(O(PEAR, x, y - 2, 26.), Z, AU, 1.8, (0, .20, .40, .60, .80))
-    x, y = SETS[5]; w, h = 28., 19.; stepgem('mail', x, y, Z, w, h, 2.2, aqua); q = oct_(w, h, 2.2); Q = [tuple(np.array(q[i]) * (1 - u) + np.array(q[(i + 1) % 8]) * u + (x, y)) for i in range(8) for u in np.linspace(0, 1, 12, endpoint=False)]; bezel(Q, Z, AU, 2.); tube('flap', [(x - w + 1, y + h - 1, Z + 4.), (x, y - 1.5, Z + 13.), (x + w - 1, y + h - 1, Z + 4.)], 1.5, AU, 12); ball('seal', (x, y - 1.5, Z + 13.), 2.6, AU, seg=24)
+    w, h = 21., 29.; stepgem('eme', x, y - 3, Z, w, h, 6., EME); q = oct_(w, h, 6.); Q = [tuple(np.array(q[i]) * (1 - u) + np.array(q[(i + 1) % 8]) * u + (x, y - 3)) for i in range(8) for u in np.linspace(0, 1, 12, endpoint=False)]; bezel(Q, Z, AU, 1.8, (1 / 16, 3 / 16 + .0, 5 / 16, 7 / 16 + .5 - .5, 9 / 16, 13 / 16)); plate('cap', [rr(15, 6.4, 1.6, x, y - 3 + h + 4.6)], .4, 5, AU, 1.2, 4)
+    x, y = SETS[3]; gem('ame', NAV, x, y, Z, 25., ame, 20, .56, .30, .42); bezel(O(NAV, x, y, 25.), Z, AU, 1.8, (0, .16, .34, .5, .66, .84))
+    x, y = SETS[4]; gem('drop', PEAR, x, y - 2, Z, 30., saph, 18, .55, .32, .52); bezel(O(PEAR, x, y - 2, 30.), Z, AU, 1.8, (0, .20, .40, .60, .80))
+    x, y = SETS[5]; w, h = 32., 21.; stepgem('mail', x, y, Z, w, h, 2.2, aqua); q = oct_(w, h, 2.2); Q = [tuple(np.array(q[i]) * (1 - u) + np.array(q[(i + 1) % 8]) * u + (x, y)) for i in range(8) for u in np.linspace(0, 1, 12, endpoint=False)]; bezel(Q, Z, AU, 2.); tube('flap', [(x - w + 1, y + h - 1, Z + 4.), (x, y - 1.5, Z + 13.), (x + w - 1, y + h - 1, Z + 4.)], 1.5, AU, 12); ball('seal', (x, y - 1.5, Z + 13.), 2.6, AU, seg=24)
     # the numbers
     W = lambda t, x, y, s=37: words(t, x, y, s); W('21°', 4, 149, 39); W('68', 158, 58, 40); W('78%', 156, -112, 38); W('6,432', 11, -200, 37); W('10%', -156, -112, 38); W('2', -158, 58, 40); plate('sign', [shift(p, -54, -200, 0, 27) for p in SIGNS['steps']], .1, 1.2, INK, .2)
     for (x, y), a in zip(SETS, (-.8, .55, .9, .0, -.45, -.95)): spark(x + 7, y + 8, 30, 22, a)
     dark = mat('edge', INKC, .2, 0., Coat_Weight=1., Coat_Roughness=.04)
-    for p, L, w, z, tl in (('hour', 70, 10.4, 4, 20), ('min', 105, 8.6, 11, 24)): part(p); blade(L, w, z, 5.4, AU, tl, .34, .56, .42, dark, 1.9, dark, 2.6)
+    for p, L, w, z, tl in (('hour', 70, 12.6, 4, 20), ('min', 106, 10.4, 11, 24)): part(p); blade(L, w, z, 5.4, AU, tl, .34, .56, .42, dark, 1.9, None)
     part('hub'); lathe('hubb', [(12, 4), (12, 14), (10.6, 15.4), (9.6, 15.6)], AU, 96, 30); gem('hub', ROUND, 0, 0, 17., 7.6, dia, 12, foil=False); bezel(O(ROUND, 0, 0, 7.6), 17, AU, 1.4, [i / 6 for i in range(6)]); spark(2, 3, 34, 14, .3)
     part('run'); x, y = 0, RI + 3.5; gem('run', ROUND, x, y, 4.6, 7., dia, 12, foil=False); plate('runf', [disc(6.6, x, y, 40)], .4, .6, FOIL, .1); bezel(O(ROUND, x, y, 7.), 4.6, AU, 1.2, [i / 6 for i in range(6)], 4.)
     part(''); sky('#1c1a1c', '#f3efe9', .85); lamp(316, 47, (2.2, 2.2), 25., (1, .965, .91), see='matt'); lamp(150, 60, (9, 8), 2.4, (.93, .96, 1), see='matt')
-    for az, el, w, h, k, c in ((318, 54, 6, .8, 12, (1, .97, .92)), (140, 48, 7, .5, 9, (1, .94, .84)), (60, 34, 4, .8, 7, (1, .95, .88)), (236, 30, 5, .8, 7, (1, .92, .80)), (12, 28, 4, .8, 7, (1, .97, .93)), (330, 78, 1.1, 1.1, 24, (1, 1, 1)), (100, 70, .8, .8, 26, (1, 1, 1)), (200, 66, .8, .8, 24, (1, .98, .94)), (262, 62, .6, .6, 26, (1, .55, .45)), (40, 60, .6, .6, 28, (.5, .7, 1)), (168, 52, .6, .6, 24, (.6, 1, .75)), (290, 40, .7, .7, 24, (1, .85, .5))): lamp(az, el, (w, h), k, c, see='shine')
+    for az, el, w, h, k, c in ((318, 54, 6, .8, 12, (1, .97, .92)), (140, 48, 7, .5, 9, (1, .94, .84)), (60, 34, 4, .8, 7, (1, .95, .88)), (236, 30, 5, .8, 7, (1, .92, .80)), (12, 28, 4, .8, 7, (1, .97, .93)), (330, 60, 1.1, 1.1, 24, (1, 1, 1)), (100, 62, .8, .8, 26, (1, 1, 1)), (200, 62, .8, .8, 24, (1, .98, .94)), (262, 62, .6, .6, 26, (1, .55, .45)), (40, 60, .6, .6, 28, (.5, .7, 1)), (168, 52, .6, .6, 24, (.6, 1, .75)), (290, 40, .7, .7, 24, (1, .85, .5))): lamp(az, el, (w, h), k, c, see='shine')
 
 
 def pose(n):

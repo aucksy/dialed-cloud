@@ -6,7 +6,7 @@ COL = dict(blue=(.02, .16, .62), coral=(.86, .10, .07), saffron=(.95, .47, .03),
 TR = [('steps', 0, '6,432', .643, 'blue'), ('heart', 72, '68', .33, 'coral'), ('sun', 144, '21°', .60, 'saffron'), ('battery', 216, '78%', .78, 'green'), ('drop', 288, '10%', .10, 'violet')]
 
 
-def anod(n, c): m = mat(n, (*c, 1), .20, .85, Coat_Weight=.35, Coat_Roughness=.05); return glow_(m, c, .22)
+def anod(n, c): m = mat(n, c, .20, .85, Coat_Weight=.35, Coat_Roughness=.05); return glow_(m, c, .22)
 
 
 def rosette(rc, rb):
@@ -43,7 +43,7 @@ def build():
         x, y = at(a, HUB)[:2]; c = COL[k]; m = anod(k, c)
         part(f'big{i}'); plate('wheel', [shift(teeth(RB, NB, 2.9), x, y), disc(RB - 4.4, x, y, 240)], -13, 5, st, .5, 3); lathe('rim', [(RB - 4.6, -8.6), (RB - 5.0, -6.4), (RB - 6.0, -5.4), (RB - 11.4, -4.0), (RB - 12.2, -4.2), (RB - 12.6, -5.4), (RB - 12.6, -14)], m, 360, 26, (x, y))
         for j in range(12): p = at(j * 30, RB - 8.7)[:2]; lathe('pin', [(1.5, -6), (1.5, -4.0), (1.1, -3.5), (0, -3.4)], POL, 20, 30, (x + p[0], y + p[1]))
-        part(f'dial{i}'); lathe('hoop', [(50.4, -14), (50.4, -5.6), (51.2, -4.2), (52.2, -4.0), (53, -4.8), (53, -14)], POL, 240, 30, (x, y)); plate('disc', [disc(50.8, x, y, 200)], -9.4, 2., white, .1); zt = -7.5; col_ = glow_(mat(f'c{i}', (*c, 1), .3, 0., Coat_Weight=1., Coat_Roughness=.04), c, .10)
+        part(f'dial{i}'); lathe('hoop', [(50.4, -14), (50.4, -5.6), (51.2, -4.2), (52.2, -4.0), (53, -4.8), (53, -14)], POL, 240, 30, (x, y)); plate('disc', [disc(50.8, x, y, 200)], -9.4, 2., white, .1); zt = -7.5; col_ = glow_(mat(f'c{i}', c, .3, 0., Coat_Weight=1., Coat_Roughness=.04), c, .10)
         for j in range(21): p = -135 + 13.5 * j; plate('t', [shift(rr(1.5 if j % 5 == 0 else .8, 6 if j % 5 == 0 else 3.6, .2, 0, 46.2 if j % 5 == 0 else 47.4), x, y, p)], zt, .35, ink, .05)
         sign(s, x, y + 20, zt, 26 if s in ('battery', 'steps') else 24, col_, .8, .2); text(t, x + (3 if '°' in t else 0), y - 9.5, zt + .2, 42 if len(t) > 4 else 49, ink, F, .3, .12, .15)
         part(f'nd{i}'); plate('needle', [shift([(-4.6, 32), (4.6, 32), (0, 46)], x, y, -135 + 270 * v)], zt + 2.6, 1.8, col_, .5, 3)
