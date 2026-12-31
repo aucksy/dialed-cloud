@@ -1,0 +1,2 @@
+# max 8
+info 640 40 stonegarden.0 s w1

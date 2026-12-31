@@ -1,0 +1,6 @@
+# max 8
+info 640 40 deepsix.0 f0-29
+info 640 40 deepsix.0 f30-59
+info 640 40 deepsix.0 f60-89
+info 640 40 deepsix.0 f90-119
+info 1200 110 deepsix.0 s
