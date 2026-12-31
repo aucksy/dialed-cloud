@@ -9,6 +9,7 @@ _r("INK, 'jost_600', .5, .35, .1, 5)", "INK, 'jost_600', .5, .35, .1, 5); TAG = 
 _r("plate('sign', [shift", "part('facts'); plate('sign', [shift")
 _r("AH = metal('goldhand', tuple(np.array(GOLDC) * (.86, .70, .52)), .20)", "AH = metal('goldhand', tuple(np.array(GOLDC) * ((.86, .70, .52), (.66, .67, .70), (.84, .72, .66), (.86, .70, .52))[look]), .20)")
 _r("if look != 3 else mat('flat', '#dfe1e8', .3, 0., Coat_Weight=1.)", "if look in (0, 2) else mat('flat', ('', '#eef3fa', '', '#23292c')[look], .3, 0., Coat_Weight=1., Coat_Roughness=.03)")
+_r('* .16 + .004)', '* .36 + .006)')                                             # the empty part of the green stone still shows its facets
 exec(compile(_s, 'info_jewel2.py', 'exec'), globals()); _pose = pose
 APART = dict(live=('facts', 's?'), base=dict(w=(0, -1, 1), lean=False), turn=dict(hour=8, min=8, run=8),
              layers=dict(hub=dict(parts=('hub',), shade=True, lean=False), full=dict(parts=('gems',), also=True, lean=False, t=100., box=(104, -112, 192, -10)), lit=dict(parts=('gems',), also=True, lean=False, t=100., w=(-.8, -.1, .7), box=(-196, -192, 196, 236))))
