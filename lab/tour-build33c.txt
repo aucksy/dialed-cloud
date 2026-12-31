@@ -39,3 +39,5 @@ veranda-1 | Lucent-Veranda | look=1 | time=22:47:20 tilt=4:6:6 wait=9
 veranda-2 | Lucent-Veranda | look=2 | time=06:20:10 tilt=-4:6:6 wait=9
 veranda-3 | Lucent-Veranda | look=3 | time=12:00:04 wait=9
 veranda-hour | Lucent-Veranda | | time=09:59:50 tilt=0:9:3 wait=12 aod=0
+flannel-text1 | Lucent-Flannel | look=2 slots=C | time=10:08:30 wait=12 tilt=3:6:7.7 aod=0
+flannel-text2 | Lucent-Flannel | look=3 slots=B | time=08:20:30 wait=12 tilt=0:6:7.7
