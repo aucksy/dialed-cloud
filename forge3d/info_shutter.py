@@ -47,8 +47,11 @@ STUFF = {}
 
 def curtain(w, phase, gust):
     """the linen: points of the cloth for this moment. gust 0 .. 1 blows it to the left, over the figure"""
-    s, v = np.meshgrid(np.linspace(0, 1, 90), np.linspace(0, 1, 46)); wide_ = 27 + 5 * v + 4 * v ** 2 + (8 * np.sin(phase) + 5 * np.sin(phase * 2.3 + 1)) * v ** 1.6 + gust * 92 * np.sin(np.pi * np.clip(v * .82 + .02, 0, 1)) ** .8 + 9 * w * v; f = s + .05 * np.sin(v * 5 + phase + s * 6) * v
-    x = 137 - wide_ * f; y = 187 - 292 * v + 26 * gust * v * v * s; amp = (3.6 - 1.3 * gust) * (1 - .25 * v); z = -21 + amp * np.sin(f * 2 * np.pi * 5.5 + 1.2 * np.sin(v * 3 + phase)) + (7 * np.sin(phase + 1) + 10) * v ** 2 * .5 + 26 * gust * np.sin(np.pi * v) * s; return np.stack([x, y, z], -1)
+    s, v = np.meshgrid(np.linspace(0, 1, 170), np.linspace(0, 1, 64)); air = .5 + .5 * np.sin(phase * .9); lean = v ** 1.8; belly = np.sin(np.pi * np.clip(v * .82 + .02, 0, 1)) ** .8
+    left = 27 + 3 * v + (20 + 13 * air) * lean + 3.5 * np.sin(phase * 1.7 - v * 4.5) * v + gust * 92 * belly + 9 * w * v; right = (9 + 9 * air) * lean + 16 * gust * v ** 1.5 + 6 * w * v
+    f = s + .035 * np.sin(v * 4.2 - phase * 1.4 + s * 7) * v; x = 137 - right - (left - right) * f; y = 187 - 288 * v + (5 + 9 * air) * v ** 3 * (.35 + s) + 26 * gust * v * v * s
+    q = 2 * np.pi * (5.2 * f + .42 * np.sin(2 * np.pi * f * 1.35 + .8) + .22 * v * np.sin(5 * f + phase * .8)); amp = (2.5 + 2.6 * v * (1 - .3 * air)) * (1 - .3 * gust) * (.72 + .28 * np.sin(4.4 * f + 1.1))
+    z = -23 + amp * (np.sin(q) + .22 * np.sin(2.1 * q + 2 * v + phase)) + (8 + 9 * air) * lean + 26 * gust * np.sin(np.pi * v) * s; return np.stack([x, y, z], -1)
 
 
 def build():
@@ -67,7 +70,8 @@ def build():
     def fig(p, t, x): part(p); [setattr(plate('f', figure(t, x, TY, HI, FONT), -40, 2, shine_w, .3), 'visible_shadow', False)]
     w = [wide(q, HI, FONT) for q in '1008']; F = figure('10:08', TX, TY, HI, FONT); a, b = _box(F); x8 = TX + (b[0] - a[0]) / 2; part(''); l3 = _box(figure('8', 0, TY, HI, FONT)); keep = [P for P in F if max(p[0] for p in P) < TX - 0 + (b[0] - a[0]) / 2 - (l3[1][0] - l3[0][0]) - 2]; o = plate('time', keep, -40, 2, shine_w, .3); o.visible_shadow = False; fig('old', '8', x8 - (l3[1][0] - l3[0][0]) / 2); fig('new', '9', x8 - (l3[1][0] - l3[0][0]) / 2); part(''); o = plate('date', figure('WED 17', TX, TY + HI / 2 + 26, 17.5, FONT, gap=1.08), -40, 1.6, shine_w, .2); o.visible_shadow = False
     # linen in the wind
-    m = bpy.data.materials.new('linen'); m.use_nodes = True; t = m.node_tree; t.nodes.remove(t.nodes['Principled BSDF']); d, r, e, x1, x2 = node(m, 'BsdfDiffuse'), node(m, 'BsdfTranslucent'), node(m, 'BsdfTransparent'), node(m, 'MixShader'), node(m, 'MixShader'); d.inputs[0].default_value = r.inputs[0].default_value = hexc(LINEN); x1.inputs[0].default_value = .45; x2.inputs[0].default_value = .13; link(m, d.outputs[0], x1.inputs[1]); link(m, r.outputs[0], x1.inputs[2]); link(m, x1.outputs[0], x2.inputs[1]); link(m, e.outputs[0], x2.inputs[2]); link(m, x2.outputs[0], next(q for q in t.nodes if q.bl_idname == 'ShaderNodeOutputMaterial').inputs[0])
+    m = bpy.data.materials.new('linen'); m.use_nodes = True; t = m.node_tree; t.nodes.remove(t.nodes['Principled BSDF']); d, r, e, x1, x2 = node(m, 'BsdfDiffuse'), node(m, 'BsdfTranslucent'), node(m, 'BsdfTransparent'), node(m, 'MixShader'), node(m, 'MixShader'); d.inputs[0].default_value = r.inputs[0].default_value = hexc(LINEN); x1.inputs[0].default_value = .5; lw, mr = node(m, 'LayerWeight'), node(m, 'MapRange'); lw.inputs[0].default_value = .5; mr.inputs[1].default_value, mr.inputs[2].default_value, mr.inputs[3].default_value, mr.inputs[4].default_value = .0, .62, .50, .04      # sheer: thin where you look straight through it, dense where a fold turns away
+    link(m, lw.outputs['Facing'], mr.inputs[0]); link(m, mr.outputs[0], x2.inputs[0]); link(m, d.outputs[0], x1.inputs[1]); link(m, r.outputs[0], x1.inputs[2]); link(m, x1.outputs[0], x2.inputs[1]); link(m, e.outputs[0], x2.inputs[2]); link(m, x2.outputs[0], next(q for q in t.nodes if q.bl_idname == 'ShaderNodeOutputMaterial').inputs[0])
     CUR['o'] = mesh('linen', *strip(curtain(0, 1.2, 0.)), m, 0); tube('rod', [(-142, 184, -21), (142, 184, -21)], 1.5, metal('rod', BRASS, .25), 16)
     # flowers from above, and a branch that only throws its shadow
     for k, c in enumerate(FLOWER): q = STUFF[f'petal{k}'] = matte(f'petal{k}', c, .6); psh(q).inputs['Emission Color'].default_value = hexc(c); psh(q).inputs['Emission Strength'].default_value = .16
@@ -86,6 +90,7 @@ def build():
 
 
 def pose(n):
+    sc.cycles.transparent_max_bounces = 20
     v = n.t - 57 if n.i is not None else 1.1; i = int(v * 10 + 1e-6) % 48; PIC['node'].image = bpy.data.images.load(os.path.abspath(os.path.join(prep, f'view{i:02d}.png')), check_existing=True)
     k = n.new if n.i is not None else -9; gust = ease((k + .75) / .62) * (1 - ease((k - .12) / .95)); w = late(n, .15); O = CUR['o']; P = curtain(w + .5 * spring(k - .9, .7, 1.), n.t * 1.1 + 1.4, gust + .10 * spring(k - 1.0, .8, 1.2)); O.data.vertices.foreach_set('co', (P * U).astype(np.float32).ravel()); O.data.update()
     move('old', show=k < 0); move('new', show=k >= 0); x = -128 + 256 * (n.s / 60); move('sail', x=x * 1.12, y=1.2, z=-324, k=1.06, a=1.6 * math.sin(n.t * 1.3))
