@@ -76,7 +76,7 @@ def watch(P, D, f, k, u, cam):
     d = lin(cv2.cvtColor(cv2.imread(os.path.join(D, A.clock(f)[0] + '.png')), cv2.COLOR_BGR2RGB).astype(np.float32) / 255); n = d.shape[0]; r = R * Z; t = 2 * r / n
     while t < .55: d = cv2.resize(d, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA); n = d.shape[0]; t = 2 * r / n
     yy, xx = np.ogrid[:H, :W]; c = np.clip(r * .998 - np.hypot(xx + .5 - x * Z, yy + .5 - y * Z) + .5, 0, 1)[..., None].astype(np.float32); d = cv2.warpAffine(d, np.float32([[t, 0, x * Z - r], [0, t, y * Z - r]]), (W, H), flags=cv2.INTER_CUBIC if t > 1 else cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-    return 255 * srgb(np.clip(im + .97 * np.maximum(d, 0) * c, 0, 1))
+    g = np.clip(r * 1.056 - np.hypot(xx + .5 - x * Z, yy + .5 - y * Z) + .5, 0, 1)[..., None].astype(np.float32); return 255 * srgb(np.clip(im * (1 - g) + np.maximum(d, 0) * c, 0, 1))      # no grey shine on the glass
 
 
 HOME = (A.PX, A.CX, A.CY)
@@ -87,7 +87,7 @@ def go(a, b, t):
     R = a[0] * (b[0] / a[0]) ** t; v = t if abs(b[0] - a[0]) < 1 else (1 / R - 1 / a[0]) / (1 / b[0] - 1 / a[0]); c = [((540 - a[i]) / a[0] if i == 1 else (960 - a[i]) / a[0]) * (1 - v) + ((540 - b[i]) / b[0] if i == 1 else (960 - b[i]) / b[0]) * v for i in (1, 2)]; return (R, 540 - c[0] * R, 960 - c[1] * R)
 
 
-CATV = at(.27, .40, 760, 540, 1010); STAGE = (92, 540, 890)
+CATV = at(.27, .40, 760, 540, 1010); STAGE = (96, 540, 850)
 
 
 def camera(f):
@@ -106,7 +106,7 @@ def camera(f):
 
 # ---------- the film ----------
 RIGHT = 584                                 # the words end here, the strap is their "?" and "!"
-PILED = [('Mail', 60, 330, 170, -8), ('Steps', 470, 1720, 180, 5), ('Warm', 40, 1560, 150, -6), ('Pulse', 60, 720, 180, 6), ('Rain', 690, 270, 135, 7), ('Lunch', 30, 1010, 170, -4), ('Battery', 30, 1310, 140, 7), ('Date', 690, 1560, 140, -7)]
+PILED = [('Mail', 60, 330, 170, -8), ('Steps', 470, 1720, 180, 5), ('Warm', 40, 1560, 150, -6), ('Pulse', 40, 640, 150, 6), ('Rain', 690, 270, 135, 7), ('Lunch', 30, 1050, 160, -4), ('Battery', 30, 1310, 140, 7), ('Date', 690, 1560, 140, -7)]
 
 
 def lines(img, rows, f, a, size, y, gap, step=3):
@@ -123,13 +123,13 @@ def picture(a):
             for i, (w, x, y, z, r) in enumerate(PILED):
                 g = f - s['a'] - 7 * i; o = max(0, f - s['s'] + 1) / 5; dx, dy = x + 200 - 640, y - 1150
                 if g >= 0: put(img, w + '?', x + dx * 1.6 * o, y + dy * 1.6 * o, z, CREAM if i % 2 == 0 else (255, 214, 60) if i % 4 == 1 else (255, 150, 190), rot=r, k=.5 + .5 * back((g + 1) / 6, 2.6), alpha=clamp(1.2 - 1.2 * o))
-        if s['s'] <= f < A.TELL: i, g = divmod(f - s['s'], 14); stick(img, A.FACTS[i][0] + '!', s['strap'], 540, 470, 150, -4 if i % 2 else 4, back((g + 1) / 5, 2.4) * (1 if g < 12 else .8))
+        if s['s'] <= f < A.TELL: i, g = divmod(f - s['s'], 14); stick(img, ('Two!', '6,432!', '21\u00b0!', '68!', '12:30!', 'Nope!')[i], s['strap'], 540, 470, 150, -4 if i % 2 else 4, back((g + 1) / 5, 2.4) * (1 if g < 12 else .8))
         if A.TELL + 2 <= f < A.DOOR: lines(img, ['Ask', 'your', 'wrist'], f, A.TELL + 3, 150, 900, 135, 9)
-        if A.DOOR + 14 <= f < A.CAT + 4: lines(img, ['Did I', 'lock the', 'door'], f, A.DOOR + 16, 128, 930, 116, 4)
+        if A.DOOR + 14 <= f < A.CAT + 4: lines(img, ['Did I lock', 'the door'], f, A.DOOR + 16, 106, 1048, 112, 8)
         if f >= A.LAST: stick(img, 'Ask the cat.', s['strap'], 540, 470, 118, -3, back((f - A.LAST + 1) / 7, 2.))
     else:
         g = f - s['s']; q = s['q']; z = fit(q, 530, 225)
-        if g < (3 if s['near'] else 0): h = f - s['a'] + (9 if s['a'] == 0 else 0); put(img, q, RIGHT, 1165, z * 1., align='r', k=(.5 + .5 * back((h + 1) / 6, 2.4)) * (1 - .3 * clamp(g / 3)), alpha=clamp(1 - g / 3), rot=(1 - back((h + 1) / 7)) * 10)
+        if g < (3 if s['near'] else 0): h = f - s['a'] + (9 if s['a'] == 0 else 0); put(img, q, RIGHT, 1165, z, align='r', k=(1 + .7 * max(0, A.u(f)) * (s['a'] == 0 and g < 0)) * (.5 + .5 * back((h + 1) / 6, 2.4)) * (1 - .3 * clamp(g / 3)), alpha=clamp(1 - g / 3), rot=(1 - back((h + 1) / 7)) * 10)
         elif not s['near']: put(img, s['r'], RIGHT, 1165, fit(s['r'], 530, 225), align='r', k=.6 + .4 * back((g + 1) / 5, 2.8))
         if s['near'] and g >= 4: stick(img, s['r'], s['strap'], 540, 440, fit(s['r'], 720, 190), -4, back((g - 3) / 6, 2.4))
     im = np.clip(img + np.random.default_rng(f).normal(0, .8, img.shape[:2])[..., None], 0, 255).astype(np.uint8); p = os.path.join(out, f'{f:04d}.jpg'); cv2.imwrite(p, cv2.cvtColor(im, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 96]); return p

@@ -7,8 +7,8 @@ concurrency: { group: '${{ github.ref }}', cancel-in-progress: true }
 jobs:
   look:
     runs-on: ubuntu-latest
-    strategy: { fail-fast: false, matrix: { part: [0, 1, 2, 3] } }
-    env: { PART: '${{ matrix.part }}' }
+    strategy: { fail-fast: false, matrix: { part: [control, library] } }
+    env: { WHO: '${{ matrix.part }}' }
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -25,7 +25,7 @@ jobs:
         run: bash ads/run.sh
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'out-${{ matrix.part }}', path: out, compression-level: 0, retention-days: 14 }
+        with: { name: 'new-${{ matrix.part }}', path: out, compression-level: 0, retention-days: 14 }
   cut:
     needs: look
     runs-on: ubuntu-latest
@@ -36,7 +36,9 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install -q numpy pillow opencv-python-headless; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null
       - uses: actions/download-artifact@v4
-        with: { pattern: 'out-*', path: in, merge-multiple: true }
+        with: { pattern: 'out-*', path: in, merge-multiple: true, run-id: 52999686222, github-token: '${{ github.token }}' }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'new-*', path: in, merge-multiple: true }
       - run: python ads/cut_ask.py check in/straps in/dials && SCALE=.66667 python ads/cut_ask.py in/straps in/dials film
       - uses: actions/upload-artifact@v4
         with: { name: film, path: film, compression-level: 0, retention-days: 14 }

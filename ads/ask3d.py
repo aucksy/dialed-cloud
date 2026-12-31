@@ -15,6 +15,7 @@ R = 1.0
 exec(cut("lathe('edge'", 'TH = []'))
 _b = black.node_tree.nodes['Principled BSDF'].inputs                      # the glass and the ring round the dial stay black: the dial brings its own light
 _b['Base Color'].default_value = (.003, .003, .004, 1); _b['Roughness'].default_value = .9; _b['Specular IOR Level'].default_value = 0; _b['Coat Weight'].default_value = 0
+bpy.data.objects['glass'].hide_render = True                                # its shine made the dark parts of the faces grey
 lathe('dark', [(1.0, -.002), (.5, -.002), (.001, -.002)], black)
 _lin = lambda c: c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4
 hexc = lambda h: tuple(_lin(int(h[i:i + 2], 16) / 255) for i in (1, 3, 5))

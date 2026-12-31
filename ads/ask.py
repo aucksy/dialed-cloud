@@ -29,6 +29,8 @@ def shot(f): return next((s for s in S if s['a'] <= f < s['e']), None)
 # the snap, picture by picture; and how a new "?" arrives (it rolls out like a paper horn)
 SNAP = {-3: -.03, -2: -.08, -1: -.10, 0: .38, 1: .82, 2: 1.07, 3: 1.05, 4: .98, 5: .99}
 COME = {0: -.34, 1: -.22, 2: -.08, 3: .05, 4: .03, 5: -.01}
+NOD = {0: -.05, 1: -.11, 2: -.14, 3: -.12, 4: -.04, 5: .06, 6: .10, 7: .06, 8: .01, 9: -.03, 10: -.01}      # it asks: the strap leans back and lifts its head
+ASKS = {'control': (4, 32), 'library': (680,)}
 KEYS = [(DOOR - 1, 1.), (DOOR, .97), (DOOR + 3, .80), (DOOR + 6, .45), (DOOR + 9, .10), (DOOR + 12, -.06), (DOOR + 15, 0.), (TRY, 0.), (TRY + 3, -.05), (TRY + 8, .30), (TRY + 11, .44), (TRY + 13, .40), (TRY + 15, .46), (TRY + 17, .41), (TRY + 19, .44), (TRY + 25, .20), (TRY + 31, -.06), (TRY + 36, .02), (TRY + 40, 0.)]
 
 
@@ -36,6 +38,8 @@ def u(f):
     """how straight the strap is"""
     if f >= END: return 1. if f - END >= 14 + 5 else round(SNAP.get(f - END - 14, 0. if f - END < 14 else 1.), 2)
     s = shot(f)
+    for a in ASKS.get(s['k'], ()):
+        if f - a in NOD: return NOD[f - a]
     if s['k'] == 'library' and f >= DOOR - 1:
         for (a, p), (b, q) in zip(KEYS, KEYS[1:]):
             if a <= f <= b: return round(p + (q - p) * (f - a) / (b - a), 2)
