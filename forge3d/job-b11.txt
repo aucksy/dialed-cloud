@@ -1,5 +1,5 @@
 # max 5
-parts controlp 0 1440 90
-parts controlp 1 1440 90 frame full dark wide
-parts controlp 2 1440 90 frame full dark wide
-parts controlp 3 1440 90 frame full dark wide
+parts ghostp 0 1440 90 floor top top1 top2 still still1 still2 pane pane1 pane2 pins spring cock posts w?0 balance0 full bare
+parts ghostp 1 1440 90 floor top still pins cock posts w?0 balance0 bare
+parts ghostp 2 1440 90 floor top still pins cock posts w?0 balance0 bare
+parts ghostp 3 1440 90 floor top still pins cock posts w?0 balance0 bare
