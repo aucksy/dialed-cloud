@@ -1,6 +1,6 @@
 """ads.cut_closer: the endless dive of ads/closer.py. Out: dialed-closer.mp4 (1080 x 1920), closer-square.mp4, closer-wide.mp4 (1920 x 1080), covers and a sheet.
 LOOK=30,55 draws only these pictures. PART=2/6 one part, PART=join puts the parts together."""
-import cmath, math, os, subprocess, sys
+import cmath, faulthandler, math, multiprocessing, os, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 import cv2
@@ -126,8 +126,13 @@ def draw(src, t, form, get):
     o = 255 * srgb(np.clip(acc / n, 0, 1)); o = o if q == 1 else cv2.resize(o, (W0, H0), interpolation=cv2.INTER_CUBIC); return T.bloom(o, .05, W0)
 
 
+def pool(n):
+    """Each worker starts clean. A copy of a process that has used OpenCV threads can stand still for ever (31 Dec: 4 hours lost)."""
+    return ProcessPoolExecutor(n, mp_context=multiprocessing.get_context('spawn'), initializer=cv2.setNumThreads, initargs=(1,))
+
+
 def one(a):
-    f, src, forms = a; cv2.setNumThreads(1); t = f / FPS; memo = {}
+    f, src, forms = a; faulthandler.dump_traceback_later(400, exit=True); t = f / FPS; memo = {}
     def get(k, close, form):
         if (k, close) not in memo: memo[k, close] = alive(src, k, t, close)
         if close: return memo.setdefault((k, close, 'p'), None) or memo.__setitem__((k, close, 'p'), [memo[k, close]]) or memo[k, close, 'p']
@@ -144,16 +149,17 @@ def film(src, mus, dst, only=None):
     only = only or [int(x) for x in os.environ.get('LOOK', '').split(',') if x]; name = lambda k: 'dialed-closer.mp4' if k == 'tall' else f'closer-{k}.mp4'
     if only:
         S = {k: [] for k in forms}
-        with ProcessPoolExecutor(n) as ex:
+        with pool(n) as ex:
             for f, r in zip(only, ex.map(one, [(f, src, forms) for f in only])):
                 for k, a in zip(forms, r): jpg(os.path.join(dst, f'closer-test-{f:04d}-{k}.jpg'), a); S[k].append(small(a, 480))
+                print('drawn', f, flush=True)
         for k, v in S.items(): v += [np.zeros_like(v[0])] * (-len(v) % 8); jpg(os.path.join(dst, f'closer-sheet-{k}.jpg'), np.vstack([np.hstack(v[i:i + 8]) for i in range(0, len(v), 8)]), 90)
         return
     part = os.environ.get('PART', '')
     if '/' in part:
         i, m = map(int, part.split('/')); R = range(N * i // m, N * (i + 1) // m)
         P = [subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{FORM[k][0]}x{FORM[k][1]}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264rgb', '-qp', '0', '-preset', 'veryfast', os.path.join(dst, f'{k}-{i:02d}.mkv')], stdin=subprocess.PIPE) for k in forms]
-        with ProcessPoolExecutor(n) as ex:
+        with pool(n) as ex:
             for f, r in zip(R, ex.map(one, [(f, src, forms) for f in R], chunksize=2)):
                 for q, x in zip(P, r): q.stdin.write(x.tobytes())
                 if f % 10 == 0: print('drawn', f, flush=True)

@@ -46,7 +46,7 @@ jobs:
     needs: [plan, draw]
     if: ${{ !cancelled() && needs.plan.outputs.parts != '[]' && (needs.draw.result == 'success' || needs.plan.outputs.again != '') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 45
     strategy: { fail-fast: false, matrix: { part: '${{ fromJson(needs.plan.outputs.parts) }}' } }
     steps:
       - uses: actions/checkout@v4
@@ -63,6 +63,7 @@ jobs:
     needs: [plan, draw, part]
     if: ${{ !cancelled() && (needs.draw.result == 'success' || needs.plan.outputs.again != '') && needs.part.result != 'failure' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
