@@ -16,3 +16,6 @@ other2 | Lucent-GoldenSeam | slots=HGFEDCBA look=1 | time=10:08:36 wait=9
 system | Lucent-GoldenSeam | slot1=WORLD_CLOCK:SHORT_TEXT slot2=DAY_AND_DATE:SHORT_TEXT slot3=STEP_COUNT:SHORT_TEXT slot8=WATCH_BATTERY:RANGED_VALUE | time=10:08:36 wait=9
 none | Lucent-GoldenSeam | | time=10:08:36 take=STEPS,HEART,DATA wait=9 aod=0
 wake | Lucent-GoldenSeam | | time=09:59:52 wake=1 wait=5 aod=0
+other3 | Lucent-GoldenSeam | slots=EEEEEEEE | time=05:59:36 wait=9
+other4 | Lucent-GoldenSeam | slots=BBBBBBBB look=1 | time=05:59:36 wait=9
+own-full | Lucent-GoldenSeam | | time=05:59:36 batt=100 wait=9
