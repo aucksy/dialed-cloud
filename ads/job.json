@@ -1,1 +1,1 @@
-{"machines": 1, "samples": 80, "percent": 100, "stills": ["kit-pop-1a", "kit-pop-1b", "kit-pop-1c", "kit-pop-1d", "kit-pop-2", "kit-pop-3a", "kit-pop-3b", "kit-pop-3c", "kit-pop-3d", "kit-pop-3e", "kit-pop-google-wide", "kit-pop-google-square", "kit-pop-google-tall", "kit-pop-story", "kit-pop-pin"]}
+{"machines": 6, "samples": 64, "percent": 100, "names": ["pop"], "reels": [{"name": "pop", "set": "FULL"}, {"name": "popt", "set": "TILES"}]}
