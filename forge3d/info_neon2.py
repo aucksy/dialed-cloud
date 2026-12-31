@@ -136,7 +136,7 @@ def apart():
     walls = [o for o in base if not o.name.startswith('street')]; street_ = [o for o in base if o.name.startswith('street')]; tubes = [o for o in build_all if o.type != 'LIGHT' and o not in base]
     kerb = [o for o in tubes if o.name.startswith('foot') and any(m == 'kerb' for m in mats(o))]; walls += kerb; tubes = [o for o in tubes if o not in kerb]
     pose(Now(36.)); lamps('new', 0.); lamps('colon', 1.)
-    for o in tubes: o.hide_render = who(o) == 'd3new'; o.visible_camera = o.visible_glossy = False
+    for o in tubes: o.hide_render = True; o.visible_camera = o.visible_glossy = False      # only their lamps light the wall: no shape of one figure, no feet
     for o in street_: o.hide_render = True
     ALL, FULL = SHOTS or ['*'], (-240, -240, 240, 240)
     from fnmatch import fnmatch
@@ -150,11 +150,9 @@ def apart():
             if not want(f'off{i}'): continue
             for o in bpy.data.objects:
                 if o.type == 'LIGHT' and o.name.startswith('halo') and o.location.y / U < 90: o['was'] = o.data.energy; a, b = G[i]; o.data.energy *= 0. if a - 4 < o.location.x / U < b + 4 or a - 4 < o.location.x / U - 36 < a + 4 and False else 1.
-            for o in tubes: o.hide_render = o.hide_render or who(o) == f'd{i}old'
             shot(f'off{i}', FULL, False)
             for o in bpy.data.objects:
                 if 'was' in o: o.data.energy = o['was']; del o['was']
-            for o in tubes: o.hide_render = who(o) == 'd3new'
         if want('offc'): lamps('colon', 0.); level(COLON, 0.); shot('offc', FULL, False); lamps('colon', 1.); level(COLON, 1.)
     if want('street'):
         for o in street_: o.hide_render = False; o.visible_diffuse = True
