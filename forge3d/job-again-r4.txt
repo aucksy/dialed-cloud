@@ -1,5 +1,4 @@
 # max 5
-info 600 40 neon2.0 s w1
 info 600 40 lido.0 s w1
 info 600 40 still.0 s w1
 info 600 40 giant.0 s w1

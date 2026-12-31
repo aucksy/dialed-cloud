@@ -33,7 +33,7 @@ def build():
     for i in range(60): b = i % 5 == 0; plate('tick', [shift(rr(3.4 if b else 1.1, 10 if b else 5, .5 if not b else 1.2, 0, 232.5 if b else 233.5), a=i * 6)], 1., .6, ink if b else light('ink2', P['ink'], .55) if i == 1 else bpy.data.materials['ink2'], .1)
     for a, s, t in ((-36, 'sun', '21°'), (0, None, 'WED 17'), (36, 'heart', '68')): around(t, a, 170.4, 20.5, 2., ink, 'jost_600', 1.03, False, s, 25)
     for a, s, t in ((138.5, 'battery', '78%'), (180, 'steps', '6,432'), (221.5, 'mail', '2')): around(t, a, 170.4, 20.5, 2., ink, 'jost_600', 1.03, True, s, 25)
-    [still_(o) for o in col.objects if o.type in ('FONT', 'MESH') and any(q.material == ink for q in o.material_slots)]
+    [still_(o) for o in col.objects if any(q.material == ink for q in o.material_slots)]
     lume = light('lume', P['hand'], .96); edge = mat('edge', '#15120f', .3, .6)
     part('hour'); pointer('hour', 132, 20, 60, 20, lume, edge); part('minute'); pointer('minute', 205, 15.5, 64, 24, lume, edge); part('')
     still_(lathe('hub', [(0, 70), (5.4, 70), (6.6, 69), (6.6, 60)], lume, 64)); still_(lathe('hubr', [(6.6, 69.2), (9., 69.2), (9.6, 68.4), (9.6, 58)], edge, 64))
