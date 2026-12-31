@@ -18,7 +18,7 @@ WEIGHT = {
     # plain
     'archivo_600': 'EXTRA_LIGHT', 'archivo_500': 'EXTRA_LIGHT', 'spacegrotesk_500': 'EXTRA_LIGHT',
     # elegant
-    'marcellus_400': 'LIGHT', 'marcellus_regular': 'LIGHT', 'bodonimoda_600': 'LIGHT', 'bodonimoda_400': 'LIGHT',
+    'marcellus_400': 'LIGHT', 'marcellus_regular': 'LIGHT', 'bodonimoda_600': 'LIGHT', 'bodonimoda_stamp': 'LIGHT', 'bodonimoda_400': 'LIGHT',
     'cormorant_garamond_medium_italic': 'LIGHT', 'cormorant_garamond_semibold_italic': 'LIGHT',
     # round and light
     'jost_500': 'NORMAL', 'jost_400': 'NORMAL', 'jost_300': 'NORMAL', 'outfit_300': 'NORMAL',

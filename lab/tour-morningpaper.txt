@@ -16,3 +16,4 @@ other2 | Lucent-MorningPaper | slots=GFEDCBA look=1 | time=10:08:36 wait=9
 system | Lucent-MorningPaper | slot1=WORLD_CLOCK:SHORT_TEXT slot2=DAY_AND_DATE:SHORT_TEXT slot3=STEP_COUNT:SHORT_TEXT slot4=WATCH_BATTERY:SHORT_TEXT | time=10:08:36 wait=9
 none | Lucent-MorningPaper | | time=10:08:36 take=STEPS,HEART,DATA wait=9 aod=0
 wake | Lucent-MorningPaper | | time=09:59:52 wake=1 wait=5 aod=0
+turn | Lucent-MorningPaper | | film=09:59:56:8 aod=0

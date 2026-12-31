@@ -4,6 +4,8 @@
     <string name="cfg_look">Colours</string>
     <string name="look_0">Royal blue</string>
     <string name="look_1">Burgundy</string>
+    <string name="look_2">Onyx</string>
+    <string name="look_3">Violet</string>
     <string name="slot_1">Date</string>
     <string name="slot_2">Weather</string>
     <string name="slot_3">Heart rate</string>
