@@ -21,7 +21,7 @@ def pose(n):
     move('boat', 90., 0., RW, 0., tip=3., k=1.25); MIR['map'].inputs['Location'].default_value = (.5, .5, 0)
     for q in range(2):
         for w in 'blr':
-            for o in of(f'b{q}{w}'): o.matrix_world = _first.setdefault(o.name, o.matrix_world.copy()); o.hide_render = q == 1
+            for o in of(f'b{q}{w}'): o.matrix_world = Matrix.Translation((0, 0, 60 * U)) @ _first.setdefault(o.name, o.matrix_world.copy()); o.hide_render = q == 1
 
 
 APART = dict(base=dict(clear=True, behind=('water',)),

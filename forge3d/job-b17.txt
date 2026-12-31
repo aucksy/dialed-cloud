@@ -1,6 +1,10 @@
 # max 5
-parts observatoryp 0 960 32
-parts seawindowp 0 960 32
-info 800 40 observatoryp.1 s
-info 800 40 observatoryp.3 s
-info 800 40 seawindowp.3 s
+parts observatoryp 0 1440 90 base* az* water ground people*
+parts observatoryp 0 1440 90 needle hub bird* hour* min* boat*
+parts observatoryp 1 1440 90 base* az* water
+parts observatoryp 2 1440 90 base* az* water
+parts observatoryp 3 1440 90 base* az* water
+parts seawindowp 0 1440 90
+parts seawindowp 1 1440 90 base* ground leaf* flow* g0
+parts seawindowp 2 1440 90 base* ground leaf* flow* g0
+parts seawindowp 3 1440 90 base* ground leaf* flow* g0
