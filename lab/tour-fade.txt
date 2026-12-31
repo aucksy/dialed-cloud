@@ -1,0 +1,21 @@
+# Always-on view (1 Jan 2027). ~night: does a new minute come up in its night form? ~nap: does something stay lit?
+railwayN | Lucent-Railway | | time=10:08:30 wait=8 aod=0 night=11
+pinballN | Lucent-Pinball | | time=10:08:30 wait=8 aod=0 night=11
+paddockN | Lucent-Paddock | | time=10:08:30 wait=8 aod=0 night=11
+badgesN | Lucent-Badges | | time=10:08:30 wait=8 aod=0 night=11
+barographN | Lucent-Barograph | | time=10:08:30 wait=8 aod=0 night=11
+frontdeskN | Lucent-FrontDesk | | time=10:08:30 wait=8 aod=0 night=11
+libraryN | Lucent-Library | | time=10:08:30 wait=8 aod=0 night=11
+morningpaperN | Lucent-MorningPaper | | time=10:08:30 wait=8 aod=0 night=11
+controlroomN | Lucent-ControlRoom | | time=10:08:30 wait=8 aod=0 night=11
+lidoN | Lucent-Lido | | time=10:08:30 wait=8 aod=0 night=11
+eclipseN | Lucent-Eclipse | | time=10:08:30 wait=8 aod=0 night=11
+stonegardenN | Lucent-StoneGarden | | time=10:08:30 wait=8 aod=0 night=11
+cupola | Lucent-Cupola | | time=10:08:30 wait=8 aod=0 naps=24
+lanes | Lucent-Lanes | | time=10:08:30 wait=8 aod=0 naps=24
+passport | Lucent-Passport | | time=10:08:30 wait=8 aod=0 naps=10
+paintbox | Lucent-Paintbox | | time=10:08:30 wait=8 aod=0 naps=10
+flannel | Lucent-Flannel | | time=10:08:30 wait=8 aod=0 naps=10
+linen | Lucent-Linen | | time=10:08:30 wait=8 aod=0 naps=10
+tartan | Lucent-Tartan | | time=10:08:30 wait=8 aod=0 naps=10
+denim | Lucent-Denim | | time=10:08:30 wait=8 aod=0 naps=10
