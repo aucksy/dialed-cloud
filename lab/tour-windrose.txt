@@ -15,4 +15,5 @@ other | Lucent-WindRose | slots=ABCDEFGH | time=10:08:36 wait=9
 other2 | Lucent-WindRose | slots=HGFEDCBA look=1 | time=10:08:36 wait=9
 system | Lucent-WindRose | slot1=WORLD_CLOCK:SHORT_TEXT slot2=DAY_AND_DATE:SHORT_TEXT slot3=STEP_COUNT:SHORT_TEXT slot7=WATCH_BATTERY:RANGED_VALUE | time=10:08:36 wait=9
 none | Lucent-WindRose | | time=10:08:36 take=STEPS,HEART,DATA wait=9 aod=0
+turn | Lucent-WindRose | | film=10:08:57:6 aod=0
 wake | Lucent-WindRose | | time=09:59:54 wake=1 wait=5 aod=0
