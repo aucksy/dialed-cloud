@@ -1,0 +1,9 @@
+# max 5
+parts paintbox 0 960 24
+parts paintbox 1 960 24 base0 pool*
+parts paintbox 2 960 24 base0 pool*
+parts paintbox 3 960 24 base0 pool*
+parts sliderule 0 960 24
+parts sliderule 1 960 24 base0 bar
+parts sliderule 2 960 24 base0 bar
+parts sliderule 3 960 24 base0 bar
