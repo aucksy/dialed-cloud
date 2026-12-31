@@ -1,3 +1,6 @@
 # max 5
-parts cupola 0 960 24
-parts cupola 1 960 24 earth clouds base0
+parts cupola 0 1440 90
+parts cupola 1 1440 90 earth clouds base0
+parts cupola 2 1440 90 base0
+parts cupola 3 1440 90 base0
+parts deepsix 0 960 24
