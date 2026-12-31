@@ -1,3 +1,9 @@
 # max 5
-parts paper 0 960 48
-parts paper 3 960 24 base0 r3 r3.on t4 t4.on
+parts paper 0 1440 90
+parts paper 1 1440 90 base0
+parts paper 2 1440 90 base0
+parts paper 3 1440 90
+parts barograph 0 1440 90
+parts barograph 1 1440 90 base0 figure* arm tag heart steps battery colon
+parts barograph 2 1440 90 base0 figure* arm tag heart steps battery colon
+parts barograph 3 1440 90 base0 figure* arm tag heart steps battery colon
