@@ -42,7 +42,7 @@ Manrope (manrope_600.ttf, manrope_800.ttf)
   Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope)
 Marcellus (marcellus_400.ttf)
   Copyright (c) 2012 by Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with ReservedFont Name "Marcellus"
-Shippori Mincho (mincho_700.ttf)
+Shippori Mincho (mincho_700.ttf, mincho_800.ttf)
   Copyright 2021 The Shippori Mincho Project Authors (https://github.com/fontdasu/ShipporiMincho)
 Old Standard TT (oldstandard_400.ttf, oldstandard_700.ttf)
   Copyright 2011 The Old Standard Project Authors (amkryukov@gmail.com)

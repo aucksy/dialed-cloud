@@ -2,7 +2,7 @@
 LEAN, SWING, GLOW, EXP = 6., 30., 0., .35
 PIV = (0, -196)
 KIT = 'At12' in globals()          # info_parts.py takes this face apart for the watch
-APART = dict(live=('new', 'newback', 'oldback'), layers=dict(**{f'card{k}': dict(parts=(f'card{k}',), shade=True) for k in range(6)}, old=dict(parts=('old',), shade=True), screw=dict(parts=('screw',), shade=True), slot=dict(parts=('slot',)), dot=dict(parts=('dot',), shade=True)))      # white cards: the watch gives them their colour. All lie a little over the table, so the shadow is the one on the card below
+APART = dict(live=('new', 'newback', 'oldback'), layers=dict(**{f'card{k}': dict(parts=(f'card{k}',), shade=True) for k in range(6)}, old=dict(parts=('old',), shade=True), screw=dict(parts=('screw',), shade=True), slot=dict(parts=('slot',)), dot=dict(parts=('dot',), shade=True)))      # white cards: the watch gives them their colour.
 SETS = [('#e4572e', '#f2a541', '#2e8f83', '#2f5d9b', '#f3c9b9', '#7b4b94'), ('#22333b', '#5e503f', '#c6ac8f', '#8a9a5b', '#b56576', '#355070'), ('#ff8fa3', '#ffd166', '#8ecae6', '#95d5b2', '#cdb4db', '#ffb703'), ('#2b2d42', '#8d99ae', '#ef233c', '#d9d9d9', '#457b9d', '#e9c46a')][look]
 #        sign      number  angle  the place of its number when the fan rests, size
 CARDS = [('steps', '6432', -58, (-163, -112), 29), ('sun', '21°', -37.5, (-171, 8), 40), ('heart', '68', -20, (-122, 124), 42), ('battery', '78', 20, (122, 124), 42), ('drop', '10%', 37.5, (172, 8), 37), ('mail', '2', 58, (160, -112), 38)]
@@ -13,11 +13,11 @@ def build():
     plate('table', [disc(236)], -34, 4, base, .4); lathe('ring', [(234, -34), (234, 2), (235.5, 4.5), (238.5, 4.5), (240.5, 2), (241, -34)], brushed('ring', (.80, .81, .84), .26, True), 360)
     order = [0, 5, 1, 4, 2, 3]
     for z, k in enumerate(order):
-        s, t, a, (X, Y), size = CARDS[k]; part(f'card{k}'); h = -27 + 3.4 * z if not KIT else -24.; bright = k in (1, 4) if look == 0 else sum(hexc(SETS[k])[:3]) > 1.1; u = ink if bright else matte(f'pale{k}', '#fffaf0', .5); L = 432; plate('card', [rr(104, L, 9, PIV[0], PIV[1] - 26 + L / 2)], h, 2.2, paper(f'c{k}', SETS[k] if not KIT else '#ffffff'), .5)
+        s, t, a, (X, Y), size = CARDS[k]; part(f'card{k}'); h = -27 + 3.4 * z; bright = k in (1, 4) if look == 0 else sum(hexc(SETS[k])[:3]) > 1.1; u = ink if bright else matte(f'pale{k}', '#fffaf0', .5); L = 432; plate('card', [rr(104, L, 9, PIV[0], PIV[1] - 26 + L / 2)], h, 2.2, paper(f'c{k}', SETS[k] if not KIT else '#ffffff'), .5)
         if KIT: continue
         c = Vector((*PIV, 0)) * U; M = Matrix.Translation(c) @ Matrix.Rotation(math.radians(a), 4, 'Z') @ Matrix.Translation(-c)
         for o in (sign(s, X, Y + size * .56, h + 2.2, size * .68, u, .12, .04), text(t, X, Y - size * .34, h + 2.3, size, u, 'manrope_800', .06, .02)): o.matrix_basis = M @ o.matrix_basis          # upright when the fan rests
-    h = -27 + 3.4 * 6 + 1 if not KIT else -22.
+    h = -27 + 3.4 * 6 + 1
     for v in ('old', 'new'):
         part(v); plate('front', [rr(146, 446, 10, PIV[0], PIV[1] - 28 + 223)], h, 2.6, white, .6)
         if not KIT: text('10', 0, 118, h + 2.7, 137, ink, 'manrope_800', .06, .01); text('08' if v == 'old' else '09', 0, 5, h + 2.7, 137, ink, 'manrope_800', .06, .01)
