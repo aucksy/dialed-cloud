@@ -1,0 +1,18 @@
+# Morning Paper (31 Dec 2026). name | FaceDir | overrides | options
+warm-a | Zz-Probe | | aod=0
+warm-b | Zz-Probe | | aod=0
+warm-c | Zz-Probe | | aod=0
+warm-d | Zz-Probe | | aod=0
+warm-e | Zz-Probe | | aod=0
+warm-f | Zz-Probe | | aod=0
+own-0 | Lucent-MorningPaper | | time=10:08:36 wait=9 log=1
+own-1 | Lucent-MorningPaper | look=1 | time=22:47:12 wait=9
+own-2 | Lucent-MorningPaper | look=2 | time=06:20:05 wait=9
+own-3 | Lucent-MorningPaper | look=3 | time=12:00:20 wait=9
+left | Lucent-MorningPaper | | time=10:08:36 tilt=-4:6:6 wait=9 aod=0
+right | Lucent-MorningPaper | | time=10:08:36 tilt=4:6:6 wait=9 aod=0
+other | Lucent-MorningPaper | slots=ABCDEFG | time=10:08:36 wait=9
+other2 | Lucent-MorningPaper | slots=GFEDCBA look=1 | time=10:08:36 wait=9
+system | Lucent-MorningPaper | slot1=WORLD_CLOCK:SHORT_TEXT slot2=DAY_AND_DATE:SHORT_TEXT slot3=STEP_COUNT:SHORT_TEXT slot4=WATCH_BATTERY:SHORT_TEXT | time=10:08:36 wait=9
+none | Lucent-MorningPaper | | time=10:08:36 take=STEPS,HEART,DATA wait=9 aod=0
+wake | Lucent-MorningPaper | | time=09:59:52 wake=1 wait=5 aod=0
