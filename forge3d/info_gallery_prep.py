@@ -73,6 +73,10 @@ c.oval(.60, .60, .024, .034, (70, 44, 34)); c.poly([(.572, .63), (.628, .63), (.
 c = Canvas(62, 52, (34, 26, 30), (52, 34, 28)); c.glow(.5, .3, .42, (206, 122, 44), .85); c.poly([(0, .80), (1, .78), (1, 1), (0, 1)], (112, 66, 40)); c.oval(.5, .87, .28, .075, (196, 160, 92)); c.oval(.5, .855, .2, .05, (142, 104, 56))
 for i in range(14): x = i / 13; c.poly([(.43 + .14 * x, .40), (.43 + .14 * (x + .08), .40), (.43 + .14 * (x + .08), .85), (.43 + .14 * x, .85)], lerp((250, 226, 178), (170, 116, 70), abs(x - .3) * 1.3))
 c.oval(.5, .40, .07, .022, (255, 236, 180)); c.poly([(.44, .40), (.462, .40), (.46, .56), (.448, .57)], (255, 240, 200)); save('candle', *paint(c.im, FINE, seed=5))
+for k, dy in enumerate((0, .09, .19, .29)):                                             # for the watch: it burns down with the battery (the wax ends lower, the light goes with it)
+    c = Canvas(62, 52, (34, 26, 30), (52, 34, 28)); c.glow(.5, .3 + dy, .42, (206, 122, 44), .85); c.poly([(0, .80), (1, .78), (1, 1), (0, 1)], (112, 66, 40)); c.oval(.5, .87, .28, .075, (196, 160, 92)); c.oval(.5, .855, .2, .05, (142, 104, 56))
+    for i in range(14): x = i / 13; c.poly([(.43 + .14 * x, .40 + dy), (.43 + .14 * (x + .08), .40 + dy), (.43 + .14 * (x + .08), .85), (.43 + .14 * x, .85)], lerp((250, 226, 178), (170, 116, 70), abs(x - .3) * 1.3))
+    c.oval(.5, .40 + dy, .07, .022, (255, 236, 180)); c.poly([(.44, .40 + dy), (.462, .40 + dy), (.46, min(.84, .56 + dy)), (.448, min(.84, .57 + dy))], (255, 240, 200)); save(f'candle{k}', *paint(c.im, FINE, seed=5))
 # 5 the mail: two letters with a red seal
 c = Canvas(62, 52, (64, 104, 122), (92, 132, 140)); c.poly([(0, .62), (1, .66), (1, 1), (0, 1)], (158, 108, 70)); c.poly([(.24, .24), (.82, .14), (.90, .56), (.32, .68)], (176, 196, 204)); c.poly([(.14, .40), (.76, .34), (.81, .80), (.18, .88)], (74, 50, 40)); c.poly([(.13, .37), (.75, .31), (.80, .77), (.17, .85)], (248, 236, 210)); c.d.line(c.p([(.13, .37), (.475, .62), (.75, .31)]), fill=(176, 152, 116), width=7); c.ball(.475, .60, .075, .09, (196, 34, 40)); save('mail', *paint(c.im, FINE, seed=6))
 # 6 the rain: a red umbrella in a grey street
@@ -93,3 +97,13 @@ for d_ in ('1008', '1009'):
     for y in (.36, .64): c.oval(.5, y, .017, .017 * w / h, INK_)
     st.append(c.im)
 BIG = [(5., 0), (2.6, 30), (1.3, 60)]; one = paint(st[0], BIG, seed=21, jitter=8); save('time0', *one); o = Image.new('L', one[0].size); two = paint(st[1], BIG, one, (.77 * w * K, 0, w * K, h * K), 8, 22, [o]); save('time1', *two); o.save(os.path.join(out, 'order.png'))
+# for the watch: the empty painting, and each figure painted over it at the last place (d = the two dots)
+def ground():
+    c = Canvas(w, h, A, B); c.glow(.2, .1, .5, lerp(A, (255, 150, 90), .45), .7)
+    for x, y, s in ((.1, .8, .12), (.9, .15, .14), (.5, .95, .2)): c.glow(x, y, s, lerp(B, (0, 0, 0), .3), .6)
+    return c
+zero = paint(ground().im, BIG, seed=21, jitter=8); save('fige', *zero)
+for t in '0123456789d':
+    c = ground(); t == 'd' or c.d.text((.884 * c.w, .5 * c.h), t, font=f, fill=INK_, anchor='mm')
+    for y in (.36, .64) if t == 'd' else (): c.oval(.5, y, .017, .017 * w / h, INK_)
+    save('fig' + t, *paint(c.im, BIG, zero, ((.44 if t == 'd' else .77) * w * K, 0, (.56 if t == 'd' else 1) * w * K, h * K), 8, 22))
