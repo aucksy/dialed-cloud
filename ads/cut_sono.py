@@ -59,7 +59,7 @@ def windows(t):
 
 def near(i, t):
     """0 .. 1: how near the camera is (at the first sound of a new watch), then it goes back"""
-    q = B.FACES[i]; h = [x for x in B.hits(q['k']) if x >= q['a']][0]; e = max(h + .30, q['a'] + .62); return 1 - ease(0, 1, (t - e) / .75)
+    q = B.FACES[i]; h = [x for x in B.hits(q['k']) if x >= q['a']][0]; e = max(h + q.get('hold', .30), q['a'] + .62); return 1 - ease(0, 1, (t - e) / .75)
 
 
 # ---------- the watches ----------
@@ -98,7 +98,8 @@ def shot(P, D, n, t, w, h, x, y, R):
     src = cv2.imread; level = 0; _, q = plate(P, n, 0); r0 = (q[1][0] - q[0][0]) / 2
     while r0 / 2 ** (level + 1) > R * .9 and level < 4: level += 1
     base, q = plate(P, n, level); r0 = (q[1][0] - q[0][0]) / 2; c = q.mean(0); k = R / r0; M = np.float32([[k, 0, x - k * c[0]], [0, k, y - k * c[1]]])
-    im = cv2.warpAffine(base, M, (w, h), flags=cv2.INTER_CUBIC if k > 1 else cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    pad = base.shape[0] // 2; base = cv2.copyMakeBorder(cv2.copyMakeBorder(base, pad, pad, 0, 0, cv2.BORDER_REFLECT_101), 0, 0, pad, pad, cv2.BORDER_REPLICATE); M2 = M.copy(); M2[:, 2] -= k * pad
+    im = cv2.warpAffine(base, M2, (w, h), flags=cv2.INTER_CUBIC if k > 1 else cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     d = dial(D, KEYS[n], B.moment(KEYS[n], t)[0], int(2 * R)); s = d.shape[0]; to = q * k + np.float32([M[0, 2], M[1, 2]])
     d = cv2.warpPerspective(d, cv2.getPerspectiveTransform(np.float32([(0, 0), (s, 0), (s, s), (0, s)]) - .5, to), (w, h), flags=cv2.INTER_LINEAR)
     return 255 * srgb(np.clip(tone(np.maximum(im, 0) + GLASS * d[..., :3]), 0, 1))
@@ -106,11 +107,15 @@ def shot(P, D, n, t, w, h, x, y, R):
 
 # ---------- the words ----------
 def said(k):
-    return [float(q) for q in range(int(B.FACES[KEYS.index(k)]['a']), int(B.QUIET)) if not B.STOP <= q < B.GO] if k == 'breeze' else B.hits(k)
+    return [float(q) + (.25 if q == B.FACES[KEYS.index(k)]['a'] else 0) for q in range(int(B.FACES[KEYS.index(k)]['a']), int(B.QUIET)) if not B.STOP <= q < B.GO] if k == 'breeze' else B.hits(k)
+
+
+EARLY = .085                              # a word needs a moment to jump up: at the sound it stands there
 
 
 def word(im, s, t, hs, last, x, y, z, seed=0):
     """a sound that you can see: it jumps up at its moment and falls away before the next one"""
+    hs = [h - EARLY for h in hs]
     for k, a in enumerate(hs):
         b = min([h for h in hs if h > a] + [a + last])
         if not a - .02 <= t < b: continue

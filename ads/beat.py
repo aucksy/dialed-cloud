@@ -10,10 +10,10 @@ FACES = [dict(k='still', a=0., word='drip', room='#8fd3f7', strap='#4aa9e0', cas
          dict(k='tempo', a=3., word='tock', room='#ff9c86', strap='#f0573d', case='WARM', near=(0, .34, 1.35)),
          dict(k='breeze', a=5., word='whirr', room='#a9e5c4', strap='#2f9463', case='WARM', near=(.05, .1, 1.35)),
          dict(k='typist', a=7., word='clack', room='#ffa9cb', strap='#ff5f9e', case='SILVER', near=(-.05, .18, 1.35)),
-         dict(k='pinball', a=9., word='ding', room='#ffc58f', strap='#ef8a3c', case='DARK', near=(-.16, 0, 1.20)),
+         dict(k='pinball', a=9., word='ding', room='#ffc58f', strap='#ef8a3c', case='DARK', near=(-.10, 0, 1.16)),
          dict(k='passport', a=11., word='thump', room='#c9b6ff', strap='#8f70f0', case='WARM', near=(0, .05, 1.18)),
          dict(k='paper', a=13., word='swoosh', room='#cfe882', strap='#93bb2f', case='SILVER', near=(0, .1, 1.20)),
-         dict(k='desk', a=15., lead=.27, word='boom', room='#ffe07a', strap='#f3b01f', case='WARM', near=(0, .40, 1.42))]
+         dict(k='desk', a=15., lead=.27, word='boom', room='#ffe07a', strap='#f3b01f', case='WARM', near=(0, .40, 1.62), hold=1.22)]
 CALM = dict(k='veranda', a=QUIET, word='', room='#fff0da', strap='#f1dcbc', case='SILVER', near=(0, 0, 1.))
 N = int(END * FPS)
 HOLD = STOP - 1 / FPS
@@ -40,7 +40,7 @@ def moment(k, T):
     if k == 'breeze': x = p % 1.; return f'{x:.4f}', x, ''
     if k == 'typist': t = 60.06 + p - PM - .5 if late else 40.06 + p - 7.5; return f'{t:.4f}', t, ''
     if k == 'pinball': t = 60. + p - PM - .625; return f'{t:.4f}', t, ''
-    if k == 'passport': t = 59.96 + p - (PM if late else 11.5); return f'{"b" if late else "a"}-{t:.4f}', t, 'b' if late else 'a'
+    if k == 'passport': t = 59.93 + p - (PM if late else 11.5); return f'{"b" if late else "a"}-{t:.4f}', t, 'b' if late else 'a'
     if k == 'paper': t = 60.24 + p - PM if late else 60. + p - 13.82; return f'{"b" if late else "a"}-{t:.4f}', t, 'b' if late else 'a'
     if k == 'desk': t = 60. + p - PM; return f'{t:.4f}', t, ''
     if k == 'veranda': s = 36 + int(T - QUIET + 1e-6); return f'{s}', float(s), ''

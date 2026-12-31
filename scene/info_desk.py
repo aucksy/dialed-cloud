@@ -36,7 +36,7 @@ def build():
     # the meters
     for j, ((x, y), f, s, t) in enumerate(zip(VU, ('heart.png', 'goal.png'), ('heart', 'flag'), ('68', '64%'))):
         part(''); plate('face', [rr(124, 78, 8, x, y)], -11, 1, lit(f'vu{j}', f, 126, 78, x, y, 1.05), .1); plate('vurim', [rr(127, 81, 11, x, y), rr(120, 74, 8, x, y)], 7, 3.2, dark, 1.2); plate('cover', [rr(122, 26, 6, x, y - 25.5)], -4, 7, dark, 1.4); X = x - (20 if j == 0 else 27); sign(s, X, y - 23.5, 3., 20, amber, .3, .05); text(t, x + (11 if j == 0 else 12), y - 24, 3., 28, amber, 'jost_600', .2, .04)
-        part(f'needle{j}'); P = (x, y - 30); plate('needle', [[(P[0] - .95, P[1]), (P[0] + .95, P[1]), (P[0] + .45, P[1] + 54), (P[0] - .45, P[1] + 54)]], -6.4, .8, matte('needlem', '#120c08', .4), .1); part(''); plate('vuglass', [rr(121, 75, 8, x, y)], 6.4, .5, pane(f'pane{j}', '#ffffff', .8), .1)
+        part(f'needle{j}'); P = (x, y - 30); plate('needle', [[(P[0] - 2.5, P[1]), (P[0] + 2.5, P[1]), (P[0] + 1.3, P[1] + 55), (P[0] - 1.3, P[1] + 55)]], -6.4, .8, matte('needlem', '#120c08', .4), .1); part(''); plate('vuglass', [rr(121, 75, 8, x, y)], 6.4, .5, pane(f'pane{j}', '#ffffff', .8), .1)
     # five strips
     for i, (w, t, v, x) in enumerate(STRIPS):
         hi, lo = ends(x); part(''); L = -46 - (lo - 12); plate('strip', [rr(61, L, 5, x, -46 - L / 2), rr(6.4, hi - lo + 16, 3.1, x, (hi + lo) / 2)], 8, 1.4, alu, .5); plate('slotf', [rr(8, hi - lo + 18, 3, x, (hi + lo) / 2)], -20, 2, black, .1)

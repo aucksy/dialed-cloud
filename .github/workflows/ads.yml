@@ -30,25 +30,24 @@ jobs:
           pip install -q numpy pillow scipy scikit-image opencv-python-headless resvg_py
           sudo apt-get update -qq; sudo apt-get install -yqq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 libice6 >/dev/null
           for n in 1 2 3 4 5 6; do [ -x ~/blender/blender ] && break; mkdir -p ~/blender; curl -fsSL https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz -o /tmp/b.tar.xz && tar xJf /tmp/b.tar.xz -C ~/blender --strip-components=1 || sleep $((RANDOM % 40 + 15)); done; ~/blender/blender --version | head -1
-      - name: A few of each face first
-        run: python ads/beatjobs.py 0 3
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: probe, path: out/dials, compression-level: 0, retention-days: 5 }
-      - name: Watches
-        if: ${{ !cancelled() }}
+      - name: What is there already
+        env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          python -c "import json; print(json.dumps([['reel', 'sono', i] for i in range(9)]))" > work.json; python ads/dials.py work.json dials
-          ~/blender/blender -b --factory-startup -P ads/watch.py -- work.json dials/index.json plates $(python -c "import json; p = json.load(open('ads/job.json'))['plates']; print(p['spp'], p['percent'])") 2>&1 | grep -E '##|Error|error|Traceback|File '; ls plates | wc -l
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: plates, path: plates, compression-level: 0, retention-days: 30 }
+          A=$(python -c "import json; print(json.load(open('ads/job.json')).get('again', ''))"); [ -z "$A" ] && exit 0
+          gh run download $A -R ${{ github.repository }} -n dials-0 -D out/dials; gh run download $A -R ${{ github.repository }} -n plates -D plates; ls out/dials | wc -l
+          for k in $(python -c "import json; print(*json.load(open('ads/job.json')).get('new', []))"); do rm -f out/dials/$k-*; done; ls out/dials | wc -l
       - name: All dials
         if: ${{ !cancelled() }}
         run: python ads/beatjobs.py 0
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: dials-0, path: out/dials, compression-level: 0, retention-days: 5 }
+      - name: The film
+        run: |
+          sudo apt-get install -yqq ffmpeg >/dev/null; SCALE=.5 python ads/cut_sono.py plates out/dials film
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: film, path: film, compression-level: 0, retention-days: 5 }
   dials:
     needs: plan
     if: ${{ needs.plan.outputs.shards != '[]' && needs.plan.outputs.one == '' }}

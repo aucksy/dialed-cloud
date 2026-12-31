@@ -71,7 +71,7 @@ def path(t):
 
 
 def pose(n):
-    t = n.t + 3600 if n.i is not None else 3636.17; x, y = path(t); X2, Y2 = path(t + .01); move('ball', x=x, y=y); k = int(t) % 4; f = t - int(t); w = late(n, .12); u = n.new if n.i is not None else -9.
+    t = n.t + 3601 if n.i is not None else 3636.17; x, y = path(t); X2, Y2 = path(t + .01); move('ball', x=x, y=y); k = int(t) % 4; f = t - int(t); w = late(n, .12); u = n.new if n.i is not None else -9.
     for i, (s, tt, a, b, c) in enumerate(CAPS):
         g = math.exp(-f / .30) if i == k else 0.; v = math.exp(-((u - .12 - .13 * ((i + 1) % 4)) / .16) ** 2) + math.exp(-((u - .78 - .1 * ((i + 1) % 4)) / .16) ** 2); q = max(g, v); shine(L[f'cap{i}'], (.30 if c == 'cor' else .22) + (.75 if c == 'cor' else .75) * q); shine(L[f'cap{i}b'], 1.6 + 9 * q); move(f'cap{i}r', z=-8 * g); move(f'cap{i}', z=-2.5 * g)
     for i in range(36): v = sum(math.exp(-((u - o - i * .017) / .07) ** 2) for o in (.0, .62)); shine(L[f'rim{i}'], 1.6 + 1.6 * (i % 3 == int(n.t * 4) % 3) + 9 * v)
