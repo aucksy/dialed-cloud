@@ -1,0 +1,5 @@
+# max 4
+parts still 0 1440 90 row00 row01 row02 row03 row04 row05 row06
+parts still 1 1440 90 row00 row01 row02 row03 row04 row05 row06
+parts still 2 1440 90 row00 row01 row02 row03 row04 row05 row06
+parts still 3 1440 90 row00 row01 row02 row03 row04 row05 row06

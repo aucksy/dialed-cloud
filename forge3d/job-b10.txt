@@ -1,0 +1,9 @@
+# max 5
+parts stonegarden 0 960 32
+parts level 0 960 48
+info 600 40 stonegarden.1 s
+info 600 40 stonegarden.2 s
+info 600 40 stonegarden.3 s
+info 600 40 level.1 s
+info 600 40 level.2 s
+info 600 40 level.3 s
