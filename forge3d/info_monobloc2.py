@@ -43,7 +43,7 @@ def runner(m):
     """a light that runs along a polished edge: gives its place (0 .. 1 clockwise from 12) and its strength"""
     c, s, a, d, e, f, g, r, x = node(m, 'TexCoord'), node(m, 'SeparateXYZ'), node(m, 'Math', operation='ARCTAN2'), node(m, 'Math', operation='DIVIDE'), node(m, 'Math', operation='SUBTRACT'), node(m, 'Math', operation='FRACT'), node(m, 'Math', operation='SUBTRACT'), node(m, 'Math', operation='ABSOLUTE'), node(m, 'MapRange', interpolation_type='SMOOTHSTEP'); y = node(m, 'Math', operation='MULTIPLY')
     link(m, c.outputs['Object'], s.inputs[0]); link(m, s.outputs[0], a.inputs[0]); link(m, s.outputs[1], a.inputs[1]); link(m, a.outputs[0], d.inputs[0]); d.inputs[1].default_value = 2 * math.pi; link(m, d.outputs[0], e.inputs[0]); link(m, e.outputs[0], f.inputs[0]); link(m, f.outputs[0], g.inputs[0]); g.inputs[1].default_value = .5; link(m, g.outputs[0], r.inputs[0]); link(m, r.outputs[0], x.inputs[0])
-    x.inputs[1].default_value, x.inputs[2].default_value = .36, .5; link(m, x.outputs[0], y.inputs[0]); y.inputs[1].default_value = 0.; psh(m).inputs['Emission Color'].default_value = hexc('#ffe2b4'); link(m, y.outputs[0], psh(m).inputs['Emission Strength']); return e.inputs[1], y.inputs[1]
+    x.inputs[1].default_value, x.inputs[2].default_value = .36, .5; link(m, x.outputs[0], y.inputs[0]); y.inputs[1].default_value = 0.; psh(m).inputs['Emission Color'].default_value = hexc('#ffb45c'); link(m, y.outputs[0], psh(m).inputs['Emission Strength']); return e.inputs[1], y.inputs[1]
 
 
 def block(P, m):
@@ -75,8 +75,8 @@ def build():
 
 
 def pose(n):
-    glint(n, 980., 1330.); new = n.new; up = ease((new + .2) / .18) * (1 - ease((new - .02) / .2)); lift = 28.4 * up; dark = 1 - ease((new + .5) / .3) if new < 0 else 1.; FRONT.default_value = (mix(-HT * .56, HT * .56 + 46, ease((new - .15) / 1.0)) if 0 <= new else 900.) * U
-    for k, (p, s) in enumerate(RUN): q = min(1., max(0., abs(n.w) * 1.7 - .35 * k)); p.default_value = math.copysign(.95 * q, n.w or 1.); s.default_value = 5. * math.sin(math.pi * q) ** .7 if 0 < q < 1 else 0.
+    glint(n, 980., 1330.); new = n.new; up = ease((new + .13) / .12) * (1 - ease((new - .01) / .14)); lift = 28.4 * up; dark = 1 - ease((new + .34) / .22) if new < 0 else 1.; FRONT.default_value = (mix(-HT * .56, HT * .56 + 46, ease((new - .03) / .95)) if 0 <= new else 900.) * U
+    for k, (p, s) in enumerate(RUN): q = min(1., max(0., abs(n.w) * 1.7 - .35 * k)); p.default_value = math.copysign(.95 * q, n.w or 1.); s.default_value = 12. * math.sin(math.pi * q) ** .7 if 0 < q < 1 else 0.
     move('barold', show=new < 0); move('barnew', show=new >= 0); move('d8', z=lift, show=new < 0); move('d9', z=lift, show=new >= 0)
     breath = 1 + .05 * n.pulse; shine(HOTS['main'], 1.15 * breath); shine(HOTS['last'], 1.15 * breath * min(1., max(0., dark)))
     HEAD.default_value = n.s / 60; REST.default_value = .03 + (.5 * (1 - ease(new / 1.2)) if 0 <= new else 0.)

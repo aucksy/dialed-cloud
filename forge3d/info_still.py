@@ -9,7 +9,7 @@ def seen(o, camera=True, glossy=True): o.visible_camera, o.visible_glossy = came
 def water():
     """black water: a mirror for what hangs over it, with a deep colour below"""
     m = bpy.data.materials.new('water'); m.use_nodes = True; t = m.node_tree; t.nodes.remove(t.nodes['Principled BSDF']); a, b, x, d, l, e = node(m, 'Emission'), node(m, 'BsdfGlossy'), node(m, 'MixShader'), node(m, 'TexCoord'), node(m, 'VectorMath', operation='LENGTH'), node(m, 'MixRGB'); b.inputs['Roughness'].default_value = .0; b.inputs[0].default_value = (1, 1, 1, 1); x.inputs[0].default_value = .74
-    link(m, d.outputs['Object'], l.inputs[0]); r = calc(m, 'DIVIDE', l.outputs['Value'], U); v = node(m, 'Value'); W['gold'] = v.outputs[0]; g = calc(m, 'DIVIDE', calc(m, 'SUBTRACT', r, v.outputs[0]), 9.); g = calc(m, 'EXPONENT', calc(m, 'MULTIPLY', calc(m, 'MULTIPLY', g, g), -1.)); link(m, g, e.inputs[0]); e.inputs[1].default_value = hexc('#060b16'); e.inputs[2].default_value = (1.6, .95, .38, 1); link(m, e.outputs[0], a.inputs[0]); link(m, a.outputs[0], x.inputs[1]); link(m, b.outputs[0], x.inputs[2]); link(m, x.outputs[0], end(m)); return m
+    link(m, d.outputs['Object'], l.inputs[0]); r = calc(m, 'DIVIDE', l.outputs['Value'], U); v = node(m, 'Value'); W['gold'] = v.outputs[0]; g = calc(m, 'DIVIDE', calc(m, 'SUBTRACT', r, v.outputs[0]), 4.); g = calc(m, 'EXPONENT', calc(m, 'MULTIPLY', calc(m, 'MULTIPLY', g, g), -1.)); link(m, g, e.inputs[0]); e.inputs[1].default_value = hexc('#060b16'); e.inputs[2].default_value = (1.6, .95, .38, 1); link(m, e.outputs[0], a.inputs[0]); link(m, a.outputs[0], x.inputs[1]); link(m, b.outputs[0], x.inputs[2]); link(m, x.outputs[0], end(m)); return m
 
 
 NR, NA = 200, 360
