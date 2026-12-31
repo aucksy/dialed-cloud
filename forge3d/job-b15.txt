@@ -1,0 +1,9 @@
+# max 5
+info 520 40 daylight.0 s
+info 520 40 daylight.1 s
+info 520 40 daylight.2 s
+info 520 40 daylight.3 s
+info 520 40 lido.0 s
+info 520 40 lido.1 s
+info 520 40 lido.2 s
+info 520 40 lido.3 s

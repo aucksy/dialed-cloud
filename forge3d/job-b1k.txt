@@ -1,0 +1,4 @@
+# max 3
+parts kintsugi 1 1440 90 base0 lit hour* minute* second* cap*
+parts kintsugi 2 1440 90 base0 hour* minute* second* cap*
+parts kintsugi 3 1440 90 base0 hour* minute* second* cap*

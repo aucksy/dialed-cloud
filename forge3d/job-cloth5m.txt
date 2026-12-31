@@ -1,0 +1,23 @@
+# max 20
+cloth5 b 560 44 silk.f00 silk.f01 silk.f02 silk.f03 silk.f04 silk.f05 silk.f06
+cloth5 b 560 44 silk.f07 silk.f08 silk.f09 silk.f10 silk.f11 silk.f12 silk.f13
+cloth5 b 560 44 silk.f14 silk.f15 silk.f16 silk.f17 silk.f18 silk.f19
+cloth5 a 560 44 linen.f00 linen.f01 linen.f02 linen.f03 linen.f04 linen.f05 linen.f06 linen.f07
+cloth5 a 560 44 linen.f08 linen.f09 linen.f10 linen.f11 linen.f12 linen.f13 linen.f14 linen.f15
+cloth5 a 560 44 linen.f16 linen.f17 linen.f18 linen.f19 linen.f20 linen.f21 linen.f22 linen.f23
+cloth5 a 560 44 linen.f24 linen.f25 linen.f26 linen.f27 linen.f28 linen.f29
+cloth5 b 560 44 tartan.f00 tartan.f01 tartan.f02 tartan.f03 tartan.f04 tartan.f05 tartan.f06 tartan.f07
+cloth5 b 560 44 tartan.f08 tartan.f09 tartan.f10 tartan.f11 tartan.f12 tartan.f13 tartan.f14 tartan.f15
+cloth5 b 560 44 tartan.f16 tartan.f17 tartan.f18 tartan.f19 tartan.f20 tartan.f21 tartan.f22 tartan.f23
+cloth5 b 560 44 tartan.f24 tartan.f25 tartan.f26 tartan.f27 tartan.f28 tartan.f29
+cloth5 b 560 44 camel.f00 camel.f01 camel.f02 camel.f03 camel.f04 camel.f05 camel.f06 camel.f07
+cloth5 b 560 44 camel.f08 camel.f09 camel.f10 camel.f11 camel.f12 camel.f13 camel.f14 camel.f15
+cloth5 b 560 44 camel.f16 camel.f17 camel.f18 camel.f19 camel.f20 camel.f21 camel.f22 camel.f23
+cloth5 a 560 44 corduroy.f00 corduroy.f01 corduroy.f02 corduroy.f03 corduroy.f04 corduroy.f05 corduroy.f06 corduroy.f07
+cloth5 a 560 44 corduroy.f08 corduroy.f09 corduroy.f10 corduroy.f11 corduroy.f12 corduroy.f13 corduroy.f14 corduroy.f15
+cloth5 a 560 44 corduroy.f16 corduroy.f17 corduroy.f18 corduroy.f19 corduroy.f20 corduroy.f21 corduroy.f22 corduroy.f23
+cloth5 a 560 44 corduroy.f24 corduroy.f25 corduroy.f26 corduroy.f27 corduroy.f28 corduroy.f29
+cloth5 a 560 44 denim.f00 denim.f01 denim.f02 denim.f03 denim.f04 denim.f05 denim.f06 denim.f07
+cloth5 a 560 44 flannel.f00 flannel.f01 flannel.f02 flannel.f03 flannel.f04 flannel.f05 flannel.f06 flannel.f07 flannel.f08 flannel.f09
+cloth5 a 560 44 flannel.f10 flannel.f11 flannel.f12 flannel.f13 flannel.f14 flannel.f15 flannel.f16 flannel.f17 flannel.f18 flannel.f19
+cloth5 a 560 44 flannel.f20 flannel.f21 flannel.f22 flannel.f23 flannel.f24 flannel.f25 flannel.f26 flannel.f27 flannel.f28 flannel.f29
