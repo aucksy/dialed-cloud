@@ -73,8 +73,8 @@ def words(src, k, form):
     """The words stand in the room, over the watch: they come nearer with it and fly past us. A piece of the far picture with the words on it, and where it belongs."""
     W, H, cx, cy, s0, x, y, z = FORM[form]; w = K.W[k]; q = FAR / 2 / K.HALF / s0; c = ink(w['room']); L = []
     if w['say'] is None:
-        g = .80 if form == 'square' else 1; y0 = {'tall': 338, 'square': 112, 'wide': 470}[form]; b = {'tall': 128, 'square': 104, 'wide': 122}[form]
-        L = [('DIALED', y0, b, 'mark', .20), ('Living watch faces', y0 + 76 * g, 42 * g, 'strong', 0), ('For watches with Wear OS 6 or later.', y0 + 142 * g, 31 * g, 'text', 0), ('Free to start, with in-app purchases.', y0 + 186 * g, 31 * g, 'text', 0)]
+        y0, b, g, m = {'tall': (384, 122, (74, 134, 178), (42, 31)), 'square': (158, 84, (50, 92, 124), (32, 24)), 'wide': (470, 122, (76, 142, 186), (42, 31))}[form]
+        L = [('DIALED', y0, b, 'mark', .20), ('Living watch faces', y0 + g[0], m[0], 'strong', 0), ('For watches with Wear OS 6 or later.', y0 + g[1], m[1], 'strong', 0), ('Free to start, with in-app purchases.', y0 + g[2], m[1], 'strong', 0)]
     elif w['say']:
         rows = w['say'] if form == 'wide' else (' '.join(w['say']),); y0 = y + (.36 * z if form == 'wide' and len(rows) == 1 else 0); L = [(s, y0 + i * z, z, 'strong', -.022) for i, s in enumerate(rows)]
     if not L: return None
