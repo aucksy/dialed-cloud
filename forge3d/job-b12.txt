@@ -1,0 +1,9 @@
+# max 5
+parts topplatep 0 960 32
+parts metrop 0 960 32
+parts topplatep 1 480 24 base0 ink back r* crank0
+parts topplatep 2 480 24 base0 ink back r* crank0
+parts topplatep 3 480 24 base0 ink back r* crank0
+parts metrop 1 480 24 base0 figure8 t_sun halt train0 colon
+parts metrop 2 480 24 base0 figure8 t_sun halt train0 colon
+parts metrop 3 480 24 base0 figure8 t_sun halt train0 colon

@@ -1,0 +1,7 @@
+# max 5
+info 600 40 paddock2.1 s w1
+info 600 40 paddock2.2 s w1
+info 600 40 paddock2.3 s w1
+info 600 40 blueprint2.1 s w1
+info 600 40 blueprint2.2 s w1
+info 600 40 blueprint2.3 s w1
