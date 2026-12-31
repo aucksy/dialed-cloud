@@ -6,13 +6,13 @@ KINDS = ('ink', 'mal', 'jade', 'cream', 'cream', 'jade', 'mal', 'ink'); WHEN = (
 
 
 def slab(i):
-    m = mat(f'st{i}', '#ffffff', .26, 0., Coat_Weight=1., Coat_Roughness=.008, Coat_IOR=1.6, IOR=1.5); a, b = photo(m, 'stones_a.png'), photo(m, 'stones_b.png'); p = psh(m); link(m, a.outputs[0], p.inputs['Base Color']); link(m, b.outputs[0], p.inputs['Emission Color']); link(m, value(m, 'awake', .06), p.inputs['Emission Strength']); return m
+    m = mat(f'st{i}', '#ffffff', .26, 0., Coat_Weight=1., Coat_Roughness=.03, Coat_IOR=1.6, IOR=1.5); a, b = photo(m, 'stones_a.png'), photo(m, 'stones_b.png'); p = psh(m); link(m, a.outputs[0], p.inputs['Base Color']); link(m, b.outputs[0], p.inputs['Emission Color']); link(m, value(m, 'awake', .06), p.inputs['Emission Strength']); return m
 
 
-def fact(t, x, y, size, s=None, sx=0., sy=0., ss=30.):
-    """gold leaf with a dark edge"""
-    text(t, x, y, .1, size, INK, 'jost_600', .5, .35, 1.55, 6); text(t, x, y, 1.1, size, LEAF, 'jost_600', .5, .5, .05, 6)
-    if s: P = SIGNS[s]; o = plate(s, [shift(q, sx, sy, 0, ss) for q in P], -.3, 1.4, INK, .3, 2); o.data.offset = 1.6 * U; o = plate(s, [shift(q, sx, sy, 0, ss) for q in P], .9, 1.4, LEAF, .45, 3)
+def fact(t, x, y, size, s=None, sx=0., sy=0., ss=30., pale=False):
+    """raised gold leaf on a dark stone, dark letters cut into a pale stone"""
+    m = INK if pale else LEAF; z, k = (-.15, .10) if pale else (.4, .5); text(t, x, y, z, size, m, 'jost_600', k, .06 if pale else .45, .35, 6)
+    if s: plate(s, [shift(q, sx, sy, 0, ss) for q in SIGNS[s]], z - .4, .7 if pale else 1.6, m, .1 if pale else .45, 3)
 
 
 def build():
@@ -33,15 +33,13 @@ def build():
     for i in range(12):
         for dx in ((-6., 6.) if i == 0 else (0,)):
             q = lambda w, L: [shift([p], 0, 0, i * 30)[0] for p in rr(w, L, .6, dx, 223.6)]; loft('bar', [(q(7., 14.), 0), (q(7., 14.), 1.8), (q(3.6, 10.6), 3.6)], LEAF, 0., 1, 1)
-    part('facts'); T = fact; T('6,432', -104, 118, 46, 'steps', -104, 158, 34); T('21°', -132, 14, 44, 'sun', -176, 14, 32); T('68', 168, 46, 46, 'heart', 126, 45, 32); T('78%', 152, -96, 42, 'battery', 160, -57, 32); T('10%', 62, -128, 38, 'drop', 62, -92, 30); T('2', -92, -58, 42, 'mail', -126, -58, 31); T('WED 17', -98, -125, 38); T('12:30', -30, -174, 38, 'event', -90, -174, 29)
+    part('facts'); T = fact; T('6,432', -104, 118, 46, 'steps', -104, 158, 34); T('21°', -132, 14, 44, 'sun', -176, 14, 32); T('68', 168, 46, 46, 'heart', 126, 45, 32, True); T('78%', 152, -96, 42, 'battery', 160, -57, 32, True); T('10%', 62, -128, 38, 'drop', 62, -92, 30); T('2', -92, -58, 42, 'mail', -126, -58, 31, True); T('WED 17', -100, -127, 37, pale=True); T('12:30', -30, -174, 38, 'event', -90, -174, 29, True)
     for p, L, w, z, tl in (('hour', 116, 13.5, 9, 26), ('min', 190, 11., 17, 30)): part(p); blade(L, w, z, 6.4, AU, tl, .34, .56, .42, INK, 2.3, INK, 3.4)
     part('hub'); lathe('hub', [(15, 14), (15, 23), (13.6, 24.8), (9, 25.4), (8.4, 26.6), (7, 27.6), (0, 27.8)], AU, 128, 30); lathe('hubd', [(17, 12), (17, 21), (15, 21.6)], INK, 128, 30)
     part('sec'); ball('ball', (0, 224.4, 8.2), 7.4, AU, seg=64)
     part(''); sky('#0d0d0c', '#cfc9bb', 1.); lamp(316, 46, (2.6, 2.6), 22., (1, .965, .90), see='matt'); lamp(150, 60, (9, 8), 2.2, (.92, .96, 1), see='matt')
     for az, el, w, h, k, c in ((318, 52, 7, 1.2, 10, (1, .97, .9)), (140, 48, 8, .6, 8, (1, .93, .8)), (60, 34, 5, 1., 6, (1, .95, .86)), (236, 30, 5, 1., 6, (1, .9, .74)), (10, 26, 5, 1., 6, (1, .97, .92)), (282, 34, 4, 1., 7, (1, .95, .88))): lamp(az, el, (w, h), k, c, see='shine')
-    # a tall window, far away: its panes lie as a faint shine in the polish
-    for dx in (-.37, .37):
-        for dy in (-.52, .52): d = bpy.data.lights.new('win', 'AREA'); d.shape, d.size, d.size_y, d.energy, d.color = 'RECTANGLE', .66, .95, 1.2 * math.pi * .63, (1, .98, .95); o = bpy.data.objects.new('win', d); col.objects.link(o); o.location = (2.1 + dx, 1.95 + dy, 10.5); o.visible_diffuse = o.visible_camera = False
+    band(k=1.1)
 
 
 def pose(n):

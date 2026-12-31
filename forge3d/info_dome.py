@@ -28,11 +28,11 @@ def bolts(pile, P, r, h):
 
 def frond(p, x, y, z, a, L, curl, m, seed, wide_=1.):
     """one palm leaf: a bent rib and many thin folded leaflets"""
-    g = np.random.default_rng(seed); part(p); t = np.linspace(0, 1, 40); A = np.radians(a + curl * t ** 1.3); s = L / 39; X = x + np.concatenate([[0], np.cumsum(np.sin(A[:-1]) * s)]); Y = y + np.concatenate([[0], np.cumsum(np.cos(A[:-1]) * s)]); ZZ = z - 10 * t + 16 * np.sin(np.pi * t * .8); tube('rib', np.column_stack([X, Y, ZZ + .4]), 1.25 * (1 - t) + .3, m[1], 8); H = Pile(), Pile(); k = int(L / 2.3)
+    g = np.random.default_rng(seed); part(p); t = np.linspace(0, 1, 40); A = np.radians(a + curl * t ** 1.3); s = L / 39; X = x + np.concatenate([[0], np.cumsum(np.sin(A[:-1]) * s)]); Y = y + np.concatenate([[0], np.cumsum(np.cos(A[:-1]) * s)]); ZZ = z - 10 * t + 16 * np.sin(np.pi * t * .8); tube('rib', np.column_stack([X, Y, ZZ + .4]), 1.25 * (1 - t) + .3, m[1], 8); H = Pile(), Pile(); k = int(L / 3.1)
     for i in range(k):
         q = .07 + .92 * i / (k - 1); j = q * 39; f = lambda B: float(np.interp(j, np.arange(40), B)); ln = L * .36 * wide_ * (math.sin(math.pi * min(1., .10 + .90 * q ** .85)) ** .75 + .06) * g.uniform(.9, 1.1)
         for sd in (-1, 1):
-            h = math.radians(math.degrees(f(A)) + sd * (66 - 40 * q + g.normal() * 3.5)); w = (1.45 - .5 * q) * g.uniform(.85, 1.15); S = []
+            h = math.radians(math.degrees(f(A)) + sd * (66 - 40 * q + g.normal() * 3.5)); w = (1.5 - .5 * q) * g.uniform(.85, 1.15); S = []
             for u in np.linspace(0, 1, 7):
                 hh = h - sd * .42 * u * u; bx, by = f(X) + ln * u * math.sin(hh), f(Y) + ln * u * math.cos(hh); bz = f(ZZ) + 4 * u - 9 * u * u; ww = w * (math.sin(math.pi * (.13 + .87 * u) ** .8) ** .8 if u < 1 else 0) + .06; nx, ny = math.cos(hh), -math.sin(hh); S.append([(bx - nx * ww, by - ny * ww, bz - .7 * ww), (bx, by, bz), (bx + nx * ww, by + ny * ww, bz - .7 * ww)])
             H[int(g.random() < .4)].add(*strip(S))
@@ -41,7 +41,7 @@ def frond(p, x, y, z, a, L, curl, m, seed, wide_=1.):
 
 
 def build():
-    ir = mat('iron', IRON, .34, 0., Coat_Weight=.5, Coat_Roughness=.12); grain(ir, 26, .10, .003); go = metal('gold', GOLD, .20); go2 = metal('gold2', (1., .70, .33), .30); navy = gloss('navy', NAVY, .04)
+    ir = mat('iron', IRON, .34, 0., Coat_Weight=.5, Coat_Roughness=.12); grain(ir, 26, .10, .003); go = metal('gold', GOLD, .20); go2 = metal('gold2', (1., .70, .33), .30); navy = mat('navy', NAVY, .38, 0., Specular_IOR_Level=.3, Coat_Weight=.22, Coat_Roughness=.12)
     # the sky, far behind the glass
     sk = light('sky', '#ffffff', 1.); i = picture(sk, 'sky.png', 660); link(sk, i.outputs[0], psh(sk).inputs['Emission Color']); [sk.node_tree.links.remove(l) for l in list(psh(sk).inputs['Base Color'].links)]; psh(sk).inputs['Specular IOR Level'].default_value = 0.
     part('sky'); mesh('sky', [(-330, -330, -430), (330, -330, -430), (330, 330, -430), (-330, 330, -430)], [(0, 1, 2, 3)], sk, 0); part('sun'); mesh('sun', [(-70, -70, 0), (70, -70, 0), (70, 70, 0), (-70, 70, 0)], [(0, 1, 2, 3)], decal('sunlight', 'sun.png', 140, k=5.), 0); part('')
@@ -54,7 +54,7 @@ def build():
     for k in range(60):                                                              # round arches at the foot of the dome
         for rad, wd in ((7.3, 1.1),):
             S = []
-            for t in T: q = math.radians(t); a_ = k * 6 + 3 + math.degrees(rad * math.sin(q) / 181); r = 182.5 - rad * 1.05 * math.cos(q); S.append([(*at(a_, r + e)[:2], Z(r) + h) for e, h in ((-wd / 2 - .3, -2.6), (-wd / 2, -.2), (wd / 2, -.2), (wd / 2 + .3, -2.6))])
+            for t in T: q = math.radians(t); S.append([(*at(k * 6 + 3 + math.degrees((rad - e) * math.sin(q) / 181), 182.5 - (rad - e) * 1.05 * math.cos(q))[:2], Z(182.5 - rad * math.cos(q)) + h) for e, h in ((-wd / 2 - .3, -2.6), (-wd / 2, -.2), (wd / 2, -.2), (wd / 2 + .3, -2.6))])
             A.add(*strip(S))
     for k in range(24):                                                              # a small rosette round the lantern
         S = []
@@ -72,14 +72,14 @@ def build():
     # the stone gallery
     sto = mat('stone', '#e9e0cf', .55, 0.); picture(sto, 'stone.png', 490); grain(sto, 70, .14, .004); sh = Z(184)
     lathe('gallery', [(186.6, -70), (186.6, -8), (187.4, -7), (190, -7)], sto, 360, 30); lathe('rail', [(189, -9), (189, -5)] + [(191.4 - 2.4 * math.cos(q), -5 + 2.6 * math.sin(q)) for q in np.linspace(0, math.pi, 9)] + [(193.8, -9)], go, 360, 40)
-    lathe('cornice', [(193.6, -14), (193.6, -3.2), (194.2, -2.6), (204.6, -2.6), (204.6, 1.), (205.6, 2.2), (207., 2.2), (207.4, .6), (212.2, .6), (212.6, 2.2), (213.4, 3.), (237.4, 3.), (238, 3.6), (238.6, 6)] + [(241.6 - 3 * math.cos(q), 6 + 2.2 * math.sin(q)) for q in np.linspace(0, math.pi / 2, 5)] + [(250, 8.2)], sto, 360, 28)
-    D_ = Pile()
+    o = lathe('cornice', [(193.6, -14), (193.6, -3.2), (194.2, -2.6), (204.6, -2.6), (204.6, 1.), (205.6, 2.2), (207., 2.2), (207.4, .6), (212.2, .6), (212.6, 2.2), (213.4, 3.), (237.4, 3.), (238, 3.6), (238.6, 6)] + [(241.6 - 3 * math.cos(q), 6 + 2.2 * math.sin(q)) for q in np.linspace(0, math.pi / 2, 5)] + [(250, 8.2)], sto, 360, 28)
+    o.visible_shadow = False; D_ = Pile()
     for k in range(60):
         for a in (k * 6 + 1.5, k * 6 + 4.5): b = np.array([shift(rr(5.6 - 2 * e, 8.6 - 2 * e, .3, n=2), *at(a, 199.4)[:2], a) for e in (0, 0, .5)]); D_.add([(*p, z) for q, z in zip(b, (-3, 1.0, 1.6)) for p in q] + [(*at(a, 199.4)[:2], 1.6)] * 8, [(i * 8 + j, i * 8 + (j + 1) % 8, (i + 1) * 8 + (j + 1) % 8, (i + 1) * 8 + j) for i in range(3) for j in range(8)])
     D_.make('teeth', sto, 25)
     for k in range(12):
         a = k * 30; w = 5.2 if k % 3 else 7.4
-        for q in ((-4.9, 4.9) if k == 0 else (0,)): c = at(a, 225.4)[:2]; plate('hour', [shift(rr(w, 21, .9), c[0] + q, c[1], a)], 2, 5.6, go, 1.3, 3)
+        for q in ((-4.9, 4.9) if k == 0 else (0,)): c = at(a, 225.4)[:2]; plate('hour', [shift(rr(w, 21, 1.4), c[0] + q, c[1], a)], 2, 5.6, go, .8, 3)
     ink = mat('ink', NAVY, .35, 0., Coat_Weight=.4)
     for a, s, t in FACTS: plate('fact', bend(fact(s, t, 16.5, FONT, 22), 225.2, a, 90 < a < 270), 2.4, .95, ink, .12, 2)
     part('ball'); ball('ball', (0, 0, 0), 3.7, go, seg=32); part('')
@@ -94,7 +94,7 @@ def build():
         for q, u in (('l', -1), ('r', 1)): part(f'b{i}{q}'); plate('w', [[(p[0] * s, p[1] * s) for p in [(0, 1.1), (0, -.9), (u * 2.4, -.2), (u * 5.2, -1.9), (u * 2.6, 1.4)]]], -.1, .2, bd, .02)
         BIRDS.append((g.uniform(-34, 34), g.uniform(-26, 26), g.random(), s))
     # hands
-    part('hour'); blade('h', 116, 9.4, 4.2, 30, 12, 6., navy, go, 1.5, 1.1, .60); part('min'); blade('m', 178, 7.4, 3.6, 38, 20, 5.4, navy, go, 1.4, .9, .60); part('cap'); lathe('cap', [(12, 11), (12, 26), (11, 27.4), (8.4, 28), (8, 29.4), (5.6, 30.8), (0, 31.2)], go, 120, 28); part('')
+    part('hour'); blade('h', 116, 9.4, 4.2, 30, 12, 6., navy, go, 1.9, 1.1, .60); part('min'); blade('m', 178, 7.4, 3.6, 38, 20, 5.4, navy, go, 1.8, .9, .60); part('cap'); lathe('cap', [(12, 11), (12, 26), (11, 27.4), (8.4, 28), (8, 29.4), (5.6, 30.8), (0, 31.2)], go, 120, 28); part('')
     for p in ('hour', 'min', 'cap'):
         for o in of(p): o.visible_shadow = False
     sky('#5d86bd', '#dfeaf6', .72); sun(318, 33, 4.3, SUNC, .6); lamp(318, 44, (4.5, 4.5), 4.4, SUNC, see='shine'); lamp(338, 66, (7, .5), 13., see='shine'); lamp(300, 70, (.6, 7), 9., see='shine'); lamp(100, 40, (5, 2.4), 1.6, (.8, .9, 1), see='shine'); lamp(200, 34, (6, 1.4), 1.2, (1, .9, .78), see='shine')

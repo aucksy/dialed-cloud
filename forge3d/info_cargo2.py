@@ -1,7 +1,7 @@
 """CARGO: a quiet harbour straight from above in early light. Long coral containers stand on pale concrete and build the time; six single containers carry the numbers on their roofs; one ship lies at the quay with the date. A small truck drives along the lane once a minute. At the new minute a crane takes two containers away and the 8 is a 9. When the wrist turns the sun walks round and you see the walls of the boxes."""
 exec(open(os.path.join(HERE, 'info_r3kit.py'), encoding='utf8').read(), globals())
 LEAN, SWING, GLOW, EXP = 12., 56., 0., .06
-CORAL, CREAM, PETROL, SEA, SUNC = [(('#e4512f', '#e95c39', '#de4826'), '#f5ecda', '#12505f', '#1b7480', (1, .89, .74)), (('#16447a', '#1c4e88', '#123c6e'), '#f3f1ea', '#d8432b', '#2f86a0', (1, .92, .8)), (('#1f5a4a', '#266654', '#194e40'), '#fbf0dc', '#d9803a', '#2f8a8a', (1, .86, .68)), (('#e0a02a', '#e6aa38', '#d6951e'), '#f4f1e6', '#34434f', '#3a7f8f', (1, .9, .78))][look]
+CORAL, CREAM, PETROL, SEA, SUNC = [(('#e0573a', '#e56344', '#da4e32'), '#f5ecda', '#12505f', '#1b7480', (1, .89, .74)), (('#16447a', '#1c4e88', '#123c6e'), '#f3f1ea', '#d8432b', '#2f86a0', (1, .92, .8)), (('#1f5a4a', '#266654', '#194e40'), '#fbf0dc', '#d9803a', '#2f8a8a', (1, .86, .68)), (('#e0a02a', '#e6aa38', '#d6951e'), '#f4f1e6', '#34434f', '#3a7f8f', (1, .9, .78))][look]
 HI, W, H, SW, CY = 14., 84., 140., 26., 22.; FONT = 'barlowsemicondensed_700'; QUAY = -117.; DX = dict(a=-165., b=-85., c=43., d=147.)
 SEGS = dict(ul=(-1, 1), ur=(1, 1), ll=(-1, -1), lr=(1, -1), top=(0, 1), mid=(0, 0), low=(0, -1)); FIG = {'0': 'ul ur ll lr top low', '8': 'ul ur ll lr top mid low'}
 FACTS = [(-117, 128, 'P', 'steps', '6432'), (0, 128, 'W', 'heart', '68'), (117, 128, 'P', 'sun', '21°'), (-117, -84, 'W', 'battery', '78%'), (0, -84, 'P', 'drop', '10%'), (117, -84, 'W', 'event', '12:30')]
@@ -29,7 +29,7 @@ def build():
     yard = matte('yard', '#ddd5c6', .85); picture(yard, 'yard.png', 500); bump(yard, image(yard, 'yard_h.png', 500, data=True).outputs[0], .006, .5); plate('yard', [[(-260, QUAY), (260, QUAY), (260, 260), (-260, 260)]], -30, 30, yard, .8); plate('edge', [rr(520, 5., .8, 0, QUAY + 2.5)], 0, 1.5, P['W'], .5)
     for x in range(-160, 161, 40): lathe('bollard', [(2.7, 1), (2., 2), (1.8, 4.6), (2.9, 5.4), (2.4, 6.6), (.01, 6.8)], dark, 24, 40, (float(x), QUAY + 3.4))
     for x in range(-180, 181, 24): plate('fender', [rr(8, 3.4, 1.2, x, QUAY - 1.4)], -9, 7, dark, .6)
-    sea = mat('sea', SEA, .05, 0., IOR=1.33); i = image(sea, 'sea_h.png', 300, data=True); i.extension = 'REPEAT'; bump(sea, i.outputs[0], .085, .9); part('sea'); mesh('sea', [(-300, -300, -18), (300, -300, -18), (300, -100, -18), (-300, -100, -18)], [(0, 1, 2, 3)], sea, 0); part('')
+    sea = mat('sea', SEA, .05, 0., IOR=1.33); i = image(sea, 'sea_h.png', 300, data=True); i.extension = 'REPEAT'; bump(sea, i.outputs[0], .055, .8); part('sea'); mesh('sea', [(-300, -300, -18), (300, -300, -18), (300, -100, -18), (-300, -100, -18)], [(0, 1, 2, 3)], sea, 0); part('')
     # the time
     x = DX['a']; b = (SW - .9) / 2
     for j in (-1, 1):

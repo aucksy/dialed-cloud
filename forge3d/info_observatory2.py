@@ -2,14 +2,14 @@
 exec(open(os.path.join(HERE, 'info_r3kit.py'), encoding='utf8').read(), globals())
 LEAN, SWING, GLOW, EXP = 9., 52., .0, .06
 INK, ROOF, SUNC, SAIL = [('#211611', '#8dbcab', (1, .91, .78), '#d8432b'), ('#0f1a2c', '#c9d3dc', (.88, .94, 1.), '#e0662c'), ('#2a1c0c', '#7f9f8a', (1, .87, .68), '#b83a2a'), ('#1c1430', '#c7b0a0', (1, .85, .80), '#d8506a')][look]
-FONT = 'jost_600'; RW = 133.; NEEDLE = 126.
+FONT = 'barlow_condensed_semibold'; RW = 133.; NEEDLE = 126.
 FACTS = [(0, None, 'WED 17'), (60, 'sun', '21°'), (120, 'heart', '68'), (180, 'steps', '6,432'), (240, 'battery', '78%'), (300, 'event', '12:30')]
 BIRDS = []
 
 
 def build():
     mb = mat('marble', '#f4efe6', .30, 0., Coat_Weight=.25, Coat_Roughness=.15); picture(mb, 'marble.png', 500); fl = mat('floor', '#f4efe6', .26, 0., Coat_Weight=.35, Coat_Roughness=.12); picture(fl, 'floor.png', 500)
-    pk = mat('pink', '#e6b7a2', .68, 0.); picture(pk, 'pink.png', 500); bump(pk, image(pk, 'pink_h.png', 500, data=True).outputs[0], .010, .7); ink = mat('ink', INK, .32, 0., Coat_Weight=.5); br = brushed('brass', (.98, .70, .31), .24); gp = metal('brass2', (1., .74, .36), .16); dk = mat('edge', INK, .3, .6)
+    pk = mat('pink', '#e6b7a2', .68, 0.); picture(pk, 'pink.png', 500); bump(pk, image(pk, 'pink_h.png', 500, data=True).outputs[0], .010, .7); br = metal('brass', (1., .76, .38), .30); psh(br).inputs['Emission Color'].default_value = hexc('#d99a3c'); psh(br).inputs['Emission Strength'].default_value = .16; ink = mat('ink', INK, .32, 0., Coat_Weight=.5); gp = metal('brass2', (1., .74, .36), .16); dk = mat('edge', INK, .3, .6)
     part('court'); plate('floor', [disc(123.5, n=300)], -8, 8, fl, .5); lathe('curb1', [(123.5, -8), (123.5, .9), (124.2, 1.6), (127., 1.6), (127.8, .8), (127.8, -8)], mb, 360, 25)
     wt = mat('water', '#2f8fb0', .02, 0., IOR=1.33, Coat_Weight=1., Coat_Roughness=.01); picture(wt, 'water.png', 300); noise(wt, 7., 3., (1, 1, 1), .012, .35); lathe('water', [(138.8, -3.6), (127, -3.6)], wt, 300, 0)
     lathe('curb2', [(138.4, -8), (138.4, .8), (139.2, 1.6), (142., 1.6), (142.8, 2.4), (145.4, 2.4), (146, 1.8), (146, -1)], mb, 360, 25); plate('pave', [disc(250, n=300), disc(145.6, n=300)], -10, 11.2, pk, .5); lathe('line', [(192.6, .6), (192.6, 1.8), (193, 2.1), (195.6, 2.1), (196, 1.8), (196, .6)], mb, 360, 25)
@@ -20,8 +20,9 @@ def build():
     # the numbers lie in the stone, black and polished
     for a, s, t in FACTS:
         x, y = at(a, 169)[:2]; y += -1. if a == 180 else 0.
-        if not s: G = figure('WED', x, y + 10.6, 13.5, FONT) + figure('17', x, y - 9.6, 18.5, FONT)
-        else: G = [shift(P, x, y + 12., 0, 21) for P in SIGNS[s]] + figure(t, x, y - 11., 17.2, FONT)
+        if a % 180: q = lambda R: math.sqrt(R * R - y * y); x = math.copysign((q(146.) + q(192.6)) / 2, x)
+        if not s: G = figure('WED', x, y + 11., 15., FONT) + figure('17', x, y - 10., 20., FONT)
+        else: G = [shift(P, x, y + 12., 0, 21) for P in SIGNS[s]] + figure(t, x, y - 11.4, 18.8, FONT)
         plate('fact', G, .9, .62, ink, .10, 2)
     # the arcade: columns, a beam, a roof of old copper
     for R0 in (217.5, 233.):
