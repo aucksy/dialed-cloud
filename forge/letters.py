@@ -22,6 +22,8 @@ WEIGHT = {
     'cormorant_garamond_medium_italic': 'LIGHT', 'cormorant_garamond_semibold_italic': 'LIGHT',
     # round and light
     'jost_500': 'NORMAL', 'jost_400': 'NORMAL', 'jost_300': 'NORMAL', 'outfit_300': 'NORMAL',
+    # an old print letter: Morning Paper has it beside bodonimoda_600, so not LIGHT
+    'oldstandard_700': 'NORMAL', 'oldstandard_400': 'NORMAL',
     # narrow
     'bigshouldersdisplay_800': 'MEDIUM', 'bigshouldersdisplay_600': 'MEDIUM', 'bigshouldersdisplay_400': 'MEDIUM',
     'sairasemicondensed_700': 'MEDIUM', 'sairasemicondensed_600': 'MEDIUM', 'barlow_condensed_bold': 'MEDIUM', 'barlow_condensed_semibold': 'MEDIUM',
