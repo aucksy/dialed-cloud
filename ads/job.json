@@ -1,1 +1,1 @@
-{"machines": 2, "samples": 64, "percent": 100, "names": ["pop"], "reels": [{"name": "pop", "set": "FULL"}, {"name": "popt", "set": "TILES"}], "part": [[3, 4], 6], "nofilm": 1}
+{"machines": 3, "samples": 64, "percent": 100, "names": ["pop"], "reels": [{"name": "pop", "set": "FULL"}, {"name": "popt", "set": "TILES"}], "part": [5, 6], "again": "52906601057 52916983908"}

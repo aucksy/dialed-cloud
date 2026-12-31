@@ -54,6 +54,7 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           mkdir -p frames
+          for r in ${{ needs.plan.outputs.again }}; do for n in $(seq 180); do [ "$(gh run view $r -R ${{ github.repository }} --json status -q .status)" = completed ] && break; sleep 60; done; done
           for r in ${{ needs.plan.outputs.again }} ${{ github.run_id }}; do gh run download $r -R ${{ github.repository }} -p 'frames-*' -D "got-$r" || echo "no pictures in $r"; find "got-$r" -name '*.png' -exec mv -f {} frames/ \; || true; done
       - run: pip install -q numpy pillow opencv-python-headless; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null; ls frames | wc -l; python ads/cards.py frames films
       - if: ${{ needs.plan.outputs.film == '1' }}
