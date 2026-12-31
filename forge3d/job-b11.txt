@@ -1,9 +1,5 @@
 # max 5
-parts ghostp 0 960 24
-parts controlp 0 960 24
-parts controlp 1 480 24 full
-parts controlp 2 480 24 full
-parts controlp 3 480 24 full
-parts ghostp 1 480 24 full
-parts ghostp 2 480 24 full
-parts ghostp 3 480 24 full
+parts controlp 0 1440 90
+parts controlp 1 1440 90 frame full dark wide
+parts controlp 2 1440 90 frame full dark wide
+parts controlp 3 1440 90 frame full dark wide

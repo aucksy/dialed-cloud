@@ -18,5 +18,5 @@ def digit(d, x, y): put(str(d), x, y, 97, -.5, 9., INK, 'archivo_700', bevel=2.2
 
 
 import re
-APART = dict(live=('words', 'fig*', 'halt[1-9]*'), base=dict(w=(0, -1, 1), lean=False), turn=dict(train=8), figures=dict(make=digit, at=[(129, 0)]),
+APART = dict(live=('words', 'figold', 'fignew', 'halt[1-9]*'), base=dict(w=(0, -1, 1), lean=False), turn=dict(train=8), figures=dict(make=digit, at=[(129, 0)]),
              layers=dict(colon=dict(parts=('colon',), shade=True), halt=dict(parts=('halt0',)), **{f't_{n}': dict(parts=(f't_{n}',)) for n, *_ in LINES}))
