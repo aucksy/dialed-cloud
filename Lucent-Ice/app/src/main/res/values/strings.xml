@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lucent · On Ice</string>
+    <string name="cfg_look">Colours</string>
+    <string name="look_0">Blue</string>
+    <string name="look_1">Cola</string>
+    <string name="look_2">Berry</string>
+    <string name="look_3">Tea</string>
+    <string name="slot_1">Date</string>
+    <string name="slot_2">Steps</string>
+</resources>

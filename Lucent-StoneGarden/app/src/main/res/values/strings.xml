@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lucent · Stone Garden</string>
+    <string name="cfg_look">Colours</string>
+    <string name="look_0">White</string>
+    <string name="look_1">Slate</string>
+    <string name="look_2">Sand</string>
+    <string name="look_3">Mist</string>
+    <string name="slot_1">Date</string>
+    <string name="slot_2">Weather</string>
+    <string name="slot_3">Battery</string>
+    <string name="slot_4">Heart rate</string>
+    <string name="slot_5">Steps</string>
+    <string name="slot_6">Messages</string>
+    <string name="slot_7">Next event</string>
+    <string name="slot_8">Rain</string>
+</resources>
