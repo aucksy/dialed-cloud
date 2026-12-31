@@ -4,7 +4,7 @@ In the cloud: a job line  parts <face> <look> <pixels> <samples> [<name> ...]   
 The scene file says in one dict what is what (all names are those of part('..'); * works; leave out what you do not need):
 APART = dict(
   live=('facts', 'colon'),                       never drawn: the watch writes these words
-  base=dict(clear=True, w=(0, -1, 1)),           the ground = all that no line names. clear: what is behind it can be seen. w: the wrist (0 = base0, -1 = base1, 1 = base2)
+  base=dict(clear=True, w=(0, -1, 1), behind=('win',)),   behind: these parts are not drawn, but their light still falls on the ground |           the ground = all that no line names. clear: what is behind it can be seen. w: the wrist (0 = base0, -1 = base1, 1 = base2)
   layers=dict(earth=dict(parts=('earth', 'air'), wide=1.3), key=dict(parts=('key',), shade=True)),      parts that slide, swing or fade, each alone, see-through.
                                                  wide = a larger picture than the dial | w = as above | shade=True: its true shadow on the ground, a picture of its own | t = seconds since 10:08:00 | lean=False: only the lamps go with the wrist | behind=('earth',): these stand behind it and cut it (else you see the far side of a clear ball) | cast=('stones',): these are not seen, but their shadow falls on it | also=True: only one more picture, its parts stay in the ground too | box=(x0, y0, x1, y1): only this piece of the dial
   turn=dict(hour=8, min=8, sec=4),               hands: they lie at 12, under so many places of the lamp. The dial stays in their mirror. (n=1: once)
@@ -60,7 +60,7 @@ def main():
         for o in things: o.hide_render = o.is_holdout = False
 
     ground = lambda o: not named(o) and not dead(o); B = {**dict(clear=False, w=(0,), t=36.), **K.get('base', {})}
-    for w in B['w']: shot(f'base{ {0: 0, -1: 1, 1: 2}.get(w, w)}', ground, At12(B['t'], w), B['clear'], lean=B.get('lean', True), raw=True)
+    for w in B['w']: shot(f'base{ {0: 0, -1: 1, 1: 2}.get(w, w)}', ground, At12(B['t'], w), B['clear'], lean=B.get('lean', True), raw=True, hole=B.get('behind', ()))
     for p, L in layers.items():
         mine = lambda o, L=L: fits(who(o), L['parts'])
         for w in L.get('w', (0,)): shot(p + {0: '', -1: '1', 1: '2'}.get(w, str(w)), mine, At12(L.get('t', 36.), w), L.get('clear', True), L.get('wide', 1.), hole=L.get('behind', ()), lean=L.get('lean', True), ghost=(lambda o, L=L: fits(who(o), L['cast'])) if L.get('cast') else None, box=L.get('box'))
