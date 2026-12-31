@@ -37,6 +37,7 @@ def knob(n, x, w, r, m, z=6., teeth=30, stem=8., rs=11., a=90., dep=1.7, y0=0.):
 GOLDA, BRONZE, PALE = (.92, .69, .29), (.33, .185, .052), (.97, .84, .55)
 def edge(): return gold('edge', .11) if LOOK < 2 else gold('edge', .11, GOLDA)
 def g_(c, x, y=0., rough=.3): return brushed('gold', c, rough, x, y)
+def deep(): return mat('ink', '#050506', .55, 0., Specular_IOR_Level=.12)          # black hands on gold: no mirror, or they look grey
 def bg(old): return ground(old if LOOK < 2 else '#09090a', .36, .8, .09)
 
 
@@ -45,7 +46,7 @@ def trio(B, M, F):
     k = onyx('ink'); e = edge()
     if LOOK < 2: return brushed('gold', rough=.3, x=B[0], y=B[1]), ivory(), black(*F), k, k, e
     if LOOK == 2: return g_(BRONZE, *B), g_(GOLDA, *M), black(*F), gold('pale', .15, GOLDA), k, e            # two golds behind black
-    if LOOK == 3: return g_(GOLDA, *B), sun('night', (.017, .016, .017), *M), g_(GOLDA, *F), k, e, k         # gold, black, gold in front
+    if LOOK == 3: return g_(GOLDA, *B), sun('night', (.017, .016, .017), *M), g_(GOLDA, *F), deep(), e, deep()         # gold, black, gold in front
     return g_(GOLDA, *B), sun('night', (.017, .016, .017), *M), black(*F), k, e, e                             # gold, black, black
 
 
@@ -99,7 +100,7 @@ def steps():
     e = edge(); R, q, x, y = 116., 30., 45., -45.; L = [[('gold', FINE), ('sun', ORANGE), ('red', WINE), ('blue', NAVY)], [('ivory', None), ('sun', SKY), ('blue', BLUE), ('blue', NAVY)]][ALT]
     if LOOK > 1: L = [('p', PALE), ('g', GOLDA), ('b', BRONZE), ('k', None)] if LOOK == 2 else [('k', None), ('b', BRONZE), ('g', GOLDA), ('p', PALE)]
     for i, (n, c) in enumerate(L): p, o = x - q * (3 - i), y + q * (3 - i); body(p, o, i * 13, R, colour(n, c, p, o) if LOOK < 2 else g_(c, p, o) if c else black(p, o), e, 5)
-    front(x, y, 39, R, e, e if LOOK != 3 else onyx('ink')); floor(bg('#0b0b0d')); table(1.45)
+    front(x, y, 39, R, e, e if LOOK != 3 else deep()); floor(bg('#0b0b0d')); table(1.45)
 
 
 exec(compile(T3[T3.index('globals()[name]();'):], 'wow_logo3.py', 'exec'), G)

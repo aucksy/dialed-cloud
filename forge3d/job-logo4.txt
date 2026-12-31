@@ -1,11 +1,4 @@
-# max 10
-logo4 1024 120 close.2
-logo4 1024 120 close.3
-logo4 1024 120 close.4
-logo4 1024 120 stairs.2
-logo4 1024 120 stairs.3
-logo4 1024 120 stairs.4
-logo4 1024 120 nest.2
-logo4 1024 120 nest.3
-logo4 1024 120 steps.2
-logo4 1024 120 steps.3
+# max 4
+logo4 1024 150 close.3
+logo4 1024 150 stairs.3
+logo4 1024 150 nest.3
