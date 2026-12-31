@@ -1,2 +1,6 @@
 # max 5
-parts blueprintp 0 960 40 barrel0 centre0 third0 fourth0 escape0 balance0
+parts blueprintp 0 1440 90 base* sh* marks marks.on cap
+parts blueprintp 0 1440 90 ring* case* top* spring barrel* centre* third* fourth* escape* balance* hour* minute*
+parts blueprintp 1 1440 80 base0 hour* minute* marks cap
+parts blueprintp 2 1440 80 base0 hour* minute* marks cap
+parts blueprintp 3 1440 80 base0 hour* minute* marks cap
