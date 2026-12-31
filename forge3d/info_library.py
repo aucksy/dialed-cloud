@@ -11,7 +11,7 @@ def cut(d, x, y):
     m = cloth(f'gold{d}', VOL, 'foilp.png'); i = picture(m, f'cut{d}.png'); i.image.colorspace_settings.name = 'Non-Color'; p = psh(m); p.inputs['Base Color'].default_value = (*INK, 1); [m.node_tree.links.remove(l) for l in list(m.node_tree.links) if l.to_node == p and l.to_socket.name in ('Base Color', 'Roughness', 'Metallic')]; p.inputs['Roughness'].default_value, p.inputs['Metallic'].default_value = .34, .55 if sum(INK) > 1 else 0.; link(m, i.outputs[0], p.inputs['Alpha']); book(x - 30.1, x + 30.1, -62, 71, -3.9, m, bulge=4.5)
 
 
-APART = dict(live=('t3new',), base=dict(w=(0, -1, 1), lean=False), figures=dict(make=cut, at=[(-30.5, 0)]), layers=dict(book=dict(parts=('t3old',), shade=True), cat=dict(parts=('cat',), also=True), tail=dict(parts=('tail',), shade=True), tip=dict(parts=('tip',), shade=True),
+APART = dict(live=('t3new',), base=dict(w=(0, -1, 1), lean=False), figures=dict(make=cut, at=[(-30.5, 0)]), layers=dict(book=dict(parts=('t3old',), also=True), gap=dict(parts=('*',), also=True, clear=False, t=39.), cat=dict(parts=('cat',), also=True), tail=dict(parts=('tail',), shade=True), tip=dict(parts=('tip',), shade=True),
              **{f'{p}{i}': dict(parts=(f'{p}{i}',)) for p, *_, B in LOOSE for i in range(len(B))}, left=dict(parts=('[abc][0-9]',), shade=True, t=37.), right=dict(parts=('[abc][0-9]',), shade=True, t=38.)))      # info_parts.py: t = 37, 38: the loose books lean to the left, to the right
 
 
@@ -50,10 +50,12 @@ def build():
     # the cat
     part('cat'); fur = mat('fur', '#1d1c20', .46, 0., Sheen_Weight=.9); B = bpy.data.metaballs.new('cat'); B.resolution = B.render_resolution = .035; B.threshold = .3; o = bpy.data.objects.new('cat|body', B); B.materials.append(fur); col.objects.link(o)
     for x, y, z, r, s in ((86, 108, -24, 30, (1.5, .86, .9)), (112, 107, -22, 26, (1., .9, .9)), (56, 107, -18, 22, (1., .85, .9)), (32, 105, -12, 21, (1.08, .92, 1.)), (44, 94, -6, 11, (1.7, .6, .8)), (106, 94, -8, 12, (1.7, .6, .8))): e = B.elements.new(type='ELLIPSOID'); e.co = (x * U, y * U, z * U); e.radius = r * U * 1.35; e.size_x, e.size_y, e.size_z = s
+    if PARTS:                                                                             # info_parts.py hides and shows only real bodies
+        bpy.context.view_layer.update(); M = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); M.materials.clear(); M.materials.append(fur); col.objects.link(bpy.data.objects.new('cat|mesh', M)); bpy.data.objects.remove(o)
     for x, a in ((21, -16), (41, 14)): plate('ear', [shift([(-6.5, 0), (6.5, 0), (1, 14), (-1, 14)], x, 118, a)], -14, 5, fur, 2.2)
     lid = matte('lid', '#8d857a', .6)
     for x in (24.5, 39): tube('eye', [(x + 4.2 * math.cos(t), 105.5 + 2.4 * math.sin(t), 6.5) for t in np.linspace(math.pi, 2 * math.pi, 9)], .65, lid, 8)
-    q = lambda t: (127 + 5 * math.sin(t * 3.2), 101 - 62 * t, 4 + 9 * ease(t * 3)); part('tail'); tube('tail', [(120, 101, -18), (124, 102, -6)] + [q(t) for t in np.linspace(0, .6, 14)], 5.6, fur, 16); part('tip'); T = np.linspace(.55, 1.15, 14); tube('tip', [q(t) for t in T], 5.6 * np.sqrt(np.clip(1 - np.linspace(0, .97, 14) ** 6, .02, 1)), fur, 16); ball('joint', q(.6), 5.6, fur)
+    q = lambda t: (127 + 5 * math.sin(t * 3.2), 101 - 62 * t, 4 + 9 * ease(t * 3)); part('tail'); tube('tail', [(120, 101, -18), (124, 102, -6)] + [q(t) for t in np.linspace(0, .68 if PARTS else .6, 14)], 5.6, fur, 16); part('tip'); T = np.linspace(.55, 1.15, 14); tube('tip', [q(t) for t in T], 5.6 * np.sqrt(np.clip(1 - np.linspace(0, .97, 14) ** 6, .02, 1)), fur, 16); ball('joint', q(.6), 5.6, fur)
     global TIP; TIP = q(.6); studio(.85, 15, (1, .945, .86), 45)
 
 
@@ -63,7 +65,7 @@ def apart(n):
     for p, a, b, y, B in LOOSE:
         for i, (w, h, c) in enumerate(B):
             W = [q[0] for q in B]; A = {'a': 14., 'b': 7., 'c': 7.}[p]; g = math.radians(A * s); c_ = math.cos(g); left = a + max(0, -math.sin(g)) * B[0][1] + sum(W[:i]) / c_; right = b - max(0, math.sin(g)) * B[-1][1] - sum(W[i + 1:]) / c_ - w * c_; move(f'{p}{i}', a=math.degrees(g), about=(w if s > 0 else 0, y), x=mix(left, right, (s + 1) / 2) + (w * c_ - w if s > 0 else 0))
-    move('tail'); move('tip'); move('cat'); move('t3old')
+    move('tail'); move('tip'); move('cat'); move('t3old', show=int(n.t) != 39)      # t = 39: the last volume is out
 
 
 def pose(n):

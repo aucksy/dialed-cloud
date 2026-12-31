@@ -1,9 +1,6 @@
 # max 5
-parts frontdesk 0 1440 90
-parts badges 0 1440 90
-parts frontdesk 1 1440 90 base0 tag_heart tag_rain tag_steps tag_battery tag_rise
-parts badges 1 1440 90 base0 ring needle0 needle1 needle2 needle3 needle4 needle5 needle6 needle7
-parts frontdesk 2 1440 90 base0 tag_heart tag_rain tag_steps tag_battery tag_rise
-parts badges 2 1440 90 base0 ring needle0 needle1 needle2 needle3 needle4 needle5 needle6 needle7 figure0 figure1 figure2 figure3 figure4 figure5 figure6 figure7 figure8 figure9  dots
-parts frontdesk 3 1440 90 base0 tag_heart tag_rain tag_steps tag_battery tag_rise
-parts badges 3 1440 90 base0 ring needle0 needle1 needle2 needle3 needle4 needle5 needle6 needle7
+parts frontdesk 0 1440 90 base0 base1 base2 hooks colon colon.on
+parts frontdesk 0 1440 90 tag_heart tag_heart.on tag_rain tag_rain.on tag_steps tag_steps.on tag_battery tag_battery.on tag_rise tag_rise.on
+parts frontdesk 0 1440 90 key_heart key_heart.on key_rain key_rain.on key_steps key_steps.on key_battery key_battery.on key_rise key_rise.on
+parts frontdesk 0 1440 90 figure0 figure0.on figure1 figure1.on figure2 figure2.on figure3 figure3.on figure4 figure4.on
+parts frontdesk 0 1440 90 figure5 figure5.on figure6 figure6.on figure7 figure7.on figure8 figure8.on figure9 figure9.on

@@ -34,12 +34,24 @@ WOOL = [None, '#43527e', '#fff3e2', '#46464c']                                  
 KEEP = {}
 
 
-class Pin(Look):
-    def thin(s):
-        """the seconds hand with its glass ball: the line is made clear, the ball keeps its light and gets the colour of the look"""
-        a = Look.thin(s); a[..., 3] /= 1.4; q = s.get('second-0'); y = np.arange(a.shape[0]) - s.K['boxes']['second'][3]; ball = (y > 45)[:, None, None]
-        if s.n: v, w = q[..., :3].max(-1, keepdims=True), q[..., :3].min(-1, keepdims=True); c = rgb(CORD[s.n]); q[..., :3] = (c / c.max() * v * (1 - w) + w).clip(0, 1)
-        return np.where(ball, q, a)
+def twice(s, f, box):
+    """a picture with twice as many dots as it is shown with: a thin hand stays one sharp line at every angle"""
+    a = np.asarray(Image.open(s.P(f)).convert('RGBA'), np.float32) / 255; W, H = box[2] - box[0], box[3] - box[1]; a[..., :3] *= a[..., 3:]; c = np.dstack([np.asarray(Image.fromarray(a[..., i]).resize((2 * W, 2 * H), Image.LANCZOS)) for i in range(4)]).clip(0, 1); return np.dstack([(c[..., :3] / np.maximum(c[..., 3:], 1e-3)).clip(0, 1), c[..., 3]])
+
+
+LINE = dict(copper='#ff9a63', gold='#f7cf86', rose='#ffb191', steel='#f2f5f9', white='#f4f4f5')      # a line of one dot: the full colour of its metal, or the cloth shines through it
+
+
+def second(s, ball=None):
+    """the seconds hand: its brightest side, sharp. ball = where a glass ball begins (y): it gets its own four pictures, because its light must not turn with the hand"""
+    b = s.K['boxes']['second']; q = [twice(s, f'second-{j}', b) for j in range(4)]; a = max(q, key=lambda v: (v[..., :3] * v[..., 3:]).sum()).copy(); m = s.L.get('metal', c6.OWN[s.face]); a[..., :3] = rgb(c6.THIN[m]) if m in c6.THIN else np.maximum(a[..., :3] * .6, rgb(LINE.get(m, s.metal))); a[..., 3] = np.clip((a[..., 3] - .48) * 1.7 if ball else a[..., 3] * 2.1, 0, 1); y = (np.arange(a.shape[0]) + .5) / 2 - b[3]
+    if ball:
+        a[..., 3] *= (y < ball)[:, None]; k = [int((ball + b[3]) * 2), 2 * (b[3] - b[1])]
+        for j, v in enumerate(q):
+            v = v[k[0]:k[1]].copy()
+            if s.n: t, w = v[..., :3].max(-1, keepdims=True), v[..., :3].min(-1, keepdims=True); c = rgb(CORD[s.n]); v[..., :3] = (c / c.max() * t * (1 - w) + w).clip(0, 1)
+            v[..., :3] = v[..., :3].clip(0, 1); s.put(f'ball{j}', v, b[0], ball, 95); s.out[f'ball{j}'][2:4] = [b[2] - b[0], (k[1] - k[0]) // 2]
+    s.put('second', a, b[0], -b[3], 95); s.out['second'][2:4] = [b[2] - b[0], b[3] - b[1]]
 
 
 def flannel(s):
@@ -52,6 +64,7 @@ def flannel(s):
         c = s.get('cord'); v = c[..., :3] @ LUM; c[..., :3] = (v / np.percentile(v[c[..., 3] > .8], 92)).clip(0, 1)[..., None]; s.put('cord', c, q=84, a=70)
         KEEP['rim'] = (1 - l('silk0r') / np.maximum(l('silk0'), .01)).clip(0, .85) * ring(236, 233) * ramp(RR, 196, 206)
     for q in ('silk0', 'silk1'): c = crisp(over(s.get(q)), .3) * ramp(RR, 178, 182)[..., None]; s.put(q, c if q == 'silk0' else np.dstack([c, ramp(RR, 178, 182)]), q=84)
+    s.put('silk1', Image.open(os.path.join(s.d, 'silk1.webp')).convert('RGBA').resize((384, 384), Image.LANCZOS), q=88); s.out['silk1'][2:4] = [480, 480]      # only seen while the wrist turns: fewer dots, less memory
     s.put('plate', s.get('plate'), -44, -110, 88); s.looks.update(wool=WOOL[s.n] or KEEP['tint'], pic='pale' if s.n == 2 else 'flannel', cord='#%02x%02x%02x' % tuple(int(v) for v in np.clip(rgb(CORD[s.n]) * 255 * 1.18, 0, 255)))
     m, r = s.get('marks'), s.get('rim'); a = m[..., 3]; dark = np.clip(nd.shift(nd.gaussian_filter(a, 1.5), (3.2, 2.6), order=1) * .8 + .35 * nd.gaussian_filter(a, 1.2), 0, .62); dark = 1 - (1 - dark) * (1 - KEEP['rim']); C, A = np.zeros((480, 480, 3)), dark
     for q in (r, m): w = q[..., 3:]; C = C * (1 - w) + q[..., :3] * w; A = A + w[..., 0] * (1 - A)
@@ -65,4 +78,4 @@ if __name__ == '__main__':
     face, src = sys.argv[1:3]
     for n in range(4):
         d = sorted(glob.glob(os.path.join(src, f'kit7-{face}-{n}-*')))
-        if d: s = (Pin if face == 'flannel' else Look)(face, n, d[0]); FACES[face](s); s.done()
+        if d: s = Look(face, n, d[0]); FACES[face](s); second(s, 45 if face == 'flannel' else None); s.done()

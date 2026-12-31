@@ -26,13 +26,18 @@ class Take:
     get = lambda s, f: small(s.P(f), k=3)
     def put(s, name, a, x=-240, y=-240, q=88, alpha=100): take.ALPHA = alpha; sharp(a if isinstance(a, Image.Image) else pic(a), s.d, name, q, s.out, x, y); take.ALPHA = 100
     def one(s, name, a=None, part=None, q=90): b = s.B[part or name]; s.put(name, s.get(name) if a is None else a, b[0], -b[3], q)
+    def fine(s, name, x=None, y=None):
+        """a thin thing that swings: twice as many dots as it is shown with, so it stays one sharp line at every angle"""
+        b = s.B[name]; a = np.asarray(Image.open(s.P(name)).convert('RGBA'), np.float32) / 255; h, w = a.shape[:2]; W, H = b[2] - b[0], b[3] - b[1]; a[..., :3] *= a[..., 3:]; c = np.dstack([np.asarray(Image.fromarray(a[..., i]).resize((2 * W, 2 * H), Image.LANCZOS)) for i in range(4)]).clip(0, 1); c = np.dstack([c[..., :3] / np.maximum(c[..., 3:], 1e-3), c[..., 3]])
+        if name == 'rod': v = c[..., :3]; grey = np.clip(1 - (v.max(-1) - v.min(-1)) * 6, 0, 1)[..., None]; x = (np.arange(2 * W) + .5) / 2 + b[0]; c[..., :3] = (v * (1 + .12 * grey) + grey * (.20 * np.exp(-((x + .5) / .95) ** 2))[None, :, None]).clip(0, 1)      # the bright line of polished steel
+        s.put(name, c, b[0], -b[3], 92); s.out[name][2:4] = [W, H]
     def shade(s, name, a, x, y, blur=1.2, q=60):
         """the shape alone, a little soft, white: the watch gives it the colour of the shade"""
         m = int(blur * 3) + 2; a = nd.gaussian_filter(np.pad(a, m), blur); s.put(name, white(a), x - m, y - m, q, 80)
     def hands(s, edge=None):
         for p in ('hour', 'minute'):
             for k in range(8): s.one(f'{p}{k}', s.get(f'{p}-{k}'), p)
-            a = s.get(f'{p}-0'); s.one(p + 'night', night_hand(a, s.L['ink'], 1.3, .14), p); b = s.B[p]; s.shade(p + 'shade', a[..., 3], b[0], -b[3], 1.)
+            a = s.get(f'{p}-0'); s.one(p + 'night', night_hand(a, s.L['ink'], *((1.7, .5) if s.face == 'veranda' else (1.3, .14))), p); b = s.B[p]; s.shade(p + 'shade', a[..., 3], b[0], -b[3], 1.)
         s.one('cap')
     def done(s): json.dump(dict(name=s.face, look=s.n, wells=[], looks=s.L, art=s.out), open(os.path.join(s.d, 'art.json'), 'w')); print(s.face, s.n, s.L, sum(os.path.getsize(os.path.join(s.d, f)) for f in os.listdir(s.d)) // 1024, 'KB', flush=True)
 
@@ -53,7 +58,7 @@ def tempo(s):
         t = full(s, 'tower'); s.shade('towershade', t[..., 3], -240, -240, 2.0)
         for q in ('rod', 'weight'): b = s.B[q]; s.shade(q + 'shade', s.get(q)[..., 3], b[0], -b[3], 1.8)
         im = Image.new('L', (1920, 1920)); w = lambda y: 34 + (140 - y) * .148 - 16; ImageDraw.Draw(im).polygon([((240 + x) * 4, (240 - y) * 4) for x, y in ((-w(-60), -60), (-w(121), 121), (w(121), 121), (w(-60), -60))], fill=255); s.put('window', white(np.asarray(im.resize((480, 480), Image.LANCZOS), np.float32) / 255), q=60)
-        [s.one(q) for q in ('rod', 'weight', 'hub')]
+        s.fine('rod'); s.fine('weight'); s.one('hub')
         g = edge(t[..., 3], 1.3); win = np.asarray(im.resize((480, 480), Image.LANCZOS), np.float32) / 255; line = np.maximum(g * (Y < 151) * .95, edge(win, 1.2) * .8); line = np.maximum(line, np.clip(1.2 - np.abs(Y - 153), 0, 1) * (RR < 236) * .9); KEEP['night'] = line; s.put('lines', white(line), q=60, alpha=80)
     m = (np.abs(X - 100) < 30) & (np.abs(Y - 20) < 60); s.L.update(shade=HEX(np.median(base[m], 0) * (KEEP['r'] if s.n == 0 else np.array([.76, .75, .77]))), wall=HEX(np.clip(np.median(base[m], 0) * 1.12, 0, 1))); s.one('tower'); s.one('shelf')
 
@@ -62,7 +67,7 @@ def swing(s):
     base = s.get('base')[..., :3] * ROUND[..., None]; s.put('base', base, q=88); s.put('sky', base[:136], q=90)
     if s.n == 0:
         f = s.get('full')[..., :3]; r = (f @ LUM) / np.maximum(base @ LUM, .01); a = s.get('swing'); b = s.B['swing']; where = (r < .85) & (Y > 80) & (Y < 112) & (np.abs(X - 40) < 40); KEEP['r'] = np.percentile((f / np.maximum(base, .01))[where], 30, axis=0); print('   shade', KEEP['r'].round(2), where.sum())
-        s.one('swing'); s.shade('swingshade', a[..., 3], b[0], -b[3], 1.3); y = np.arange(a.shape[0]) - b[3]; seat = a[..., 3] * ((y > 62) & (y < 82))[:, None]; s.shade('seatshade', seat, b[0], -b[3], 1.3)
+        s.fine('swing'); s.shade('swingshade', nd.grey_dilation(a[..., 3], size=(1, 3)), b[0], -b[3], 1.3); y = np.arange(a.shape[0]) - b[3]; seat = a[..., 3] * ((y > 62) & (y < 82))[:, None]; s.shade('seatshade', seat, b[0], -b[3], 1.3)
     m = (np.abs(X) < 60) & (np.abs(Y - 40) < 30); s.L.update(shade=HEX(np.median(base[m], 0) * (KEEP['r'] if s.n == 0 else .75)), wall=HEX(np.median(base[m], 0)))
 
 
@@ -84,7 +89,7 @@ def veranda(s):
     if s.n == 0:
         base = s.get('base')[..., :3]; s.put('base', base * ROUND[..., None], q=91); leaves(s, base); a = np.maximum(ramp(RR, 205.6, 206.6) * ramp(RR, 210.6, 209.6), ramp(RR, 236.4, 237.4)) * ROUND; s.put('rings', np.dstack([base, a]), q=88, alpha=70)
         dark = 1 - ramp(base @ LUM, .30, .72); dark = dark * (1 - a) * (RR < 236); dark = np.maximum(dark * ~((RR < 150) & (np.hypot(X, Y - 98) > 48)), 0) * .9; s.put('lines', white(np.maximum(dark, ring_line(237, 1.1) * .4)), q=60, alpha=90)
-    s.hands(); q = [s.get(f'second-{k}') for k in range(4)]; a = max(q, key=lambda v: over(v).sum()); a[..., 3] = np.clip(a[..., 3] * 1.25, 0, 1); s.one('second', a); b = s.B['second']; s.shade('secondshade', a[..., 3], b[0], -b[3], .8)
+    s.hands(); q = [s.get(f'second-{k}') for k in range(4)]; k = max(range(4), key=lambda j: over(q[j]).sum()); a = q[k]; s.B[f'second-{k}'] = s.B['second']; s.fine(f'second-{k}'); s.out['second'] = s.out.pop(f'second-{k}'); [os.replace(os.path.join(s.d, f'second-{k}.{e}'), os.path.join(s.d, f'second.{e}')) for e in ('webp', 'png') if os.path.exists(os.path.join(s.d, f'second-{k}.{e}'))]; b = s.B['second']; s.shade('secondshade', a[..., 3], b[0], -b[3], .8)
 
 
 def breeze(s):
@@ -96,7 +101,10 @@ def breeze(s):
         up = dn = 0
         W = np.clip(nd.distance_transform_edt(a > .5) / 12, 0, 1) ** 2      # the edges of a blade say nothing about the light
         for k in range(3): up = up + turned((over(P[k]) @ LUM * W).astype(np.float32), k); dn = dn + turned((M[..., :3] @ LUM * a * W).astype(np.float32), k)
-        R = nd.gaussian_filter(up, 1.2) / np.maximum(nd.gaussian_filter(dn, 1.2), 1e-3); ok = dn > .03; top = np.percentile(R[ok], 97); KEEP['top'] = top; f = np.where(ok, 1 - R / top, 0).clip(0, .8); o = np.zeros((*f.shape, 4)); o[..., 3] = f; s.put('field', o, b[0], -b[3], 60, 80); print('   field', top.round(2), np.percentile(f[ok], (5, 50, 95)).round(2)); s.one('cage')
+        R = nd.gaussian_filter(up, 2.6) / np.maximum(nd.gaussian_filter(dn, 2.6), 1e-3); ok = dn > .03; top = np.percentile(R[ok], 97); KEEP['top'] = top; i = nd.distance_transform_edt(~ok, return_distances=False, return_indices=True); R = R[tuple(i)]; R = np.where(ok, R, nd.gaussian_filter(R, 4)); f = (1 - R / top).clip(0, .8); o = np.zeros((*f.shape, 4)); o[..., 3] = f; s.put('field', o, b[0], -b[3], 60, 80)
+        gl = 0                                                                     # the bright window that the lacquer shows: it stands still too, and each blade runs through it
+        for k in (0,): S = turned((over(P[k]) @ LUM).astype(np.float32), k); m_ = turned((M[..., :3] @ LUM * a).astype(np.float32), k); w = turned(W.astype(np.float32), k); gl = np.maximum(gl, nd.gaussian_filter((S - m_ * R - .016).clip(0), .7) * w.clip(0, 1))
+        o = np.ones((*f.shape, 4)); o[..., 3] = (gl * 9).clip(0, .6) * (np.hypot(*(np.mgrid[0:f.shape[0], 0:f.shape[1]] - f.shape[0] / 2 + .5)) > 34); s.put('gloss', o, b[0], -b[3], 60, 80); print('   gloss', np.percentile(gl[ok], (50, 90, 98)).round(3)); print('   field', top.round(2), np.percentile(f[ok], (5, 50, 95)).round(2)); s.one('cage')
         c = full(s, 'cage'); n = ring_line(214, 1.4) * .8 + ring_line(40, 1.2) * .6 * (RR < 60); t = np.degrees(np.arctan2(X, -Y)); d = np.abs((t + 15) % 30 - 15); n = np.maximum(n, np.clip(1.1 - np.radians(d) * RR, 0, 1) * (RR > 41) * (RR < 213) * .34)
         for q in range(12): h = math.radians(q * 30); n = np.maximum(n, np.clip((5.4 if q % 3 else 7.2) - np.hypot(X - 214 * math.sin(h), Y + 214 * math.cos(h)) + .5, 0, 1) * .85)
         s.put('night', n[..., None] * rgb('#f0c987'), q=84)

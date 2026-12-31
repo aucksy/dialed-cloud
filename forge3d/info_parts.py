@@ -6,7 +6,7 @@ APART = dict(
   live=('facts', 'colon'),                       never drawn: the watch writes these words
   base=dict(clear=True, w=(0, -1, 1)),           the ground = all that no line names. clear: what is behind it can be seen. w: the wrist (0 = base0, -1 = base1, 1 = base2)
   layers=dict(earth=dict(parts=('earth', 'air'), wide=1.3), key=dict(parts=('key',), shade=True)),      parts that slide, swing or fade, each alone, see-through.
-                                                 wide = a larger picture than the dial | w = as above | shade=True: its true shadow on the ground, a picture of its own | t = seconds since 10:08:00 | lean=False: only the lamps go with the wrist | behind=('earth',): these stand behind it and cut it (else you see the far side of a clear ball) | also=True: only one more picture, its parts stay in the ground too
+                                                 wide = a larger picture than the dial | w = as above | shade=True: its true shadow on the ground, a picture of its own | t = seconds since 10:08:00 | lean=False: only the lamps go with the wrist | behind=('earth',): these stand behind it and cut it (else you see the far side of a clear ball) | cast=('stones',): these are not seen, but their shadow falls on it | also=True: only one more picture, its parts stay in the ground too
   turn=dict(hour=8, min=8, sec=4),               hands: they lie at 12, under so many places of the lamp. The dial stays in their mirror. (n=1: once)
   figures=dict(make=digit, at=[(x, y), ...]))    figures 0 to 9 in the matter of the face: digit(d, x, y) makes one. Each is drawn at the first place, with its shadow; `at` = all places
 The shadow of a hand is made by info_take.py from its outline, because it must not turn with the hand."""
@@ -53,7 +53,7 @@ def main():
     for w in B['w']: shot(f'base{ {0: 0, -1: 1, 1: 2}.get(w, w)}', ground, At12(B['t'], w), B['clear'], lean=B.get('lean', True), raw=True)
     for p, L in layers.items():
         mine = lambda o, L=L: fits(who(o), L['parts'])
-        for w in L.get('w', (0,)): shot(p + {0: '', -1: '1', 1: '2'}.get(w, str(w)), mine, At12(L.get('t', 36.), w), L.get('clear', True), L.get('wide', 1.), hole=L.get('behind', ()), lean=L.get('lean', True))
+        for w in L.get('w', (0,)): shot(p + {0: '', -1: '1', 1: '2'}.get(w, str(w)), mine, At12(L.get('t', 36.), w), L.get('clear', True), L.get('wide', 1.), hole=L.get('behind', ()), lean=L.get('lean', True), ghost=(lambda o, L=L: fits(who(o), L['cast'])) if L.get('cast') else None)
         if L.get('shade'): shot(f'{p}.on', ground, At12(L.get('t', 36.), 0), False, ghost=mine, raw=True); J['away'].append(p)
     for p, n in turn.items():
         for k in range(n): shot(f'{p}{k}' if n > 1 else p, lambda o, p=p: who(o) == p, At12(), lamp_=-360. / n * k)

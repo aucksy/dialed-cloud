@@ -5,7 +5,8 @@ All parts*.json below the folder are read; a larger picture wins over a smaller 
   q=88          quality; q.earth=78 for one picture (a clear ground: 86 is enough)
   on.clouds=earth   thin things that lie over another picture: they cover as much as in the drawing
   tint.earth=.91,1,1.09   the colour that the glass before it gives      crop.earth=250   nothing higher or lower than this (a picture that only slides sideways)
-  dark=.45 blur=4   the shadow of the hands"""
+  dark=.45 blur=4   the shadow of the hands
+  soft=card,stones  a layer drawn with w=(0, -1, 1): its side lamps as soft shade, once for all looks (card1side, card2side) | skip=beamon,beamoff   pictures that another script takes"""
 import glob, json, os, sys
 import numpy as np
 from PIL import Image
@@ -25,6 +26,11 @@ def plain(a, glass=False, B=None):
     if B is not None: b = back(B[..., :3]); T = back(c + (1 - v) * B[..., :3]); q = col - b; al = np.where(np.abs(q.sum(-1, keepdims=True)) > .25, ((T - b) * q).sum(-1, keepdims=True) / np.maximum((q * q).sum(-1, keepdims=True), 1e-4), v); return np.dstack([col, al]).clip(0, 1)
     if not glass: return np.dstack([col, v]).clip(0, 1)
     t = v < .9; al = np.where(t, 1 - (1 - np.minimum(v, .999)) ** (1 / 2.2), v); col = np.where(t, back(c) / np.maximum(al, 1e-3), back(c / np.maximum(v, 1e-4))); return np.dstack([col, al]).clip(0, 1)
+
+
+def shade_of(base, a):
+    """what a lamp from the side changes, as black and white with alpha, half as large"""
+    v = np.minimum(base[..., 3], a[..., 3]); f = lambda q: back((q[..., :3] @ np.array([.3, .59, .11], np.float32)) / np.maximum(q[..., 3], .02)); A, B = f(a), f(base); al = np.where(A > B, np.clip((A - B) / np.maximum(1 - B, .05), 0, 1), np.clip(1 - A / np.maximum(B, .03), 0, 1)) * (v > .9) * v; g = np.dstack([(A > B) * al] * 3 + [al]); h = g.reshape(240, 2, 240, 2, 4).mean((1, 3)); return pic(np.dstack([h[..., :3] / np.maximum(h[..., 3:], 1e-3), h[..., 3]]))
 
 
 def main(key, root, *opt):
@@ -49,12 +55,17 @@ def main(key, root, *opt):
         base = get('base0') if 'base0' in P else None
         for name in P:
             stem = name.rstrip('0123456789')
+            if name in O.get('skip', '').split(',') or stem in O.get('soft', '').split(',') and name != stem: continue
             if name.endswith('.on') or name == 'ground' or stem in J['turn'] or name in ('base1', 'base2') and O['side'] == 'shared': continue
             cut(name, get(name))
         if O['side'] == 'shared' and n == 0 and 'base1' in P:
             for k in (1, 2):
                 a, b = get(f'base{k}'), base; v = base[..., 3]; f = lambda q: back((q[..., :3] @ np.array([.3, .59, .11], np.float32)) / np.maximum(q[..., 3], .02)); A, B = f(a), f(b); up = np.clip((A - B) / np.maximum(1 - B, .05), 0, 1); dn = np.clip(1 - A / np.maximum(B, .03), 0, 1); al = np.where(A > B, up, dn) * (v > .9) * v; g = np.dstack([(A > B) * 1.] * 3 + [al]); g[..., :3] *= al[..., None]
                 h = g.reshape(240, 2, 240, 2, 4).mean((1, 3)); put(f'side{k}', pic(np.dstack([h[..., :3] / np.maximum(h[..., 3:], 1e-3), h[..., 3]])), -240, -240)
+        for s in [q for q in O.get('soft', '').split(',') if q and n == 0 and q + '1' in P]:
+            def full(name):
+                a, b = get(name), P[name][2]['box']; o = np.zeros((480, 480, 4), np.float32); x, y = round(b[0]) + 240, 240 - round(b[3]); h, w = min(480 - y, len(a)), min(480 - x, a.shape[1]); o[y:y + h, x:x + w] = a[:h, :w]; return o
+            for k in '12': put(f'{s}{k}side', shade_of(full(s), full(s + k)), -240, -240)
         if O['rest'] == 'crush': put('rest', crush(pic(plain(base, True))), -240, -240)
         if O['rest'] == 'edges':
             from scipy import ndimage as nd
