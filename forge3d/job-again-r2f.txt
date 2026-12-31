@@ -1,0 +1,16 @@
+# max 12
+info 1200 110 paddock2.0 s
+info 640 40 paddock2.0 f0-29
+info 640 40 paddock2.0 f30-59
+info 640 40 paddock2.0 f60-89
+info 640 40 paddock2.0 f90-119
+info 1200 110 railway.0 s
+info 640 40 railway.0 f0-29
+info 640 40 railway.0 f30-59
+info 640 40 railway.0 f60-89
+info 640 40 railway.0 f90-119
+info 1200 110 blueprint2.0 s
+info 640 40 blueprint2.0 f0-29
+info 640 40 blueprint2.0 f30-59
+info 640 40 blueprint2.0 f60-89
+info 640 40 blueprint2.0 f90-119

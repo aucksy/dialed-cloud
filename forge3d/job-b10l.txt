@@ -1,0 +1,5 @@
+# max 4
+parts level 0 1440 80 base0 knob teeth mark glass
+parts level 1 1440 80 base0 knob mark
+parts level 2 1440 80 base0 knob mark
+parts level 3 1440 80 base0 knob mark
