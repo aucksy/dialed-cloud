@@ -1,7 +1,7 @@
 """LANES: a swimming pool from above in summer light. Four lanes, four figures of dark stone on the floor under moving water, a start block with a fact at both ends of each lane. Nets of light run over the floor; one swims for the seconds (a length in 30); a diver brings the new minute."""
 exec(open(os.path.join(HERE, 'info_b6kit.py'), encoding='utf8').read(), globals())
 LEAN, SWING, GLOW, EXP = 13., 14., .10, -.14
-P = [dict(floor='#6fd3dc', ink='#061f45', cor='#ea4a2c', sea='#c9f3f3'), dict(floor='#e8a98f', ink='#5b1230', cor='#f0b23a', sea='#ffe4d8'), dict(floor='#2a6fb8', ink='#112233', cor='#ffb52e', sea='#bcd8f6'), dict(floor='#8fd8b0', ink='#0d3b2e', cor='#e8492e', sea='#dcf7e8')][look]
+P = [dict(floor='#6fd3dc', ink='#061f45', cor='#ea4a2c', sea='#c9f3f3'), dict(floor='#e8a98f', ink='#5b1230', cor='#e8942a', sea='#ffe4d8', blue='#7a1f45'), dict(floor='#2a6fb8', ink='#112233', cor='#f39a1c', sea='#bcd8f6', blue='#e0452e'), dict(floor='#8fd8b0', ink='#0d3b2e', cor='#e8492e', sea='#dcf7e8', blue='#0e7a62')][look]
 WALL, DEEP, SEA, X = 109., -48., -7., (-126., -42., 42., 126.)
 BLOCKS = [('steps', '6432', 0, 1), ('heart', '68', 1, 1), ('sun', '21°', 2, 1), ('battery', '78%', 3, 1), ('mail', '2', 0, -1), ('drop', '10%', 1, -1), ('event', '12:30', 2, -1), ('sunrise', '5:24', 3, -1)]
 W = {}
@@ -102,14 +102,14 @@ def pose(n):
 APART = dict(live=('facts', 'rings*'), base=dict(clear=True, w=(0, -1, 1), behind=()), layers={
     'pool': dict(parts=('pool',), wide=1.1, t=2000.), 'poolr': dict(parts=('pool',), wide=1.1, t=2100.), 'ring': dict(parts=('ring',)), 'wake': dict(parts=('wake',), t=1000.),
     **{f'up{k}': dict(parts=('one', 'one_*'), t=1000. + k) for k in range(12)}, **{f'down{k}': dict(parts=('one', 'one_*'), t=1100. + k) for k in range(12)}, **{f'run{k}': dict(parts=('two', 'two_*'), t=1200. + k) for k in range(6)}, 'glide': dict(parts=('two', 'two_*'), t=1210.),
-    **{f'ball{k}': dict(parts=('beach',), t=1300. + k) for k in range(14)}, **{f'drops{k}': dict(parts=('drop*',), t=1400. + k) for k in range(10)}})
+    **{f'ball{k}': dict(parts=('beach',), t=1300. + k) for k in range(14)}, **{f'drops{k}': dict(parts=('drop*',), t=1400. + k) for k in range(7)}})
 if 'ONLY' in globals():
     pose_film = pose
 
     def pose(n):
         k = int(round(n.t)); m = bpy.data.materials['floor'].node_tree
         for q in [q for q in m.links if q.to_socket.name == 'Emission Strength']: m.links.remove(q)
-        psh(bpy.data.materials['floor']).inputs['Emission Strength'].default_value = 0.
+        psh(bpy.data.materials['floor']).inputs['Emission Strength'].default_value = .16      # what the nets give everywhere
         if k < 1000: n.t = 36.; pose_film(n); W['bend'].default_value = .03; return
         n.t = 36.; pose_film(n); W['bend'].default_value = .03
         if k in (2000, 2100): move('ropes', show=k == 2100)

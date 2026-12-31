@@ -33,25 +33,41 @@ def knob(n, x, w, r, m, z=6., teeth=30, stem=8., rs=11., a=90., dep=1.7, y0=0.):
     for o in set(bpy.data.objects) - had: o.location.y += y0 * U
 
 
+# black and gold as in the app (Room.kt: #09090A and #D8BC7A); looks 2 .. 5
+GOLDA, BRONZE, PALE = (.92, .69, .29), (.33, .185, .052), (.97, .84, .55)
+def edge(): return gold('edge', .11) if LOOK < 2 else gold('edge', .11, GOLDA)
+def g_(c, x, y=0., rough=.3): return brushed('gold', c, rough, x, y)
+def bg(old): return ground(old if LOOK < 2 else '#09090a', .36, .8, .09)
+
+
+def trio(B, M, F):
+    """the three dials (back, middle, front) and what lies on them: bars, beads, hands"""
+    k = onyx('ink'); e = edge()
+    if LOOK < 2: return brushed('gold', rough=.3, x=B[0], y=B[1]), ivory(), black(*F), k, k, e
+    if LOOK == 2: return g_(BRONZE, *B), g_(GOLDA, *M), black(*F), gold('pale', .15, GOLDA), k, e            # two golds behind black
+    if LOOK == 3: return g_(GOLDA, *B), sun('night', (.017, .016, .017), *M), g_(GOLDA, *F), k, e, k         # gold, black, gold in front
+    return g_(GOLDA, *B), sun('night', (.017, .016, .017), *M), black(*F), k, e, e                             # gold, black, black
+
+
 def close():
     """the loved one, larger and closer, with stronger hands"""
-    e = gold('edge', .11); k = onyx('ink'); R, q, x = 134., 40., 36.
-    body(x - 2 * q, 0, 0, R, brushed('gold', rough=.3, x=x - 2 * q), e); body(x - q, 0, 15, R, ivory(), e); body(x, 0, 30, R, black(x), e)
-    beads_(x - q, 0, 24.5, R, TIGHT, 7, 18, k); bars_(x - 2 * q, 0, 9, R, TIGHT, 8.5, 19, 11, k); front(x, 0, 30, R, e, e); floor(ground(('#5c0b14', '#0b0b0d')[ALT], .36, .8, .09)); table(1.2)
+    e = edge(); R, q, x = 134., 40., 36.; b, m, f, kb, kd, hm = trio((x - 2 * q, 0), (x - q, 0), (x, 0))
+    body(x - 2 * q, 0, 0, R, b, e); body(x - q, 0, 15, R, m, e); body(x, 0, 30, R, f, e)
+    beads_(x - q, 0, 24.5, R, TIGHT, 7, 18, kd); bars_(x - 2 * q, 0, 9, R, TIGHT, 8.5, 19, 11, kb); front(x, 0, 30, R, e, hm); floor(bg(('#5c0b14', '#0b0b0d')[ALT])); table(1.2)
 
 
 def stairs():
     """the faces step down from the upper left: the sign is as high as it is wide"""
-    e = gold('edge', .11); k = onyx('ink'); R, q, x, y = 122., 38., 38., -38.; A = (270, 292.5, 315, 337.5, 360)
-    body(x - 2 * q, y + 2 * q, 0, R, brushed('gold', rough=.3, x=x - 2 * q, y=y + 2 * q), e); body(x - q, y + q, 15, R, ivory(), e); body(x, y, 30, R, black(x, y), e)
-    beads_(x - q, y + q, 24.5, R, A, 7, 20, k); bars_(x - 2 * q, y + 2 * q, 9, R, A, 8.5, 20, 12, k); front(x, y, 30, R, e, e); floor(ground(('#06352b', '#5c0b14')[ALT], .36, .8, .09)); table(1.2)
+    e = edge(); R, q, x, y = 122., 38., 38., -38.; A = (270, 292.5, 315, 337.5, 360); b, m, f, kb, kd, hm = trio((x - 2 * q, y + 2 * q), (x - q, y + q), (x, y))
+    body(x - 2 * q, y + 2 * q, 0, R, b, e); body(x - q, y + q, 15, R, m, e); body(x, y, 30, R, f, e)
+    beads_(x - q, y + q, 24.5, R, A, 7, 20, kd); bars_(x - 2 * q, y + 2 * q, 9, R, A, 8.5, 20, 12, kb); front(x, y, 30, R, e, hm); floor(bg(('#06352b', '#5c0b14')[ALT])); table(1.2)
 
 
 def nest():
     """one watch; inside it lies the next one, and inside that one more"""
-    e = gold('edge', .11); k = onyx('ink'); X = (0., 24., 48.); R = (154., 126., 98.)
-    body(X[0], 0, 0, R[0], brushed('gold', rough=.3, x=X[0]), e, 8); body(X[1], 0, 13, R[1], ivory(), e); body(X[2], 0, 26, R[2], black(X[2]), e)
-    beads_(X[1], 0, 22.5, R[1], FIVE, 7, 25, k); bars_(X[0], 0, 9, R[0], FIVE, 9.5, 23, 14, k); front(X[2], 0, 26, R[2], e, e, 1.2, 9.5, 18, 10.5, cx=0., cr=154., cz=-14); floor(ground(('#0a1838', '#070708')[ALT], .36, .8, .09)); table(1.2)
+    e = edge(); X = (0., 24., 48.); R = (154., 126., 98.); b, m, f, kb, kd, hm = trio((X[0], 0), (X[1], 0), (X[2], 0))
+    body(X[0], 0, 0, R[0], b, e, 8); body(X[1], 0, 13, R[1], m, e); body(X[2], 0, 26, R[2], f, e)
+    beads_(X[1], 0, 22.5, R[1], FIVE, 7, 25, kd); bars_(X[0], 0, 9, R[0], FIVE, 9.5, 23, 14, kb); front(X[2], 0, 26, R[2], e, hm, 1.2, 9.5, 18, 10.5, cx=0., cr=154., cz=-14); floor(bg(('#0a1838', '#070708')[ALT])); table(1.2)
 
 
 def straps():
@@ -80,9 +96,10 @@ def four():
 
 def steps():
     """from day to night: the colours of the sky step down like stairs"""
-    e = gold('edge', .11); R, q, x, y = 116., 30., 45., -45.; L = [[('gold', FINE), ('sun', ORANGE), ('red', WINE), ('blue', NAVY)], [('ivory', None), ('sun', SKY), ('blue', BLUE), ('blue', NAVY)]][ALT]
-    for i, (n, c) in enumerate(L): p, o = x - q * (3 - i), y + q * (3 - i); body(p, o, i * 13, R, colour(n, c, p, o), e, 5)
-    front(x, y, 39, R, e, e, hub_=e); floor(ground('#0b0b0d', .36, .8, .09)); table(1.45)
+    e = edge(); R, q, x, y = 116., 30., 45., -45.; L = [[('gold', FINE), ('sun', ORANGE), ('red', WINE), ('blue', NAVY)], [('ivory', None), ('sun', SKY), ('blue', BLUE), ('blue', NAVY)]][ALT]
+    if LOOK > 1: L = [('p', PALE), ('g', GOLDA), ('b', BRONZE), ('k', None)] if LOOK == 2 else [('k', None), ('b', BRONZE), ('g', GOLDA), ('p', PALE)]
+    for i, (n, c) in enumerate(L): p, o = x - q * (3 - i), y + q * (3 - i); body(p, o, i * 13, R, colour(n, c, p, o) if LOOK < 2 else g_(c, p, o) if c else black(p, o), e, 5)
+    front(x, y, 39, R, e, e if LOOK != 3 else onyx('ink')); floor(bg('#0b0b0d')); table(1.45)
 
 
 exec(compile(T3[T3.index('globals()[name]();'):], 'wow_logo3.py', 'exec'), G)
