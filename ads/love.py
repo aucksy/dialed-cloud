@@ -18,7 +18,7 @@ S = [dict(k='stones', face='EightStones', look=2, a=0, e=144, ref=0, t=(17, 12, 
 GOLDLIGHT, YOU, HEART, NIGHT, BACK, TELL, END = 336, 336, 432, 600, 720, 744, 822
 # words: (from, to, lines, 'top' or 'low', ink)
 WORDS = [(6, 40, ['A love story.'], 'top', 0), (40, 72, ['A love story.', 'In numbers.'], 'top', 0), (86, 144, ['Dinner at', 'half past seven.'], 'low', 0), (150, 216, ['It may rain.', 'You go anyway.'], 'top', 0), (222, 288, ['You walk faster.'], 'top', 0), (292, 334, ['Half past seven.'], 'top', 0),
-         (YOU, 360, ['You.'], 'top', 0), (HEART, 504, ['Your heart knew first.'], 'low', 0), (510, 576, ['Nobody looks at the time.'], 'top', 0), (NIGHT + 4, 648, ['And then it is tomorrow.'], 'top', 0), (656, 718, ['Half past seven.', 'Again.'], 'top', 1), (TELL, 820, ['And you only wanted', 'to know the time.'], 'top', 1)]
+         (YOU, 360, ['You.'], 'top', 0), (HEART, 504, ['Your heart knew first.'], 'low', 0), (510, 576, ['Nobody looks at the time.'], 'top', 0), (NIGHT + 4, 648, ['And then it is tomorrow.'], 'top', 0), (656, 718, ['Half past seven. Again.'], 'top', 1), (TELL, 820, ['And you only wanted', 'to know the time.'], 'top', 1)]
 
 
 def shot(f): return next(s for s in S if s['a'] <= f < s['e'])

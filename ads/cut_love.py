@@ -31,14 +31,14 @@ def words(img, f):
                 D.text((x, (y + i * gap + 14 * (1 - u)) * Z), w, fill=int(255 * u * out), font=F, anchor='ls'); x += F.getlength(w + ' ')
     if f >= A.END:
         ink = 1; g = f - A.END
-        for t, y, z, at, m, al in (('DIALED', 1136, 116, 8, 1, 1), ('Living watch faces', 1200, 50, 16, 0, 1)):
+        for t, y, z, at, m, al in (('DIALED', 1130, 116, 8, 1, 1), ('Living watch faces', 1184, 50, 16, 0, 1)):
             u = A.ease((g - at) / 14); F = font(z, m); tr = .16 * z * Z if m else 0; w = F.getlength(t) + tr * (len(t) - 1); x = W / 2 - w / 2
             for c in t if m else [t]: D.text((x, y * Z), c, fill=int(255 * u * al), font=F, anchor='ls'); x += F.getlength(c) + tr
         F = ImageFont.truetype(os.path.join(T, 'marcellus_regular.ttf'), int(26 * Z)); u = A.ease((g - 22) / 14)
-        for i, t in enumerate(('For watches with Wear OS 6 or later.', 'Free to start, with in-app purchases.')): D.text((W / 2, (1244 + 34 * i) * Z), t, fill=int(230 * u), font=F, anchor='ms')
+        for i, t in enumerate(('For watches with Wear OS 6 or later.', 'Free to start, with in-app purchases.')): D.text((W / 2, (1219 + 30 * i) * Z), t, fill=int(230 * u), font=F, anchor='ms')
     m = np.asarray(L, np.float32) / 255
     if not m.any(): return img
-    if not ink: s = cv2.GaussianBlur(m, (0, 0), 16 * Z); img = img * (1 - np.clip(1.5 * s, 0, .55))[..., None]
+    if not ink: s = cv2.GaussianBlur(m, (0, 0), 16 * Z); img = img * (1 - np.clip(1.5 * s * (1.5 if A.shot(f)['k'] == 'pool' else 1), 0, .8 if A.shot(f)['k'] == 'pool' else .55))[..., None]
     return img * (1 - m[..., None]) + np.float32(INKS[ink]) * m[..., None]
 
 
@@ -48,7 +48,7 @@ def picture(a):
     k = A.ease((f + 4) / 14) if f < 12 else 1 - .85 * A.ease((f - 640) / 8) if s['k'] == 'saturn' else 1.
     if s['k'] not in ('stones', 'court'): k *= .55 + .45 * A.ease((f - s['a'] + 3) / 8)
     i = i * k
-    if s['k'] == 'court': i = i + (255 - i) * .75 * (1 - A.ease((f - s['a']) / 22))                 # the eyes open
+    if s['k'] == 'court': g = f - s['a']; i = i * (.12 + .88 * A.ease((g + 1) / 14)); i = i + (255 - i) * .5 * A.ease(g / 10) * (1 - A.ease((g - 10) / 16))                 # soft sunrise, no flash
     i = words(i, f); i = np.clip(i + np.random.default_rng(f).normal(0, 1.5, i.shape[:2])[..., None], 0, 255).astype(np.uint8); cv2.imwrite(os.path.join(out, f'{f:04d}.jpg'), cv2.cvtColor(i, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 96])
 
 
