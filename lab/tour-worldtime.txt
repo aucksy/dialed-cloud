@@ -38,3 +38,5 @@ gap-eu | Lucent-WorldTime | | time=00:58:30 date=2026-10-25 zone=America/New_Yor
 gap-eu2 | Lucent-WorldTime | | time=01:20:00 date=2026-10-25 zone=America/New_York wait=8 aod=0
 other3 | Lucent-WorldTime | slots=BCDEFA look=2 | time=12:30:30 wait=9
 other4 | Lucent-WorldTime | slots=DEFABC look=3 | time=12:30:30 wait=9
+other5 | Lucent-WorldTime | slots=AIIIIB* | time=10:08:36 wait=9
+other6 | Lucent-WorldTime | slots=BIBBIA look=1 | time=10:08:36 wait=9

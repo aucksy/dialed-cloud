@@ -19,3 +19,4 @@ turn | Lucent-Railway | | film=09:59:56:8 aod=0
 turn11 | Lucent-Railway | look=1 | film=10:59:56:8 aod=0
 turn1 | Lucent-Railway | look=2 | film=12:59:56:8 aod=0
 wake | Lucent-Railway | | time=09:59:52 wake=1 wait=5 aod=0
+ball | Lucent-Railway | look=3 | film=10:08:15:9,10:08:28:6 aod=0
