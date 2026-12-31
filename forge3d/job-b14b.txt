@@ -1,0 +1,2 @@
+# max 5
+parts blueprintp 0 960 40 barrel0 centre0 third0 fourth0 escape0 balance0
