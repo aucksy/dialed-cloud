@@ -44,14 +44,14 @@ def marks_(r1, l, w, L, W, z, m, skip=(), h=2.): [bar(30 * i, r1 - (L if i % 3 =
 
 def cham():
     """a chameleon changes its look; its back carries the hours, its eye is a watch"""
-    b = gold('body', .19, GOLDA); x, y, r = S['eye']; puff('body', S['body'], 0, b, soft(24, 30, 2.), S['holes'], soft(24, 3.2), 2, .6)
-    dial('well', r + 1, 7, onyx('ink'), x, y); rim('ring', r - 7.5, r - 1.8, 6, 20, edge(), 2.2, x, y); dial('eye', r - 7, 15, ray(x, y, PALE, .26), x, y); k = deep(); facet('hour', HR, bat(11.5, 4.6, 6.6, -2), 16, 1.6, k, x, y, side=.8); facet('minute', MN, bat(15.5, 4.2, 6., -2), 17, 1.6, k, x, y, side=.8); hub(17.5, 3.6, k, 0, None, x, y, 3); floor(lac()); table(1.25)
+    b = gold('body', .24, GOLDA); x, y, r = S['eye']; puff('body', S['body'], 0, b, soft(22, 36, 2.), S['holes'] + S['mouth'], soft(22, 3.2), 2, .6)
+    dial('well', r + 1, 7, onyx('ink'), x, y); rim('ring', r - 7.5, r - 1.8, 6, 20, edge(), 2.2, x, y); dial('eye', r - 7, 15, ray(x, y, PALE, .26), x, y); k = deep(); facet('hour', HR, bat(13, 5.2, 7.4, -2), 16, 1.6, k, x, y, side=.8); facet('minute', MN, bat(17.5, 4.8, 6.8, -2), 17, 1.6, k, x, y, side=.8); hub(17.5, 4, k, 0, None, x, y, 3); floor(lac()); table(1.5)
 
 
 def two():
     """two faces look at each other: between them is an hourglass"""
     puff('faces', S['faces'], 3, ray(0, 0), soft(9, 5), side=2, step=.6); dial('dark', 146, 1.5, onyx('ink')); rim('case', 143, 154, 0, 19, edge(), 3.6)
-    s = mat('sand', PALE, .5, .8, Coat_Weight=.15); noise(s, 60, 6, (1, 1, 1), .012, .6); [puff(k, S[k], 1.5, s, soft(8, 14, 2), side=.5, step=.6) for k in ('sand', 'top')]; puff('jet', S['jet'], 1.5, s, soft(3, 2), side=.5, step=.5); knob('crown', 158, 17, 21, edge(), 8, 28); floor(lac()); table(1.25)
+    s = mat('sand', (1., .80, .42), .42, .9, Coat_Weight=.15); noise(s, 60, 6, (1, 1, 1), .006, .6); [puff(k, S[k], 1.5, s, soft(8, 14, 2), side=.5, step=.6) for k in ('sand', 'top')]; puff('jet', S['jet'], 1.5, s, soft(3, 2), side=.5, step=.5); knob('crown', 158, 17, 21, edge(), 8, 28); floor(lac()); table(1.25)
 
 
 def eyes(x, y, r, a, m, k, z):
@@ -64,21 +64,21 @@ def owl():
     e = edge(); dial('face', 146, 4, black()); rim('case', 142, 154, 0, 19, e, 3.8); marks_(132, 14, 6.5, 19, 9, 4, e, (3, 9)); X, Y, R, y = 55, -19, 47, 28; g = [ray(q * X, Y, GOLDA, .27) for q in (-1, 1)]; k = onyx('ink')
     for q, m in ((-1, g[0]), (1, g[1])):
         eyes(q * X, Y, R, 0, m, k, 6); lathe('pupil', [(1e-3, 23)] + [(21.5 * s, 9 + 14 * math.sqrt(1 - s ** 2.2)) for s in np.linspace(.05, 1, 40)] + [(21.5, 7)], k, 200, 0, (q * X, Y)); lathe('glint', [(1e-3, 22.8)] + [(5.6 * s, 20.2 + 2.6 * math.sqrt(1 - s ** 2)) for s in np.linspace(.08, 1, 20)], mat('glint', '#fff3d2', .3, 0., Emission_Color='#ffeec4', Emission_Strength=.7), 96, 0, (q * X + 7, Y + 8))
-    for a in (-58, 58): facet('brow', a, [(-4, 22), (86, 39), (112, .3)], 18, 9, e, 0, y)
-    hub(26, 17.5, e, 6.5, k, 0, y); facet('beak', 180, [(48, 27), (56, 26), (92, .3)], 9, 10, e); floor(lac()); table(1.25)
+    for a in (-58, 58): facet('brow', a, [(-4, 22), (86, 39), (112, .3)], 18, 3.2, ray(0, y, GOLDA, .24), 0, y)
+    hub(26, 17.5, e, 6.5, k, 0, y); facet('beak', 180, [(48, 27), (56, 26), (92, .3)], 9, 3, ray(0, y, GOLDA, .24)); floor(lac()); table(1.25)
 
 
 def gowl():
     """the same owl, gold, with black brows"""
     e = edge(); k = onyx('ink'); d = deep('deep'); X, Y, R, y = 58, -16, 50, 35; puff('face', [[[(150 * math.sin(t), 150 * math.cos(t)) for t in np.linspace(0, 2 * math.pi, 720, endpoint=False)]]], 0, ray(0, y), soft(12, 12), side=3, step=.8)
-    for q in (-1, 1): x = q * X; dial('eye', R, 15.4, black(x, Y), x, Y); rim('eye rim', R - 4.5, R, 13, 21, e, 2, x, Y); [bar(30 * i, R - 17, R - 8, 4.6, 15.6, e, x, Y, .8) for i in range(12)]; facet('look', -q * 46, bat(31, 11, 7, 0), 17, 3, e, x, Y); hub(18, 15, e, 0, None, x, Y)
+    for q in (-1, 1): x = q * X; dial('eye', R, 15.4, black(x, Y), x, Y); rim('eye rim', R - 4.5, R, 13, 21, e, 2, x, Y); [bar(30 * i, R - 17, R - 8, 4.6, 15.6, e, x, Y, .8) for i in range(12)]; facet('look', -q * 46, bat(32, 13, 9, 0), 17, 1., ray(x, Y), x, Y, side=1.6); hub(17, 13.5, ray(x, Y), 0, None, x, Y)
     for a in (-57, 57): facet('brow', a, [(-4, 20), (98, 35), (126, .3)], 20, 7, d, 0, y)
     hub(25, 16.5, d, 6, e, 0, y); facet('beak', 180, [(37, 31), (45, 30), (82, .3)], 15.5, 7, d); floor(lac()); table(1.25)
 
 
 def bird():
     """time flies: the wings are the two hands"""
-    e = edge(.13); puff('bird', S['body'], 14, e, roof(17, 21, .9), side=2.5, step=.5); hub(26, 7, onyx('ink'), 0, None, 0, 0, 4, 12)
+    e = edge(.13); puff('bird', S['body'], 14, e, roof((17, 7)[LOOK % 2], 21, .9), side=2.5, step=.5); hub(26, 7, onyx('ink'), 0, None, 0, 0, 4, 12)
     marks_(186, 18, 8.5, 26, 12, 0, e, h=3); floor(lac()); table(1.25)
 
 
@@ -88,12 +88,12 @@ def gbird():
 
 def peel():
     """a new face lies under the old one: the black dial peels off like a sticker"""
-    e = edge(); d = deep('deep'); R, a, r = 146., 128., 17.; D0 = (52., 40.)[LOOK % 2]; nx, ny = marks.at(a, 1); dial('gold', R, 4, ray(0, 0)); rim('case', 144, 155, 0, 17, e, 3.6); marks_(133, 15, 7.5, 22, 11, 4.2, d, h=1.2); had = set(bpy.data.objects); z0 = 7.
+    e = edge(); d = deep('deep'); R, a, r = 146., 126., 23.; D0 = (60., 48.)[LOOK % 2]; nx, ny = marks.at(a, 1); dial('gold', R, 4, ray(0, 0)); rim('case', 144, 155, 0, 17, e, 3.6); marks_(133, 15, 7.5, 22, 11, 4.2, d, h=1.2); had = set(bpy.data.objects); z0 = 7.
     q = np.concatenate([np.linspace(1, R - 4, 200), [R - 3.4]]); t = np.linspace(0, 2 * math.pi, 900, endpoint=False); V = np.concatenate([np.column_stack([k * np.sin(t), k * np.cos(t), np.full(900, 0.)]) for k in q]); i, j = np.meshgrid(np.arange(len(q) - 1), np.arange(900), indexing='ij'); j2 = (j + 1) % 900; F = np.stack([i * 900 + j, i * 900 + j2, (i + 1) * 900 + j2, (i + 1) * 900 + j], -1).reshape(-1, 4)
     def curl(V):
-        u, v, h = V[:, 0] * nx + V[:, 1] * ny, -V[:, 0] * ny + V[:, 1] * nx, V[:, 2]; s = np.maximum(u - D0, 0); th = np.minimum(s / r, math.pi * .93); more = s - th * r; U_ = np.where(s > 0, D0 + (r - h) * np.sin(th) + more * np.cos(th), u); Z = np.where(s > 0, r - (r - h) * np.cos(th) + more * np.sin(th), h); return np.column_stack([U_ * nx - v * ny, U_ * ny + v * nx, Z + z0])
-    mesh('front', curl(V + (0, 0, .5)), F, black(), 0); mesh('back', curl(V - (0, 0, .5)), F[:, ::-1], ray(0, 0, PALE, .34), 0)
-    marks_(131, 15, 7.5, 22, 11, .5, e, h=1.2); facet('hour', HR, bat(72, 13, 26, -1), 3, 3, e, 0, 0); facet('minute', MN, bat(108, 12, 23, -1), 6, 3, e, 0, 0); hub(8, 13.5, e)
+        u, v, h = V[:, 0] * nx + V[:, 1] * ny, -V[:, 0] * ny + V[:, 1] * nx, V[:, 2]; s = np.maximum(u - D0, 0); th = np.minimum(s / r, math.pi * .90); more = s - th * r; U_ = np.where(s > 0, D0 + (r - h) * np.sin(th) + more * np.cos(th), u); Z = np.where(s > 0, r - (r - h) * np.cos(th) + more * np.sin(th), h); return np.column_stack([U_ * nx - v * ny, U_ * ny + v * nx, Z + z0])
+    mesh('front', curl(V + (0, 0, .5)), F, black(), 0); mesh('back', curl(V - (0, 0, .5)), F[:, ::-1], mat('paper', '#f2e4c4', .55, 0., Coat_Weight=.1, Coat_Roughness=.3), 0)
+    marks_(131, 15, 7.5, 22, 11, .5, e, h=1.2); facet('hour', HR, pen(82, 15, 29, -1), 3, 2, ray(), 0, 0); facet('minute', MN, pen(116, 13, 24, -1), 6, 2, ray(), 0, 0); hub(8, 13.5, e)
     for o in set(bpy.data.objects) - had:
         if o.name.split('.')[0] in ('front', 'back'): continue
         k = len(o.data.vertices); c = np.empty(k * 3, np.float32); o.data.vertices.foreach_get('co', c); c = c.reshape(-1, 3) / U; c = c + np.array([o.location.x, o.location.y, o.location.z], np.float32) / U; o.location = (0, 0, 0); o.data.vertices.foreach_set('co', (curl(c) * U).astype(np.float32).ravel()); o.data.update()
