@@ -6,14 +6,14 @@ import json, sys
 FPS = 30
 STOP, GO, MINUTE, QUIET, NAME, END = 17., 18., 20., 22., 24.1, 26.5
 #        name      from  word      room       strap      case      near: x, y (dial, -1 .. 1), how near      in the wall it stays till QUIET
-FACES = [dict(k='still', a=0., word='drip', room='#8fd3f7', strap='#4aa9e0', case='SILVER', near=(0, 0, 1.45)),
+FACES = [dict(k='still', a=0., word='drip', room='#8fd3f7', strap='#4aa9e0', case='SILVER', near=(0, .15, 1.34)),
          dict(k='tempo', a=3., word='tock', room='#ff9c86', strap='#f0573d', case='WARM', near=(0, .34, 1.35)),
          dict(k='breeze', a=5., word='whirr', room='#a9e5c4', strap='#2f9463', case='WARM', near=(.05, .1, 1.35)),
          dict(k='typist', a=7., word='clack', room='#ffa9cb', strap='#ff5f9e', case='SILVER', near=(-.05, .18, 1.35)),
-         dict(k='pinball', a=9., word='ding', room='#ffc58f', strap='#ef8a3c', case='DARK', near=(-.30, -.12, 1.40)),
+         dict(k='pinball', a=9., word='ding', room='#ffc58f', strap='#ef8a3c', case='DARK', near=(-.16, 0, 1.20)),
          dict(k='passport', a=11., word='thump', room='#c9b6ff', strap='#8f70f0', case='WARM', near=(0, .05, 1.18)),
          dict(k='paper', a=13., word='swoosh', room='#cfe882', strap='#93bb2f', case='SILVER', near=(0, .1, 1.20)),
-         dict(k='desk', a=15., word='boom', room='#ffe07a', strap='#f3b01f', case='WARM', near=(0, .40, 1.42))]
+         dict(k='desk', a=15., lead=.27, word='boom', room='#ffe07a', strap='#f3b01f', case='WARM', near=(0, .40, 1.42))]
 CALM = dict(k='veranda', a=QUIET, word='', room='#fff0da', strap='#f1dcbc', case='SILVER', near=(0, 0, 1.))
 N = int(END * FPS)
 HOLD = STOP - 1 / FPS
@@ -50,7 +50,7 @@ def pictures(k, t0=0., t1=99.):
     f = next(q for q in FACES + [CALM] if q['k'] == k); e = END if k == 'veranda' else QUIET; seen = {}
     for i in range(N):
         T = i / FPS
-        if max(f['a'], t0) - 1e-6 <= T < min(e, t1) - 1e-6: n, t, v = moment(k, T); seen.setdefault(n, (n, t, v))
+        if max(f['a'] - f.get('lead', 0), t0) - 1e-6 <= T < min(e, t1) - 1e-6: n, t, v = moment(k, T); seen.setdefault(n, (n, t, v))
     return list(seen.values())
 
 
