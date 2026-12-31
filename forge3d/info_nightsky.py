@@ -1,7 +1,7 @@
 """NIGHT SKY: a grand watch. Blue aventurine glass full of copper sparks, the true star figures of the north in gold, which turn over it once in a day, three silver dials, a pearl moon in gold clouds, white gold leaf hands."""
 exec(open(os.path.join(HERE, 'info_b3kit.py'), encoding='utf8').read(), globals())
 LEAN, SWING, GLOW, EXP = 7., 30., .16, 0.
-APART = dict(live=('words', 'streak', 'twinkle'), base=dict(clear=True, w=(0, -1, 1), lean=False), layers=dict(plate=dict(parts=('plate',), clear=False, w=(0, -1, 1), lean=False), sky=dict(parts=('sky',)), pearl=dict(parts=('pearl',), behind=('clouds',))), turn=dict(hour=8, min=8, sec=4, power=8, dot=8))      # info_parts.py: for the watch
+APART = dict(live=('words', 'streak', 'twinkle'), base=dict(clear=True, w=(0, -1, 1), lean=False), layers=dict(plate=dict(parts=('plate',), clear=False, w=(0, -1, 1), lean=False), sky=dict(parts=('sky',)), pearl=dict(parts=('pearl',), behind=('clouds',))), turn=dict(hour=8, min=8, sec=8, power=8, dot=8))      # info_parts.py: for the watch
 APARTED = 'At12' in globals()                                                          # True while info_parts.py draws
 SPARK, GOLDY, WG, BLUED, PALE = [('#ffc98a', (1., .74, .42), (.93, .92, .90), '#1b3f9c', '#e9ebee'), ('#ffe0a0', (1., .76, .42), (.95, .80, .50), '#0a5a48', '#efe9da'), ('#ffb9a0', (.98, .66, .48), (.97, .74, .60), '#7a1846', '#f3e6e0'), ('#ffffff', (.9, .9, .92), (.93, .92, .90), '#16181d', '#e9ebee')][look]
 SKY = {      # hours of right ascension, degrees north; then which star joins which

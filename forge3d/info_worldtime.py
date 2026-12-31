@@ -5,8 +5,8 @@ GOLDC, NAVY, WHITE, INK, FIELD = [((1., .76, .42), '#0a1c50', '#f6f1e4', '#0d1f5
 H0 = 36516 / 3600; HOME = 5.5
 CITY = {12: 'AKL', 11: 'NOU', 10: 'SYD', 9: 'TYO', 8: 'SIN', 7: 'BKK', 6: 'DAC', 5: 'KHI', 4: 'DXB', 3: 'IST', 2: 'PAR', 1: 'LON', 0: 'DKR', -1: 'RAI', -2: 'FEN', -3: 'RIO', -4: 'NYC', -5: 'CHI', -6: 'DEN', -7: 'LAX', -8: 'ANC', -9: 'GMR', -10: 'HNL', -11: 'PPG'}
 WINTER = {12: 'SUV', 11: 'SYD', 10: 'BNE', 2: 'JNB', 1: 'PAR', 0: 'LON', -4: 'SJU', -5: 'NYC', -6: 'CHI', -7: 'DEN', -8: 'LAX', -9: 'ANC', -11: 'AKL'}      # who stands there when CITY has no summer time (Sydney and Auckland: when they have it): so each name always reads its true hour
-APART = dict(live=('words', 'night'), base=dict(w=(0, -1, 1), lean=False), turn=dict(hour=8, min=8, sec=4, here=1),      # info_parts.py: for the watch. Night and towns are made by forge/worldtime.py
-             layers=dict(hours=dict(parts=('hours',), w=(0, -1, 1), lean=False), home=dict(parts=('home',)), **{f's{k + 11}': dict(parts=(f's{k + 11}',)) for k in CITY}, **{f'w{k + 11}': dict(parts=(f'w{k + 11}',)) for k in WINTER}))
+APART = dict(live=('words', 'night'), base=dict(w=(0, -1, 1), lean=False), turn=dict(hour=8, min=8, sec=8, here=1),      # info_parts.py: for the watch. Night and towns are made by forge/worldtime.py
+             layers=dict(hours=dict(parts=('hours',), w=(0, -1, 1, 4), lean=False), home=dict(parts=('home',)), **{f's{k + 11}': dict(parts=(f's{k + 11}',)) for k in CITY}, **{f'w{k + 11}': dict(parts=(f'w{k + 11}',)) for k in WINTER}))
 APARTED = 'At12' in globals()                                                          # True while info_parts.py draws
 PIN = [(174.8, -36.8), (151, -33), (139.7, 35.7), (103.8, 1.4), (100.5, 13.8), (90.4, 23.8), (67, 24.9), (55.3, 25.2), (29, 41), (2.4, 48.9), (-.1, 51.5), (-17.4, 14.7), (-43.2, -22.9), (-74, 40.7), (-87.6, 41.9), (-105, 39.7), (-118, 34), (-150, 61.2), (-157.9, 21.3)]
 FACTS = [(0, None, 'WED 17'), (60, 'sun', '21°'), (120, 'heart', '68'), (180, 'steps', '6,432'), (240, 'mail', '2'), (300, 'battery', '78')]
@@ -48,9 +48,9 @@ def build():
     for i in range(60): ball('m', (*at(i * 6, 179)[:2], 3.5), 1.25 if i % 5 else 2.3, navy, (1, 1, .5), seg=12)
     # the ring of 24 hours: it turns
     sung = gloss('sung', '#e88a12', .06); part('hours'); D0, D1 = 6 * 15, 18 * 15; day, nig = sector(-D1, -D0, 184.4, 208.4, 120), sector(-D0, -D1 + 360, 184.4, 208.4, 120); plate('day', [day], -4, 5, wh, .3); plate('nig', [nig], -4, 5, navy, .3)
-    for a in (-D0, -D1): plate('bar', [sector(a - .22, a + .22, 184.4, 208.4, 3)], -4, 5.6, au, .2)
+    for a in (-D0, -D1): [plate('bar', [sector(a - .22, a + .22, *q, 3)], -4, 5.6, au, .2) for q in ((184.4, 187.2), (205.2, 208.4))]
     for h in range(24):
-        m = ink if 6 < h < 18 else iv; a = -h * 15
+        m = sung if h in (6, 18) else ink if 6 < h < 18 else iv; a = -h * 15      # 6 and 18 stand half on the day and half on the night: the colour of the sun can be read on both
         if h in (0, 12): x, y = at(a, 196.4)[:2]; sign('sun' if h else 'moon', x, y, 1., 20, sung if h else iv, .6, .1, a)
         else: turned(str(h), a, 196.2, 1.05, 18.5, m, 'jost_600')
         if h not in (6, 18) and 0: pass
