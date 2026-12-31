@@ -1,0 +1,26 @@
+name: ask
+on:
+  push:
+    branches: ['ads/fs-ask*']
+permissions: { contents: read, actions: read }
+concurrency: { group: '${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/cache@v4
+        with: { path: ~/blender, key: blender-4.5.18 }
+      - name: Tools
+        run: |
+          pip install -q numpy pillow opencv-python-headless resvg_py
+          sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 libice6 >/dev/null
+          for n in 1 2 3 4 5 6; do [ -x ~/blender/blender ] && break; mkdir -p ~/blender; curl -fsSL https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz -o /tmp/b.tar.xz && tar xJf /tmp/b.tar.xz -C ~/blender --strip-components=1 || sleep $((RANDOM % 40 + 15)); done; ~/blender/blender --version | head -1
+      - name: Draw
+        run: bash ads/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: out, path: out, compression-level: 0, retention-days: 14 }
