@@ -1,6 +1,6 @@
 """DOME: you stand in a winter garden and look up through its white iron and glass roof into a blue morning. Twelve ribs are the hours, gold blocks in the stone gallery mark them, a brass ball rolls round once a minute. Clouds drift, palms sway, birds cross at the new minute; the wrist makes the whole dome lean over you and light runs through the panes."""
 exec(open(os.path.join(HERE, 'info_r3kit.py'), encoding='utf8').read(), globals())
-LEAN, SWING, GLOW, EXP = 9., 40., .22, .05
+LEAN, SWING, GLOW, EXP = 9., 40., .22, .14
 IRON, NAVY, LEAFS, TINT, SUNC = [('#f3f0e8', '#0d1f4d', ('#3d7a34', '#2c6238', '#5c9440'), ('#ffffff', '#eaf5f3', '#dcecf4'), (1, .93, .80)), ('#fbeee2', '#3a1440', ('#4a6a3a', '#3a5a40', '#6a7a44'), ('#ffffff', '#fff0ea', '#f8e4ea'), (1, .84, .68)), ('#e6eaf2', '#0a1430', ('#2f5f52', '#24504a', '#467a62'), ('#ffffff', '#e4eef8', '#d4e2f2'), (.9, .94, 1.)), ('#f6f3e6', '#12383a', ('#5a8a3a', '#3f7a44', '#7ca04c'), ('#ffffff', '#f2f7ea', '#e2f0ec'), (1, .93, .80))][look]
 RG = 184.; RINGS = [184., 170., 149., 121., 88., 52., 27.]; Z = lambda r: -9 - 135 * math.sqrt(max(0., 1 - (r / 190.) ** 2)); FONT = 'jost_600'
 FACTS = [(315, None, 'WED 17'), (45, 'sun', '21°'), (135, 'heart', '68'), (225, 'steps', '6,432')]
@@ -41,7 +41,7 @@ def frond(p, x, y, z, a, L, curl, m, seed, wide_=1.):
 
 
 def build():
-    ir = mat('iron', IRON, .34, 0., Coat_Weight=.5, Coat_Roughness=.12); grain(ir, 26, .10, .003); go = metal('gold', GOLD, .20); go2 = metal('gold2', (1., .70, .33), .30); navy = mat('navy', NAVY, .38, 0., Specular_IOR_Level=.3, Coat_Weight=.22, Coat_Roughness=.12)
+    ir = mat('iron', IRON, .34, 0., Coat_Weight=.5, Coat_Roughness=.12); grain(ir, 26, .10, .003); go = metal('gold', GOLD, .20); go2 = metal('gold2', (1., .70, .33), .30); navy = mat('navy', NAVY, .55, 0., Specular_IOR_Level=.12)
     # the sky, far behind the glass
     sk = light('sky', '#ffffff', 1.); i = picture(sk, 'sky.png', 660); link(sk, i.outputs[0], psh(sk).inputs['Emission Color']); [sk.node_tree.links.remove(l) for l in list(psh(sk).inputs['Base Color'].links)]; psh(sk).inputs['Specular IOR Level'].default_value = 0.
     part('sky'); mesh('sky', [(-330, -330, -430), (330, -330, -430), (330, 330, -430), (-330, 330, -430)], [(0, 1, 2, 3)], sk, 0); part('sun'); mesh('sun', [(-70, -70, 0), (70, -70, 0), (70, 70, 0), (-70, 70, 0)], [(0, 1, 2, 3)], decal('sunlight', 'sun.png', 140, k=5.), 0); part('')

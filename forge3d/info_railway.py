@@ -40,7 +40,7 @@ def build():
     cross('post', A, B, 1.75, brass, 14)
     # the four stations
     for s, t, sx, sy in STATIONS:
-        x, y = sx * lx, sy * ly; lathe('sr', [(28.4, 2), (28.4, 5), (29.4, 6), (31, 6), (32.2, 4.8), (32.2, 0)], brass, 180, xy=(x, y)); plate('sp', [disc(28.8, x, y)], 0, 4, ivory, .4); sign(s, x, y + 11.5, 4, 17.5, ink, .7, .12); put(t, x + (2.5 if '°' in t else 0), y - 9.5, 20.5, ink, 4, 'show' if len(t) > 3 else 'din', thick=.7, k=1.)
+        x, y = sx * lx, sy * ly; lathe('sr', [(31.6, 2), (31.6, 5), (32.4, 6), (33.6, 6), (34.8, 4.8), (34.8, 0)], brass, 180, xy=(x, y)); plate('sp', [disc(32, x, y)], 0, 4, ivory, .4); sign(s, x, y + 13, 4, 18.5, ink, .7, .12); put(t, x + (2.5 if '°' in t else 0), y - 8, 20.5, ink, 4, 'show' if len(t) > 3 else 'din', thick=.7, k=1.)
     put('WED 17', 0, 122, 23, ivory, -.2, 'din', thick=2.4, bevel=.5, gap=.06); w = 58; sign('drop', -26, -122, -.2, 26, ivory, 2.4, .5); put('10%', 12, -122, 23, ivory, -.2, 'din', thick=2.4, bevel=.5)
     # the time
     F, S = 'jost_600', 151.; W = [width(c, S, F) for c in '1008']; gap, col = 13., 44.; L = sum(W) + 2 * gap + col; x = -L / 2

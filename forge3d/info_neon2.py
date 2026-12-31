@@ -39,8 +39,8 @@ def pipe_(P, r, m, z=Z, close=False, clips=(), back=0., sm=None, step=None):
     P = even(P, step or r * .42); P = soft(P, (sm if sm is not None else 2.2 * r) / (step or r * .42), close) if len(P) > 12 else P; k = len(P); Q = np.column_stack([P, np.full(k, z)]); o = tube('gas', Q, r * .80, m, 14, close); u = np.repeat(np.linspace(0, 1, k), 14); q = np.zeros(len(o.data.loops), np.int32); o.data.loops.foreach_get('vertex_index', q); uv = np.zeros((len(q), 2), np.float32); uv[:, 0] = u[q % (k * 14)]; o.data.uv_layers.new(name='map').data.foreach_set('uv', uv.ravel())
     tube('glass', Q, r * 1.12, SHELL, 14, close)
     if not close:
-        for e, s in ((Q[0], Q[0] - Q[3]), (Q[-1], Q[-1] - Q[-4])): d = s / (np.linalg.norm(s) + 1e-9); t = np.linspace(0, 1, 9); R = r * .55; tube('end', [(*(e + d * R * math.sin(v * math.pi / 2))[:2], z - R * (1 - math.cos(v * math.pi / 2))) for v in t] + [(*(e + d * R)[:2], WALL + 1)], r * .92, ENDM, 12); lathe('foot', [(0, WALL + 1.6), (r * 1.9, WALL + 1.6), (r * 1.9, WALL)], ENDM, 20, xy=tuple((e + d * R)[:2]))
-    for i in clips: p = P[int(i * (k - 1))]; lathe('clip', [(r * .55, z - r * 1.05), (r * .42, WALL + 3), (r * 1.2, WALL + 1), (r * 1.3, WALL)], CLEAR, 16, xy=tuple(p)); 
+        for v_, e, s in ((0., Q[0], Q[0] - Q[3]), (.99, Q[-1], Q[-1] - Q[-4])): d = s / (np.linalg.norm(s) + 1e-9); t = np.linspace(0, 1, 9); R = r * .55; low = WALL + (z - WALL) * .34; o = tube('bend', [(*(e + d * R * math.sin(v * math.pi / 2))[:2], z - R * (1 - math.cos(v * math.pi / 2))) for v in t] + [(*(e + d * R)[:2], low)], r * .80, m, 14); uv = np.zeros((len(o.data.loops), 2), np.float32); uv[:, 0] = v_; o.data.uv_layers.new(name='map').data.foreach_set('uv', uv.ravel()); tube('end', [(*(e + d * R)[:2], low + 1), (*(e + d * R)[:2], WALL)], r * .95, ENDM, 14); lathe('foot', [(r * .95, WALL + 1.4), (r * 1.35, WALL + 1.4), (r * 1.5, WALL)], STEEL_, 20, xy=tuple((e + d * R)[:2]))
+    for i in clips: p = P[int(i * (k - 1))]; lathe('clip', [(r * .55, z - r * 1.05), (r * .42, WALL + 3), (r * 1.2, WALL + 1), (r * 1.3, WALL)], CLEAR, 16, xy=tuple(p)); j_ = min(k - 2, max(1, int(i * (k - 1)))); t_ = P[j_ + 1] - P[j_ - 1]; t_ /= np.linalg.norm(t_); b_ = np.linspace(0, 2 * np.pi, 40, endpoint=False); tube('ring', [(p[0] - t_[1] * r * 1.22 * math.cos(v), p[1] + t_[0] * r * 1.22 * math.cos(v), z + r * 1.22 * math.sin(v)) for v in b_], r * .13, STEEL_, 8, True)
     return P
 
 
@@ -58,9 +58,9 @@ def light_(k, P, color, e, n, z=5.):
 
 
 def build():
-    global SHELL, CLEAR, ENDM, DIG, OLD, NEW, COLON, HEART, LEGA, LEGB
-    SHELL = pane('shell', '#fbfdff', 1.1); CLEAR = pane('clear', '#c9d6de', 3.); ENDM = mat('end', '#0b0d12', .42); steel = metal('rail', (.20, .23, .28), .38)
-    w = mat('wall', '#26304e', .62, 0.); picture(w, 'plaster.png', 640); bump(w, image(w, 'plaster_h.png', 640, data=True).outputs[0], .035, .75); plate('wall', [rr(900, 640, 2, 0, 320 + FY - 20)], WALL - 6, 6, w, .2); foot = grain(mat('kerb', '#223748', .5), 60, .2); plate('foot', [rr(900, 11, 1.5, 0, FY + 4)], WALL - 1, 5, foot, 1.2)
+    global STEEL_, SHELL, CLEAR, ENDM, DIG, OLD, NEW, COLON, HEART, LEGA, LEGB
+    SHELL = pane('shell', '#fbfdff', 1.1); CLEAR = pane('clear', '#c9d6de', 3.); ENDM = mat('end', '#0b0d12', .42); steel = metal('rail', (.20, .23, .28), .38); STEEL_ = metal('hold', (.78, .82, .86), .22)
+    w = mat('wall', '#26304e', .62, 0.); picture(w, 'plaster.png', 640); bump(w, image(w, 'plaster_h.png', 640, data=True).outputs[0], .085, 1.); plate('wall', [rr(900, 640, 2, 0, 320 + FY - 20)], WALL - 6, 6, w, .2); foot = grain(mat('kerb', '#223748', .5), 60, .2); plate('foot', [rr(900, 11, 1.5, 0, FY + 4)], WALL - 1, 5, foot, 1.2)
     # the time
     H, X = 134., {'c': 0}; ws = [FIG[c][0] * H for c in '1008']; gap = 25.; L = sum(ws) + 4 * gap + 6; u = -L / 2; Y0 = 2.; xs = []
     for i, q in enumerate(ws):
@@ -70,8 +70,11 @@ def build():
     DIG, OLD, NEW, COLON = gas('dig', A), gas('old', A), gas('new', A), gas('colon', WARM, 1., .9)
     for i, x in enumerate(xs):
         for v in (('old', 'new') if i == 3 else ('old',)):
-            part(f'd{i}{v}'); P = [(x + p[0] * H, Y0 - H / 2 + p[1] * H) for p in FIG[('1008', '1009')[v == 'new'][i]][1][0]]; pipe_(P, 6.3, DIG if i < 3 else OLD if v == 'old' else NEW, Z, clips=(.2, .5, .8), sm=3.6 if i else 5.); light_('dig' if i < 3 else v, P, A, .8, 7 if i else 4); light_('dig' if i < 3 else v, [(x + 30, Y0 - 20), (x + 31, Y0 + 20)], A, 1.6, 2, 42.)
+            part(f'd{i}{v}'); P = [(x + p[0] * H, Y0 - H / 2 + p[1] * H) for p in FIG[('1008', '1009')[v == 'new'][i]][1][0]]; pipe_(P, 6.3, DIG if i < 3 else OLD if v == 'old' else NEW, Z, clips=(.2, .5, .8), sm=3.6 if i else 5.); light_('dig' if i < 3 else v, P, A, .8, 7 if i else 4); light_('dig' if i < 3 else v, [(x + 36, Y0 - 34), (x + 37, Y0 + 40)], A, 6.5, 2, 52.)
     part('colon'); [ball('c', (X['c'], Y0 + s, Z), 7., COLON, seg=28) for s in (-24, 24)]; [ball('cg', (X['c'], Y0 + s, Z), 8.4, SHELL, seg=28) for s in (-24, 24)]; [light_('colon', [(X['c'], Y0 + s), (X['c'] + 1, Y0 + s + 2)], WARM, .35, 1) for s in (-24, 24)]; part('')
+    cab = mat('cable', '#10141b', .4)      # two cables, they hang from the rails
+    for Q in ([(-L / 2 - 6, 44), (-206, 30), (-222, 46), (-226, 90), (-214, 150), (-196, 200)], [(L / 2 + 6, -40), (208, -58), (216, -30), (221, 20), (222, 80), (208, 140), (186, 210)]):
+        q = np.linspace(0, len(Q) - 1, 90); C = soft(np.stack([np.interp(q, range(len(Q)), [p[i] for p in Q]) for i in (0, 1)], -1), 7.); tube('cable', np.column_stack([C, np.full(len(C), WALL + 2.2)]), 1.9, cab, 12); [plate('saddle', [rr(8, 3, 1, *C[j])], WALL + 2.5, 2.4, STEEL_, .4) for j in (30, 62)]
     # six facts in the same glass
     ic, wm = gas('ice', B, .95, .7), gas('warm', WARM, .82, .9); HEART = gas('heart', A, 1., .7); LEGA, LEGB = gas('la', B, .95, .7), gas('lb', B, .95, .7); h = 25.; r = 1.8
     def row(y, items):
@@ -79,7 +82,7 @@ def build():
         plate('rail', [rr(sum(ws_) + G * (len(items) - 1) + 14, 2.6, 1.2, 0, y + 7)], WALL + 3, 2, steel, .5)
         for (f, s, t), q in zip(items, ws_):
             if f: f(u + s / 2, y)
-            tw = q - s - (9 if s else 0); words(t, u + q - tw / 2, y, h, wm, r); light_('w', [(u + q - tw, y), (u + q, y)], WARM, .09, 2, 3.); s and light_('i', [(u, y), (u + s, y)], A if f is heart else B, .20, 1, 3.); u += q + G
+            tw = q - s - (9 if s else 0); words(t, u + q - tw / 2, y, h, wm, r); light_('w', [(u + q - tw, y), (u + q, y)], WARM, .34, 3, 11.); s and light_('i', [(u, y), (u + s, y)], A if f is heart else B, .60, 1, 11.); u += q + G
     P_ = lambda P, m, close=False, sm=1.2: pipe_(P, r, m, 9., close, sm=sm, step=.8)
     def heart(x, y): t = np.linspace(0, 2 * np.pi, 90, endpoint=False); P_(np.stack([x + 13 * np.sin(t) ** 3, y + 1 + .83 * (13 * np.cos(t) - 5 * np.cos(2 * t) - 2 * np.cos(3 * t) - np.cos(4 * t))], -1), HEART, True, .5)
     def sunny(x, y): P_(arc(x, y, 6.4, 6.4, 0, 356, 40), ic, True); [tube('ray', [(*(np.array((x, y)) + at(a, 9.8)[:2]), 9.), (*(np.array((x, y)) + at(a, 14.)[:2]), 9.)], r * .85, ic, 10) for a in range(0, 360, 45)]
@@ -93,7 +96,7 @@ def build():
     # the wet street: a true mirror that climbs steeply to the eye
     g = mat('wet', '#9fb0cc', .08, .92); c = node(g, 'TexCoord'); t = node(g, 'TexNoise'); q = node(g, 'Mapping'); q.inputs['Scale'].default_value = (.55, 1.5, .8); link(g, c.outputs['Object'], q.inputs[0]); link(g, q.outputs[0], t.inputs['Vector']); t.inputs['Scale'].default_value, t.inputs['Detail'].default_value = 1.5, 4.; r_ = node(g, 'MapRange'); link(g, t.outputs[0], r_.inputs[0]); [setattr(r_.inputs[i], 'default_value', v) for i, v in ((1, .46), (2, .62), (3, .045), (4, .17))]; link(g, r_.outputs[0], psh(g).inputs['Roughness'])
     nx, ny = 300, 190; W['x'], W['d'] = np.meshgrid(np.linspace(-250, 250, nx), np.linspace(0, 165, ny)); i, j = np.meshgrid(np.arange(ny - 1), np.arange(nx - 1), indexing='ij'); W['o'] = mesh('street', street(0.), np.stack([i * nx + j, (i + 1) * nx + j, (i + 1) * nx + j + 1, i * nx + j + 1], -1).reshape(-1, 4), g, 0)
-    sky('#0a1420', '#29415c', .9); lamp(318, 38, (6, 4), 5., (.55, .75, 1.), see='matt'); lamp(140, 30, (8, 3), 1.4, (.5, .65, 1.))
+    sky('#0a1420', '#29415c', .9); lamp(318, 24, (4, 3), 5.5, (.36, .66, 1.), see='matt'); lamp(140, 30, (8, 3), 1.4, (.5, .65, 1.))
 
 
 DROPS = [np.random.default_rng(i + 40).uniform(0, 1, 4) for i in range(16)]

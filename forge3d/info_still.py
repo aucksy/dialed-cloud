@@ -55,7 +55,7 @@ def branch():
     def line(Q, r0, r1, n=40):
         Q = np.array(Q, float); t = np.linspace(0, len(Q) - 1, n); i = np.clip(t.astype(int), 0, len(Q) - 2); f = t - i; q = lambda j: Q[np.clip(j, 0, len(Q) - 1)]; f = f[:, None]; C = .5 * (2 * q(i) + (q(i + 1) - q(i - 1)) * f + (2 * q(i - 1) - 5 * q(i) + 4 * q(i + 1) - q(i + 2)) * f ** 2 + (3 * q(i) - q(i - 1) - 3 * q(i + 1) + q(i + 2)) * f ** 3); C += np.cumsum(g.normal(0, .28, C.shape), 0) * np.linspace(0, 1, n)[:, None]; seen(tube('twig', np.column_stack([C * K, H_ + 6 * np.sin(t)]), (np.linspace(r0, r1, n) * (1 + .12 * g.normal(size=n))) * K, bark, 10), False); return C
     turn = lambda Q: [(p[0] * .85 + p[1] * .53, -p[0] * .53 + p[1] * .85) for p in Q]
-    main_ = line(turn([(215, 12), (158, -32), (112, -84), (52, -118), (-14, -132), (-66, -150)]), 5.2, 1.5, 70); subs = [line(turn(q), 2.4, .8) for q in ([(158, -32), (138, 6), (148, 44), (138, 78)], [(112, -84), (74, -66), (46, -70), (22, -58)], [(52, -118), (38, -146), (4, -164)], [(-14, -132), (-46, -112), (-84, -112)], [(128, -66), (132, -104), (104, -138)])]
+    main_ = line(turn([(215, 12), (158, -32), (112, -84), (52, -118), (-14, -132), (-66, -150)]), 5.2, 1.5, 70); subs = [line(turn(q), 2.4, .8) for q in ([(158, -32), (138, 6), (148, 44), (138, 78)], [(52, -118), (38, -146), (4, -164)], [(-14, -132), (-46, -112), (-84, -112)], [(128, -66), (132, -104), (104, -138)])]
     V, F, UV, k = [], [], [], 0; spots = []
     for C, n in [(main_, 15)] + [(s, 6) for s in subs]:
         for i in np.linspace(len(C) * (.22 if C is main_ else .35), len(C) - 1, n).astype(int): spots.append((C[i] + g.normal(0, 5.5, 2), g.uniform(10.5, 15.5)))
@@ -78,7 +78,7 @@ def build():
     # what the water sees: the sky, the moon, the branch
     sk = light('sky', '#ffffff', 1.); i = image(sk, 'sky.png', 5200); i.extension = 'EXTEND'; link(sk, i.outputs[0], psh(sk).inputs['Emission Color']); o = mesh('sky', [(-2600, -2600, 1900), (2600, -2600, 1900), (2600, 2600, 1900), (-2600, 2600, 1900)], [(0, 1, 2, 3)], sk, 0); seen(o, False); q = 1 + 1900 / 2400.
     q = node(sk, 'Mapping'); [setattr(n.inputs['Scale'], 'default_value', (1 / 9.6, 1 / 9.6, 1)) for n in sk.node_tree.nodes if n.bl_idname == 'ShaderNodeMapping' and n != q]
-    K = 1 + 170 / 2400.; mx, my, mr = -22 * K, 116 * K, 27 * K; seen(mesh('moon', [(mx - mr, my - mr, 170), (mx + mr, my - mr, 170), (mx + mr, my + mr, 170), (mx - mr, my + mr, 170)], [(0, 1, 2, 3)], decal('moon', 'moon.png', 2 * mr, k=1.25, x=mx, y=my), 0), False); branch()
+    K = 1 + 50 / 2400.; mx, my, mr = -22 * K, 116 * K, 27 * K; seen(mesh('moon', [(mx - mr, my - mr, 50), (mx + mr, my - mr, 50), (mx + mr, my + mr, 50), (mx - mr, my + mr, 50)], [(0, 1, 2, 3)], decal('moon', 'moon.png', 2 * mr, k=1.25, x=mx, y=my), 0), False); branch()
     # petals that have fallen on the water
     lie = petal_stuff('lie', .42, 1); V, F, UV = petals(13.5, 77)
     for i, (x, y, a, k) in enumerate(((92, 118, 30, 1.7), (-146, 34, 200, 1.5), (-128, 14, 110, 1.3), (128, 22, 290, 1.4))): part(f'p{i}'); v = V[:81].copy(); v[:, 1] -= 7; v[:, 2] *= -.5; v[:, 2] += 1.6; c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); v = v * k; v = np.stack([v[:, 0] * c + v[:, 1] * s + x, -v[:, 0] * s + v[:, 1] * c + y, v[:, 2]], -1); o = withuv(mesh('fallen', v, F[:64], lie, 0), UV[:81]); o.visible_glossy = False
@@ -94,8 +94,8 @@ def build():
     part('jet'); lathe('jet', [(6, .2), (3.4, 3), (2.2, 8), (2., 14), (0, 15)], clear, 48); ball('jetb', (0, 0, 18), 3.6, wet, seg=24); part('drop'); ball('drop', (0, 0, 0), 4.6, wet, (1, 1, 1.15), seg=32); part('')
     # the lip carries the hours, the rim four facts
     for i in range(12): p = at(i * 30, RW + 13.5); ball('hour', (*p[:2], 12.6), 3.4 if i % 3 else 5., gold, (1, 1, .55), seg=24)
-    around('WED 17', 0, RW + 34, 20.5, 12.2, ink, 'jost_600', 1.05); [around(t, a, RW + 34, 20.5, 12.2, ink, 'jost_600', 1.05, True, s, 25) for a, s, t in ((180, 'steps', '6,432'), (232, 'heart', '68'), (128, 'battery', '78%'))]
-    sky_ = sky('#101318', '#8d97a8', .5); lamp(318, 40, (4.4, 4.4), 9., (1, .95, .88), see='matt'); lamp(120, 50, (8, 8), .9, (.7, .82, 1), see='matt'); lamp(320, 40, (4.6, 4.4), 5., (1, .95, .88), see='shine'); lamp(290, 26, (4.5, 2.6), 1.6, (1, .95, .9), see='shine'); lamp(60, 30, (4.5, 2.4), 2.4, (1, .9, .8), see='shine'); lamp(180, 30, (6, 2), 1.4, (.8, .88, 1.), see='shine')
+    around('WED 17', 0, RW + 31.5, 20.5, 12.2, ink, 'jost_600', 1.05); [around(t, a, RW + 31.5, 20.5, 12.2, ink, 'jost_600', 1.05, True, s, 25) for a, s, t in ((180, 'steps', '6,432'), (232, 'heart', '68'), (128, 'battery', '78%'))]
+    sky_ = sky('#101318', '#8d97a8', .5); lamp(318, 40, (4.4, 4.4), 13.5, (1, .95, .86), see='matt'); lamp(120, 50, (8, 8), .9, (.7, .82, 1), see='matt'); lamp(320, 40, (4.6, 4.4), 5., (1, .95, .88), see='shine'); lamp(290, 26, (4.5, 2.6), 1.6, (1, .95, .9), see='shine'); lamp(60, 30, (4.5, 2.4), 2.4, (1, .9, .8), see='shine'); lamp(180, 30, (6, 2), 1.4, (.8, .88, 1.), see='shine')
 
 
 def pose(n):

@@ -31,7 +31,7 @@ def facets(n, V, F, m, slot=None): o = mesh(n, V, F, m, 0, slot if isinstance(m,
 CUT = ((1, 5), (4, 2), (2, 4), (6, 1), (1, 5), (3, 3))              # bright and dark of the facets, from the girdle to the point
 
 
-def gem(n, shape, x, y, z, r, m, k=16, table=.54, high=.34, deep=.60, foil=True, c0=(0, 0)):
+def gem(n, shape, x, y, z, r, m, k=16, table=.54, high=.34, deep=.60, c0=(0, 0)):
     """a cut stone: below, a cup of polished facets that throw the light back in its colours; over it the clear crown with its table. The left half mirrors the right half, as a good cutter does it. z = the height of its girdle"""
     f = 2 * math.pi / k; R = lambda s, h, o: [((shape((i + o) * f)[0] - c0[0]) * s + c0[0], (shape((i + o) * f)[1] - c0[1]) * s + c0[1], h) for i in range(k)]; rng = np.random.default_rng(len(n) * 7 + k); ring_ = [(1., 0, .02), (.83, .5, -.10), (.64, 0, -.20), (.42, .5, -.34), (.20, 0, -.50)]
     V = [p for s, o, h in ring_ for p in R(s, h * deep / .6, o)] + [(c0[0], c0[1], -deep)]; F, S = [], []; ix = lambda q, i: q * k + i % k; wild = rng.integers(0, 7, (6, 2, k)); odd = rng.random((6, 2, k)); grp = rng.integers(0, 3, (6, 2, k))
@@ -100,7 +100,8 @@ def build():
     dia, ruby, saph, cit, ame, aqua, eme = (cutstone(*q) for q in (('dia', '#dfe6f2', .16), ('ruby', '#f20d34', .22), ('saph', '#2350ff', .22), ('cit', '#ffbe14', .16), ('ame', '#a23cf6', .22), ('aqua', '#58cdee', .12), ('eme', '#14d07c', .34, True)))
     pearl = mat('pearl', '#ffffff', .30, 0., Coat_Weight=1., Coat_Roughness=.03, Coat_IOR=1.5, Sheen_Weight=.0, Thin_Film_Thickness=0.) if False else mat('pearl', '#ffffff', .30, 0., Coat_Weight=1., Coat_Roughness=.10, Coat_IOR=1.5); photo(pearl, 'pearl.png')
     link(pearl, next(q for q in pearl.node_tree.nodes if q.bl_idname == 'ShaderNodeTexImage').outputs[0], psh(pearl).inputs['Base Color'])
-    part('plate'); SETS = [(0, 189), (144, 114), (148, -60), (0, -150), (-148, -60), (-144, 114)]; plate('pearl', [disc(231, n=360), disc(RI + 6, n=300)], -8, 8, pearl, .8, 4)
+    part('plate'); SETS = [(0, 189), (144, 114), (148, -60), (0, -150), (-148, -60), (-144, 114)]; O = lambda sh, x, y, r, k=96: [(x + sh(a)[0] * r, y + sh(a)[1] * r) for a in np.linspace(0, 2 * math.pi, k, endpoint=False)]; (x0, y0), (x1, y1), (x2, y2), (x3, y3), (x4, y4), (x5, y5) = SETS
+    plate('pearl', [disc(231, n=360), disc(RI + 6, n=300), O(ROUND, x0, y0, 28.6), O(HEARTS, x1, y1 - 1, 39.6), shift(oct_(24.6, 33.6, 6.), x2, y2 - 3), O(NAV, x3, y3, 30.6), O(PEAR, x4, y4 - 2, 35.6), shift(oct_(37.6, 25.1, 2.2), x5, y5)], -8, 8, pearl, .3, 2)
     # gold frame, a fine rope of gold beads, the rail for the diamond
     lathe('rim', [(228.6, -4), (228.6, 1.2), (229.4, 2.4), (230.6, 2.8), (231.6, 2.2)] + [(235.8 + 4.4 * math.sin(t), 1. + 5.4 * math.cos(t)) for t in np.linspace(-1.3, 1.5, 22)] + [(240.6, -10)], AU, 480, 38)
     lathe('rail', [(RI - 2.2, -12), (RI - 2.2, 1.), (RI - 1.4, 2.4), (RI - .2, 2.8), (RI + .8, 2.), (RI + 1.1, .2), (RI + 5.9, .2), (RI + 6.2, 2.), (RI + 7.2, 2.8), (RI + 8.4, 2.4), (RI + 9.2, 1.), (RI + 9.2, -8)], AU, 480, 30)
@@ -126,8 +127,8 @@ def build():
     for (x, y), a in zip(SETS, (-.8, .55, .9, .0, -.45, -.95)): spark(x + 7, y + 8, 30, 22, a)
     dark = mat('edge', INKC, .2, 0., Coat_Weight=1., Coat_Roughness=.04)
     for p, L, w, z, tl in (('hour', 66, 14., 4, 20), ('min', 99, 11.6, 11, 24)): part(p); blade(L, w, z, 5.4, AU, tl, .34, .56, .42, dark, 2.7, None)
-    part('hub'); lathe('hubb', [(12, 4), (12, 14), (10.6, 15.4), (9.6, 15.6)], AU, 96, 30); gem('hub', ROUND, 0, 0, 17., 7.6, dia, 12, foil=False); bezel(O(ROUND, 0, 0, 7.6), 17, AU, 1.4, [i / 6 for i in range(6)]); spark(2, 3, 34, 14, .3)
-    part('run'); x, y = 0, RI + 3.5; gem('run', ROUND, x, y, 4.6, 7., dia, 12, foil=False); bezel(O(ROUND, x, y, 7.), 4.6, AU, 1.2, [i / 6 for i in range(6)], 4.)
+    part('hub'); lathe('hubb', [(12, 4), (12, 14), (10.6, 15.4), (9.6, 15.6)], AU, 96, 30); gem('hub', ROUND, 0, 0, 20.4, 7.6, dia, 12); bezel(O(ROUND, 0, 0, 7.6), 20.4, AU, 1.4, [i / 6 for i in range(6)]); spark(2, 3, 38, 14, .3)
+    part('run'); x, y = 0, RI + 3.5; gem('run', ROUND, x, y, 5.2, 7., dia, 12); bezel(O(ROUND, x, y, 7.), 4.6, AU, 1.2, [i / 6 for i in range(6)], 4.)
     part(''); sky('#1c1a1c', '#f3efe9', .85); lamp(316, 47, (2.2, 2.2), 25., (1, .965, .91), see='matt'); band(k=.8); lamp(150, 60, (9, 8), 2.4, (.93, .96, 1), see='matt')
     for az, el, w, h, k, c in ((318, 54, 6, .8, 12, (1, .97, .92)), (140, 48, 7, .5, 9, (1, .94, .84)), (60, 34, 4, .8, 7, (1, .95, .88)), (236, 30, 5, .8, 7, (1, .92, .80)), (12, 28, 4, .8, 7, (1, .97, .93)), (330, 60, 1.1, 1.1, 24, (1, 1, 1)), (100, 62, .8, .8, 26, (1, 1, 1)), (200, 62, .8, .8, 24, (1, .98, .94)), (262, 62, .6, .6, 26, (1, .55, .45)), (40, 60, .6, .6, 28, (.5, .7, 1)), (168, 52, .6, .6, 24, (.6, 1, .75)), (290, 40, .7, .7, 24, (1, .85, .5))): lamp(az, el, (w, h), k, c, see='shine')
 

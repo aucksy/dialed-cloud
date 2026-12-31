@@ -1,8 +1,8 @@
 """DAYLIGHT, second drawing: an open chronograph on a table in the morning sun. A thick plate of frosted white gold with polished edges, deep wells, a great slow balance wheel of polished gold with a blue hair spring, two gold wheels in their windows. A warm patch of sun with a clear edge lies over it. Broad hands of blued steel."""
 exec(open(os.path.join(HERE, 'info_r1_kit.py'), encoding='utf8').read(), globals())
 LEAN, SWING, GLOW, EXP = 9., 13., .0, .22
-PLATE, FLOORC, BLUEC, INKC, DIALC = [((.90, .885, .855), (.30, .305, .33), (.012, .055, .36), '#0d1838', '#fdfbf5'), ((.55, .57, .61), (.12, .125, .14), (.86, .88, .92), '#eef0f4', '#14161b'), ((.96, .76, .64), (.36, .30, .29), (.10, .02, .05), '#2c0d16', '#fffaf5'), ((.93, .74, .42), (.30, .25, .20), (.02, .10, .09), '#0c231e', '#fffaf0')][look]
-W3, WS, BAL = 59., 35., 87.; WELL = [('heart', 22, 127, W3, '68', .33), ('steps', 110, -62, W3, '6,432', .643), ('battery', -120, 66, W3, '78%', .78)]; SMALL = [('sun', 42, -157, '21°'), ('date', 138, 46, '17')]; BX, BY = -66., -84.; F = 'jost_600'; WHEELS = []; ARM = 38.
+PLATE, FLOORC, BLUEC, INKC, DIALC = [((.80, .785, .755), (.30, .305, .33), (.012, .055, .36), '#0d1838', '#fdfbf5'), ((.55, .57, .61), (.12, .125, .14), (.86, .88, .92), '#eef0f4', '#14161b'), ((.96, .76, .64), (.36, .30, .29), (.10, .02, .05), '#2c0d16', '#fffaf5'), ((.93, .74, .42), (.30, .25, .20), (.02, .10, .09), '#0c231e', '#fffaf0')][look]
+W3, WS, BAL = 59., 35., 87.; WELL = [('heart', 22, 127, W3, '68', .33), ('steps', 110, -62, W3, '6,432', .643), ('battery', -127, 62, W3, '78%', .78)]; SMALL = [('sun', 42, -157, '21°'), ('date', 138, 46, '17')]; BX, BY = -66., -84.; F = 'jost_600'; WHEELS = []; ARM = 38.
 
 
 def ruby(x, y, z, r): lathe('stone', [(0, z), (r * .26, z - .2), (r * .42, z + .5), (r * .8, z + .5), (r, z - .2), (r, z - 4)], RUBY, 64, 30, (x, y)); lathe('chaton', [(r, z - .6), (r + .6, z + .6), (r + 2., z + .6), (r + 2.7, z - .3), (r + 2.7, z - 5)], GO, 64, 30, (x, y))
@@ -11,7 +11,7 @@ def screw(x, y, z, r, a): plate('head', [disc(r, x, y, 64), shift(rr(r * 1.5, r 
 
 def build():
     global RUBY, GO, BL, POL
-    POL = metal('pol', (.97, .96, .94), .06); GO = glow_(metal('gold', (1., .74, .34), .15), '#ffbe58', .16); gob = glow_(cut('goldb', (1., .74, .34), .26, .08, 'blast', 0, .12), '#ffbe58', .14); BL = metal('blued', BLUEC, .13); BH = handmat('bluehand', (.012, .05, .40) if look == 0 else BLUEC, .24, .42); RUBY = glow_(mat('ruby', '#c80f38', .04, 0., Coat_Weight=1.), '#ff1a48', .15); ink = mat('ink', INKC, .4, 0., Specular_IOR_Level=.3); en = mat('enamel', DIALC, .28, 0., Coat_Weight=1., Coat_Roughness=.03)
+    POL = metal('pol', (.97, .96, .94), .06); GO = glow_(metal('gold', (1., .74, .34), .15), '#ffbe58', .16); gob = glow_(cut('goldb', (1., .74, .34), .26, .08, 'blast', 0, .12), '#ffbe58', .14); BL = metal('blued', BLUEC, .13); BH = handmat('bluehand', (.012, .05, .40) if look == 0 else BLUEC, .30, .14); RUBY = glow_(mat('ruby', '#c80f38', .04, 0., Coat_Weight=1.), '#ff1a48', .15); ink = mat('ink', INKC, .4, 0., Specular_IOR_Level=.3); en = mat('enamel', DIALC, .28, 0., Coat_Weight=1., Coat_Roughness=.03)
     pl = frost('plate', PLATE, .44, .42, 130., .07); stripes(pl); wall = frost('wall', tuple(q * .9 for q in PLATE), .36, .2, 130., .10); floor = spun('floor', FLOORC, BX, BY, .32, .3, .6)
     part('base'); plate('floor', [disc(206, n=300)], -88, 4, floor, .1); holes = [disc(r, x, y, 240) for _, x, y, r, *_ in WELL] + [disc(WS, x, y, 160) for _, x, y, _ in SMALL] + [disc(BAL, BX, BY, 300)] + [disc(r, x, y, 180) for x, y, r in WHEELS]
     plate('plate', [disc(206, n=480)] + holes, -22, 22, pl, 2.8, 6); plate('under', [disc(206, n=300)] + [disc(BAL + 1.5, BX, BY, 240)] + [disc(r + 1.5, x, y, 160) for x, y, r in WHEELS], -84, 64, wall, .5)
@@ -46,12 +46,12 @@ def build():
         else:
             for dx in ((-5.2, 5.2) if i == 0 else (0,)): L = 26 if i % 15 else 30; q = lambda w, L: [shift([p], 0, 0, i * 6)[0] for p in rr(w, L, .5, dx, 226 - L / 2)]; loft('bar', [(q(7.4, L), 1), (q(7.4, L), 6.4), (q(3., L - 4.4), 8.6)], BL, 0., 1, 1)
     lum = glow_(mat('lum', DIALC, .4, 0., Coat_Weight=.5), DIALC, .10)
-    for p, L, w, z, tl in (('hour', 116, 13., 13, 28), ('min', 196, 10.4, 22, 34)): part(p); blade(L, w, z, 6.6, BH, tl, .36, .60, .46, None, 1.4, None); plate('lum', [[(-2.2, L * .24), (-3.4, L * .36), (-1., L * .80), (1., L * .80), (3.4, L * .36), (2.2, L * .24)]], z + 5., 2.2, lum, .3, 2)
+    for p, L, w, z, tl in (('hour', 100, 13., 13, 28), ('min', 196, 10.4, 22, 34)): part(p); blade(L, w, z, 6.6, BH, tl, .36, .60, .46, None, 1.4, None); plate('lum', [[(-2.2, L * .24), (-3.4, L * .36), (-1., L * .80), (1., L * .80), (3.4, L * .36), (2.2, L * .24)]], z + 5., 2.2, lum, .3, 2)
     part('hub'); lathe('hub', [(15, 12), (15, 29.4), (13.6, 31), (8, 31.4)], BL, 96, 30)
     part('sec'); red = gloss('red', '#ee4a24', .05); plate('needle', [[(-1.7, -54), (1.7, -54), (1.3, 0), (.55, 206), (-.55, 206), (-1.3, 0)]], 33, 1.5, red, .45, 3); plate('tail', [disc(6.2, 0, -46, 48), disc(3.4, 0, -46, 48)], 32.7, 2., red, .5, 3); lathe('scap', [(8.6, 30), (8.6, 33.4), (7.6, 34.6), (4.6, 35), (4.2, 36.2), (0, 36.4)], GO, 72, 30)
     # the light: a window. The patch of sun is a slanted pane with one bar
     part(''); pane_ = [(-60, 330), (300, 330), (160, -330), (-200, -330)]; c = np.array([-6., -14.]); PL = lambda u0, u1: [tuple((1 - u) * ((1 - v) * np.array(pane_[0]) + v * np.array(pane_[3])) + u * ((1 - v) * np.array(pane_[1]) + v * np.array(pane_[2]))) for u, v in ((u0, 0), (u1, 0), (u1, 1), (u0, 1))]
-    window_light([PL(.0, .79), PL(.83, 1.)], 300., 315., 42.); sun(315, 42, 6.6, (1, .90, .73), .35)
+    window_light([PL(.0, .79), PL(.83, 1.)], 300., 315., 42.); sun(315, 42, 5.6, (1, .875, .67), .35)
     sky('#4d5a70', '#dfe8f6', .52); lamp(130, 60, (8, 8), 1.3, (.84, .91, 1), see='matt')
     for az, el, w, h, k, c in ((320, 44, 4.6, 4.2, 4.2, (1, .95, .86)), (330, 64, 6, .6, 13, (1, .97, .92)), (104, 38, 4.6, 2.2, 1.9, (.82, .91, 1)), (190, 40, 5, 1.6, 2.4, (1, .90, .78)), (140, 52, 6, .5, 8, (1, .98, .95))): lamp(az, el, (w, h), k, c, see='shine')
 

@@ -16,6 +16,7 @@ C2 = [win(q, q + w, .2) for q, w in ((151.2, .8), (189.4, 1.1))]
 a = C * np.clip(.24 + .16 * lines(1.6, 6) + .14 * st(80, 97, r), .04, .75) + B * np.clip(.93 + .05 * fine, .6, 1) + (A + F) * np.clip(.80 + .10 * fine, .4, 1) + .55 * f1 + D * np.clip(.13 + .025 * fine + .015 * wide, .04, .3); a *= 1 - .92 * (win(105.5, 106.3, .15) + win(121.6, 122.2, .15) + win(138.3, 139.6, .2) + win(200.6, 201.1, .15))
 v = np.clip(.60 + .20 * fine + .15 * wide, .10, 1.) * (1 - .42 * win(98, 109, 3) ) + .16 * win(124, 145, 5) - .10 * D; t = np.clip(.5 + .32 * wide + .16 * fine, 0, 1)[:, None]
 col = c[1] * (1 - t) + c[3] * t; k = np.clip((v - .55) / .45, 0, 1)[:, None]; col = col * (1 - k) + c[2] * k; k = np.clip((.5 - v) / .4, 0, 1)[:, None]; col = col * (1 - k) + c[0] * .75 * k; k = (C + A * .55 + F * .55)[:, None]; col = col * (1 - .4 * k) + c[4] * (.55 + .5 * v[:, None]) * .4 * k
+cool = (.80 * win(150, 190.6, .6) + .55 * C + .35 * win(119, 131, 4) * (.5 + .5 * np.sin(r * 1.1)))[:, None] * (look == 0); g_ = col.mean(1, keepdims=True); col = col * (1 - cool) + g_ * np.array([[.66, .98, 1.55]]) * cool
 Image.fromarray((np.clip(np.tile(np.column_stack([col, a])[None], (4, 1, 1)), 0, 1) * 255 + .5).astype(np.uint8), 'RGBA').save(os.path.join(out, 'ring.png'))
 # the planet from above its pole
 n = 1400; y, x = np.mgrid[0:n, 0:n].astype(np.float32); x, y = (x - n / 2 + .5) / (n / 2) * 1.02, (n / 2 - y - .5) / (n / 2) * 1.02; q = np.hypot(x, y); th = np.arctan2(x, y)
