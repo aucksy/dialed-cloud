@@ -1,5 +1,6 @@
 # max 5
-parts metrop 0 960 32
-parts metrop 1 480 24 base0 figure[0-9] t_* halt train* colon
-parts metrop 2 480 24 base0 figure[0-9] t_* halt train* colon
-parts metrop 3 480 24 base0 figure[0-9] t_* halt train* colon
+parts topplatep 0 1440 90 base[0-2] ink back
+parts topplatep 0 1440 90 r* needle cap marks crank*
+parts topplatep 1 1440 90 base0 ink back r* crank*
+parts topplatep 2 1440 90 base0 ink back r* crank*
+parts topplatep 3 1440 90 base0 ink back r* crank*

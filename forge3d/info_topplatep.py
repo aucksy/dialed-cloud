@@ -41,7 +41,7 @@ def build():
     for x, y in ((-108, 132), (108, 132), (108, -132)): plate('pit', [disc(63, x, y, 120)], -3.5, 1.5, dark, .2)
     lathe('rim', [(234, -8), (234, 15), (235.2, 16.6), (238.6, 16.6), (240.5, 14), (240.5, -8)], pol, 360)
     # the window of the time
-    plate('frame', [rr(330, 128, 24)] + well, -4, 25, ch, 3.2, 4); plate('lip', [rr(306, 108, 15), rr(300, 102, 12)], 10, 6, dark, 1.5, 2); plate('behind', [rr(312, 112, 14)], -3.4, .8, black, .1)
+    plate('frame', [rr(330, 128, 24)] + well, -4, 25, ch, 3.2, 4); plate('lip', [rr(306, 108, 15), rr(300, 102, 12)], 10, 6, dark, 1.5, 2); plate('behind', [rr(312, 112, 14)], -2.6, 1.6, black, .1)
     for q, col_ in zip(('wink', 'wback'), L['wheel']):
         wm = mat(q, col_, .42, 0., Coat_Weight=.2, Coat_Roughness=.25); part(q)
         for x in WX: drum('w', x - 33, x + 33, 0, 11, 160, wm, 181, 180)
@@ -71,6 +71,6 @@ def pose(n): glint(n, 980., 1330.)
 
 
 R_ = lambda *q: dict(parts=q, also=True)
-APART = dict(base=dict(w=(0, -1, 1), lean=False), turn=dict(crank=12),
+APART = dict(base=dict(w=(0, -1, 1), lean=False), turn=dict(crank=12), mirror=('glintl', 'glintr'),
              layers=dict(ink=dict(parts=('wink', ''), clear=False, box=(-170, -68, 170, 68)), back=dict(parts=('wback', ''), clear=False, box=(-170, -68, 170, 68)), needle=dict(parts=('needle',)), cap=R_('cap'), marks=R_('marks'),
                          **{k: R_(k) for k in ('rsteps', 'rtemp', 'rbatt', 'rheart', 'rdate', 'rmail', 'rrain', 'rseat')}))

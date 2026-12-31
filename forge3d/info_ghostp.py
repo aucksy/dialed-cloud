@@ -93,4 +93,5 @@ APART = dict(turn=dict(w1=5, w2=5, w3=5, w5=4, balance=9), layers=dict(
     pins=dict(parts=('pins',)), spring=dict(parts=('spring',)), cock=dict(parts=('cock',)), posts=dict(parts=('posts',)),
     figs=dict(parts=('figs',)),
     pane=dict(parts=('pane',), w=(0, -1, 1), clear=False),
+    still=dict(parts=_G, w=(0, -1, 1), clear=False, lean=False),
     full=dict(parts=(*_G, 'pane', 'figs', 'posts'), w=(0, -1, 1), clear=False), bare=dict(parts=(*_G, 'pane', 'posts'), w=(0, -1, 1), clear=False)))
