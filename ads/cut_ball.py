@@ -15,6 +15,7 @@ FORM = {'tall': (1080, 1920, 540, 1062, 354, 540, 410, 150, 2, (3.05, 3.60), (54
         'wide': (1920, 1080, 1250, 540, 398, 392, 470, 150, 3, (3.05, 3.60), (960, 540), 150, (960, 540), 900)}
 C.FORM = {k: v[:8] for k, v in FORM.items()}
 smooth = C.smooth
+NEARER = [1., 1., 1.02, 1.08, 1.16, 1.55]
 TONE = dict(red=(.62, .012, .015), steel=(.50, .53, .58), gold=(.72, .42, .10))
 
 
@@ -67,9 +68,9 @@ def view(t, form):
     """middle of the picture in the world, scale, and where that middle stands on the screen; `alone`: only the first room"""
     W, H, cx, cy, s0, *_ = FORM[form]; cols, (dx, dy), M1, s1, M2, s2 = FORM[form][8:]; far = (0j, s0, complex(cx, cy)); full = (complex((cols - 1) * dx / 2, (math.ceil(K.N / cols) - 1) * dy / 2), s1, complex(*M1))
     if t >= K.WIPE: return (0j, s0 * (1 + .012 * (t - K.WIPE) / (K.END - K.WIPE)), far[2]), True
-    k = max(i for i in range(K.N) if i == 0 or t >= K.W[i - 1]['leave']); at = lambda i: home(i, form)[0] + .80 * place(i, t); c, s = at(k), s2
+    k = max(i for i in range(K.N) if i == 0 or t >= K.W[i - 1]['leave']); at = lambda i: home(i, form)[0] + .80 * place(i, t); near = lambda i: s2 * NEARER[i]; c, s = at(k), near(k)      # each jump brings us nearer: the last ball is the smallest
     if k and t < K.W[k]['land'] + .25:
-        a = K.W[k - 1]['leave'] - .0; u = (t - a) / (K.W[k]['land'] + .25 - a); e = smooth(u); c = at(k - 1) * (1 - e) + c * e; s = s2 * (1 - .42 * math.sin(math.pi * u) ** 2)
+        a = K.W[k - 1]['leave'] - .0; u = (t - a) / (K.W[k]['land'] + .25 - a); e = smooth(u); c = at(k - 1) * (1 - e) + c * e; s = (near(k - 1) * (1 - e) + near(k) * e) * (1 - .42 * math.sin(math.pi * u) ** 2)
     m = complex(*M2)
     def mix(p, q, e): z = math.exp(math.log(p[1]) * (1 - e) + math.log(q[1]) * e); g = e if abs(p[1] - q[1]) < 1 else (1 / z - 1 / p[1]) / (1 / q[1] - 1 / p[1]); return p[0] * (1 - g) + q[0] * g, z, p[2] * (1 - e) + q[2] * e
     if t < 1.85: return mix(far, (c, s, m), smooth((t - .75) / 1.1)), t < 1.5
