@@ -97,7 +97,7 @@ def words(t, x, y, size, z=0.): return text(t, x, y, z + .5, size, INK, 'jost_60
 def build():
     global AU, INK, CROWN
     AU = glow_(metal('gold', GOLDC, .13), GOLDC, .10); CROWN = pane('crown', '#ffffff', 1.1); INK = mat('ink', INKC, .22, 0., Coat_Weight=1., Coat_Roughness=.04)
-    dia, ruby, saph, cit, ame, aqua, eme = (cutstone(*q) for q in (('dia', '#dfe6f2', .16), ('ruby', '#f20d34', .22), ('saph', '#2350ff', .22), ('cit', '#ffbe14', .16), ('ame', '#a23cf6', .22), ('aqua', '#58cdee', .12), ('eme', '#14d07c', .34, True)))
+    dia, ruby, saph, cit, ame, aqua, eme = (cutstone(*q) for q in (('dia', '#dfe6f2', .16), ('ruby', '#f20d34', .22), ('saph', '#2350ff', .22), ('cit', '#ffd21c', .42), ('ame', '#a23cf6', .22), ('aqua', '#58cdee', .12), ('eme', '#14d07c', .34, True)))
     pearl = mat('pearl', '#ffffff', .30, 0., Coat_Weight=1., Coat_Roughness=.03, Coat_IOR=1.5, Sheen_Weight=.0, Thin_Film_Thickness=0.) if False else mat('pearl', '#ffffff', .30, 0., Coat_Weight=1., Coat_Roughness=.10, Coat_IOR=1.5); photo(pearl, 'pearl.png')
     link(pearl, next(q for q in pearl.node_tree.nodes if q.bl_idname == 'ShaderNodeTexImage').outputs[0], psh(pearl).inputs['Base Color'])
     part('plate'); SETS = [(0, 189), (144, 114), (148, -60), (0, -150), (-148, -60), (-144, 114)]; O = lambda sh, x, y, r, k=96: [(x + sh(a)[0] * r, y + sh(a)[1] * r) for a in np.linspace(0, 2 * math.pi, k, endpoint=False)]; (x0, y0), (x1, y1), (x2, y2), (x3, y3), (x4, y4), (x5, y5) = SETS
@@ -125,8 +125,8 @@ def build():
     # the numbers
     W = lambda t, x, y, s=37: words(t, x, y, s); W('21°', 4, 135, 37); W('68', 152, 53, 39); W('78%', 150, -116, 37); W('6,432', 11, -200, 37); W('10%', -150, -116, 37); W('2', -152, 57, 39); plate('sign', [shift(p, -54, -200, 0, 27) for p in SIGNS['steps']], .1, 1.2, INK, .2)
     for (x, y), a in zip(SETS, (-.8, .55, .9, .0, -.45, -.95)): spark(x + 7, y + 8, 30, 22, a)
-    dark = mat('edge', INKC, .2, 0., Coat_Weight=1., Coat_Roughness=.04)
-    for p, L, w, z, tl in (('hour', 66, 14., 4, 20), ('min', 99, 11.6, 11, 24)): part(p); blade(L, w, z, 5.4, AU, tl, .34, .56, .42, dark, 2.7, None)
+    AH = metal('goldhand', tuple(np.array(GOLDC) * (.86, .70, .52)), .20); dark = mat('edge', INKC, .2, 0., Coat_Weight=1., Coat_Roughness=.04)
+    for p, L, w, z, tl in (('hour', 70, 15., 4, 22), ('min', 104, 12.8, 11, 27)): part(p); blade(L, w, z, 5.4, AH, tl, .34, .56, .42, dark, 3.7, None)
     part('hub'); lathe('hubb', [(12, 4), (12, 14), (10.6, 15.4), (9.6, 15.6)], AU, 96, 30); gem('hub', ROUND, 0, 0, 20.4, 7.6, dia, 12); bezel(O(ROUND, 0, 0, 7.6), 20.4, AU, 1.4, [i / 6 for i in range(6)]); spark(2, 3, 38, 14, .3)
     part('run'); x, y = 0, RI + 3.5; gem('run', ROUND, x, y, 5.2, 7., dia, 12); bezel(O(ROUND, x, y, 7.), 4.6, AU, 1.2, [i / 6 for i in range(6)], 4.)
     part(''); sky('#1c1a1c', '#f3efe9', .85); lamp(316, 47, (2.2, 2.2), 25., (1, .965, .91), see='matt'); band(k=.8); lamp(150, 60, (9, 8), 2.4, (.93, .96, 1), see='matt')

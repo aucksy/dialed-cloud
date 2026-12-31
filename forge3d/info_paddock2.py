@@ -50,7 +50,7 @@ def build():
     for kk, t, x, q, s in KNOBS:
         for i in range(31): a = -135 + i * 9; mj = i % 5 == 0; X, Y, _ = at(a, KR + (5.6 if mj else 4.8)); plate('t', [shift(rr(1.9 if mj else 1., 5.4 if mj else 3.4, .3), x + X, KY + Y, a)], 12, .3, acc if mj and i / 30 <= q else ink, .05, 1)
         lathe('well', [(KR + 1.4, 12.2), (KR - 1, 12.2)], dark, 120, xy=(x, KY)); face = spun('sp' + kk, tuple(min(1, c * 1.25) for c in TI), x, KY, .20, .18); part(kk); knurl('kn', x, KY, KR, 12.4, 33, pol, 54); lathe('kt', [(KR - 2.6, 33.), (KR - 3.6, 33.8), (KR - 5, 33.8), (KR - 6.2, 32.6), (32.6, 31.4), (32, 31.8)], face, 240, 20, xy=(x, KY)); plate('point', [[(x - 2.1, KY + KR - 10.6), (x + 2.1, KY + KR - 10.6), (x + 2.1, KY + KR - 3.4), (x - 2.1, KY + KR - 3.4)]], 32.4, 2., acc, .5, 2); part('')
-        lathe('ann', [(29.4, 31), (29.4, 36), (30.2, 36.8), (31.2, 36.8), (32.1, 35.8), (32.1, 31)], acc, 180, 25, xy=(x, KY)); plate('win', [disc(29.6, x, KY)], 31, 4., en, .2); sign(s, x, KY + 13, 35., 17.5, ink, .5, .08); put(t, x + (0 if '%' not in t else 0), KY - 8, 20.5, ink, 35., 'show' if len(t) > 3 else 'din', thick=.5)
+        lathe('ann', [(29.4, 31), (29.4, 36), (30.2, 36.8), (31.2, 36.8), (32.1, 35.8), (32.1, 31)], acc, 180, 25, xy=(x, KY)); plate('win', [disc(29.6, x, KY)], 31, 4., en, .2); sign(s, x, KY + 13, 35., 17.5, ink, .5, .08); put(t, x + (0 if '%' not in t else 0), KY - 8, 20.5, ink, 35., 'show' if len(t) > 2 else 'din', thick=.5)
     glints(2.0, 110.); studio(1.12, 15.5, (1, .965, .91), 42); lamp(330, 79, (5, 3), .9, (1, .97, .93), see='shine')
 
 
