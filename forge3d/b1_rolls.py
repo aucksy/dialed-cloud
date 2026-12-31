@@ -9,7 +9,9 @@ for j in sorted(glob.glob(os.path.join(sys.argv[1], '**', 'parts*.json'), recurs
     def put(name, im, x, y, k=1, q=88):
         global size
         im.save(f'{d}/{name}.webp', quality=q, method=6, alpha_quality=85); A['art'][name] = [int(x), int(y), im.width * k, im.height * k, 'webp']; size += os.path.getsize(f'{d}/{name}.webp')
-    base = get('base0'); put('base0', pic(back(base[..., :3])), -240, -240, q=93); g = back(base[..., :3]).mean(-1); yy, xx = np.mgrid[:480, :480] - 239.5; round_ = np.clip(241 - np.hypot(xx, yy), 0, 1)
+    base = get('base0'); shown = back(base[..., :3])
+    if n == 3: ys, xs = np.mgrid[:480, :480] - 239.5; rim = np.clip(np.hypot(xs, ys) - 235, 0, 1)[..., None]; shown = shown * (1 - rim) + np.minimum(shown, np.median(shown[330:350, 165:235].reshape(-1, 3), 0) * 1.05) * rim      # the cut edge of dark paper catches the lamp: a white hair round the dial
+    put('base0', pic(shown), -240, -240, q=84 if n == 3 else 90); g = back(base[..., :3]).mean(-1); yy, xx = np.mgrid[:480, :480] - 239.5; round_ = np.clip(241 - np.hypot(xx, yy), 0, 1)
     p = back(base[..., :3]); A['paper'] = np.median(p[330:350, 165:235].reshape(-1, 3), 0).tolist(); A['ink'] = np.percentile(p[45:85, 110:370].reshape(-1, 3), 2 if n < 3 else 98, 0).tolist()
     for name in J['pics']:
         if name == 'base0' or name.endswith('.on'): continue

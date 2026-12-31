@@ -50,12 +50,12 @@ def branch(x, y, a, L, turn, k):
     for i in range(n): P.append((x, y)); s = L / n; O.append((i, x, y, a)); x += s * math.sin(math.radians(a)); y += s * math.cos(math.radians(a)); a += turn / n
     def one(q, z, line=None):
         global sh
-        I = Ink(1, W); I.line(Z(q, z), line) if line else I.poly(Z(q, z)); m = blur(I.out(), z * SUN * 1.27 * math.tan(math.radians(4.4 / 2)) * .44); sh = 1 - (1 - sh) * (1 - m)      # the sun is a small disc: the higher the leaf, the softer its edge
+        I = Ink(1, W); I.line(Z(q, z), line) if line else I.poly(Z(q, z)); m = blur(I.out(), z * SUN * 1.27 * math.tan(math.radians(4.4 / 2)) * .28); sh = 1 - (1 - sh) * (1 - m)      # the sun is a small disc: the higher the leaf, the softer its edge
     [one([P[i], P[i + 1]], 150 + 3 * i, 5.4 - .36 * i) for i in range(n - 1)]
     for i, X_, Y, A in O[1:]: [one(leaf(X_, Y, A + d * (52 - 2 * i), (52 - 1.6 * i) * k, 7.5 * k), 146 + 4 * i + 5 * d) for d in (-1, 1)]
     one(leaf(x, y, a, 40 * k, 7 * k), 190)
 branch(-276 - X, 250 + X, 134, 330, 38, 1.15); branch(262 - X, -10 + X, 205, 260, -30, 1.); branch(-262 - X, -90 + X, 150, 200, -40, .9)
-a = mean(sh, 2); put('leaves', np.dstack([np.zeros(a.shape + (3,)), a]), -W / 2, -W / 2, 60, 2)
+a = mean(sh, 2); put('leaves', np.dstack([np.full(a.shape, .05), np.full(a.shape, .06), np.full(a.shape, .10), a]), -W / 2, -W / 2, 60, 2)
 
 # ---------- the living picture, one layer for each depth; paper-white, the face gives it the colour of its paper ----------
 q, W, HH = 6, 200, 96; X, Y = np.meshgrid((np.arange(W * q) + .5) / q - W / 2, HH / 2 - (np.arange(HH * q) + .5) / q); u, v = (X + Y) / 2 ** .5, (X - Y) / 2 ** .5; P = 2.5; screen = .5 + .25 * (np.cos(2 * np.pi * u / P) + np.cos(2 * np.pi * v / P)); R = np.random.default_rng(8); DARK = np.array((.115, .100, .092))
@@ -103,4 +103,6 @@ W, L = 480, None; I = Ink(4); I.line([(-76.5, -82.5 - 47.5), (76.5, -82.5 - 47.5
 
 # ---------- small places where the ink did not take: lies over the live words, in the colour of the paper ----------
 n = (960, 960); a = mean(np.clip((cloud(n, 5, 33, n=2) - 1.45) * 2.5, 0, 1) * .42, 2); a = np.round(a * 10) / 10; put('worn', np.dstack([np.ones((480, 480, 3)), a]), -240, -240, 60)
+# ---------- the tooth of the paper: a tile of 160, nine times, over everything: also the live letters lie in the paper ----------
+g = np.random.default_rng(7).standard_normal((160, 160)); g = blur(g, .95, mode='wrap') * 2. + blur(g, 1.7, mode='wrap') * 2.; g = g - np.roll(g, (1, 1), (0, 1)); g = np.round(g / g.std() * .02 / .015) * .015; put('grain', np.dstack([(g > 0) * 1.] * 3 + [np.maximum(np.clip(np.abs(g), 0, .09), .0125)]), -240, -240, 40)
 json.dump(ART, open(OUT + '/art.json', 'w')); print('print', total // 1024, 'KB')

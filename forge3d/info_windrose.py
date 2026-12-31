@@ -1,11 +1,11 @@
 """WIND ROSE: the compass of a fine old yacht from above. In a brass bowl with clear liquid floats a round card of cream enamel with a wind rose in relief: gold, coral, pale blue. Round it stand eight facts. The bowl hangs in a ring; the card stays level, comes too late, swings past its place and settles; the net of light moves over it."""
 exec(open(os.path.join(HERE, 'info_b10_kit.py'), encoding='utf8').read(), globals())
 LEAN, SWING, GLOW, EXP = 7., 40., .0, .0
-INK, HANDC, CORAL, BLUE, PALE, DEEP = [('#10244a', '#0c1c3e', '#ee6a4c', '#86b9d0', '#fbf6ea', '#0a1a30'), ('#3b1230', '#2f0e28', '#d8a13a', '#b48fb0', '#fdf8f8', '#1c0a1a'), ('#e9d9b0', '#f4ead0', '#e0684a', '#3f6fa8', '#1b3560', '#050c18'), ('#123a34', '#0e2f2b', '#e58a3a', '#8cc0a4', '#fbfaf0', '#08201c')][look]
+INK, HANDC, CORAL, BLUE, PALE, DEEP = [('#10244a', '#0c1c3e', '#ee6a4c', '#86b9d0', '#fbf6ea', '#0a1a30'), ('#3b1230', '#2f0e28', '#d8a13a', '#b48fb0', '#fdf8f8', '#1c0a1a'), ('#e9d9b0', '#0a1830', '#e0684a', '#3f6fa8', '#1b3560', '#050c18'), ('#123a34', '#0e2f2b', '#e58a3a', '#8cc0a4', '#fbfaf0', '#08201c')][look]
 CZ = -16.      # the card floats here
 FACTS = [(None, 'WED 17', 0, 166, 36), ('sun', '21°', 45, 168, 41), ('battery', '78%', 90, 168, 34), ('heart', '68', 135, 168, 41), ('steps', '6,432', 180, 166, 39), ('mail', '2', 225, 168, 41), ('drop', '10%', 270, 168, 34), ('event', '12:30', 315, 174, 32)]
 SW, CM, WATCH = [], [], 'At12' in globals()      # WATCH: info_parts.py takes the scene apart, so the card lies still and the net of light is a picture of its own
-APART = dict(live=('facts', 'floor'), base=dict(clear=True, w=(0, -1, 1), lean=False), layers=dict(card=dict(parts=('card',), w=(0, -1, 1), lean=False), bubble=dict(parts=('bubble',), behind=('card',))), turn=dict(hour=8, min=8, sec=4))
+APART = dict(live=('facts', 'floor'), base=dict(clear=True, w=(0, -1, 1), lean=False), layers=dict(card=dict(parts=('card',), w=(0, -1, 1), lean=False), bubble=dict(parts=('bubble',), behind=('card',))), turn=dict(hour=4, min=4, sec=4))
 
 
 def point(n, a, L, w, r0, h, ma, mb, z):
@@ -31,7 +31,7 @@ def build():
     plate('glass', [disc(209, n=200)], 10.6, .5, pane('glass', '#ffffff', .30), .05).visible_shadow = False
     for o in of('bowl'): o.visible_shadow = False
     # the card
-    part('card'); card = mat('card', '#f3ead6', .42, 0., Coat_Weight=.6, Coat_Roughness=.08); picture(card, 'card.png'); netlight(card, '#fff0cf', .10); lathe('card', [(0, CZ), (206.2, CZ), (207.2, CZ - .8), (207.2, CZ - 3)], card, 360, 40); lathe('edge', [(205.2, CZ - .3), (205.6, CZ + 1.4), (207.4, CZ + 1.4), (207.9, CZ), (207.9, CZ - 4)], brass, 360, 25)
+    part('card'); card = mat('card', '#f3ead6', .42, 0., Coat_Weight=.22 if look == 2 else .6, Coat_Roughness=.08); picture(card, 'card.png'); netlight(card, '#2f6cc0' if look == 2 else '#fff0cf', .10); lathe('card', [(0, CZ), (206.2, CZ), (207.2, CZ - .8), (207.2, CZ - 3)], card, 360, 40); lathe('edge', [(205.2, CZ - .3), (205.6, CZ + 1.4), (207.4, CZ + 1.4), (207.9, CZ), (207.9, CZ - 4)], brass, 360, 25)
     ink = mat('ink', INK, .8, 0., Specular_IOR_Level=0.); coral = matte('coral', CORAL, .5); sea = matte('sea', '#a9cdd9', .5); nvy = matte('nvy', '#1b3566', .5); pale = matte('pale', '#e9d3a0', .5); palegold = metal('palegold', (1., .84, .56), .30); psh(palegold).inputs['Emission Color'].default_value = hexc('#e8c47e'); psh(palegold).inputs['Emission Strength'].default_value = .18; navy = gloss('navy', INK, .06)
     # the small darts between the fields, then the great rose: from the middle out to the numbers
     for i in range(8): point('dart', 22.5 + i * 45, 196, 4.6, 150, 2.4, palegold, sea, CZ)

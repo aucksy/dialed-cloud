@@ -20,12 +20,13 @@ for n in range(4):
     white = lambda m, x, y, name: put(name, np.dstack([np.ones(m.shape + (3,)), m]), x, y, 60)
     Q, H, HOUR = 4, 144, 238 * math.radians(10); bow = lambda y: 6.2 * (y / 60) ** 2; I = Ink(Q, 100, H)
     for t in (-1, -.5, 0, .5): I.line([(t * HOUR + bow(y), y) for y in np.linspace(-H / 2 + 23, H / 2 - 5, 14)], 1.6 if t == 0 else .75)
-    white(mean(bite(I.out(), 3, .1, 4), Q) * .66, -50, -H / 2, 'grid')
+    white(mean(bite(I.out(), 3, .1, 4), Q) * .84, -50, -H / 2, 'grid')
     I = Ink(8, 60, 10); R = np.random.default_rng(2); q = np.linspace(-24, 24, 200); I.line(list(zip(q, .35 * blur(R.standard_normal(200), 6) * 4)), 3.2); white(mean(bite(I.out(), 5, .1, 6), 8), -30, -5, 'stroke')
     I = Ink(8, 10, 10); I.oval(0, 0, 1.9); white(mean(I.out(), 8), -5, -5, 'dot')
     I = Ink(8, 40, 80); [I.oval(0, q, 8.2) for q in (27, -27)]; white(mean(I.out(), 8), -20, 9 - 40, 'colondots')
     for k in (1, 2):                                                                    # the lamps from the side on the ring and the bar alone: they lie over the paper, its print does not get pale
         v = np.asarray(Image.open(f'{d}/side{k}.webp').convert('RGBA'), np.float32).copy() / 255; m = mean(np.asarray(Image.open(f'{d}/front.webp').convert('RGBA').getchannel('A'), np.float32)[:200] / 255, 2); v = v[:100]; x_, y_ = A['front'][0] + 240, A['front'][1] + 240; assert (x_, y_) == (0, 0); v[..., 3] *= m; im = Image.fromarray((np.clip(v, 0, 1) * 255 + .5).astype(np.uint8)); im.save(f'{d}/sidef{k}.webp', quality=85, method=6, alpha_quality=80, exact=False); A[f'sidef{k}'] = [-240, -240, 240, 100, 'webp']
+    q = np.linspace(0, 1, 9) ** 1.6 * .62; put('clipshade', np.dstack([np.zeros((141, 9, 3)) + .06, np.tile(q, (141, 1))]), 180, -193, 60)      # the dark edge where the strip lies on the paper
     # always-on: thin lines where the metal is
     I = Ink(Q); I.ring(0, 0, 233, 1.6); I.line([(-228, 46.5), (228, 46.5)], 1.6)
     for x, y in ((-117, -113), (0, -164.5), (117, -113)): I.ring(x, y, 50, 1.2)
