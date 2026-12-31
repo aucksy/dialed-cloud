@@ -105,7 +105,7 @@ def camera(f):
 
 
 # ---------- the film ----------
-RIGHT = 606                                 # the words end here, the strap is their "?" and "!"
+RIGHT = 584                                 # the words end here, the strap is their "?" and "!"
 PILED = [('Mail', 60, 330, 170, -8), ('Steps', 470, 1720, 180, 5), ('Warm', 40, 1560, 150, -6), ('Pulse', 60, 720, 180, 6), ('Rain', 690, 270, 135, 7), ('Lunch', 30, 1010, 170, -4), ('Battery', 30, 1310, 140, 7), ('Date', 690, 1560, 140, -7)]
 
 
@@ -128,9 +128,9 @@ def picture(a):
         if A.DOOR + 14 <= f < A.CAT + 4: lines(img, ['Did I', 'lock the', 'door'], f, A.DOOR + 16, 128, 930, 116, 4)
         if f >= A.LAST: stick(img, 'Ask the cat.', s['strap'], 540, 470, 118, -3, back((f - A.LAST + 1) / 7, 2.))
     else:
-        g = f - s['s']; q = s['q']; z = fit(q, 545, 235)
-        if g < (3 if s['near'] else 0): h = f - s['a'] + (9 if s['a'] == 0 else 0); put(img, q, RIGHT, 1190, z * 1., align='r', k=(.5 + .5 * back((h + 1) / 6, 2.4)) * (1 - .3 * clamp(g / 3)), alpha=clamp(1 - g / 3), rot=(1 - back((h + 1) / 7)) * 10)
-        elif not s['near']: put(img, s['r'], RIGHT, 1190, fit(s['r'], 545, 235), align='r', k=.6 + .4 * back((g + 1) / 5, 2.8))
+        g = f - s['s']; q = s['q']; z = fit(q, 530, 225)
+        if g < (3 if s['near'] else 0): h = f - s['a'] + (9 if s['a'] == 0 else 0); put(img, q, RIGHT, 1165, z * 1., align='r', k=(.5 + .5 * back((h + 1) / 6, 2.4)) * (1 - .3 * clamp(g / 3)), alpha=clamp(1 - g / 3), rot=(1 - back((h + 1) / 7)) * 10)
+        elif not s['near']: put(img, s['r'], RIGHT, 1165, fit(s['r'], 530, 225), align='r', k=.6 + .4 * back((g + 1) / 5, 2.8))
         if s['near'] and g >= 4: stick(img, s['r'], s['strap'], 540, 440, fit(s['r'], 720, 190), -4, back((g - 3) / 6, 2.4))
     im = np.clip(img + np.random.default_rng(f).normal(0, .8, img.shape[:2])[..., None], 0, 255).astype(np.uint8); p = os.path.join(out, f'{f:04d}.jpg'); cv2.imwrite(p, cv2.cvtColor(im, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 96]); return p
 
