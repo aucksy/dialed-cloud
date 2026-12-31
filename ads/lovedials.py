@@ -27,6 +27,6 @@ def one(a):
 
 if __name__ == '__main__':
     out, size = os.path.abspath(sys.argv[1]), int(sys.argv[2]); i, n = map(int, (sys.argv[3] if len(sys.argv) > 3 else '0/1').split('/')); os.makedirs(out, exist_ok=True)
-    F = [int(x) for x in os.environ['LOOK'].split(',')] if os.environ.get('LOOK') else list(range(V.N))[i::n]; t = time.time()
+    F = [int(x) for x in os.environ['LOOK'].split(',')] if os.environ.get('LOOK') else [f for f in range(V.N) if f * n // V.N == i]; t = time.time()
     with ProcessPoolExecutor(int(os.environ.get('CORES', os.cpu_count()))) as ex: list(ex.map(one, [(f, out, size) for f in F]))
     print(len(F), 'dials', round(time.time() - t), 's')

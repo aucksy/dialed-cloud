@@ -7,7 +7,9 @@ concurrency: { group: '${{ github.ref }}', cancel-in-progress: true }
 jobs:
   look:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    strategy: { fail-fast: false, matrix: { part: [0, 1, 2, 3, 4, 5] } }
+    env: { PART: '${{ matrix.part }}' }
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,4 +25,18 @@ jobs:
         run: bash ads/run.sh
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: out, path: out, compression-level: 0, retention-days: 14 }
+        with: { name: 'out-${{ matrix.part }}', path: out, compression-level: 0, retention-days: 14 }
+  cut:
+    needs: look
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy pillow opencv-python-headless; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'out-*', path: in, merge-multiple: true }
+      - run: python ads/cut_love.py check in/pictures && SCALE=.66667 python ads/cut_love.py in/pictures film
+      - uses: actions/upload-artifact@v4
+        with: { name: film, path: film, compression-level: 0, retention-days: 14 }

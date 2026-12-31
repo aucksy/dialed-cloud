@@ -39,7 +39,7 @@ ROOM = dict(
     gold=dict(far=((.008, .005, .002), (.022, .014, .005)), balls=[((1, .66, .26), 6, 16, .22, (-8, -15)), ((1, .8, .5), 8, 5, .14, (-9, -13))], key=((1, .80, .52), 60), rim=((1, .62, .24), 60), strip=(1, .85, .6), go=(0, .05), leather=(.050, .010, .008)),
     jewel=dict(far=((.016, .003, .022), (.040, .008, .050)), balls=[((.75, .12, .55), 5, 9, .34, (-8, -13)), ((.18, .5, .62), 5, 8, .26, (-9, -14)), ((1, .25, .28), 7, 6, .20, (-8, -12))], key=((1, .82, .80), 60), rim=((1, .35, .5), 60), strip=(1, .88, .86), go=(.05, .03), leather=(.050, .010, .008)),
     pool=dict(far=((.012, .007, .002), (.004, .007, .018)), balls=[((1, .60, .18), 9, 15, .20, (-9, -11)), ((1, .78, .42), 5, 8, .34, (-8, -14))], key=((1, .78, .46), 60), rim=((1, .62, .22), 70), strip=(1, .84, .56), go=(.03, 0), leather=(.050, .010, .008)),
-    stars=dict(far=((.002, .004, .014), (.006, .010, .034)), balls=[((.8, .88, 1), 14, 60, .035, (-11, -19)), ((1, .8, .5), 6, 4, .22, (-9, -14)), ((.4, .5, 1), 3, 5, .40, (-12, -16))], key=((.9, .92, 1), 60), rim=((.6, .7, 1), 50), strip=(.9, .94, 1), go=(.02, .01), leather=(.050, .010, .008)),
+    stars=dict(far=((.002, .004, .014), (.006, .010, .034)), balls=[((.8, .88, 1), 14, 60, .035, (-11, -19)), ((1, .8, .5), 9, 14, .045, (-9, -14)), ((.4, .5, 1), 9, 14, .05, (-12, -16))], key=((.9, .92, 1), 60), rim=((.6, .7, 1), 50), strip=(.9, .94, 1), go=(.02, .01), leather=(.050, .010, .008)),
     morning=dict(far=((.93, .66, .50), (.86, .86, .84)), balls=[((1, .97, .90), 1.6, 10, .50, (-8, -13)), ((1, .86, .74), 1.3, 8, .40, (-9, -12))], key=((1, .95, .86), 330), rim=((1, .90, .78), 160), strip=(1, 1, 1), go=(.02, 0), leather=(.80, .72, .60)))
 
 
@@ -103,5 +103,5 @@ for f in F:
     RAIN.hide_render = s['room'] != 'rain'; C.dof.aperture_fstop = 2.2 if s['room'] == 'stars' else .34
     for o, x, y, z, w, ph, sp in balls:
         x = (x + q['go'][0] * sp * g + w) % (2 * w) - w; o.location = (x + cam.location.x * .6, y + q['go'][1] * sp * g + cam.location.y * .6, z); k = 1 + (.10 * math.sin(7 * g * sp + ph) * math.sin(3.1 * g + 2 * ph) if s['room'] in ('table', 'pool') else .3 * math.sin(4 * g * sp + ph) if s['room'] == 'stars' else 0); o.scale = (k, k, k)
-    x = -4.2 + 8.4 * u; aim(STRIP, (x + cam.location.x, 1.2, 6.2), (0, 0, 0)); STRIP.data.energy = (11 if s['room'] != 'morning' else 8) * (1 if s['room'] != 'gold' else .6 + 1.8 * A.ease((f - A.GOLDLIGHT) / 6))
+    x = -4.2 + 8.4 * u; aim(STRIP, (x + cam.location.x, 1.2, 6.2), (0, 0, 0)); STRIP.data.energy = (4.5 if s['room'] != 'morning' else 5) * (1 if s['room'] != 'gold' else .6 + 1.8 * A.ease((f - A.GOLDLIGHT) / 6))
     r.filepath = p; bpy.ops.render.render(write_still=True); print('##', f, round(time.time() - t, 1), flush=True)
