@@ -28,9 +28,9 @@ def main(src, out, only=''):
             for i, s in enumerate(rows): T.line(a, s, w / 2, (170 if len(rows) > 1 else 200) + i * z * 1.03, 'strong', z, -.022, tuple(float(v) for v in ink(K.W[F[face]]['room'])), 'c')
         jpg(os.path.join(out, name + '.jpg'), np.clip(T.grain(a, 3, .8) + .5, 0, 255).astype(np.uint8), 96); print(name, flush=True)
     p('cat-1', 'Library', ['Find the cat.'])
-    p('cat-2', 'Library', R=1250, at=.36 - .42j)
+    p('cat-2', 'Library', R=960, at=.32 - .36j)
     p('cat-3', 'MorningPaper', ['And this one?'])
-    p('cat-4', 'MorningPaper', R=1500, at=.10 + .34j)
+    p('cat-4', 'MorningPaper', R=1150, at=.02 + .30j)
     for i, (f, s) in enumerate((('Silk', ['Pick your', 'cloth.']), ('Linen', ['Linen.']), ('Tartan', ['Tartan.']), ('Camel', ['Camel.']), ('Corduroy', ['Corduroy.']))): p(f'cloth-{i + 1}', f, s)
     for i, (f, s) in enumerate((('SeaWindow', ['Where are', 'you today?']), ('Lido', ['In the pool.']), ('Observatory', ['In the sun.']), ('StoneGarden', ['In the garden.']), ('Saturn', ['Far away.']))): p(f'place-{i + 1}', f, s)
 
