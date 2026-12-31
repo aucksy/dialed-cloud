@@ -9,19 +9,19 @@ RIDGE = lambda d, h: -h * (1 - np.exp(-np.sqrt(d * d + 5.) / 30.))
 FOLD = lambda x, y: RIDGE(x + 63., 3.6) + RIDGE(y + 63., 3.)                                            # two soft folds: the paper stands up at the crease and lies flat between
 
 
-def drawn(n, color, rough, ticks=False):
+def drawn(n, color, rough, ticks=False, metal_=1.):
     """a stuff that is a piece of the drawn sheet, and real metal when the wave has passed it"""
     m = mat(n, '#ffffff', rough, 1.); p = psh(m); a = picture(m, 'base.png'); g, d, k, c = node(m, 'NewGeometry'), node(m, 'VectorMath', operation='DOT_PRODUCT'), node(m, 'MapRange', interpolation_type='SMOOTHSTEP'), node(m, 'Math', operation='ADD'); d.inputs[1].default_value = (-.82, .57, 0); link(m, g.outputs['Position'], d.inputs[0]); link(m, d.outputs['Value'], c.inputs[0]); KNOBS.append(c.inputs[1]); link(m, c.outputs[0], k.inputs[0]); k.inputs[1].default_value, k.inputs[2].default_value = -.35, .35; K = k.outputs[0]; col_ = (*color, 1)
     if ticks: t = node(m, 'TexImage', extension='EXTEND', interpolation='Cubic'); t.image = img('ticks.png', True); link(m, a.inputs[0].links[0].from_socket, t.inputs[0]); col_ = mixc(m, t.outputs[0], col_, (.015, .04, .13, 1))
     link(m, mixc(m, K, a.outputs[0], col_), p.inputs['Base Color'])
-    for s, v0, v1 in (('Metallic', 0., 1.), ('Roughness', .8, rough)): r = node(m, 'MapRange'); r.inputs[3].default_value, r.inputs[4].default_value = v0, v1; link(m, K, r.inputs[0]); link(m, r.outputs[0], p.inputs[s])
+    for s, v0, v1 in (('Metallic', 0., metal_), ('Roughness', .8, rough)): r = node(m, 'MapRange'); r.inputs[3].default_value, r.inputs[4].default_value = v0, v1; link(m, K, r.inputs[0]); link(m, r.outputs[0], p.inputs[s])
     return m
 
 
 def build():
     global PIV, UPS; J = json.load(open(os.path.join(prep, 'parts.json'))); P = J['parts']
-    paper = mat('paper', '#ffffff', .8, 0., Sheen_Weight=.12, Specular_IOR_Level=.25); i = print_(paper, 'base.png'); link(paper, i.outputs[0], psh(paper).inputs['Base Color']); h = print_(paper, 'h.png', data=True); bump(paper, h.outputs[0], .022, .6); o, V = sheet('sheet', paper, 233., 160, 480); W = V.copy(); W[:, 2] = FOLD(V[:, 0], V[:, 1]); bend(o, W)
-    steel, brass, gold = drawn('steel', (.88, .89, .91), .16), drawn('brass', (1., .75, .37), .16), drawn('gold', (1., .63, .42), .16); tick = drawn('tick', (.90, .91, .93), .26, True); M = dict(barrel=brass, centre=gold, third=brass, fourth=brass, escape=steel, balance=gold, bridge1=steel, bridge2=steel, cock=steel, case=steel, ring=tick); blue = drawn('blue', (.05, .16, .62), .18); ruby = mat('ruby', '#c00828', .05, 0., Coat_Weight=1., Emission_Color='#ff1038', Emission_Strength=.12); PIV, UPS = {}, []
+    paper = mat('paper', '#ffffff', .8, 0., Sheen_Weight=.12, Specular_IOR_Level=.25); i = print_(paper, 'base.png'); g, d, c, k = node(paper, 'NewGeometry'), node(paper, 'VectorMath', operation='DOT_PRODUCT'), node(paper, 'Math', operation='ADD'), node(paper, 'MapRange', interpolation_type='SMOOTHSTEP'); d.inputs[1].default_value = (-.82, .57, 0); link(paper, g.outputs['Position'], d.inputs[0]); link(paper, d.outputs['Value'], c.inputs[0]); KNOBS.append(c.inputs[1]); link(paper, c.outputs[0], k.inputs[0]); k.inputs[1].default_value, k.inputs[2].default_value = -.35, .35; b = print_(paper, 'bare.png'); link(paper, mixc(paper, k.outputs[0], i.outputs[0], b.outputs[0]), psh(paper).inputs['Base Color']); h = print_(paper, 'h.png', data=True); bump(paper, h.outputs[0], .022, .6); o, V = sheet('sheet', paper, 233., 160, 480); W = V.copy(); W[:, 2] = FOLD(V[:, 0], V[:, 1]); bend(o, W)
+    steel, brass, gold = drawn('steel', (.88, .89, .91), .16), drawn('brass', (1., .75, .37), .16), drawn('gold', (1., .63, .42), .16); tick = drawn('tick', (.90, .91, .93), .26, True); M = dict(barrel=brass, centre=gold, third=brass, fourth=brass, escape=steel, balance=gold, bridge1=steel, bridge2=steel, cock=steel, case=steel, ring=tick); pale = drawn('pale', (.97, .98, 1.), .24, metal_=.25); blue = drawn('blue', (.05, .16, .62), .18); ruby = mat('ruby', '#c00828', .05, 0., Coat_Weight=1., Emission_Color='#ff1038', Emission_Strength=.12); PIV, UPS = {}, []
     for n, p in P.items():
         part(n); PIV[n] = (p['x'], p['y'], p['z']); s = n[:5] == 'screw'; plate(n, p['o'], 0, p['h'], M.get(n, brass), .8 if not s else .9, 3)
         if n in ('barrel', 'centre', 'third', 'fourth', 'escape', 'balance'): x, y = p['x'], p['y']; r = {'barrel': 12, 'balance': 8}.get(n, 8); lathe('hub', [(r, p['h'] - .5), (r, p['h'] + 1.2), (r - .8, p['h'] + 2), (0, p['h'] + 2)], steel, 60, 30, (x, y))
@@ -29,8 +29,8 @@ def build():
     part('jewels')
     for x, y in J['jewels']: lathe('set', [(6.2, 3.6), (6.2, 5.2), (5.2, 5.9), (4.2, 5.2), (4.2, 3.6)], brass, 48, 30, (x, y)); lathe('ruby', [(4.3, 4.8), (2.6, 5.4), (0, 5.6)], ruby, 40, 40, (x, y))
     part('chain')
-    for c in J['dim']: plate('dim', [c], 0, 1.8, steel, .35, 2)
-    for i, f in enumerate(J['facts']): part(f'fact{i}'); plate('fact', f['sign'] + f['word'], 0, 4.2, steel, .8, 3)
+    for c in J['dim']: plate('dim', [c], 0, 1.8, pale, .35, 2)
+    for i, f in enumerate(J['facts']): part(f'fact{i}'); plate('fact', f['sign'] + f['word'], 0, 4.2, pale, .7, 3)
     # what is always solid: the hands, the hour marks, the edge
     part(''); white = mat('white', LINE, .16, 0., Coat_Weight=1., Coat_Roughness=.04, Emission_Color=LINE, Emission_Strength=.16); edge = mat('edge', EDGE, .3, 0., Coat_Weight=.6)
     part('marks')
@@ -53,7 +53,7 @@ def pose(n):
     for p, (x, y, l) in PIV.items():
         z = float(FOLD(np.float64(x), np.float64(y))) * (1 - up) + LIFT[l] * up; b = PIV['balance']; a = turn['balance'] if p[:5] == 'screw' else turn.get(p, 0.); move(p, a=a * up, z=z, about=(b[0], b[1], 0) if p[:5] == 'screw' else (x, y, 0), show=on)
     b = PIV['balance']; move('spring', a=turn['balance'] * .5 * up, z=LIFT[3] * up, about=(b[0], b[1], 0), show=on and up > .15); move('jewels', z=LIFT[4] * up, show=on and up > .15); move('chain', z=LIFT[0] * up, show=on)
-    for i in range(8): u = ease(min(1., up * 1.25) - .03 * (i % 4)) if on else 0.; move(f'fact{i}', z=22 * u, show=on)
+    for i in range(8): u = ease(min(1., up * 1.25) - .03 * (i % 4)) if on else 0.; move(f'fact{i}', z=13 * u, show=on)
     move('marks', z=mix(1.4, LIFT[5] + 3.6, up)); top = mix(6., 74, up); jump = ease((q + .02) / .16) - 1 + .30 * spring(q - .10, 3.2, 7.) if q > -.02 else -1.; m = 54. + 6 * jump if n.i is not None else n.M * 6; m = m if n.i is None or n.t >= 57 else 48.; move('hour', a=n.hour, z=top); move('minute', a=m, z=top); move('cap', z=top)
     c = n.tick if n.i is not None else 36
     for i in range(60): move(f'arc{i}', show=0 < i <= c)

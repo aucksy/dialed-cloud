@@ -6,6 +6,8 @@ C6 = [('#1f38e0', '#ffc600', '#ec2027', '#2fcf9f', '#ff7448'), ('#ff5a36', '#ffd
 TW = (-11., 25., 118., 22.)                                                          # the well of the time: x, y, radius, depth
 W = [('steps', 77., -128., 50., 56., 0, '#ffffff', '6,432', .643), ('sun', 144., -53., 43., 10., 1, '#14161c', '21°', .68), ('heart', 156.5, 31., 35.5, 34., 2, '#ffffff', '68', .30), ('battery', -23.5, -149.5, 46., 24., 3, '#0b1f1a', '78%', .78), ('date', -108.5, -114., 39.5, 4., 4, '#ffffff', '17', None)]
 
+APART = dict(live=('x[0-4]', 'said'), base=dict(clear=True, w=(0,)), turn=dict(hour=8, min=8, sec=8),      # info_parts.py: for the watch. deep = the wells as you see them when the wrist is turned furthest: only their walls show, beside the floors that slide
+             layers=dict(deep=dict(parts=('block', 'w[0-4]', 'lens'), w=(-1,), clear=False, also=True), hub=dict(parts=('hub',)), **{f'w{i}': dict(parts=(f'w{i}',)) for i in range(5)}, lens=dict(parts=('lens',)), **{f'nd{i}': dict(parts=(f'nd{i}',)) for i in range(4)}))
 
 def lacquer(n, c, k=.0): m = mat(n, c, .34, 0., Coat_Weight=1., Coat_Roughness=.03, Coat_IOR=1.7); p = psh(m); p.inputs['Emission Color'].default_value = hexc(c); p.inputs['Emission Strength'].default_value = k; return m
 
@@ -25,15 +27,18 @@ def build():
     lathe('channel', [(209.6, -3), (209.6, .3), (210.2, .8), (211.2, .5)] + [(218.4 - 6.9 * math.cos(t), -.4 - 6.6 * math.sin(t)) for t in np.linspace(.1, math.pi - .1, 26)] + [(225.6, .5), (226.6, .8), (227.2, .3), (227.2, -3)], metal('chan', (.88, .89, .91), .16), 360, 40)
     for x, y, r in [TW[:3]] + [w[1:4] for w in W]: lathe('edge', [(r - 2., -9), (r - 2., -1.6)] + [(r - .1 + 1.95 * math.sin(t), -1.5 + 2.0 * math.cos(t)) for t in np.linspace(-1.4, 1.4, 10)] + [(r + 1.8, -4)], st, 200, 40, (x, y))
     # what is cut into the ceramic and filled with colour
-    round_text('Lunch', -6, 12, 162, 314, 37, matte('red0', C6[2], .6), F); round_text('12:30', -6, 12, 162, 343.5, 37, ink, F); q = 13; X, Y = at(q, 163)[:2]; sign('mail', X - 6, Y + 12, -.3, 32, matte('blue0', C6[0], .6), .7, .15, q); round_text('2', -6, 12, 162, q + 12.5, 40, ink, F)
+    part('said')
+    round_text('Lunch', -6, 12, 162, 314, 37, matte('red0', C6[2], .6), F); round_text('12:30', -6, 12, 162, 343.5, 37, ink, F); q = 13; X, Y = at(q, 163)[:2]; sign('mail', X - 6, Y + 12, -.3, 32, matte('blue0', C6[0], .6), .7, .15, q); round_text('2', -6, 12, 162, q + 12.5, 40, ink, F); part('block')
     lathe('thread', [(205.6, -1), (205.6, .3), (206.2, .7), (207.6, .7), (208.2, .3), (208.2, -1)], st, 360, 30)
     for i in range(60): plate('tick', [shift(rr(3.2 if i % 5 == 0 else 1.3, 6.4 if i % 5 == 0 else 4.4, .5, 0, 200.4), 0, 0, i * 6)], -.2, .45, ink, .1)
     # five wells: a lacquer floor, a number, a sign and a needle that stands out of the wall
     for i, (s, x, y, r, d, k, c, t, v) in enumerate(W):
         z = -d; X, Y = x, y; x, y = x + .11 * d, y - .09 * d; part(f'w{i}'); plate('floor', [disc(r + 1, X, Y, 160)], z - 3, 3, lacquer(f'f{i}', C6[k], .10), .05); m = mat(f'n{i}', c, .35, 0., Coat_Weight=.7, Coat_Roughness=.08); e = psh(m); e.inputs['Emission Color'].default_value = hexc(c); e.inputs['Emission Strength'].default_value = .25 if c == '#ffffff' else 0.
-        if s == 'date': text('WED', x, y + 16, z + .3, 25, m, F, .4, .2); text(t, x, y - 11, z + .3, 40, m, F, .4, .2); continue
+        if s == 'date': part(f'x{i}'); text('WED', x, y + 16, z + .3, 25, m, F, .4, .2); text(t, x, y - 11, z + .3, 40, m, F, .4, .2); continue
+        part(f'x{i}')
         big = {'steps': 36, 'sun': 39, 'heart': 37, 'battery': 38}[s]; up = {'steps': 20, 'sun': 20, 'heart': 16, 'battery': 18}[s]; q = 1.12 if s in ('battery', 'steps') else 1.
         sign(s, x, y + up, z - .1, {'steps': 28, 'sun': 27, 'heart': 21, 'battery': 25}[s] * q, m, 1., .25); text(t, x + (4 if '°' in t else 0), y - {'steps': 10, 'sun': 11, 'heart': 12, 'battery': 11}[s], z + .3, big, m, F, .4, .2)
+        part(f'w{i}')
         for p in (-135, 135): plate('end', [disc(1.7, *shift([(0, r - 7)], X, Y, p)[0], 24)], z - .1, .8, m, .2)
         part(f'nd{i}'); plate('needle', [shift([(-4., r + .5), (-1.4, r - 13), (1.4, r - 13), (4., r + .5)], X, Y, -135 + 270 * v)], z + min(6., d * .45), 1.8, m, .5, 3)
     # the time

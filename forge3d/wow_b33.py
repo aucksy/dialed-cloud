@@ -3,7 +3,7 @@
 if KIT and name in ('metronome', 'deskfan', 'swing', 'sector'):
     WALL4 = dict(metronome='#2a55c8', deskfan='#c4b2ea', swing='#21a884')
     HANDS4 = [None, (.36, .012, .03), (.012, .03, .11), (.012, .07, .045)]
-    GROUPS = dict(metronome=dict(tower='body scale trim foot band nut', shelf='shelf', rod='rod tip', weight='weight screw', hub='hub jew'), deskfan=dict(cage='rim rim2 back wire loop bead plate'), swing={}, sector={})[name]
+    GROUPS = dict(metronome=dict(tower='body scale trim foot band nut', shelf='shelf', rod='rod tip', weight='weight screw', hub='hub jew'), deskfan=dict(cage='rim rim2 back wire loop bead plate', hour='h', minute='m'), swing=dict(swing='seat'), sector={})[name]
     PART = {q: p for p, l in GROUPS.items() for q in l.split()}
     text = lambda *a, **k: None; build_, look_ = globals()[name], look
     full = lambda *p: [dict(out='full', keep=list(p))] if look_ == 0 else []
