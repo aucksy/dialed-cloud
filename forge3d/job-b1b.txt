@@ -1,0 +1,3 @@
+# max 5
+parts paper 0 960 48
+parts paper 3 960 24 base0 r3 r3.on t4 t4.on
