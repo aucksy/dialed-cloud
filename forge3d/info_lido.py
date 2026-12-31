@@ -1,7 +1,7 @@
 """LIDO, second try: a round thermal bath at dusk, from above. Lamps burn under the water in the wall, the figures lie on the floor in pale stone, thin steam goes over it, one white flower swims and turns once a minute. The facts are cut into the stone rim."""
 exec(open(os.path.join(HERE, 'info_r4kit.py'), encoding='utf8').read(), globals())
 LEAN, SWING, GLOW, EXP = 9., 14., .30, 0.
-P = [dict(ink='#1d120c', lamp='#ffcf8a', core='#fff0d2', dusk=(1., .92, .84)), dict(ink='#231218', lamp='#ffc890', core='#fff0e0', dusk=(.85, .70, 1.)), dict(ink='#10161e', lamp='#ffe2b4', core='#fff8ea', dusk=(.7, .82, 1.)), dict(ink='#f3ecd8', lamp='#ffd98a', core='#fff3d0', dusk=(.7, .9, .95))][look]
+P = [dict(ink='#1d120c', lamp='#ffcf8a', core='#fff0d2', dusk=(1., .90, .78)), dict(ink='#231218', lamp='#ffc890', core='#fff0e0', dusk=(.85, .70, 1.)), dict(ink='#10161e', lamp='#ffe2b4', core='#fff8ea', dusk=(.7, .82, 1.)), dict(ink='#f3ecd8', lamp='#ffd98a', core='#fff3d0', dusk=(.7, .9, .95))][look]
 RW, DEEP, SEA = 178., -36., -3.; W = {}; LAMP = []
 
 
@@ -37,8 +37,8 @@ def build():
     for a, s, t in ((-45, 'sun', '21°'), (0, None, 'WED 17'), (45, 'heart', '68')): around(t, a, r, 20.5, z, ink, 'jost_600', 1.05, False, s, 25)
     for a, s, t in ((135, 'battery', '78%'), (180, 'steps', '6,432'), (225, 'mail', '2')): around(t, a, r, 20.5, z, ink, 'jost_600', 1.05, True, s, 25)
     part('flower'); flower(19.); part('')
-    for i, (z_, k) in enumerate(((6, .24), (22, .22), (40, .18))): part(f's{i}'); m = decal(f's{i}', 'steam.png', 400, k=.62); W[f's{i}'] = m; o = mesh('steam', [(-200, -200, z_), (200, -200, z_), (200, 200, z_), (-200, 200, z_)], [(0, 1, 2, 3)], m, 0); o.visible_shadow = o.visible_glossy = o.visible_diffuse = False; fade_(m, k)
-    part(''); sky('#0b1220', '#6f86b4', .75); lamp(318, 36, (5, 5), 8., P['dusk'], see='matt'); lamp(120, 55, (8, 8), 1.4, (.75, .80, 1), see='matt'); lamp(285, 24, (5, 3), 1.3, (1, .72, .55), see='shine'); lamp(330, 58, (5, 1.), 1.6, P['dusk'], see='shine')
+    for i, (z_, k) in enumerate(((6, .17), (22, .17), (40, .15))): part(f's{i}'); m = decal(f's{i}', 'steam.png', 400, k=.62); W[f's{i}'] = m; o = mesh('steam', [(-200, -200, z_), (200, -200, z_), (200, 200, z_), (-200, 200, z_)], [(0, 1, 2, 3)], m, 0); o.visible_shadow = o.visible_glossy = o.visible_diffuse = False; fade_(m, k)
+    part(''); sky('#0b1220', '#6f86b4', .75); lamp(318, 36, (5, 5), 11.5, P['dusk'], see='matt'); lamp(120, 55, (8, 8), 1.4, (.75, .80, 1), see='matt'); lamp(285, 24, (5, 3), 1.3, (1, .72, .55), see='shine'); lamp(330, 58, (5, 1.), 1.6, P['dusk'], see='shine')
 
 
 def fade_(m, v): m.node_tree.nodes['fade'].inputs[0].default_value = v

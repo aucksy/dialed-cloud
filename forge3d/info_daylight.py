@@ -1,8 +1,8 @@
 """DAYLIGHT, second drawing: an open chronograph on a table in the morning sun. A thick plate of frosted white gold with polished edges, deep wells, a great slow balance wheel of polished gold with a blue hair spring, two gold wheels in their windows. A warm patch of sun with a clear edge lies over it. Broad hands of blued steel."""
 exec(open(os.path.join(HERE, 'info_r1_kit.py'), encoding='utf8').read(), globals())
 LEAN, SWING, GLOW, EXP = 9., 13., .0, .22
-PLATE, FLOORC, BLUEC, INKC, DIALC = [((.80, .775, .725), (.40, .405, .43), (.012, .055, .36), '#0d1838', '#fdfbf5'), ((.55, .57, .61), (.12, .125, .14), (.86, .88, .92), '#eef0f4', '#14161b'), ((.96, .76, .64), (.36, .30, .29), (.10, .02, .05), '#2c0d16', '#fffaf5'), ((.93, .74, .42), (.30, .25, .20), (.02, .10, .09), '#0c231e', '#fffaf0')][look]
-W3, WS, BAL = 59., 35., 87.; WELL = [('heart', 0, 119, W3, '68', .33), ('steps', 121, 6, W3, '6,432', .643), ('battery', -121, 6, W3, '78%', .78)]; SMALL = [('sun', -141, -101, '21°'), ('date', -115, 119, '17')]; BX, BY = 0, -105.; F = 'jost_600'; WHEELS = [(140, -102, 38.)]                # one wheel: it leads to the balance
+PLATE, FLOORC, BLUEC, INKC, DIALC = [((.90, .885, .855), (.30, .305, .33), (.012, .055, .36), '#0d1838', '#fdfbf5'), ((.55, .57, .61), (.12, .125, .14), (.86, .88, .92), '#eef0f4', '#14161b'), ((.96, .76, .64), (.36, .30, .29), (.10, .02, .05), '#2c0d16', '#fffaf5'), ((.93, .74, .42), (.30, .25, .20), (.02, .10, .09), '#0c231e', '#fffaf0')][look]
+W3, WS, BAL = 59., 35., 87.; WELL = [('heart', 22, 127, W3, '68', .33), ('steps', 110, -62, W3, '6,432', .643), ('battery', -120, 66, W3, '78%', .78)]; SMALL = [('sun', 42, -157, '21°'), ('date', 138, 46, '17')]; BX, BY = -66., -84.; F = 'jost_600'; WHEELS = []; ARM = 38.
 
 
 def ruby(x, y, z, r): lathe('stone', [(0, z), (r * .26, z - .2), (r * .42, z + .5), (r * .8, z + .5), (r, z - .2), (r, z - 4)], RUBY, 64, 30, (x, y)); lathe('chaton', [(r, z - .6), (r + .6, z + .6), (r + 2., z + .6), (r + 2.7, z - .3), (r + 2.7, z - 5)], GO, 64, 30, (x, y))
@@ -11,8 +11,8 @@ def screw(x, y, z, r, a): plate('head', [disc(r, x, y, 64), shift(rr(r * 1.5, r 
 
 def build():
     global RUBY, GO, BL, POL
-    POL = metal('pol', (.97, .96, .94), .06); GO = glow_(metal('gold', (1., .74, .34), .15), '#ffbe58', .16); gob = glow_(cut('goldb', (1., .74, .34), .26, .08, 'blast', 0, .12), '#ffbe58', .14); BL = metal('blued', BLUEC, .13); RUBY = glow_(mat('ruby', '#c80f38', .04, 0., Coat_Weight=1.), '#ff1a48', .15); ink = mat('ink', INKC, .4, 0., Specular_IOR_Level=.3); en = mat('enamel', DIALC, .28, 0., Coat_Weight=1., Coat_Roughness=.03)
-    pl = frost('plate', PLATE, .44, .42, 130., .07); wall = frost('wall', tuple(q * .9 for q in PLATE), .36, .2, 130., .10); floor = spun('floor', FLOORC, BX, BY, .32, .3, .6)
+    POL = metal('pol', (.97, .96, .94), .06); GO = glow_(metal('gold', (1., .74, .34), .15), '#ffbe58', .16); gob = glow_(cut('goldb', (1., .74, .34), .26, .08, 'blast', 0, .12), '#ffbe58', .14); BL = metal('blued', BLUEC, .13); BH = handmat('bluehand', (.012, .05, .40) if look == 0 else BLUEC, .24, .42); RUBY = glow_(mat('ruby', '#c80f38', .04, 0., Coat_Weight=1.), '#ff1a48', .15); ink = mat('ink', INKC, .4, 0., Specular_IOR_Level=.3); en = mat('enamel', DIALC, .28, 0., Coat_Weight=1., Coat_Roughness=.03)
+    pl = frost('plate', PLATE, .44, .42, 130., .07); stripes(pl); wall = frost('wall', tuple(q * .9 for q in PLATE), .36, .2, 130., .10); floor = spun('floor', FLOORC, BX, BY, .32, .3, .6)
     part('base'); plate('floor', [disc(206, n=300)], -88, 4, floor, .1); holes = [disc(r, x, y, 240) for _, x, y, r, *_ in WELL] + [disc(WS, x, y, 160) for _, x, y, _ in SMALL] + [disc(BAL, BX, BY, 300)] + [disc(r, x, y, 180) for x, y, r in WHEELS]
     plate('plate', [disc(206, n=480)] + holes, -22, 22, pl, 2.8, 6); plate('under', [disc(206, n=300)] + [disc(BAL + 1.5, BX, BY, 240)] + [disc(r + 1.5, x, y, 160) for x, y, r in WHEELS], -84, 64, wall, .5)
     # the wells: enamel far down, a polished step in the wall
@@ -36,8 +36,8 @@ def build():
     part('esc'); plate('esc', [shift([at((i + u) * 24, r_)[:2] for i in range(15) for u, r_ in ((0, 47), (.12, 57), (.2, 57), (.42, 47))], BX, BY), disc(41, BX, BY, 160)], -70, 3.4, POL, .5, 3); plate('escs', [disc(42, BX, BY, 160)] + [shift(q, BX, BY) for q in spokes(39, 8, 4, 3.4, 5., 5.)], -70, 3., POL, .7, 3); part('bal')
     lathe('roller', [(10.5, -34), (10.5, -30), (9, -29), (0, -29)], POL, 96, 30, (BX, BY)); global HAIR; HAIR = []
     t = np.linspace(0, 1, 2200); part('hair'); rad = 11 + 33 * t; b = t * 2 * math.pi * 8.; tube('hair', np.stack([BX + rad * np.sin(b), BY + rad * np.cos(b), np.full(2200, -25.5)], 1), .52, metal('hairm', (.02, .10, .60), .16), 8)
-    part('base'); arm = roundpoly([(-9, -BAL - 14), (9, -BAL - 14), (6.2, -30), (8.6, 0), (6, 9), (-6, 9), (-8.6, 0), (-6.2, -30)], [2, 2, 14, 8, 6, 6, 8, 14]); plate('cock', [shift(arm, BX, BY)], -17.6, 9, frost('cock', PLATE, .30, .2, 130., .05), 2.4, 6); ruby(BX, BY, -8.2, 5.4); lathe('eye', [(9.6, -10), (9.6, -8.6), (9.0, -8.), (7.8, -8.)], GO, 90, 30, (BX, BY)); screw(BX, BY - 74, -8.4, 5., 30)
-    for x, y, a in ((-52, 186, 50), (108, 118, 10)): screw(x, y, -.2, 5.4, a)
+    part('base'); arm = roundpoly([(-9, -BAL - 9), (9, -BAL - 9), (6.2, -30), (8.6, 0), (6, 9), (-6, 9), (-8.6, 0), (-6.2, -30)], [2, 2, 14, 8, 6, 6, 8, 14]); plate('cock', [shift(arm, BX, BY, ARM)], -17.6, 9, frost('cock', PLATE, .30, .2, 130., .05), 2.4, 6); ruby(BX, BY, -8.2, 5.4); lathe('eye', [(9.6, -10), (9.6, -8.6), (9.0, -8.), (7.8, -8.)], GO, 90, 30, (BX, BY)); q = at(180 + ARM, 74); screw(BX + q[0], BY + q[1], -8.4, 5., 30)
+    for x, y, a in ((-76, 158, 50), (98, -150, 10)): screw(x, y, -.2, 5.4, a)
     # outside: enamel minutes, blued bars, a case of white gold
     lathe('lip', [(203.6, -10), (203.6, 1.6), (204.6, 3.2), (206.4, 3.6), (207.6, 2.6)], POL, 480, 30); lathe('track', [(207, 0), (207, 2.4), (230, 4.2), (230, -4)], en, 480, 30)
     lathe('case', [(229, 0), (229, 6.6), (229.8, 8), (231.2, 8.6), (232.4, 7.8), (233, 6.4)] + [(236.7 + 3.9 * math.sin(t), 4.4 + 5.6 * math.cos(t)) for t in np.linspace(-1.35, 1.5, 22)] + [(240.8, -14)], POL, 480, 38)
@@ -46,17 +46,17 @@ def build():
         else:
             for dx in ((-5.2, 5.2) if i == 0 else (0,)): L = 26 if i % 15 else 30; q = lambda w, L: [shift([p], 0, 0, i * 6)[0] for p in rr(w, L, .5, dx, 226 - L / 2)]; loft('bar', [(q(7.4, L), 1), (q(7.4, L), 6.4), (q(3., L - 4.4), 8.6)], BL, 0., 1, 1)
     lum = glow_(mat('lum', DIALC, .4, 0., Coat_Weight=.5), DIALC, .10)
-    for p, L, w, z, tl in (('hour', 116, 13., 13, 28), ('min', 196, 10.4, 22, 34)): part(p); blade(L, w, z, 6.6, BL, tl, .36, .60, .46, None, 1.4, None); plate('lum', [[(-2.2, L * .24), (-3.4, L * .36), (-1., L * .80), (1., L * .80), (3.4, L * .36), (2.2, L * .24)]], z + 5., 2.2, lum, .3, 2)
+    for p, L, w, z, tl in (('hour', 116, 13., 13, 28), ('min', 196, 10.4, 22, 34)): part(p); blade(L, w, z, 6.6, BH, tl, .36, .60, .46, None, 1.4, None); plate('lum', [[(-2.2, L * .24), (-3.4, L * .36), (-1., L * .80), (1., L * .80), (3.4, L * .36), (2.2, L * .24)]], z + 5., 2.2, lum, .3, 2)
     part('hub'); lathe('hub', [(15, 12), (15, 29.4), (13.6, 31), (8, 31.4)], BL, 96, 30)
     part('sec'); red = gloss('red', '#ee4a24', .05); plate('needle', [[(-1.7, -54), (1.7, -54), (1.3, 0), (.55, 206), (-.55, 206), (-1.3, 0)]], 33, 1.5, red, .45, 3); plate('tail', [disc(6.2, 0, -46, 48), disc(3.4, 0, -46, 48)], 32.7, 2., red, .5, 3); lathe('scap', [(8.6, 30), (8.6, 33.4), (7.6, 34.6), (4.6, 35), (4.2, 36.2), (0, 36.4)], GO, 72, 30)
     # the light: a window. The patch of sun is a slanted pane with one bar
     part(''); pane_ = [(-60, 330), (300, 330), (160, -330), (-200, -330)]; c = np.array([-6., -14.]); PL = lambda u0, u1: [tuple((1 - u) * ((1 - v) * np.array(pane_[0]) + v * np.array(pane_[3])) + u * ((1 - v) * np.array(pane_[1]) + v * np.array(pane_[2]))) for u, v in ((u0, 0), (u1, 0), (u1, 1), (u0, 1))]
-    window_light([PL(.0, .79), PL(.83, 1.)], 300., 315., 42.); sun(315, 42, 6., (1, .87, .66), .45)
+    window_light([PL(.0, .79), PL(.83, 1.)], 300., 315., 42.); sun(315, 42, 6.6, (1, .90, .73), .35)
     sky('#4d5a70', '#dfe8f6', .52); lamp(130, 60, (8, 8), 1.3, (.84, .91, 1), see='matt')
     for az, el, w, h, k, c in ((320, 44, 4.6, 4.2, 4.2, (1, .95, .86)), (330, 64, 6, .6, 13, (1, .97, .92)), (104, 38, 4.6, 2.2, 1.9, (.82, .91, 1)), (190, 40, 5, 1.6, 2.4, (1, .90, .78)), (140, 52, 6, .5, 8, (1, .98, .95))): lamp(az, el, (w, h), k, c, see='shine')
 
 
 def pose(n):
     b = n.i is None; mi = n.minute if b else 48 + (6 * (ease(n.new / .35) + .10 * spring(n.new - .3, 3., 6.)) if n.new >= 0 else 0.)
-    move('hour', n.hour); move('min', mi); move('sec', n.second); sw = 118 * math.sin(2 * math.pi * 1.0 * n.t + .5); move('bal', sw, about=(BX, BY)); br = 1 + .045 * sw / 118; move('esc', n.tick * 12 + 12 * ease(n.f / .12), about=(BX, BY)); move('hair', sw * .45, about=(BX, BY), k=(br, br, 1)); move('w0', n.t * 12, about=WHEELS[0][:2])
+    move('hour', n.hour); move('min', mi); move('sec', n.second); sw = 118 * math.sin(2 * math.pi * 1.0 * n.t + .5); move('bal', sw, about=(BX, BY)); br = 1 + .045 * sw / 118; move('esc', n.tick * 12 + 12 * ease(n.f / .12), about=(BX, BY)); move('hair', sw * .45, about=(BX, BY), k=(br, br, 1))
     for i, (p, x, y, *_) in enumerate(WELL): move(f'n_{p}', 0. if b else ((5 * n.pulse if p == 'heart' else 0) + 10 * spring(n.new - .08 * i, 2.4, 3.) + 4 * late(n, .10)), about=(x, y))

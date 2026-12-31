@@ -44,7 +44,7 @@ JEW = [(x * KW, y * KW) for x, y in ((-34, 52), (16, 22), (62, -6), (48, -56), (
 
 
 def fact(a, s, t):
-    q = RF + (5 if a % 90 else 0); x, y = q * S(a), q * C(a)
+    q = RF + (-1 if a % 90 else 0); x, y = q * S(a), q * C(a)
     if a == 0: return [], word('WED', x, y + 14.5, 22.5, gap=.05) + word('17', x, y - 14.5, 22.5)
     return [[(x + p * 24, y + 15.5 + q * 24) for p, q in c] for c in SIGNS[s]], word(t, x + (2 if '°' in t else 0), y - 13., 22.5)
 
