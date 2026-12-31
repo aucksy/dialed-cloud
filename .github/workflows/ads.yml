@@ -44,17 +44,17 @@ jobs:
         with: { name: 'frames-${{ matrix.shard }}', path: out, compression-level: 0, retention-days: 5 }
   film:
     needs: [plan, draw]
-    if: ${{ !cancelled() && (needs.draw.result == 'success' || needs.plan.outputs.again != '') }}
+    if: ${{ !cancelled() && needs.plan.outputs.film == '1' && (needs.draw.result == 'success' || needs.plan.outputs.again != '') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - uses: actions/download-artifact@v4
-        with: { pattern: 'frames-*', path: frames, merge-multiple: true, run-id: '${{ needs.plan.outputs.again || github.run_id }}', github-token: '${{ github.token }}' }
-      - if: ${{ needs.plan.outputs.again != '' && needs.draw.result == 'success' }}
-        uses: actions/download-artifact@v4
-        with: { pattern: 'frames-*', path: frames, merge-multiple: true }
+      - name: All pictures, also from the runs before
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir -p frames
+          for r in ${{ needs.plan.outputs.again }} ${{ github.run_id }}; do gh run download $r -R ${{ github.repository }} -p 'frames-*' -D "got-$r" || echo "no pictures in $r"; find "got-$r" -name '*.png' -exec mv -f {} frames/ \; || true; done
       - run: pip install -q numpy pillow opencv-python-headless; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null; ls frames | wc -l; python ads/cards.py frames films
       - if: ${{ needs.plan.outputs.film == '1' }}
         run: python ads/cut.py frames music films $(python ads/plan.py names)
