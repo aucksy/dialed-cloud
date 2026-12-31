@@ -46,7 +46,7 @@ WEIGHT = {
     # Metro: the thin figures of the night
     'metro_line': 'LIGHT',
     # Control Room: one letter with its two soft lights, the large figures, the thin ones of the night
-    'control_t': 'MEDIUM', 'control_g': 'MEDIUM', 'control_h': 'MEDIUM', 'control_big': 'NORMAL', 'control_bigg': 'NORMAL', 'control_bigh': 'NORMAL', 'control_thin': 'LIGHT',
+    'control_t': 'MEDIUM', 'control_g': 'MEDIUM', 'control_h': 'MEDIUM', 'control_big': 'NORMAL', 'control_bigg': 'NORMAL', 'control_bigm': 'NORMAL', 'control_bigh': 'NORMAL', 'control_bigl': 'NORMAL', 'control_bigi': 'NORMAL', 'control_bigx': 'NORMAL', 'control_thin': 'LIGHT',
     # Ghost: segments and their soft shadows; the narrow letters of the date
     **{f'ghost_{k}': 'NORMAL' for k in ('t', 'big', *(f't{i}' for i in range(6)))}, **{f'ghost_{k}': 'LIGHT' for k in ('thin', 'line')}, **{f'ghost_{k}': 'MEDIUM' for k in ('s', *(f's{i}' for i in range(6)))},
 }

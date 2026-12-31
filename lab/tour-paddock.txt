@@ -15,5 +15,5 @@ other | Lucent-Paddock | slots=ABCDEFG | time=10:08:36 wait=9
 other2 | Lucent-Paddock | slots=GFEDCBA look=1 | time=10:08:36 wait=9
 system | Lucent-Paddock | slot1=WORLD_CLOCK:SHORT_TEXT slot2=DAY_AND_DATE:SHORT_TEXT slot3=STEP_COUNT:SHORT_TEXT slot4=WATCH_BATTERY:RANGED_VALUE | time=10:08:36 wait=9
 none | Lucent-Paddock | | time=10:08:36 take=STEPS,HEART,DATA wait=9 aod=0
-wake | Lucent-Paddock | | time=09:59:52 wake=1 wait=5 aod=0
+wake | Lucent-Paddock | | time=09:59:52 wake=1 dark=1 wait=5
 turn | Lucent-Paddock | | film=09:59:57:8 aod=0
