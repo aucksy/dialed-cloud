@@ -4,7 +4,7 @@ LEAN, SWING, GLOW, EXP = 9., 52., .0, .06; BRONZE = (.120, .066, .036)
 INK, ROOF, SUNC, SAIL = [('#211611', '#8dbcab', (1, .91, .78), '#d8432b'), ('#0f1a2c', '#c9d3dc', (.88, .94, 1.), '#e0662c'), ('#2a1c0c', '#7f9f8a', (1, .87, .68), '#b83a2a'), ('#1c1430', '#c7b0a0', (1, .85, .80), '#d8506a')][look]
 FONT = 'barlow_condensed_semibold'; RW = 127.6; NEEDLE = 126.
 FACTS = [(0, None, 'WED 17'), (60, 'sun', '21°'), (120, 'heart', '68'), (180, 'steps', '6,432'), (240, 'battery', '78%'), (300, 'event', '12:30')]
-DOVES = [(92., -140., 5., 1.15, 0.), (57., -192., 5., .95, .31)]; MIR = {}
+DOVES = [(91., -141., 5., 1.35, 0.), (55., -190., 5., 1.08, .31)]; MIR = {}
 
 
 def swell(G, d):
@@ -53,7 +53,7 @@ def build():
         x, y = at(a, 169.5)[:2]; y += -1. if a == 180 else 0.
         q = lambda v: x if a % 180 == 0 else math.copysign((math.sqrt(146. ** 2 - v * v) + math.sqrt(192.6 ** 2 - v * v)) / 2, x); xs = xn = q(y - 11.4 - (4 if y > 0 else -4))
         if not s: G = figure('WED', x, y + 11., 15., FONT, gap=1.10) + figure('17', x, y - 10., 20., FONT, gap=1.08)
-        else: G = [shift(P, xs, y + 12., 0, 21) for P in SIGNS[s]] + figure(t, xn, y - 11.4, 18.2, FONT, gap=1.09)
+        else: G = [shift(P, xs, y + 12., 0, 21) for P in SIGNS[s]] + figure(t, xn, y - 11.4, 15.8 if ':' in t else 18.2, FONT, gap=1.06 if ':' in t else 1.09)
         slab(a, G, pk, gp, bz); slab(a + 30, [], pk, gp, bz)
     plate('pave', [disc(250, n=300), disc(193.4, n=300)], -3, 4.2, pk, .30, 3)
     # the arcade: columns, a beam, a roof of old copper
@@ -95,7 +95,7 @@ def pose(n):
     # the sky in the water: it drifts, and it slides against the stone when you look from the side
     MIR['map'].inputs['Location'].default_value = (.5 + .0016 * (n.t - 36) - .10 * n.w, .5 + .0007 * (n.t - 36), 0)
     # the doves cross the court every twelve seconds: they glide, then they beat their wings
-    p = (n.t + 6) % 12 - 6; way = 60 * p + (24 * p * p if p > 0 else 0.)
+    p = (n.t + 6) % 12 - 6; way = 60 * p + (34 * p * p if p > 0 else 0.)
     for k, (x0, y0, hd, s, ph) in enumerate(DOVES):
         a = math.radians(hd); X, Y = x0 + way * math.sin(a), y0 + way * math.cos(a); beat = ease(p / .5); f = 7 + 2 * math.sin(n.t * 2 + ph) + beat * 34 * math.sin((n.t * 3.6 + ph) * 2 * math.pi); on = max(abs(X), abs(Y)) < 290; B = Matrix.Translation((X * U, Y * U, (24 + 1.2 * math.sin(n.t * 1.6 + ph)) * U)) @ Matrix.Rotation(-a, 4, 'Z') @ Matrix.Rotation(math.radians(2.5 * math.sin(n.t * 1.3 + ph)), 4, 'Y') @ Matrix.Scale(s, 4)
         for q, e in (('b', 0), ('l', -1), ('r', 1)):
