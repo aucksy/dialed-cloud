@@ -67,7 +67,7 @@ def pose(n):
     v = Vector((*at(a, 1.)[:2], -.42)); o.matrix_world = Matrix.Translation(Vector(at(a, 48, 22)) * U) @ (-v).to_track_quat('Z', 'Y').to_matrix().to_4x4(); shine(KEYL['core'], 9. * fl); shine(KEYL['hot'], 2.4 * fl); lit(KEYL['beam'], 1.75 * fl); move('beam', a, show=not WATCH or n.t < .5); move('lens', a)
     for j, m in enumerate(ST):
         d = (a - j * 45 + 180) % 360 - 180; e = math.exp(-(min(d, 0) / 9.) ** 2) if d < 0 else math.exp(-d / 42.); e *= not WATCH or n.t < .5; shine(m, .17 + .42 * e * (fl if abs(d) < 25 else 1)); psh(m).inputs['Emission Color'].default_value = tuple(mix(p, q_, min(1., e * 3)) for p, q_ in zip(hexc('#fff3e2'), hexc('#ffb95a')))
-    move('hour', n.hour); move('min', n.M * 6. if not f or k < 0 else 48 + 6 * ease(k / .35) + .7 * spring(k - .3, 2.2, 6.))
+    move('hour', n.hour); move('min', n.minute if WATCH else n.M * 6. if not f or k < 0 else 48 + 6 * ease(k / .35) + .7 * spring(k - .3, 2.2, 6.))
     if WATCH: [move(p, 0, show=n.t > 2) for p in ('hour', 'min', 'hub')]
     W = bpy.data.materials['sea']; slide(W, 's1', .03 * math.sin(q) + .02 * w, .06 * math.cos(q) * .5); slide(W, 's2', -.04 * math.cos(q), .05 * math.sin(q)); move('foam', 0, k=1 + .006 * math.sin(q * 2)); move('crest', .8 * math.sin(q), 2.5 * math.sin(q), 2 * math.cos(q))
     lit(KEYL['rain'], 1.1 * ease((abs(w) - .12) / .6)); move('rain', -26 * w)
