@@ -13,5 +13,5 @@ def state(n):
     return st
 
 
-REELS = {'sono': (state, 9)}
-SIZE = {'sono': (2160, 2160)}
+REELS = {'sono': (state, 9), 'sonot': (state, 9)}                    # sonot = tall, for the two watches that fill the whole film (numbers 0 and 8)
+SIZE = {'sono': (2160, 2160), 'sonot': (2160, 3040)}

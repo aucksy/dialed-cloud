@@ -9,7 +9,7 @@ STOP, GO, MINUTE, QUIET, NAME, END = 17., 18., 20., 22., 24.1, 26.5
 FACES = [dict(k='still', a=0., word='drip', room='#8fd3f7', strap='#4aa9e0', case='SILVER', near=(0, .15, 1.34)),
          dict(k='tempo', a=3., word='tock', room='#ff9c86', strap='#f0573d', case='WARM', near=(0, .34, 1.35)),
          dict(k='breeze', a=5., word='whirr', room='#a9e5c4', strap='#2f9463', case='WARM', near=(.05, .1, 1.35)),
-         dict(k='typist', a=7., word='clack', room='#ffa9cb', strap='#ff5f9e', case='SILVER', near=(-.05, .18, 1.35)),
+         dict(k='typist', a=7., word='clack', room='#ffa9cb', strap='#ff5f9e', case='SILVER', near=(-.16, 0, 1.78)),
          dict(k='pinball', a=9., word='ding', room='#ffc58f', strap='#ef8a3c', case='DARK', near=(-.10, 0, 1.16)),
          dict(k='passport', a=11., word='thump', room='#c9b6ff', strap='#8f70f0', case='WARM', near=(0, .05, 1.18)),
          dict(k='paper', a=13., word='swoosh', room='#cfe882', strap='#93bb2f', case='SILVER', near=(0, .1, 1.20)),

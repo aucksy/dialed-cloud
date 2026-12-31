@@ -66,8 +66,8 @@ def near(i, t):
 # ---------- the watches ----------
 @lru_cache(maxsize=12)
 def plate(src, n, level):
-    im = cv2.cvtColor(cv2.imread(os.path.join(src, f'sono-{n:04d}.png')), cv2.COLOR_BGR2RGB); s = im.shape[1]
-    q = points(S.state(n), s, s)
+    p = os.path.join(src, f'sonot-{n:04d}.png'); p = p if os.path.exists(p) else os.path.join(src, f'sono-{n:04d}.png')      # the tall picture, where there is one
+    im = cv2.cvtColor(cv2.imread(p), cv2.COLOR_BGR2RGB); q = points(S.state(n), im.shape[1], im.shape[0])
     a = untone(lin(im.astype(np.float32) / 255))
     for _ in range(level): a = cv2.resize(a, (a.shape[1] // 2, a.shape[0] // 2), interpolation=cv2.INTER_AREA)
     return a, (q + .5) / 2 ** level - .5
@@ -92,6 +92,12 @@ def dial(src, k, name, size):
     a = lin(cv2.cvtColor(im, cv2.COLOR_BGR2RGB).astype(np.float32) / 255); s = a.shape[0]
     if s > size * 1.5: s = int(size * 1.25); a = cv2.resize(a, (s, s), interpolation=cv2.INTER_AREA)
     e = s / 2; yy, xx = np.ogrid[:s, :s]; m = np.clip(e * .997 - np.hypot(xx - e + .5, yy - e + .5) + .5, 0, 1).astype(np.float32); return np.dstack([a * m[..., None], m])
+
+
+@lru_cache(maxsize=None)
+def wall(src, n):
+    """the colour of the room of this watch, as the light makes it"""
+    a = cv2.imread(os.path.join(src, f'sono-{n:04d}.png')); w = a.shape[1]; return np.median(a[:, w // 40:w // 9].reshape(-1, 3), 0)[::-1].astype(np.float32)
 
 
 def shot(P, D, n, t, w, h, x, y, R):
@@ -129,7 +135,8 @@ def word(im, s, t, hs, last, x, y, z, seed=0):
 def picture(t, P, D):
     w_, h_ = int(W * Z), int(H * Z); im = np.zeros((h_, w_, 3), np.float32); q_ = lambda v: int(round(v * Z))
     if t < B.QUIET - 1e-6:
-        L, n = windows(t); im[:] = [int(B.FACES[min(n, 8) - 1]['room'][i:i + 2], 16) for i in (1, 3, 5)]
+        L, n = windows(t); new = plan(n)
+        for i, r in enumerate(new): im[q_(r[1]):q_(r[1] + r[3]), q_(r[0]):q_(r[0] + r[2])] = wall(P, i)          # no hole while the windows move: each place has the colour of its watch
         for i, r, v in L:
             q = B.FACES[i]; x0, y0, x1, y1 = q_(r[0]), q_(r[1]), q_(r[0] + r[2]), q_(r[1] + r[3]); w, h = x1 - x0, y1 - y0
             if w < 4 or h < 4: continue
