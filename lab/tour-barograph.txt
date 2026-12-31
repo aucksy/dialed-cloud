@@ -1,0 +1,4 @@
+min1 | Lucent-BarographSky | | film=09:59:57:5 aod=0
+min2 | Lucent-BarographSky | look=1 | film=22:46:57:5 aod=0
+min3 | Lucent-BarographSky | look=2 | film=23:59:57:5 aod=0
+own-0 | Lucent-Barograph | | time=10:08:36 wait=9

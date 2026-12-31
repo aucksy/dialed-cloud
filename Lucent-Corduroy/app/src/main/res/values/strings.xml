@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lucent · Corduroy</string>
+    <string name="cfg_look">Colours</string>
+    <string name="look_0">Rust</string>
+    <string name="look_1">Bottle green</string>
+    <string name="look_2">Navy</string>
+    <string name="look_3">Aubergine</string>
+    <string name="slot_1">Date</string>
+</resources>
