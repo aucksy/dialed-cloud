@@ -15,6 +15,7 @@ exec(compile(_s, 'info_colourworks2.py', 'exec'), globals())
 
 
 def pose(n):
+    glint(n, 980., 1330.)                                                            # the two bright strips stand far out; left in the middle they make all metal white
     for i in range(5): x, y = at(72 * i, HUB)[:2]; move(f'nd{i}', 0, x=-x, y=-y)
 
 

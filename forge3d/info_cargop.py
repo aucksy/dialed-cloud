@@ -10,6 +10,7 @@ _r("    for x in range(-180, 181, 24): plate('fender'", "    part('court')\n    
 _r("'#d8432b'", "'#a5271c'"); _r("'#d9803a'", "'#74253a'")      # looks 1 and 2: strong dark words on the pale roofs
 a, b = _s.index("    x = DX['a']; b = (SW"), _s.index("    # the numbers"); _s = _s[:a] + """    b = (SW - .9) / 2
     for q in SEGS: part('s_' + q); seg(q, 0., co)
+    for q, i, j in (('tl', -1, 1), ('tr', 1, 1), ('bl', -1, -1), ('br', 1, -1)): part('s_' + q); [box(i * 29, CY + j * (H - SW) / 2 + k * (b + .9) / 2, 26., b, 0, HI, co[(k + 1) // 2], False, deep=CALM) for k in (-1, 1)]
     part('s_flag'); [box(-11 - 1.6, CY + (H - SW) / 2 + k * (b + .9) / 2, 19.6, b, 0, HI, co[(k + 1) // 2], False, deep=CALM) for k in (-1, 1)]; part('s_dot')
     for s in (-1, 1): [box(k * 6.1, CY + s * 24, 22, 11.4, 0, HI, co[(k + 1) // 2], True, deep=CALM) for k in (-1, 1)]
     part('load'); seg('ll', 0., co); part('rows')
@@ -25,13 +26,14 @@ exec(compile(_s, 'info_cargo2.py', 'exec'), globals())
 def pose(n):
     for o in col.objects:
         if o.type == 'LIGHT': o.hide_render = n.t >= 99
+    for o in of('court'): o.hide_render = n.t in (50., 200.)                          # the water without the shadow of the quay: the face makes it
     move('arm', 0, x=-MX, y=-120 - MY); move('trolley', -AIM, about=(MX, MY), x=-MX, y=-MY - REACH)
     move('hook', 0, x=-(DX['d'] - (W - SW) / 2), y=-(CY - H / 4), z=LIFT + HI + .5); move('load', 0, x=(W - SW) / 2, y=-(CY - H / 4 - .225), z=LIFT)
 
 
-ST = [*SEGS, 'flag', 'dot']; _3 = (0, -1, 1)
+ST = [*SEGS, 'flag', 'dot', 'tl', 'tr', 'bl', 'br']      # tl .. br = the corners of a figure that has no upright there; _3 = (0, -1, 1)
 APART = dict(live=('ropes',), base=dict(clear=True),
-             layers=dict(sea=dict(parts=('sea',), clear=False, wide=1.1, box=(-256, -256, 256, -100)), seax=dict(parts=('sea',), also=True, clear=False, wide=1.1, box=(-256, -256, 256, -100), t=100.), courtx=dict(parts=('court',), also=True, t=100.),
+             layers=dict(sea=dict(parts=('sea',), clear=False, wide=1.1, box=(-256, -256, 256, -100), t=50.), seax=dict(parts=('sea',), also=True, clear=False, wide=1.1, box=(-256, -256, 256, -100), t=200.), courtx=dict(parts=('court',), also=True, t=100.),
                          small=dict(parts=('small',)), folk=dict(parts=('folk',)), mast=dict(parts=('mast',)), rows=dict(parts=('rows',), w=_3, lean=False), rowsl=dict(parts=('rows',), w=(-1, 1)), rowsx=dict(parts=('rows',), t=100.),
                          truck=dict(parts=('truck',), w=_3, lean=False), truckl=dict(parts=('truck',), w=(-1, 1)), ship=dict(parts=('ship',), w=(-1, -.5, 0, .5, 1)),
                          **{f's_{q}': dict(parts=(f's_{q}',), w=_3, lean=False) for q in ST}, **{f'w_{q}': dict(parts=(f's_{q}',), w=(-1, 1)) for q in ST}, x_ul=dict(parts=('s_ul',), t=100.)),
