@@ -1,0 +1,26 @@
+# Camel, Tartan, Silk (30 Dec 2026). name | FaceDir | overrides | options
+warm-a | Zz-Probe | | aod=0
+warm-b | Zz-Probe | | aod=0
+warm-c | Zz-Probe | | aod=0
+warm-d | Zz-Probe | | aod=0
+warm-e | Zz-Probe | | aod=0
+warm-f | Zz-Probe | | aod=0
+camel-0 | Lucent-Camel | | time=10:08:36 wait=9
+camel-1 | Lucent-Camel | look=1 | time=22:47:20 tilt=4:6:6 wait=9
+camel-2 | Lucent-Camel | look=2 | time=06:20:10 tilt=-4:6:6 wait=9
+camel-3 | Lucent-Camel | look=3 | time=12:00:04 wait=9
+camel-hour | Lucent-Camel | | time=09:59:50 tilt=0:9:3 wait=12 aod=0
+camel-text | Lucent-Camel | slots=C | time=05:00:30 wait=12 tilt=0:6:7.7 aod=0
+tartan-0 | Lucent-Tartan | | time=10:08:36 wait=9
+tartan-1 | Lucent-Tartan | look=1 | time=22:47:20 tilt=4:6:6 wait=9
+tartan-2 | Lucent-Tartan | look=2 | time=06:20:10 tilt=-4:6:6 wait=9
+tartan-3 | Lucent-Tartan | look=3 | time=12:00:04 wait=9
+tartan-hour | Lucent-Tartan | | time=09:59:50 tilt=0:9:3 wait=12 aod=0
+tartan-text | Lucent-Tartan | slots=C | time=05:00:30 wait=12 tilt=0:6:7.7 aod=0
+silk-0 | Lucent-Silk | | time=10:08:36 wait=9
+silk-1 | Lucent-Silk | look=1 | time=22:47:20 tilt=4:6:6 wait=9
+silk-2 | Lucent-Silk | look=2 | time=06:20:10 tilt=-4:6:6 wait=9
+silk-3 | Lucent-Silk | look=3 | time=12:00:04 wait=9
+silk-hour | Lucent-Silk | | time=09:59:50 tilt=0:9:3 wait=12 aod=0
+silk-text | Lucent-Silk | slots=C | time=05:00:30 wait=12 tilt=0:6:7.7 aod=0
+tweed | Lucent-Tweed | | time=10:08:36 wait=9

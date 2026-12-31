@@ -1,0 +1,5 @@
+# the fade to always-on and back, before the repair (31 Dec 2026). name | FaceDir | overrides | options
+warm-a | Zz-Probe | | aod=0
+warm-b | Zz-Probe | | aod=0
+wake | Lucent-Blueprint | | time=09:59:52 wake=1 wait=5
+wake2 | Lucent-Lighthouse | | time=09:59:52 wake=1 wait=5

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lucent · Paddock</string>
+    <string name="cfg_look">Colours</string>
+    <string name="look_0">Tan</string>
+    <string name="look_1">Navy</string>
+    <string name="look_2">Graphite</string>
+    <string name="look_3">Racing green</string>
+    <string name="slot_1">Steps</string>
+    <string name="slot_2">Heart rate</string>
+    <string name="slot_3">Battery</string>
+    <string name="slot_4">Date</string>
+    <string name="slot_5">Weather</string>
+    <string name="slot_6">Messages</string>
+    <string name="slot_7">Rain</string>
+</resources>
