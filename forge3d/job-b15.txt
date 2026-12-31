@@ -1,9 +1,4 @@
 # max 5
-parts daylightp 0 960 24 base0 base1 base2 floor cock hub hair needles
-parts daylightp 10 960 24 base0
-parts daylightp 20 960 24 hour* min* sec* esc* bal* n_heart*
-parts daylightp 1 960 24 base0
-parts lidop 0 960 24
-parts lidop 1 960 24 base0 pool
-parts lidop 2 960 24 base0 pool
+parts daylightp 0 960 24 base0 floor cock scap
+parts daylightp 20 960 24 hub sec scap
 parts lidop 3 960 24 base0 pool
