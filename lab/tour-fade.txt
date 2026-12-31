@@ -1,6 +1,10 @@
-# The night fade on a hidden picture (31 Dec 2026): how can the test watch show it?
-plain | Lucent-ZzFade | | time=10:08:30 wait=8 dark=7
-slow | Lucent-ZzFade | | time=10:08:30 wait=8 pre=settings+put+global+animator_duration_scale+10 dark=7 aod=0
-timeout | Lucent-ZzFade | | time=10:08:30 wait=8 pre=settings+put+system+screen_off_timeout+3000 by=time dark=7 aod=0
-nodoze | Lucent-ZzFade | | time=10:08:30 wait=8 pre=settings+put+global+animator_duration_scale+10,dumpsys+deviceidle+disable,settings+put+global+stay_on_while_plugged_in+7,dumpsys+battery+set+ac+1 dark=7 aod=0
-help | Lucent-ZzFade | | time=10:08:30 wait=8 pre=dumpsys+display+^+grep+-iE+'doze^ambient',cmd+wearable+help,dumpsys+activity+service+com.google.wear.watchface.runtime+^+head+-80,settings+list+global+^+grep+-iE+'ambient^anim^doze',settings+list+secure+^+grep+-iE+'ambient^doze',cmd+power+help+^+head+-60 dark=2 aod=0
+# The night fade on a hidden picture (31 Dec 2026): does it flash up? Read the photos ~nap: some of them stand half way through the fade
+probe | Lucent-ZzFade | | time=10:08:30 wait=8 naps=30 aod=0
+lighthouse | Lucent-Lighthouse | | time=10:08:30 wait=8 naps=30 aod=0
+eightstones | Lucent-EightStones | | time=10:08:30 wait=8 naps=30 aod=0
+windrose | Lucent-WindRose | | time=10:08:30 wait=8 naps=30 aod=0
+goldenseam | Lucent-GoldenSeam | | time=10:08:30 wait=8 naps=30 aod=0
+railway | Lucent-Railway | | time=10:08:30 wait=8 naps=30 aod=0
+probe2 | Lucent-ZzFade | | time=10:18:30 wait=8 naps=30 aod=0
+typist | Lucent-Typist | | time=10:08:30 wait=8 naps=30 aod=0
+eclipse | Lucent-Eclipse | | time=10:08:30 wait=8 naps=30 aod=0
