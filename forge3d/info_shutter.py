@@ -2,7 +2,7 @@
 exec(open(os.path.join(HERE, 'info_r3kit.py'), encoding='utf8').read(), globals())
 LEAN, SWING, GLOW, EXP = 9., 34., .0, .10
 STONE, LINEN, SUNC, FLOWER, LEAFC = [('#e6d9c2', '#fbf7ee', (1, .93, .81), ('#d62f7c', '#e65a9c', '#b81f68'), ('#4c7a3a', '#6d9a48')), ('#d9bf9c', '#fff2e2', (1, .85, .66), ('#f4f0e6', '#ffe9c8', '#f6d8c8'), ('#5c7a3a', '#7f9a48')), ('#dcc3b0', '#fff8ee', (1, .90, .78), ('#e8832a', '#f2a648', '#d86820'), ('#4c7040', '#6d8f50')), ('#cfd3d2', '#f6f9fc', (.92, .95, 1.), ('#6a56c8', '#8a7ae0', '#5040a8'), ('#46705a', '#6a947a'))][look]
-X, Y0, Y1 = 138., -98., 187.; FONT = 'barlow_condensed_semibold'; HI, TX, TY = 85., -7., 74.; PIC = {}; CUR = {}
+X, Y0, Y1 = 138., -98., 187.; FONT = 'barlow_condensed_semibold'; HI, TX, TY = 83., -14., 74.; PIC = {}; CUR = {}
 
 
 def shutter(sd, wood, iron):
@@ -47,12 +47,12 @@ STUFF = {}
 
 def curtain(w, phase, gust):
     """the linen: points of the cloth for this moment. gust 0 .. 1 blows it to the left, over the figure"""
-    s, v = np.meshgrid(np.linspace(0, 1, 90), np.linspace(0, 1, 46)); wide_ = 27 + 5 * v + (7 * np.sin(phase) + 4 * np.sin(phase * 2.3 + 1)) * v ** 1.6 + gust * 92 * np.sin(np.pi * np.clip(v * .82 + .02, 0, 1)) ** .8 + 9 * w * v; f = s + .05 * np.sin(v * 5 + phase + s * 6) * v
+    s, v = np.meshgrid(np.linspace(0, 1, 90), np.linspace(0, 1, 46)); wide_ = 27 + 5 * v + 4 * v ** 2 + (8 * np.sin(phase) + 5 * np.sin(phase * 2.3 + 1)) * v ** 1.6 + gust * 92 * np.sin(np.pi * np.clip(v * .82 + .02, 0, 1)) ** .8 + 9 * w * v; f = s + .05 * np.sin(v * 5 + phase + s * 6) * v
     x = 137 - wide_ * f; y = 187 - 292 * v + 26 * gust * v * v * s; amp = (3.6 - 1.3 * gust) * (1 - .25 * v); z = -21 + amp * np.sin(f * 2 * np.pi * 5.5 + 1.2 * np.sin(v * 3 + phase)) + (7 * np.sin(phase + 1) + 10) * v ** 2 * .5 + 26 * gust * np.sin(np.pi * v) * s; return np.stack([x, y, z], -1)
 
 
 def build():
-    wall = mat('wall', '#f6efe2', .88, 0., Specular_IOR_Level=.15); picture(wall, 'plaster.png', 500); bump(wall, image(wall, 'plaster_h.png', 500, data=True).outputs[0], .055, .55)
+    wall = mat('wall', '#f6efe2', .88, 0., Specular_IOR_Level=.15); picture(wall, 'plaster.png', 500); bump(wall, image(wall, 'plaster_h.png', 500, data=True).outputs[0], .16, 1.)
     wood = mat('wood', '#4a8f86', .5, 0., Coat_Weight=.12, Coat_Roughness=.35); picture(wood, 'paint.png', 200, 300, 0, 0); iron = metal('iron', (.10, .09, .085), .42); sto = mat('sill', STONE, .62, 0., Specular_IOR_Level=.3); noise(sto, 16, 6, dist=.012, k=.45); shine_w = light('time', '#ffffff', 1.12)
     # the far view
     vw = light('view', '#ffffff', 1.); i = picture(vw, 'view00.png', 440, 360, 0, 45); link(vw, i.outputs[0], psh(vw).inputs['Emission Color']); [vw.node_tree.links.remove(l) for l in list(psh(vw).inputs['Base Color'].links)]; psh(vw).inputs['Specular IOR Level'].default_value = 0.; PIC['node'] = i; part('view'); mesh('view', [(-220, -135, -330), (220, -135, -330), (220, 225, -330), (-220, 225, -330)], [(0, 1, 2, 3)], vw, 0)
@@ -68,7 +68,7 @@ def build():
     w = [wide(q, HI, FONT) for q in '1008']; F = figure('10:08', TX, TY, HI, FONT); a, b = _box(F); x8 = TX + (b[0] - a[0]) / 2; part(''); l3 = _box(figure('8', 0, TY, HI, FONT)); keep = [P for P in F if max(p[0] for p in P) < TX - 0 + (b[0] - a[0]) / 2 - (l3[1][0] - l3[0][0]) - 2]; o = plate('time', keep, -40, 2, shine_w, .3); o.visible_shadow = False; fig('old', '8', x8 - (l3[1][0] - l3[0][0]) / 2); fig('new', '9', x8 - (l3[1][0] - l3[0][0]) / 2); part(''); o = plate('date', figure('WED 17', TX, TY + HI / 2 + 26, 17.5, FONT, gap=1.08), -40, 1.6, shine_w, .2); o.visible_shadow = False
     # linen in the wind
     m = bpy.data.materials.new('linen'); m.use_nodes = True; t = m.node_tree; t.nodes.remove(t.nodes['Principled BSDF']); d, r, e, x1, x2 = node(m, 'BsdfDiffuse'), node(m, 'BsdfTranslucent'), node(m, 'BsdfTransparent'), node(m, 'MixShader'), node(m, 'MixShader'); d.inputs[0].default_value = r.inputs[0].default_value = hexc(LINEN); x1.inputs[0].default_value = .45; x2.inputs[0].default_value = .13; link(m, d.outputs[0], x1.inputs[1]); link(m, r.outputs[0], x1.inputs[2]); link(m, x1.outputs[0], x2.inputs[1]); link(m, e.outputs[0], x2.inputs[2]); link(m, x2.outputs[0], next(q for q in t.nodes if q.bl_idname == 'ShaderNodeOutputMaterial').inputs[0])
-    CUR['o'] = mesh('linen', *strip(curtain(0, 1.2, 0.)), m, 0); tube('rod', [(20, 184, -21), (142, 184, -21)], 1.5, metal('rod', BRASS, .25), 16)
+    CUR['o'] = mesh('linen', *strip(curtain(0, 1.2, 0.)), m, 0); tube('rod', [(-142, 184, -21), (142, 184, -21)], 1.5, metal('rod', BRASS, .25), 16)
     # flowers from above, and a branch that only throws its shadow
     for k, c in enumerate(FLOWER): q = STUFF[f'petal{k}'] = matte(f'petal{k}', c, .6); psh(q).inputs['Emission Color'].default_value = hexc(c); psh(q).inputs['Emission Strength'].default_value = .16
     for k, c in enumerate(LEAFC): STUFF[f'leaf{k}'] = mat(f'leaf{k}', c, .45, 0., Coat_Weight=.2)

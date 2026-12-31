@@ -11,7 +11,7 @@ def slab(i):
 
 def fact(t, x, y, size, s=None, sx=0., sy=0., ss=30., pale=False):
     """raised gold leaf on a dark stone, dark letters cut into a pale stone"""
-    m = INK if pale else LEAF; z, k = (-.15, .10) if pale else (.4, .5); text(t, x, y, z, size, m, 'jost_600', k, .06 if pale else .45, .35, 6)
+    m = INK if pale else LEAF; z, k = (-.15, .10) if pale else (.4, .5); text(t, x, y, z, size, m, 'jost_600', k, .06 if pale else .45, .08 if pale else .35, 6)
     if s: plate(s, [shift(q, sx, sy, 0, ss) for q in SIGNS[s]], z - .4, .7 if pale else 1.6, m, .1 if pale else .45, 3)
 
 
@@ -34,7 +34,7 @@ def build():
         for dx in ((-6., 6.) if i == 0 else (0,)):
             q = lambda w, L: [shift([p], 0, 0, i * 30)[0] for p in rr(w, L, .6, dx, 223.6)]; loft('bar', [(q(7., 14.), 0), (q(7., 14.), 1.8), (q(3.6, 10.6), 3.6)], LEAF, 0., 1, 1)
     part('facts'); T = fact; T('6,432', -104, 118, 46, 'steps', -104, 158, 34); T('21°', -132, 14, 44, 'sun', -176, 14, 32); T('68', 168, 46, 46, 'heart', 126, 45, 32, True); T('78%', 152, -96, 42, 'battery', 160, -57, 32, True); T('10%', 62, -128, 38, 'drop', 62, -92, 30); T('2', -92, -58, 42, 'mail', -126, -58, 31, True); T('WED 17', -100, -127, 37, pale=True); T('12:30', -30, -174, 38, 'event', -90, -174, 29, True)
-    for p, L, w, z, tl in (('hour', 116, 13.5, 9, 26), ('min', 190, 11., 17, 30)): part(p); blade(L, w, z, 6.4, AU, tl, .34, .56, .42, INK, 2.3, INK, 3.4)
+    for p, L, w, z, tl in (('hour', 116, 13.5, 9, 26), ('min', 190, 11., 17, 30)): part(p); blade(L, w, z, 6.4, AU, tl, .34, .56, .42, INK, 3.0, INK, 3.4)
     part('hub'); lathe('hub', [(15, 14), (15, 23), (13.6, 24.8), (9, 25.4), (8.4, 26.6), (7, 27.6), (0, 27.8)], AU, 128, 30); lathe('hubd', [(17, 12), (17, 21), (15, 21.6)], INK, 128, 30)
     part('sec'); ball('ball', (0, 224.4, 8.2), 7.4, AU, seg=64)
     part(''); sky('#0d0d0c', '#cfc9bb', 1.); lamp(316, 46, (2.6, 2.6), 22., (1, .965, .90), see='matt'); lamp(150, 60, (9, 8), 2.2, (.92, .96, 1), see='matt')

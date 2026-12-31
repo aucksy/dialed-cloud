@@ -2,7 +2,7 @@
 exec(open(os.path.join(HERE, 'info_r4kit.py'), encoding='utf8').read(), globals())
 LEAN, SWING, GLOW, EXP = 6., 0., .10, 0.
 P = [dict(ink='#fff3dc', hand='#fff6e6', sun=(1., .95, .86), moon='#fff6e8', tint='#ffdba6'), dict(ink='#eef8ff', hand='#f4fbff', sun=(.92, .97, 1.), moon='#ffffff', tint='#bfe2ff'), dict(ink='#ffeee6', hand='#fff4ee', sun=(1., .93, .88), moon='#fff', tint='#ffc4b0'), dict(ink='#f7f5ef', hand='#fbfaf6', sun=(1., .98, .95), moon='#ffffff', tint='#ffffff')][look]
-P['moon'] = '#fff6e8'; R, FLAT, EL, LANE = 63., .74, 17., 212.; W = {}
+P['moon'] = '#fff6e8'; R, FLAT, EL, LANE = 63., .74, 17., 211.7; W = {}
 
 
 def rings():
@@ -17,11 +17,11 @@ def rings():
 def still_(o): o.visible_shadow = o.visible_diffuse = False; return o
 def pointer(n, L, w, z, tail, lume, edge, hole=0.):
     """a broad hand: a dark metal body with a fine light edge, filled with a pale field that glows"""
-    out_ = roundpoly([(-w * .36, -tail), (w * .36, -tail), (w * .5, L * .80), (0, L), (-w * .5, L * .80)], (w * .3, w * .3, 5, .8, 5)); q = 1.9; in_ = roundpoly([(-w * .36 + q, 21), (w * .36 - q, 21), (w * .5 - q, L * .80 - .6), (0, L - q * 2.6), (-w * .5 + q, L * .80 - .6)], (2, 2, 4, .6, 4)); still_(plate(n, [out_], z, 2.2, edge, .8, 3)); still_(plate(n + 'in', [in_], z + 1.9, .9, lume, .2, 2))
+    out_ = roundpoly([(-w * .36, -tail), (w * .36, -tail), (w * .5, L * .80), (0, L), (-w * .5, L * .80)], (w * .3, w * .3, 5, .8, 5)); q = 3.; in_ = roundpoly([(-w * .36 + q, 21), (w * .36 - q, 21), (w * .5 - q, L * .80 - .6), (0, L - q * 2.6), (-w * .5 + q, L * .80 - .6)], (2, 2, 4, .6, 4)); still_(plate(n, [out_], z, 2.2, edge, .8, 3)); still_(plate(n + 'in', [in_], z + 1.9, .9, lume, .2, 2))
 
 
 def build():
-    ink = light('ink', P['ink'], .95); az = Now(36.).hour + 180.; sun(az, EL, 12.5, P['sun'], .55); sky('#040507', '#07090d', .6)
+    ink = light('ink', P['ink'], .95); az = Now(36.).hour + 180.; sun(az, EL, 11.5, P['sun'], .55); sky('#040507', '#07090d', .6)
     part('rings'); mesh('ring', [(-242, -242, 0), (242, -242, 0), (242, 242, 0), (-242, 242, 0)], [(0, 1, 2, 3)], rings(), 0); part('')
     part('planet'); p = matte('planet', '#d8c8a8', .85); psh(p).inputs['Specular IOR Level'].default_value = .05; picture(p, 'planet.png', 2 * R * 1.02); ball('planet', (0, 0, 0), R, p, (1, 1, FLAT), seg=200); part('')
     air = bpy.data.materials.new('air'); air.use_nodes = True; o = still_(ball('air', (0, 0, 0), R * 1.012, air, (1, 1, FLAT), seg=160)); t = air.node_tree; t.nodes.remove(t.nodes['Principled BSDF']); w, a, b, x = node(air, 'LayerWeight'), node(air, 'BsdfTransparent'), node(air, 'BsdfDiffuse'), node(air, 'MixShader'); w.inputs[0].default_value = .16; b.inputs[0].default_value = hexc('#a9cfe6'); link(air, calc(air, 'MULTIPLY', w.outputs['Facing'], .55), x.inputs[0]); link(air, a.outputs[0], x.inputs[1]); link(air, b.outputs[0], x.inputs[2]); link(air, x.outputs[0], end(air))
@@ -31,12 +31,13 @@ def build():
     mesh('stars', V, F, light('star', '#dfe8ff', .75), 0)
     # the edge: sixty fine lines, twelve strong ones
     for i in range(60): b = i % 5 == 0; plate('tick', [shift(rr(3.4 if b else 1.1, 10 if b else 5, .5 if not b else 1.2, 0, 232.5 if b else 233.5), a=i * 6)], 1., .6, ink if b else light('ink2', P['ink'], .55) if i == 1 else bpy.data.materials['ink2'], .1)
-    for a, s, t in ((-37, 'sun', '21°'), (0, None, 'WED 17'), (37, 'heart', '68')): around(t, a, 170.4, 20.5, 2., ink, 'jost_600', 1.03, False, s, 25)
-    for a, s, t in ((143, 'battery', '78%'), (180, 'steps', '6,432'), (217, 'mail', '2')): around(t, a, 170.4, 20.5, 2., ink, 'jost_600', 1.03, True, s, 25)
+    for a, s, t in ((-36, 'sun', '21°'), (0, None, 'WED 17'), (36, 'heart', '68')): around(t, a, 170.4, 20.5, 2., ink, 'jost_600', 1.03, False, s, 25)
+    for a, s, t in ((138.5, 'battery', '78%'), (180, 'steps', '6,432'), (221.5, 'mail', '2')): around(t, a, 170.4, 20.5, 2., ink, 'jost_600', 1.03, True, s, 25)
+    [still_(o) for o in col.objects if o.type in ('FONT', 'MESH') and any(q.material == ink for q in o.material_slots)]
     lume = light('lume', P['hand'], .96); edge = mat('edge', '#15120f', .3, .6)
-    part('hour'); pointer('hour', 132, 15, 60, 20, lume, edge); part('minute'); pointer('minute', 206, 11.5, 64, 24, lume, edge); part('')
+    part('hour'); pointer('hour', 132, 20, 60, 20, lume, edge); part('minute'); pointer('minute', 205, 15.5, 64, 24, lume, edge); part('')
     still_(lathe('hub', [(0, 70), (5.4, 70), (6.6, 69), (6.6, 60)], lume, 64)); still_(lathe('hubr', [(6.6, 69.2), (9., 69.2), (9.6, 68.4), (9.6, 58)], edge, 64))
-    part('moon'); mo = matte('moon', P['moon'], .9); psh(mo).inputs['Emission Color'].default_value = hexc(P['moon']); psh(mo).inputs['Emission Strength'].default_value = .55; noise(mo, 60, 3, (1, 1, 1), .01, .5); ball('moon', (0, LANE, 3), 4.1, mo, seg=40); part('')
+    part('moon'); mo = matte('moon', P['moon'], .9); psh(mo).inputs['Emission Color'].default_value = hexc(P['moon']); psh(mo).inputs['Emission Strength'].default_value = .55; noise(mo, 60, 3, (1, 1, 1), .01, .5); ball('moon', (0, LANE, 3), 5., mo, seg=40); part('')
 
 
 def pose(n):

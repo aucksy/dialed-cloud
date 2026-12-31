@@ -61,3 +61,13 @@ def band(x=-1.75, y=1.75, a=45., L=7., w=1.3, k=1., color=(1, .98, .94)):
     """a long soft band of light in the polish (x, y = where it hangs, 10.5 over the dial; it lies on the dial at 70 % of that): five strips in each other make its edges soft"""
     for i in range(5):
         d = bpy.data.lights.new('band', 'AREA'); q = w * (1 - i * .19); d.shape, d.size, d.size_y, d.color = 'RECTANGLE', L, q, color; d.energy = k * .2 * math.pi * L * q; o = bpy.data.objects.new('band', d); col.objects.link(o); o.matrix_world = Matrix.Translation((x, y, 10.5 + i * .01)) @ Matrix.Rotation(math.radians(a), 4, 'Z'); o.visible_diffuse = o.visible_camera = False
+
+
+def handmat(n, c, rough=.30, spec=.30):
+    """the stuff of a hand that must stay dark: it takes the shape of the light but never becomes a white mirror"""
+    return mat(n, c, rough, 0., Specular_IOR_Level=spec)
+
+
+def stripes(m, a=45., period=26., k=.0045):
+    """fine watchmaker's stripes under the frost of the stuff m: a row of very flat arches, period wide"""
+    c, d, b = node(m, 'TexCoord'), node(m, 'VectorMath', operation='DOT_PRODUCT'), node(m, 'Bump'); q = math.radians(a); d.inputs[1].default_value = (math.cos(q), math.sin(q), 0); link(m, c.outputs['Object'], d.inputs[0]); h = mth(m, 'ABSOLUTE', mth(m, 'SINE', mth(m, 'MULTIPLY', d.outputs['Value'], math.pi / (period * U)))); b.inputs['Distance'].default_value, b.inputs['Strength'].default_value = k, 1.; link(m, h, b.inputs['Height']); o = next(x for x in m.node_tree.nodes if x.bl_idname == 'ShaderNodeBump' and x != b); link(m, b.outputs[0], o.inputs['Normal']); return m

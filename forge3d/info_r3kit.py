@@ -39,5 +39,5 @@ def fact(s, t, high, font, size=None, gap=5.):
 def blade(n, L, w, root, tail, z, h, m, edge=None, rim=1.3, tip=.6, shoulder=.62):
     """a strong hand that points to 12: broad, with a ridge and polished sides; edge = a second metal that shows as a fine line all round"""
     P = [(root, -tail), (w, L * shoulder), (tip, L)]; out = lambda g: [(-P[0][0] - g, P[0][1] - g), (-P[1][0] - g, P[1][1]), (-P[2][0] - g, P[2][1] + g * 1.6), (P[2][0] + g, P[2][1] + g * 1.6), (P[1][0] + g, P[1][1]), (P[0][0] + g, P[0][1] - g)]
-    if edge: plate(n + 'e', [out(rim)[::-1]], z, h * .45, edge, .35, 2)
+    if edge: plate(n + 'e', [out(rim)[::-1]], z, h * .45, edge, .5, 3)
     y = np.array([-tail, -tail + root, L * shoulder, L - w * .8, L]); W = np.array([root, root, w, w * .22 + tip, tip]); R = np.array([.45, 1, 1, .8, .45]); S = [[(-a, b, z + h * .3), (-a, b, z + h * .5), (0, b, z + h * (.5 + .5 * c)), (a, b, z + h * .5), (a, b, z + h * .3)] for a, b, c in zip(W, y, R)]; V, F = strip(S); return mesh(n, V, F[:, ::-1], m, 8)

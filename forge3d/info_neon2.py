@@ -1,6 +1,6 @@
 """NEON ALLEY, second try: one great sign of real glass tubes on a calm dark wall, six small facts of the same glass above it, a wet street that gives it all back, long and moving."""
 exec(open(os.path.join(HERE, 'info_r4kit.py'), encoding='utf8').read(), globals())
-LEAN, SWING, GLOW, EXP = 6., 0., .42, 0.
+LEAN, SWING, GLOW, EXP = 6., 0., .5, 0.
 A, B, WARM = [('#ff3f45', '#4cc4ff', '#ffe9cf'), ('#ffa32e', '#ff5f8f', '#ffeed6'), ('#35e8c0', '#ff7a4a', '#f3fff6'), ('#b96bff', '#ff6f9a', '#fff0ea')][look]
 FY, WALL, TILT = -88., -8., 62.; T = math.tan(math.radians(TILT)); Z = 15.; W = {}; L_ = {}
 
@@ -30,7 +30,7 @@ def arc(cx, cy, rx, ry, a0, a1, n=70): t = np.radians(np.linspace(a0, a1, n)); r
 O_ = [(.30 + .30 * np.sign(math.sin(t)) * abs(math.sin(t)) ** .78, .5 + .5 * np.sign(math.cos(t)) * abs(math.cos(t)) ** .78) for t in np.linspace(.085, 2 * math.pi - .085, 160)]
 six = [(.44, 1.), (.27, .79), (.12, .58), (.03, .42)] + arc(.29, .29, .28, .29, 285, -65)
 FIG = {'0': (.60, [O_]), '1': (.27, [[(0, .76), (.24, 1.), (.24, 0)]]), '2': (.55, [arc(.27, .72, .26, .28, -78, 105) + [(.42, .46), (.02, 0), (.54, 0)]]), '3': (.55, [arc(.26, .76, .22, .24, -72, 172) + arc(.26, .265, .27, .265, 5, 252)]), '4': (.60, [[(.43, 0), (.43, 1), (0, .3), (.6, .3)]]), '5': (.55, [[(.5, 1), (.1, 1), (.05, .55)] + arc(.265, .32, .275, .32, -42, 238)]),
-       '6': (.57, [six]), '7': (.54, [[(0, 1), (.54, 1), (.18, 0)]]), '8': (.57, [arc(.285, .755, .235, .245, 186, 534) + arc(.285, .265, .285, .265, 8, 352)]), '9': (.57, [[(.57 - p[0], 1 - p[1]) for p in six][::-1]]), '%': (.80, [arc(.15, .79, .14, .19, 0, 352, 30), [(.66, 1), (.14, 0)], arc(.65, .21, .14, .19, 0, 352, 30)]), '°': (.24, [arc(.12, .87, .115, .12, 0, 350, 30)]), ',': (.10, [[(.08, .05), (.0, -.15)]]), ' ': (.26, []),
+       '6': (.57, [six]), '7': (.54, [[(0, 1), (.54, 1), (.18, 0)]]), '8': (.57, [arc(.285, .755, .235, .245, 182.5, 537.5) + arc(.285, .265, .285, .265, 4, 356)]), '9': (.57, [[(.57 - p[0], 1 - p[1]) for p in six][::-1]]), '%': (.80, [arc(.15, .79, .14, .19, 0, 352, 30), [(.66, 1), (.14, 0)], arc(.65, .21, .14, .19, 0, 352, 30)]), '°': (.24, [arc(.12, .87, .115, .12, 0, 350, 30)]), ',': (.10, [[(.08, .05), (.0, -.15)]]), ' ': (.26, []),
        'W': (.86, [[(0, 1), (.2, 0), (.43, .86), (.66, 0), (.86, 1)]]), 'E': (.44, [[(.44, 1), (0, 1), (0, 0), (.44, 0)], [(.02, .52), (.38, .52)]]), 'D': (.56, [[(0, .02), (0, 1), (.16, 1)] + arc(.18, .5, .38, .5, 0, 180) + [(.03, 0)]])}
 
 
@@ -70,7 +70,7 @@ def build():
     DIG, OLD, NEW, COLON = gas('dig', A), gas('old', A), gas('new', A), gas('colon', WARM, 1., .9)
     for i, x in enumerate(xs):
         for v in (('old', 'new') if i == 3 else ('old',)):
-            part(f'd{i}{v}'); P = [(x + p[0] * H, Y0 - H / 2 + p[1] * H) for p in FIG[('1008', '1009')[v == 'new'][i]][1][0]]; pipe_(P, 6.3, DIG if i < 3 else OLD if v == 'old' else NEW, Z, clips=(.2, .5, .8), sm=3.6 if i else 5.); light_('dig' if i < 3 else v, P, A, .62, 7 if i else 4)
+            part(f'd{i}{v}'); P = [(x + p[0] * H, Y0 - H / 2 + p[1] * H) for p in FIG[('1008', '1009')[v == 'new'][i]][1][0]]; pipe_(P, 6.3, DIG if i < 3 else OLD if v == 'old' else NEW, Z, clips=(.2, .5, .8), sm=3.6 if i else 5.); light_('dig' if i < 3 else v, P, A, .8, 7 if i else 4); light_('dig' if i < 3 else v, [(x + 30, Y0 - 20), (x + 31, Y0 + 20)], A, 1.6, 2, 42.)
     part('colon'); [ball('c', (X['c'], Y0 + s, Z), 7., COLON, seg=28) for s in (-24, 24)]; [ball('cg', (X['c'], Y0 + s, Z), 8.4, SHELL, seg=28) for s in (-24, 24)]; [light_('colon', [(X['c'], Y0 + s), (X['c'] + 1, Y0 + s + 2)], WARM, .35, 1) for s in (-24, 24)]; part('')
     # six facts in the same glass
     ic, wm = gas('ice', B, .95, .7), gas('warm', WARM, .82, .9); HEART = gas('heart', A, 1., .7); LEGA, LEGB = gas('la', B, .95, .7), gas('lb', B, .95, .7); h = 25.; r = 1.8
@@ -93,16 +93,16 @@ def build():
     # the wet street: a true mirror that climbs steeply to the eye
     g = mat('wet', '#9fb0cc', .08, .92); c = node(g, 'TexCoord'); t = node(g, 'TexNoise'); q = node(g, 'Mapping'); q.inputs['Scale'].default_value = (.55, 1.5, .8); link(g, c.outputs['Object'], q.inputs[0]); link(g, q.outputs[0], t.inputs['Vector']); t.inputs['Scale'].default_value, t.inputs['Detail'].default_value = 1.5, 4.; r_ = node(g, 'MapRange'); link(g, t.outputs[0], r_.inputs[0]); [setattr(r_.inputs[i], 'default_value', v) for i, v in ((1, .46), (2, .62), (3, .045), (4, .17))]; link(g, r_.outputs[0], psh(g).inputs['Roughness'])
     nx, ny = 300, 190; W['x'], W['d'] = np.meshgrid(np.linspace(-250, 250, nx), np.linspace(0, 165, ny)); i, j = np.meshgrid(np.arange(ny - 1), np.arange(nx - 1), indexing='ij'); W['o'] = mesh('street', street(0.), np.stack([i * nx + j, (i + 1) * nx + j, (i + 1) * nx + j + 1, i * nx + j + 1], -1).reshape(-1, 4), g, 0)
-    sky('#0a1420', '#29415c', .55); lamp(318, 38, (6, 4), .55, (.55, .75, 1.), see='matt'); lamp(140, 30, (8, 3), .20, (.5, .65, 1.))
+    sky('#0a1420', '#29415c', .9); lamp(318, 38, (6, 4), 5., (.55, .75, 1.), see='matt'); lamp(140, 30, (8, 3), 1.4, (.5, .65, 1.))
 
 
 DROPS = [np.random.default_rng(i + 40).uniform(0, 1, 4) for i in range(16)]
 def street(t):
     """the skin of the water: slow waves and the rings of a few drops. e = distance on the ground, seen from the wall"""
     x, d = W['x'], W['d']; e = d * T; h = np.zeros_like(x)
-    for lx, le, a, v, p in ((210, 58, .20, .35, 0), (-160, 41, .13, .5, 1.3), (90, 33, .085, .7, 2.1), (-75, 26, .05, .9, .4), (44, 19, .026, 1.3, 3.)): h += a * np.sin(2 * math.pi * (x / lx + e / le - v * t) + p + .9 * np.sin(x / 47. + p))
+    for lx, le, a, v, p in ((210, 58, .11, .35, 0), (-160, 41, .07, .5, 1.3), (90, 33, .045, .7, 2.1), (-75, 26, .028, .9, .4), (44, 19, .015, 1.3, 3.)): h += a * np.sin(2 * math.pi * (x / lx + e / le - v * t) + p + .9 * np.sin(x / 47. + p))
     for i in range(6):
-        k = int(math.floor(t * .5 + i / 6)); q = t * .5 + i / 6 - k; R = DROPS[(k * 5 + i * 3) % 16]; cx, ce = -170 + 340 * R[0], 40 + 200 * R[1]; r = np.hypot(x - cx, e - ce); c = 88 * q; h += .16 * (1 - q) ** 1.5 * np.sin((r - c) * 2 * math.pi / 9.) * np.exp(-((r - c + 6) / 11.) ** 2)
+        k = int(math.floor(t * .5 + i / 6)); q = t * .5 + i / 6 - k; R = DROPS[(k * 5 + i * 3) % 16]; cx, ce = -170 + 340 * R[0], 40 + 200 * R[1]; r = np.hypot(x - cx, e - ce); c = 88 * q; h += .11 * (1 - q) ** 1.5 * np.sin((r - c) * 2 * math.pi / 9.) * np.exp(-((r - c + 6) / 11.) ** 2)
     n = (-math.sin(math.radians(TILT)), math.cos(math.radians(TILT))); return np.stack([x, FY - d - h * n[0], WALL + e + h * n[1]], -1).reshape(-1, 3)
 
 

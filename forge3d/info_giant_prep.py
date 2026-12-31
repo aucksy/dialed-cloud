@@ -3,7 +3,7 @@ import sys
 from info_b6prep import *
 from scipy import ndimage as nd
 look, out = int(sys.argv[1]), sys.argv[2]; os.makedirs(out, exist_ok=True)
-P = [dict(r=('#8d7a68', '#d9bd94', '#fff0d4', '#c79c74', '#e9dccb'), p=('#24485e', '#7fa5ac', '#ecdcba', '#d3ae7c', '#b08a62', '#f7ecd4')), dict(r=('#5f7488', '#9dbcd6', '#eef7ff', '#7d9cc4', '#d6e6f4'), p=('#16304e', '#3f79a8', '#cfe8f4', '#7fb3d8', '#3b6ea6', '#f2fbff')), dict(r=('#8a6070', '#dba0a0', '#ffe4dc', '#c27a86', '#ecd2d0'), p=('#3a2450', '#8a5a88', '#ffd9c8', '#e08a78', '#a84a5c', '#fff0e8')), dict(r=('#6c6c6c', '#b4b4b0', '#f8f7f2', '#8f8e8a', '#d8d7d2'), p=('#22262a', '#666c70', '#e6e4dc', '#b2aea4', '#78746c', '#fbfaf4'))][look]
+P = [dict(r=('#5f5650', '#bfa488', '#f4e8d4', '#94755f', '#d9d2ca'), p=('#24485e', '#7fa5ac', '#ecdcba', '#d3ae7c', '#b08a62', '#f7ecd4')), dict(r=('#5f7488', '#9dbcd6', '#eef7ff', '#7d9cc4', '#d6e6f4'), p=('#16304e', '#3f79a8', '#cfe8f4', '#7fb3d8', '#3b6ea6', '#f2fbff')), dict(r=('#8a6070', '#dba0a0', '#ffe4dc', '#c27a86', '#ecd2d0'), p=('#3a2450', '#8a5a88', '#ffd9c8', '#e08a78', '#a84a5c', '#fff0e8')), dict(r=('#6c6c6c', '#b4b4b0', '#f8f7f2', '#8f8e8a', '#d8d7d2'), p=('#22262a', '#666c70', '#e6e4dc', '#b2aea4', '#78746c', '#fbfaf4'))][look]
 # the rings, 70 .. 240 units from the middle
 N = 8192; r = np.linspace(70, 240, N); g = np.random.default_rng(12); st = lambda a, b, x: (lambda q: q * q * (3 - 2 * q))(np.clip((x - a) / (b - a), 0, 1))
 def lines(w, seed):
@@ -11,9 +11,9 @@ def lines(w, seed):
     s = w * N / 170; f = nd.gaussian_filter1d(np.random.default_rng(seed).standard_normal(N), s * .45); return f / f.std()
 fine = .50 * lines(.8, 1) + .42 * lines(1.8, 2) + .45 * lines(4.5, 3); wide = lines(11, 4); c = [rgb(q) for q in P['r']]
 win = lambda a, b, s=.35: st(a - s, a + s, r) * (1 - st(b - s, b + s, r))
-C, B, A, F = win(74, 97, .5), win(98.5, 148.5), win(193, 208.2), win(216, 222.5); f1 = win(226.2, 227.0, .25); D = win(150.4, 190.2, .5)
+C, B, A, F = win(74, 97, .5), win(98.5, 148.5), win(193, 206.6), win(216.8, 223); f1 = win(226.2, 227.0, .25); D = win(150.4, 190.2, .5)
 C2 = [win(q, q + w, .2) for q, w in ((151.2, .8), (189.4, 1.1))]
-a = C * np.clip(.24 + .16 * lines(1.6, 6) + .14 * st(80, 97, r), .04, .75) + B * np.clip(.93 + .05 * fine, .6, 1) + (A + F) * np.clip(.80 + .10 * fine, .4, 1) + .55 * f1 + D * np.clip(.20 + .05 * fine + .03 * wide, .05, .4); a *= 1 - .92 * (win(105.5, 106.3, .15) + win(121.6, 122.2, .15) + win(138.3, 139.6, .2) + win(200.6, 201.1, .15))
+a = C * np.clip(.24 + .16 * lines(1.6, 6) + .14 * st(80, 97, r), .04, .75) + B * np.clip(.93 + .05 * fine, .6, 1) + (A + F) * np.clip(.80 + .10 * fine, .4, 1) + .55 * f1 + D * np.clip(.13 + .025 * fine + .015 * wide, .04, .3); a *= 1 - .92 * (win(105.5, 106.3, .15) + win(121.6, 122.2, .15) + win(138.3, 139.6, .2) + win(200.6, 201.1, .15))
 v = np.clip(.60 + .20 * fine + .15 * wide, .10, 1.) * (1 - .42 * win(98, 109, 3) ) + .16 * win(124, 145, 5) - .10 * D; t = np.clip(.5 + .32 * wide + .16 * fine, 0, 1)[:, None]
 col = c[1] * (1 - t) + c[3] * t; k = np.clip((v - .55) / .45, 0, 1)[:, None]; col = col * (1 - k) + c[2] * k; k = np.clip((.5 - v) / .4, 0, 1)[:, None]; col = col * (1 - k) + c[0] * .75 * k; k = (C + A * .55 + F * .55)[:, None]; col = col * (1 - .4 * k) + c[4] * (.55 + .5 * v[:, None]) * .4 * k
 Image.fromarray((np.clip(np.tile(np.column_stack([col, a])[None], (4, 1, 1)), 0, 1) * 255 + .5).astype(np.uint8), 'RGBA').save(os.path.join(out, 'ring.png'))
