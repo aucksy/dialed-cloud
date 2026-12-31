@@ -51,7 +51,7 @@ def build():
     # the wheels
     for k, x, y, pale in (('steps', -108, 132, 0), ('temp', 108, 132, 1), ('batt', 108, -132, 1)):
         knurl('kn', x, y, 59.5, -2, 30, pol if pale else dark, 64); part('r' + k); lathe('top', [(34, 30.2), (52.2, 30.2), (53.4, 29.6)], spun('sp' + k, CHROME if pale else L['top'], x, y, .26, .16), 240, xy=(x, y)); part('')
-        window(k + 'w', 'r' + k, x, y, 34, 31, pol, glass, black); part('marks'); q = plate('mark', [[(x - 3.6, y + 37.6), (x + 3.6, y + 37.6), (x, y + 32)][::-1]], 35.5, 1.4, red, .3); q.visible_shadow = False; part('')      # its shadow would turn with the ring
+        window(k + 'w', 'r' + k, x, y, 34, 31, pol, glass, black); part('marks'); q = plate('mark', [[(x - 3.6, y + 37.6), (x + 3.6, y + 37.6), (x, y + 32)][::-1]], 35.5, 1.4, red, .3); q.visible_shadow = q.visible_glossy = q.visible_diffuse = False; part('')      # its shadow and its mirror picture would turn with the ring
     # the heart: a needle over cream paper
     pen = matte('pen', '#141414', .5); x, y = -108, -132; part('rheart'); lathe('hr', [(50, 11), (50, 17), (51.5, 19), (57, 19), (59.5, 16.5), (59.5, 13)], pol, 240, xy=(x, y)); part(''); plate('paper', [disc(51, x, y)], 13.5, .8, matte('paper', L['paper'], .6), .1)
     for i in range(29):

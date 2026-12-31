@@ -87,6 +87,7 @@ def main(key, root, *opt):
             if name + '.on' not in P: continue
             g, o = (back(get(f)[..., :3]).mean(-1) for f in ('ground' if 'ground' in P else 'base0', name + '.on')); al = np.clip(1 - o / np.maximum(g, .02) - .015, 0, 1); im, x, y = trim(pic(np.dstack([al * 0] * 3 + [al])), -240, -240); put(name + 'shade', im, x, y)
         for p, k in J['turn'].items():
+            if (f'{p}0' if k > 1 else p) not in P: continue                  # this look was drawn without it: it takes the one of another look
             ims = [get(f'{p}{i}' if k > 1 else p) for i in range(k)]; b = P[f'{p}0' if k > 1 else p][2]['box']; m = pic(plain(ims[0])); q = m.getchannel('A').point(lambda v: 255 if v > 2 else 0).getbbox(); x, y = b[0] + q[0], -b[3] + q[1]
             for i, a in enumerate(ims): put(f'{p}{i}' if k > 1 else p, pic(plain(a)).crop(q), x, y)
             put(p + 'shade', *shadow(m, b[0], -b[3], float(O['blur']), float(O['dark']))); put(p + 'night', outline(m, '#e8eaee', 1.6).crop(q), x, y)

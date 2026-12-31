@@ -1,5 +1,5 @@
 # max 5
-parts topplatep 0 1440 90 crank*
-parts topplatep 1 1440 90 crank*
-parts topplatep 2 1440 90 crank*
-parts topplatep 3 1440 90 crank*
+parts topplatep 0 1440 90 rsteps rtemp rbatt
+parts topplatep 1 1440 90 rsteps rtemp rbatt
+parts topplatep 2 1440 90 rsteps rtemp rbatt
+parts topplatep 3 1440 90 rsteps rtemp rbatt
