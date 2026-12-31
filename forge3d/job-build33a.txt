@@ -1,0 +1,3 @@
+# max 5
+parts cupola 0 960 24
+parts cupola 1 960 24 earth clouds base0
