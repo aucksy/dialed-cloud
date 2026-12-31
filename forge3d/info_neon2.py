@@ -70,7 +70,7 @@ def build():
     DIG, OLD, NEW, COLON = gas('dig', A), gas('old', A), gas('new', A), gas('colon', WARM, 1., .9)
     for i, x in enumerate(xs):
         for v in (('old', 'new') if i == 3 else ('old',)):
-            part(f'd{i}{v}'); P = [(x + p[0] * H, Y0 - H / 2 + p[1] * H) for p in FIG[('1008', '1009')[v == 'new'][i]][1][0]]; pipe_(P, 6.3, DIG if i < 3 else OLD if v == 'old' else NEW, Z, clips=(.2, .5, .8), sm=3.6 if i else 5.); light_('dig' if i < 3 else v, P, A, .8, 7 if i else 4); light_('dig' if i < 3 else v, [(x + 36, Y0 - 34), (x + 37, Y0 + 40)], A, 6.5, 2, 52.)
+            part(f'd{i}{v}'); P = [(x + p[0] * H, Y0 - H / 2 + p[1] * H) for p in FIG[('1008', '1009')[v == 'new'][i]][1][0]]; pipe_(P, 6.3, DIG if i < 3 else OLD if v == 'old' else NEW, Z, clips=(.2, .5, .8), sm=3.6 if i else 5.); light_('dig' if i < 3 else v, P, A, .8, 7 if i else 4); light_('dig' if i < 3 else v, [(x + 36, Y0 - 34), (x + 37, Y0 + 40)], A, 17., 2, 52.)
     part('colon'); [ball('c', (X['c'], Y0 + s, Z), 7., COLON, seg=28) for s in (-24, 24)]; [ball('cg', (X['c'], Y0 + s, Z), 8.4, SHELL, seg=28) for s in (-24, 24)]; [light_('colon', [(X['c'], Y0 + s), (X['c'] + 1, Y0 + s + 2)], WARM, .35, 1) for s in (-24, 24)]; part('')
     cab = mat('cable', '#10141b', .4)      # two cables, they hang from the rails
     for Q in ([(-L / 2 - 6, 44), (-206, 30), (-222, 46), (-226, 90), (-214, 150), (-196, 200)], [(L / 2 + 6, -40), (208, -58), (216, -30), (221, 20), (222, 80), (208, 140), (186, 210)]):
@@ -82,7 +82,7 @@ def build():
         plate('rail', [rr(sum(ws_) + G * (len(items) - 1) + 14, 2.6, 1.2, 0, y + 7)], WALL + 3, 2, steel, .5)
         for (f, s, t), q in zip(items, ws_):
             if f: f(u + s / 2, y)
-            tw = q - s - (9 if s else 0); words(t, u + q - tw / 2, y, h, wm, r); light_('w', [(u + q - tw, y), (u + q, y)], WARM, .34, 3, 11.); s and light_('i', [(u, y), (u + s, y)], A if f is heart else B, .60, 1, 11.); u += q + G
+            tw = q - s - (9 if s else 0); words(t, u + q - tw / 2, y, h, wm, r); light_('w', [(u + q - tw, y), (u + q, y)], WARM, 1.1, 3, 13.); s and light_('i', [(u, y), (u + s, y)], A if f is heart else B, 1.8, 1, 13.); u += q + G
     P_ = lambda P, m, close=False, sm=1.2: pipe_(P, r, m, 9., close, sm=sm, step=.8)
     def heart(x, y): t = np.linspace(0, 2 * np.pi, 90, endpoint=False); P_(np.stack([x + 13 * np.sin(t) ** 3, y + 1 + .83 * (13 * np.cos(t) - 5 * np.cos(2 * t) - 2 * np.cos(3 * t) - np.cos(4 * t))], -1), HEART, True, .5)
     def sunny(x, y): P_(arc(x, y, 6.4, 6.4, 0, 356, 40), ic, True); [tube('ray', [(*(np.array((x, y)) + at(a, 9.8)[:2]), 9.), (*(np.array((x, y)) + at(a, 14.)[:2]), 9.)], r * .85, ic, 10) for a in range(0, 360, 45)]
@@ -96,7 +96,7 @@ def build():
     # the wet street: a true mirror that climbs steeply to the eye
     g = mat('wet', '#9fb0cc', .08, .92); c = node(g, 'TexCoord'); t = node(g, 'TexNoise'); q = node(g, 'Mapping'); q.inputs['Scale'].default_value = (.55, 1.5, .8); link(g, c.outputs['Object'], q.inputs[0]); link(g, q.outputs[0], t.inputs['Vector']); t.inputs['Scale'].default_value, t.inputs['Detail'].default_value = 1.5, 4.; r_ = node(g, 'MapRange'); link(g, t.outputs[0], r_.inputs[0]); [setattr(r_.inputs[i], 'default_value', v) for i, v in ((1, .46), (2, .62), (3, .045), (4, .17))]; link(g, r_.outputs[0], psh(g).inputs['Roughness'])
     nx, ny = 300, 190; W['x'], W['d'] = np.meshgrid(np.linspace(-250, 250, nx), np.linspace(0, 165, ny)); i, j = np.meshgrid(np.arange(ny - 1), np.arange(nx - 1), indexing='ij'); W['o'] = mesh('street', street(0.), np.stack([i * nx + j, (i + 1) * nx + j, (i + 1) * nx + j + 1, i * nx + j + 1], -1).reshape(-1, 4), g, 0)
-    sky('#0a1420', '#29415c', .9); lamp(318, 24, (4, 3), 5.5, (.36, .66, 1.), see='matt'); lamp(140, 30, (8, 3), 1.4, (.5, .65, 1.))
+    sky('#0a1420', '#29415c', .9); lamp(318, 24, (4, 3), 13., (.36, .66, 1.), see='matt'); lamp(140, 30, (8, 3), 3., (.5, .65, 1.))
 
 
 DROPS = [np.random.default_rng(i + 40).uniform(0, 1, 4) for i in range(16)]
