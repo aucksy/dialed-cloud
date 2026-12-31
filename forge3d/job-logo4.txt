@@ -1,0 +1,4 @@
+# max 4
+logo4 1024 150 close.3
+logo4 1024 150 stairs.3
+logo4 1024 150 nest.3

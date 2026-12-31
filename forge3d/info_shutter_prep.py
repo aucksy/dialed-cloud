@@ -1,0 +1,45 @@
+"""prints for SHUTTER: lime plaster with the marks of the trowel, old paint on wood, five hand-painted tiles, the morning sky and a true sea in 48 pictures.   python info_shutter_prep.py <look> <folder>"""
+from info_r3prep import *
+import json
+from PIL import ImageFont, ImageFilter
+look, out = int(sys.argv[1]), sys.argv[2]; os.makedirs(out, exist_ok=True); HERE = os.path.dirname(os.path.abspath(__file__)); g = np.random.default_rng(3); FR = int(os.environ.get('SEA', 48))
+WALL, PAINT, WOOD, COB, TOP, LOW, DEEPS, SHAL, HILL = [('#f6efe2', '#4a8f86', '#8a6a4a', '#1c3f94', '#3f8fd8', '#d3e8f3', '#0f4f86', '#2f9ab0', '#7f9cc0'), ('#f0c9a6', '#3f6f9a', '#7a5a42', '#a5402c', '#5fa0d8', '#ffe6cc', '#1f5a86', '#4fa0b0', '#9a9cc0'), ('#e9c1b2', '#6d8f5a', '#80664a', '#2f5f4a', '#4f98d0', '#fbe9dc', '#17607a', '#3fa59a', '#8fa0b8'), ('#dfe6ea', '#2f4f7a', '#6a5a4c', '#20407a', '#3f7fc8', '#dbe8f4', '#0f3f76', '#2f7fa8', '#7f90b8')][look]
+# plaster: some hundred strokes of a trowel, each lies over the ones before
+N = 1300; S = N / 500; h = np.zeros((N, N), np.float32)
+for i in range(560):
+    L, W = g.uniform(45, 120), g.uniform(16, 36); cx, cy, t, k = g.uniform(-30, 530), g.uniform(-30, 530), g.normal(.5, .9), g.normal(0, .006); R = (L / 2 + W) * 1.05; x0, x1, y0, y1 = [int(np.clip(v * S, 0, N)) for v in (cx - R, cx + R, cy - R, cy + R)]
+    if x1 - x0 < 4 or y1 - y0 < 4: continue
+    yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32); xx, yy = xx / S - cx, yy / S - cy; u, v = xx * np.cos(t) + yy * np.sin(t), -xx * np.sin(t) + yy * np.cos(t); v = v - k * u * u; e = np.clip(np.minimum(L / 2 - np.abs(u), W / 2 - np.abs(v)) / 5., 0, 1); m = e * e * (3 - 2 * e); old = h[y0:y1, x0:x1]; new = old.mean() + g.normal(0, .10) + .010 * v * g.choice((-1, 1)) + .30 * np.exp(-((v - W / 2 + 3) / 1.6) ** 2) * g.uniform(.2, 1) + .03 * np.sin(v * g.uniform(1.5, 4)) * g.uniform(0, 1); h[y0:y1, x0:x1] = old * (1 - m * .86) + new * m * .86
+h = h - nd.gaussian_filter(h, 60 * S); h = np.clip(.5 + h * .55, 0, 1); f = fbm(N, 1.6, 4); H = .97 * nd.gaussian_filter(h, 1.6) + .03 * f; c = hexa(WALL) * (.955 + .06 * h + .035 * fbm(N, 2.8, 5))[..., None]; save(c, 'plaster.png', out); save(np.repeat(H[..., None], 3, 2), 'plaster_h.png', out)
+# old paint on wood (grain up and down)
+w, hh = 520, 1400; gr = nd.zoom(g.random((hh // 40 + 2, w)), (hh / (hh // 40 + 2), 1), order=1)[:hh, :w].astype(np.float32); gr = .6 * gr + .4 * nd.gaussian_filter1d(gr, 2, axis=1); b1, b2 = fbm(w, 2., 6, h=hh), fbm(w, 1.2, 7, h=hh); p = hexa(PAINT) * (.90 + .16 * b1 + .07 * gr)[..., None]; p = mix(p, mix(hexa(PAINT), hexa('#ffffff'), .35), (.35 * st(.5, .85, b1))[..., None]); chip = st(.74, .79, .62 * b2 + .22 * gr + .22 * b1); p = mix(p, hexa(WOOD) * (.7 + .5 * gr)[..., None], chip[..., None]); save(p, 'paint.png', out); q = 1 - .8 * chip + .12 * gr; save(np.repeat(q[..., None], 3, 2), 'paint_h.png', out)
+# tiles: white glaze, cobalt drawn with a brush
+SG = json.load(open(os.path.join(HERE, 'info_data', 'signs.json'))); F = [('sun', '21°'), ('steps', '6432'), ('heart', '68'), ('battery', '78%'), ('drop', '10%')]; T, q = 330, 3; row = []
+for i, (s, t) in enumerate(F):
+    M = T * q; im = Image.new('L', (M, M), 0); d = ImageDraw.Draw(im); K = M / 55.; P = lambda x, y: (M / 2 + x * K, M / 2 - y * K)
+    for r_, wd in ((25.6, .8),):
+        d.line([P(*p) for p in ((-r_, -r_), (r_, -r_), (r_, r_), (-r_, r_), (-r_, -r_))], fill=235, width=int(wd * K), joint='curve')
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            for a0, ln, wd in ((45, 8.2, 2.3), (14, 6.6, 1.7), (76, 6.6, 1.7)):
+                a = np.radians(a0); o = np.array([-24.6, -24.6]); u = np.linspace(0, 1, 20); ax = np.array([np.cos(a), np.sin(a)]); nn = np.array([-ax[1], ax[0]]); L_ = [o + ax * ln * v + nn * wd * .62 * np.sin(np.pi * v ** .8) for v in u] + [o + ax * ln * v - nn * wd * .62 * np.sin(np.pi * v ** .8) for v in u[::-1]]; d.polygon([P(-sx * p[0] * -1, -sy * p[1] * -1) for p in L_], fill=225)
+    for poly in sorted([np.array(p) for p in SG[s]], key=lambda p: -abs(np.sum(p[:, 0] * np.roll(p[:, 1], 1) - np.roll(p[:, 0], 1) * p[:, 1]))):
+        ar = np.sum(poly[:, 0] * np.roll(poly[:, 1], -1) - np.roll(poly[:, 0], -1) * poly[:, 1]); row_ = [P(x * 19.5, 9.3 + y * 19.5) for x, y in poly]; big = 0 if row == [] else 0; d.polygon(row_, fill=255 if not getattr(d, 'hole', None) or np.sign(ar) == d.hole else 0); d.hole = getattr(d, 'hole', None) or np.sign(ar)
+    fo = ImageFont.truetype(os.path.join(HERE, 'fonts', 'barlow_condensed_semibold.ttf'), int(24.5 * K)); d.text(P(0, -10.6), t, font=fo, fill=255, anchor='mm'); a = np.asarray(im, np.float32) / 255; n1, n2 = fbm(M // 3, 2.2, 20 + i), fbm(M // 3, 2.2, 40 + i); up = lambda z: np.asarray(Image.fromarray(z).resize((M, M), Image.BICUBIC)); yy, xx = np.mgrid[:M, :M].astype(np.float32); a = nd.map_coordinates(a, [yy + (up(n1) - .5) * .7 * K, xx + (up(n2) - .5) * .7 * K], order=1); a = np.asarray(Image.fromarray(nd.gaussian_filter(a, .22 * K)).resize((T, T), Image.BOX)); brush = np.asarray(Image.fromarray(n1).resize((T, T), Image.BICUBIC)); a = st(.25, .75, a) * (.80 + .3 * brush)
+    base = hexa(['#f4f3ec', '#f6ecdc', '#f2f1e4', '#eef2f5'][look]) * (.95 + .07 * np.asarray(Image.fromarray(n2).resize((T, T), Image.BICUBIC)))[..., None] * g.uniform(.96, 1.01); row.append(mix(base, hexa(COB), np.clip(a, 0, 1)[..., None]))
+save(np.concatenate(row, 1), 'tiles.png', out)
+# the view: 440 x 360 units, middle at (0, 45); horizon at y = HZ
+W_, H_, A = 440, 360, 2.4; nx, ny = int(W_ * A), int(H_ * A); yy, xx = np.mgrid[:ny, :nx].astype(np.float32); X, Y = (xx + .5) / A - W_ / 2, 45 + H_ / 2 - (yy + .5) / A; HZ = 2.
+def sky_at(t): t = np.clip(t, 0, 1)[..., None]; return mix(lin(hexa(LOW)), lin(hexa(TOP)), 1 - (1 - t) ** 2.0)
+c = sky_at((Y - HZ) / 190.); n = 420; cl, al = clouds(n, [(.40, -.60, .34, .045, .55), (.66, -.585, .28, .060, .65), (.10, -.605, .22, .035, .45), (-.66, -.59, .26, .050, .6), (-.40, -.605, .24, .035, .45), (-.86, .52, .26, .09, .6), (.86, .66, .2, .07, .5)], seed=21, deep=70, sun_z=-.42, sigma=.2, rough=.95, detail=1.8, sun_az=325, blue='#8fb2dc')
+sc = lambda z: nd.map_coordinates(z, [np.clip((1 - (Y - 100) / 160) / 2 * n - .5, 0, n - 1), np.clip((X / 220 + 1) / 2 * n - .5, 0, n - 1)], order=1); cl, al = np.dstack([sc(cl[..., i]) for i in range(3)]), sc(al) * (np.abs(Y - 100) < 158); c = c * (1 - al[..., None]) + cl * (al[..., None] > 0) * 1.03
+px = X[0]; ridge = lambda s, a_, b_, hh_: hh_ * st(a_, b_, px) * (.55 + .9 * (np.interp(px, np.linspace(-220, 220, 24), g.random(24)) * .5 + .5 * np.interp(px, np.linspace(-220, 220, 90), g.random(90)) * .35)) ; hz = lin(hexa(LOW))
+for s, a_, b_, hi, k in ((1, -30, 150, 22, .42), (2, 45, 200, 17, .75)): e = np.clip((ridge(s, a_, b_, hi)[None] - (Y - HZ)) * A + .5, 0, 1)[..., None]; c = mix(c, mix(hz, lin(hexa(HILL)), k) * (1 - .12 * (s == 2) * fbm(nx, 2., 33, h=ny))[..., None], e)
+for bx, by, bw, bh in [(118, 4.5, 2.4, 1.8), (122, 5.5, 1.8, 2.4), (126, 4.2, 2.6, 1.7), (111, 3.7, 2., 1.5), (131, 5.2, 1.9, 2.1), (104, 3.2, 1.7, 1.3)]: e = np.clip(np.minimum(bw / 2 - np.abs(X - bx), bh / 2 - np.abs(Y - HZ - by + 1)) * A + .5, 0, 1)[..., None]; c = mix(c, lin(hexa('#fff6ea')), e * .95)
+low = np.where(Y[:, 0] < HZ)[0]; Xs, Ys = X[low], Y[low]; f, cam = 330., 9.; dep = np.maximum(HZ - Ys, .12); Zz = cam * f / dep; Xw = Xs * Zz / f; foot = Zz ** 2 / (cam * f) / A; TT = 4.8; waves = []
+for i in range(54): lam = .45 * 1.13 ** (i * .62) * g.uniform(.85, 1.15); k = 2 * np.pi / lam; th = g.normal(-1.25, .8); om = max(1, round(np.sqrt(9.81 * k) * .55 / (2 * np.pi / TT))) * 2 * np.pi / TT; waves.append((k * np.cos(th), k * np.sin(th), .052 * lam ** -.02, om, g.uniform(0, 6.283), np.exp(-(foot * k * .45) ** 2)))
+lost = sum(q[2] ** 2 * (1 - q[5] ** 2) for q in waves); SX, SE = -52., 34.; view = np.stack([Xs / f, -dep / f, np.ones_like(Xs)], -1); view /= np.linalg.norm(view, axis=-1, keepdims=True); sd = np.array([np.sin(np.radians(-9.)) * np.cos(np.radians(SE)), np.sin(np.radians(SE)), np.cos(np.radians(SE)) * np.cos(np.radians(9.))])
+for j in range(FR):
+    nx_, nz_ = 0., 0.
+    for kx, kz, am, om, ph, fl in waves: v = am * np.cos(kx * Xw + kz * Zz - om * TT * j / FR + ph) * fl; nx_, nz_ = nx_ + v * np.cos(np.arctan2(kz, kx)), nz_ + v * np.sin(np.arctan2(kz, kx))
+    nn = np.stack([-nx_, np.ones_like(nx_), -nz_], -1); nn /= np.linalg.norm(nn, axis=-1, keepdims=True); co = np.clip(-(view * nn).sum(-1), .02, 1); R = view + 2 * co[..., None] * nn; Fz = .02 + .98 * (1 - co) ** 5; near = st(0, 110, dep)[..., None]; body = mix(lin(hexa(DEEPS)), lin(hexa(SHAL)), .15 + .75 * near) * (1 + .5 * nz_[..., None]); s = body * (1 - Fz[..., None]) + .85 * sky_at(np.abs(R[..., 1]) * 1.6) * Fz[..., None]; rough = .0016 + .5 * lost; dd = 1 - (R * sd).sum(-1); gl = np.exp(-dd / (rough * 1.3 + .006)); s = s + 2.6 * lin(hexa('#fff4dc')) * (gl * np.exp(-((Xs + 46) / (30 + .7 * dep)) ** 2))[..., None]; haze = np.exp(-dep / 2.2)[..., None] * .55; s = mix(s, hz * .9, haze); o = c.copy(); o[low] = s; save(srgb(o), f'view{j:02d}.png', out)
