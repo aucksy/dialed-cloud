@@ -1,7 +1,7 @@
 """MIXING DESK: the desk of a sound engineer from above, cream, walnut and brushed metal. Two meters with warm light show the heart and the way to the goal; five faders stand at the values of the day; the time is in the lit window. When the minute changes the last figure rolls and the faders greet it by themselves. The wrist throws the needles."""
 PARTS = 'APART' in globals()                                                          # taken apart for the watch (info_parts.py)
 LEAN, SWING, GLOW, EXP = 9., 34., .2, .5
-APART = dict(live=('words', 'old', 'new'), base=dict(clear=True, w=(0, -1, 1), lean=False),
+APART = dict(live=('words', 'old', 'new'), base=dict(clear=True, w=(0, -1, 1), lean=False, behind=('win',)),
              layers=dict(win=dict(parts=('win',)), covers=dict(parts=('covers',), also=True), plain0=dict(parts=('plain0',)), plain1=dict(parts=('plain1',)), ledon=dict(parts=('ledon',)), needle0=dict(parts=('needle0',)), caps=dict(parts=('cap?',), shade=True),
                          needle1=dict(parts=('needle1',)), **{f'cap{i}': dict(parts=(f'cap{i}',)) for i in range(5)}))
 BODY, DARK = [('#f3ead6', '#1a1613'), ('#2b2d31', '#0e0f11'), ('#c3cdc6', '#16191a'), ('#c65a3a', '#1c1310')][look]

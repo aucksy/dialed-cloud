@@ -1,9 +1,5 @@
 # max 5
-parts stones2 0 960 24
-parts dome 0 960 24
-parts stones2 1 960 24 base0 lit hour0 min0 sec0 hub
-parts stones2 2 960 24 base0 lit hour0 min0 sec0 hub
-parts stones2 3 960 24 base0 lit hour0 min0 sec0 hub
-parts dome 1 960 24 base0 sky clouds sun glass iron fr* hour0 min0 ball0 cap
-parts dome 2 960 24 base0 sky clouds sun glass iron fr* hour0 min0 ball0 cap
-parts dome 3 960 24 base0 sky clouds sun glass iron fr* hour0 min0 ball0 cap
+parts stones2 0 1440 90
+parts stones2 1 1440 90
+parts stones2 2 1440 90
+parts stones2 3 1440 90

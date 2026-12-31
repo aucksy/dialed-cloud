@@ -7,7 +7,7 @@ GROUND, IVORY, RAIL, INK = [('#8c1016', '#fff4dc', (1., .74, .37), '#4a0a0d'), (
 GAUGE, RR, RB = 6.2, 2.0, 14.6
 SIDE = dict(w=(0, -1, 1), lean=False)
 APART = dict(live=('words', 'd?', 'new'), base=SIDE, figures=dict(make=lambda d, x, y: figure(str(d), x, y, 151., -.3, 9., bpy.data.materials['ivory'], bpy.data.materials['brass'], 'jost_600'), at=[(0, 0)]),
-             layers=dict(track=dict(parts=('track',), shade=True, **SIDE), over=dict(parts=('over',)), ball=dict(parts=('ball',), shade=True)))
+             layers=dict(track=dict(parts=('track',), shade=True, **SIDE), over=dict(parts=('over',)), dots=dict(parts=('dots',), shade=True), ball=dict(parts=('ball',), shade=True)))
 STATIONS = [('sun', '21°', 1, 1), ('heart', '68', 1, -1), ('steps', '6432', -1, -1), ('battery', '78%', -1, 1)]
 
 
@@ -62,7 +62,7 @@ def build():
         x += W[i] + (gap if i != 1 else col)
         if i == 1: mid = x - col / 2
         print('## place', i, round(x - (gap if i != 1 else col) - W[i] / 2, 2), round(W[i], 2), flush=True)
-    part(''); [(lathe('dot', [(0, 9.2), (7.6, 9.2), (8.4, 8.6)], ivory, 60, xy=(mid, y)), lathe('dotb', [(8.2, 8.7), (9., 8.2), (10., 7.), (10., -1)], brass, 60, xy=(mid, y))) for y in (22, -22)]
+    part('dots'); [(lathe('dot', [(0, 9.2), (7.6, 9.2), (8.4, 8.6)], ivory, 60, xy=(mid, y)), lathe('dotb', [(8.2, 8.7), (9., 8.2), (10., 7.), (10., -1)], brass, 60, xy=(mid, y))) for y in (22, -22)]; part('')
     part('ball'); ball('ball', (0, 0, 0), RB, steel, seg=96); part('')
     glints(2.4, 110.); sky('#3a1c12', '#fff3e2', .62); lamp(314, 47, (1.5, 1.5), 104, (1, .955, .88), see='matt', dist=13); lamp(130, 60, (8, 8), .85, (.92, .95, 1), see='matt'); lamp(320, 44, (4.6, 4.4), 2.5, (1, .98, .94), see='shine'); lamp(333, 64, (6, .6), 9, see='shine'); lamp(104, 38, (4.6, 2.4), 2., (.9, .95, 1), see='shine'); lamp(200, 36, (5, 2), 2.2, (1, .92, .84), see='shine')
 

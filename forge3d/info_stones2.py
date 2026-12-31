@@ -1,7 +1,7 @@
 """EIGHT STONES, second drawing. Three great circles cut the dial into eight stones: malachite, cream onyx, pale jade, black onyx, all in one green mood. Hair-thin raised gold wire between them, polish as deep as water, gold leaf numbers, broad gold hands. A gold ball rolls round the edge. When the wrist turns, one stone after the other answers the light."""
 exec(open(os.path.join(HERE, 'info_r1_kit.py'), encoding='utf8').read(), globals())
 LEAN, SWING, GLOW, EXP = 5., 32., .05, .34
-GOLDC = [(1., .735, .36), (1., .76, .42), (1., .70, .50), (.96, .80, .58)][look]; DARK = ['#0a1a13', '#080f22', '#25080f', '#121315'][look]
+GOLDC = [(1., .735, .36), (1., .76, .42), (1., .70, .50), (.96, .80, .58)][look]; DARK = ['#0a1a13', '#080f22', '#25080f', '#1a0b27'][look]
 KINDS = ('ink', 'mal', 'jade', 'cream', 'cream', 'jade', 'mal', 'ink'); ST = []
 WATCH = 'ONLY' in globals()                                                          # info_parts.py takes it apart for the watch: no band and no flash; lit = the stones with the light of the band everywhere
 APART = dict(live=('facts',), base=dict(w=(0, -1, 1), lean=False), turn=dict(hour=8, min=8, sec=8), layers=dict(hub=dict(parts=('hub',), shade=True), lit=dict(parts=('dial',), also=True, t=999)))

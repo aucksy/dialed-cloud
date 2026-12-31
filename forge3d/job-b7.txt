@@ -1,9 +1,9 @@
-# max 5
-parts desk 0 960 24
-parts railway 0 960 24
-parts desk 1 960 24 base0 caps cap?
-parts desk 2 960 24 base0
-parts desk 3 960 24 base0
-parts railway 1 960 24 base0 track over figure?
-parts railway 2 960 24 base0 track over figure?
-parts railway 3 960 24 base0 track over figure?
+# max 6
+parts desk 0 1440 90
+parts desk 1 1440 90 base0
+parts desk 2 1440 90 base0
+parts desk 3 1440 90 base0
+parts railway 0 960 24 dots dots.on
+parts railway 1 960 24 dots
+parts railway 2 960 24 dots
+parts railway 3 960 24 dots
