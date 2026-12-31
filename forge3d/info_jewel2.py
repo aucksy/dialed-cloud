@@ -136,6 +136,6 @@ def build():
 def pose(n):
     b = n.i is None; mi = n.minute if b else 48 + (6 * (ease(n.new / .35) + .10 * spring(n.new - .3, 3., 6.)) if n.new >= 0 else 0.)
     move('hour', n.hour); move('min', mi); move('run', n.second); [setv(m, 'top', (-63 - 33 + 66 * .78) * U) for m in TOPS]
-    for m, g, i in FIRE: s = .5 + .5 * math.sin(n.t * (1.1 + .23 * g) + g * 2.1 + i * 1.3); setv(m, 'fire', .10 * s + .40 * math.exp(-((n.w - (-.85, -.1, .7)[g] - .06 * (i % 4)) / .22) ** 2) * min(1., abs(n.w) * 5))
+    for m, g, i in FIRE: s = .5 + .5 * math.sin(n.t * (1.1 + .23 * g) + g * 2.1 + i * 1.3); setv(m, 'fire', .10 * s + .58 * math.exp(-((n.w - (-.85, -.1, .7)[g] - .06 * (i % 4)) / .22) ** 2) * min(1., abs(n.w) * 5))
     for k, (p, M, c, a) in enumerate(SPARKS):
         f = math.exp(-((n.w - a) / .16) ** 2) * min(1., abs(n.w) * 5); s = .5 + .5 * math.sin(n.t * 1.7 + k * 2.4); f = max(f, .55 * s ** 8); f = max(f, math.exp(-((n.new - .12 * k) / .10) ** 2) if not b else 0.); move(p, 20 * n.w + 14 * (s - .5), about=c, k=.45 + .6 * f, show=f > .03); [beamfade(m, min(1, f * (1. if j == 0 else .8))) for j, m in enumerate(M)]

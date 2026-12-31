@@ -26,7 +26,7 @@ def build():
         plate('disc', [disc(r + .5, x, y, 200)], -23, 4, sunray(s, WE, x, y), .1); lathe('step', [(r - 4.4, -20), (r - 4.4, -16.4), (r - 3.6, -15.2), (r - .8, -15.2), (r + .2, -16)], POL, 240, 30, (x, y)); zt = -18.9
         for j in range(31): p = -135 + 9 * j; b = j % 5 == 0; plate('t', [shift(rr(1.7 if b else .9, 6.6 if b else 3.8, .2, 0, 49.6 if b else 51), x, y, p)], zt, .35, WI, .05)
         sg = WI if s != 'heart' else glow_(gloss('hred', '#ff5a4e', .04), '#ff5a4e', .1); sign(s, x, y + 23, zt, 25, sg, .8, .2); text(t, x + (1 if '%' in t else 0), y - 13, zt + .2, 41 if len(t) < 4 else 36, WI, F, .3, .12, .1)
-        part(f'n_{s}'); plate('needle', [shift([(-1.9, 27), (1.9, 27), (.55, 49.5), (-.55, 49.5)], x, y, -135 + 270 * v)], -14, 1.5, GO, .45, 3); plate('tip', [shift([(-5.2, 30.5), (5.2, 30.5), (0, 46)], x, y, -135 + 270 * v)], -14, 1.7, GO, .5, 3); part('base')
+        part(f'n_{s}'); plate('needle', [shift([(-1.2, 40), (1.2, 40), (.55, 52.5), (-.55, 52.5)], x, y, -135 + 270 * v)], -14, 1.5, GO, .45, 3); plate('tip', [shift([(-4.6, 39.5), (4.6, 39.5), (0, 51.5)], x, y, -135 + 270 * v)], -14, 1.7, GO, .5, 3); part('base')
     for s, x, y, t in SMALL:
         plate('disc', [disc(WS + .5, x, y, 160)], -17, 4, sunray(s, WE, x, y), .1); lathe('step', [(WS - 3., -14), (WS - 3., -10.6), (WS - 2.4, -9.8), (WS - .6, -9.8), (WS + .2, -10.6)], POL, 180, 30, (x, y))
         if s == 'date': text('WED', x, y + 13.5, -12.8, 17.5, WI, F, .3, .1, .1); text(t, x, y - 8, -12.8, 37, WI, F, .3, .12, .1)
@@ -64,5 +64,5 @@ def build():
 
 def pose(n):
     b = n.i is None; mi = n.minute if b else 48 + (6 * (ease(n.new / .35) + .10 * spring(n.new - .3, 3., 6.)) if n.new >= 0 else 0.)
-    move('hour', n.hour); move('min', mi); move('sec', n.second); sw = 118 * math.sin(2 * math.pi * 1.0 * n.t + .5); move('bal', sw, about=(BX, BY)); br = 1 + .045 * sw / 118; move('esc', n.tick * 12 + 12 * ease(n.f / .12), about=(BX, BY)); move('hair', sw * .45, about=(BX, BY), k=(br, br, 1))
+    move('hour', n.hour); move('min', mi); move('sec', n.second); sw = 112 * math.sin(2 * math.pi * .5 * n.t + .5); move('bal', sw, about=(BX, BY)); br = 1 + .045 * sw / 112; move('esc', n.tick * 12 + 12 * ease(n.f / .12), about=(BX, BY)); move('hair', sw * .45, about=(BX, BY), k=(br, br, 1))
     for i, (p, x, y, *_) in enumerate(WELL): move(f'n_{p}', 0. if b else ((5 * n.pulse if p == 'heart' else 0) + 10 * spring(n.new - .08 * i, 2.4, 3.) + 4 * late(n, .10)), about=(x, y))
