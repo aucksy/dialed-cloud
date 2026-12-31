@@ -3,7 +3,7 @@ import sys
 from info_b6prep import *
 from scipy import ndimage as nd
 look, out = int(sys.argv[1]), sys.argv[2]; os.makedirs(out, exist_ok=True); st = lambda a, b, x: (lambda q: q * q * (3 - 2 * q))(np.clip((x - a) / (b - a), 0, 1))
-P = [dict(sky=('#0a1433', '#1c3468', '#56619c', '#c9849c', '#ffc6a4'), dark='#070914'), dict(sky=('#04120f', '#0d3330', '#2f6660', '#a9c0a0', '#f1e2b6'), dark='#030a08'), dict(sky=('#120a1e', '#33204c', '#6d4a80', '#cf8fa0', '#ffd0b0'), dark='#08040c'), dict(sky=('#0a0a0c', '#20232a', '#4a505c', '#9aa0a8', '#e2ded4'), dark='#050506')][look]
+P = [dict(sky=('#0a1433', '#1c3468', '#56619c', '#c9849c', '#ffc6a4'), dark='#070914'), dict(sky=('#04120f', '#0d3330', '#2f6660', '#a9c0a0', '#f1e2b6'), dark='#030a08'), dict(sky=('#120a1e', '#33204c', '#6d4a80', '#cf8fa0', '#ffd0b0'), dark='#08040c'), dict(sky=('#0b1622', '#1f3a50', '#54788a', '#d09a7c', '#ffd2a0'), dark='#050506')][look]
 # the sky: deep blue at the upper left, rose at the lower right, soft clouds that catch the last light from below
 n = 1000; y, x = np.mgrid[0:n, 0:n].astype(np.float32) / n * 2 - 1; y = -y; g = x * .5 - y * .86; a = cloudy(n, 3.2, 21); b = nd.zoom(cloudy(n, 3.0, 27)[:, : n // 3 + 1], (1, 3), order=1)[:, :n]; f = cloudy(n, 2.3, 24); u = np.clip(.44 + .50 * g + .02 * a, 0, 1); c = np.array([rgb(v) for v in P['sky']])
 def ramp(u): k = np.interp(u, (0, .26, .50, .72, .95), range(5)); i = np.minimum(k.astype(int), 3); f = (k - i)[..., None]; return c[i] * (1 - f) + c[i + 1] * f

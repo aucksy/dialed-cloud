@@ -56,7 +56,7 @@ def build():
         c = np.array(O).mean(0); plate('rubber', [O], 4, 9, CREAM, 2.4, 4); plate('flip', [[tuple(c + (np.array(p_) - c) * (.93, .70)) for p_ in O]], 12, 3.4, cor, 1.2, 3); lathe('pin', [(4.4, 15), (4.4, 16.4), (3, 17.6), (.01, 18)], CHROME, 32, 30, (x, y))
     part('')
     # the tray with the balls that wait: the messages
-    tray = [at(a, 212)[:2] for a in np.linspace(155, 205, 40)]; plate('tray', [ribbon(tray, 25, True)], 0, 1.4, mat('trayf', '#123f8c', .3, 0., Coat_Weight=1., Coat_Roughness=.05, Emission_Color='#1d6fd0', Emission_Strength=.16), .4); tube('lip', [(*p, 2.2) for p in ribbon(tray, 25, True)], 1.5, CHROME, 10, True)
+    tray = [at(a, 212)[:2] for a in np.linspace(155, 205, 40)]; plate('tray', [ribbon(tray, 25, True)], 0, 1.4, mat('trayf', ('#123f8c', '#7a1f58', '#0c5c4c', '#7c1f18')[look], .3, 0., Coat_Weight=1., Coat_Roughness=.05, Emission_Color=('#1d6fd0', '#b03a86', '#1f9a80', '#c0392b')[look], Emission_Strength=.16), .4); tube('lip', [(*p, 2.2) for p in ribbon(tray, 25, True)], 1.5, CHROME, 10, True)
     part('facts' if WATCH else ''); sign('mail', 0, -186, .2, 19, L.setdefault('mail', light('mail', '#ffc878', 1.6)), 1.6, .3); part('')
     for i in range(2): part(f'wait{i}'); ball('b', (0, 0, 9.6), 8.6, CHROME, seg=64)
     part('ball'); ball('b', (0, 0, 9.4), 9.2, CHROME, seg=64); part('')
