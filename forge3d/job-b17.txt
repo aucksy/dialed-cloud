@@ -1,0 +1,9 @@
+# max 5
+info 800 40 observatory2.0 s
+info 800 40 observatory2.1 s
+info 800 40 observatory2.2 s
+info 800 40 observatory2.3 s
+info 800 40 shutter.0 s
+info 800 40 shutter.1 s
+info 800 40 shutter.2 s
+info 800 40 shutter.3 s
