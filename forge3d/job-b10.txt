@@ -1,0 +1,3 @@
+# max 5
+parts stonegarden 1 1440 90 sand sand1 sand2 dusk
+parts stonegarden 1 1440 90 stones stones1 stones2
