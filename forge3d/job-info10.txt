@@ -1,0 +1,14 @@
+# max 14
+info 1200 110 lighthouse.0 s
+info 640 40 lighthouse.0 f0-9
+info 640 40 lighthouse.0 f10-19
+info 640 40 lighthouse.0 f20-29
+info 640 40 lighthouse.0 f30-39
+info 640 40 lighthouse.0 f40-49
+info 640 40 lighthouse.0 f50-59
+info 640 40 lighthouse.0 f60-69
+info 640 40 lighthouse.0 f70-79
+info 640 40 lighthouse.0 f80-89
+info 640 40 lighthouse.0 f90-99
+info 640 40 lighthouse.0 f100-109
+info 640 40 lighthouse.0 f110-119
