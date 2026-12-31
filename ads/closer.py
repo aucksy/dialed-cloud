@@ -9,8 +9,8 @@ FPS, BEAT, WIN = 30, .5, 3.42                          # WIN: so many dial radii
 # arrives at, face, settings, room, strap, metal, the small round thing (x, y up, radius; the dial is 1), turn of the next room, the clock when it arrives, words, how much the wrist moves
 W = [dict(at=0, face='DeepSix', conf={}, room='#ff9d2e', strap='#f6f1e8', case=SILVER, hole=(.309, -.530, .190), roll=24, sec=36, say=('Look', 'closer.'), sway=0),
      dict(at=2, face='Barograph', conf={}, room='#ff9ec4', strap='#c98a5a', case=WARM, hole=(-.487, -.474, .210), roll=-28, sec=42, say=('Your', 'heart.'), sway=0),
-     dict(at=4, face='NightSky', conf={}, room='#ffd23c', strap='#27356b', case=SILVER, hole=(.004, -.430, .200), roll=30, sec=59, say=('The', 'moon.'), sway=16, date='2026-06-29'),
-     dict(at=6, face='FrontDesk', conf={}, room='#8fd6f8', strap='#2f5a45', case=WARM, hole=(-.004, -.410, .150), roll=-24, sec=38, say=('Your', 'steps.'), sway=0),
+     dict(at=4, face='NightSky', conf={}, room='#ffd23c', strap='#a9cdf5', case=SILVER, hole=(.004, -.430, .200), roll=30, sec=59, say=('The', 'moon.'), sway=16, date='2026-06-29'),
+     dict(at=6, face='FrontDesk', conf={}, room='#8fd6f8', strap='#ffd057', case=WARM, hole=(-.004, -.410, .150), roll=-24, sec=38, say=('Your', 'steps.'), sway=0),
      dict(at=7.5, face='Railway', conf={}, room='#86e3b8', strap='#f4efe6', case=WARM, hole=(.491, .491, .148), roll=26, sec=12, say=('The', 'weather.'), sway=0),
      dict(at=9, face='WindRose', conf={}, room='#ff6f61', strap='#2b3a66', case=WARM, hole=(0, 0, .505), roll=-22, sec=36, say=(), sway=0),
      dict(at=10, face='Lighthouse', conf={}, room='#bfaeff', strap='#e0483a', case=SILVER, hole=(0, 0, .240), roll=26, sec=36, say=(), sway=0),

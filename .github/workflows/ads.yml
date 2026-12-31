@@ -52,8 +52,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - uses: actions/download-artifact@v4
-        with: { pattern: 'frames-*', path: frames, merge-multiple: true, run-id: '${{ needs.plan.outputs.again || github.run_id }}', github-token: '${{ github.token }}' }
+      - name: The pictures of older runs (again = one or more run ids; a later one wins)
+        env: { GH_TOKEN: '${{ github.token }}', AGAIN: '${{ needs.plan.outputs.again }}' }
+        run: mkdir -p frames; for r in $AGAIN; do gh run download $r -R $GITHUB_REPOSITORY -p 'frames-*' -D old-$r; find old-$r -type f -exec mv -f {} frames/ \;; done; ls frames | wc -l
+      - if: ${{ needs.draw.result == 'success' }}
+        uses: actions/download-artifact@v4
+        with: { pattern: 'frames-*', path: frames, merge-multiple: true }
       - run: pip install -q numpy pillow opencv-python-headless scipy resvg_py; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null; mkdir -p part; free -g | head -2
       - run: python ads/cut.py frames music part $(python ads/plan.py names); ls -la part; free -g | head -2
         env: { PART: '${{ matrix.part }}', CORES: '3' }
@@ -68,9 +72,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - uses: actions/download-artifact@v4
-        with: { pattern: 'frames-*', path: frames, merge-multiple: true, run-id: '${{ needs.plan.outputs.again || github.run_id }}', github-token: '${{ github.token }}' }
-      - if: ${{ needs.plan.outputs.again != '' && needs.draw.result == 'success' }}
+      - name: The pictures of older runs (again = one or more run ids; a later one wins)
+        env: { GH_TOKEN: '${{ github.token }}', AGAIN: '${{ needs.plan.outputs.again }}' }
+        run: mkdir -p frames; for r in $AGAIN; do gh run download $r -R $GITHUB_REPOSITORY -p 'frames-*' -D old-$r; find old-$r -type f -exec mv -f {} frames/ \;; done; ls frames | wc -l
+      - if: ${{ needs.draw.result == 'success' }}
         uses: actions/download-artifact@v4
         with: { pattern: 'frames-*', path: frames, merge-multiple: true }
       - run: pip install -q numpy pillow opencv-python-headless scipy resvg_py; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null; ls frames | wc -l; python ads/cards.py frames films
