@@ -67,12 +67,12 @@ def home():
         time.sleep(1.5)
 
 
-def film(name):
+def film(name, key='KEYCODE_WAKEUP', end='wake'):
     p = subprocess.Popen(['adb', 'shell', 'screenrecord', '--time-limit', '4', '--bit-rate', '16000000', '/sdcard/w.mp4'])
     time.sleep(1.0)
-    sh('input keyevent KEYCODE_WAKEUP')
+    sh('input keyevent ' + key)
     p.wait(timeout=20)
-    adb('pull', '/sdcard/w.mp4', f'shots/{name}~wake.mp4')
+    adb('pull', '/sdcard/w.mp4', f'shots/{name}~{end}.mp4')
 
 
 rows = []
@@ -143,6 +143,10 @@ for i, (name, face, conf, opts) in enumerate(rows):
             time.sleep(1.2)
             adb('shell', 'screenrecord', '--time-limit', secs, '--bit-rate', '16000000', '/sdcard/f.mp4', t=int(secs) + 20)
             adb('pull', '/sdcard/f.mp4', f'shots/{name}~film{k}.mp4')
+    if o.get('dark'):  # dark=1: a film of the watch going dark, <name>~dark.mp4
+        film(name, 'KEYCODE_SLEEP', 'dark')
+        sh('input keyevent KEYCODE_WAKEUP')
+        time.sleep(2)
     if o.get('aod', '1') == '1':
         sh('input keyevent KEYCODE_SLEEP')
         time.sleep(3.2)
