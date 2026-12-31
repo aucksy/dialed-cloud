@@ -22,7 +22,7 @@ def near(P, A, B):
 def segs(polys): A = [np.array(r, np.float32) for p in polys for r in p]; return np.concatenate(A), np.concatenate([np.roll(a, -1, 0) for a in A])
 
 
-def puff(n, polys, z, m, top, holes=(), hole=None, side=2., step=.7, groove=None):
+def puff(n, polys, z, m, top, holes=(), hole=None, side=2., step=.7, groove=None, calm=0):
     """a solid with this outline; top(d) = its height at the distance d from the edge. holes are cut out with their own edge hole(d)"""
     A, B = segs(polys); H = segs(holes) if holes else None; lo, hi = A.min(0) - 2 * step, A.max(0) + 2 * step; X, Y = np.meshgrid(np.arange(lo[0], hi[0], step), np.arange(lo[1], hi[1], step)); S = (A, B) if H is None else (np.concatenate([A, H[0]]), np.concatenate([B, H[1]])); ins = np.zeros(X.shape, bool)
     for i, y in enumerate(Y[:, 0]):
@@ -31,7 +31,11 @@ def puff(n, polys, z, m, top, holes=(), hole=None, side=2., step=.7, groove=None
     for ax, s in ((0, 1), (0, -1), (1, 1), (1, -1)): w |= np.roll(w, s, ax)
     idx = np.flatnonzero(w); P = np.column_stack([X.ravel()[idx], Y.ravel()[idx]]).astype(np.float32); d, Q = near(P, A, B); I = ins.ravel()[idx]; Z = top(d); dd = d
     if H is not None: h, q = near(P, *H); Z = np.minimum(Z, hole(h)); c = h < d; Q[c] = q[c]; dd = np.minimum(d, h)
-    if groove is not None: g = np.array(groove, np.float32); l, _ = near(P, g[:-1], g[1:]); Z = Z - 6.5 * np.exp(-(l / 1.7) ** 2) * np.clip(d / 6, 0, 1)
+    if calm:                                                         # the ridge in the middle melts away, the edges stay
+        T = np.zeros(X.size, np.float32); T[idx] = Z; T = T.reshape(X.shape); K = np.zeros(X.size, np.float32); K[idx] = np.clip((dd - 3) / 5, 0, 1) * I; K = K.reshape(X.shape)
+        for _ in range(calm): T += K * ((np.roll(T, 1, 0) + np.roll(T, -1, 0) + np.roll(T, 1, 1) + np.roll(T, -1, 1)) / 4 - T)
+        Z = T.ravel()[idx]
+    if groove is not None: g = np.array(groove, np.float32); l, _ = near(P, g[:-1], g[1:]); Z = Z - 5 * np.exp(-(l / 1.5) ** 2) * np.clip(d / 6, 0, 1)
     P[~I] = Q[~I]; Z[~I] = 0; snap = I & (dd < step * .35); P[snap] = Q[snap]; Z[snap] = 0
     no = np.full(X.size, -1); no[idx] = np.arange(len(idx)); g = no.reshape(X.shape); F = np.stack([g[:-1, :-1], g[:-1, 1:], g[1:, 1:], g[1:, :-1]], -1).reshape(-1, 4); F = F[(F >= 0).all(1)]; J = I & ~snap; F = F[J[F].any(1)]
     E = np.stack([F, np.roll(F, -1, 1)], -1).reshape(-1, 2); key = np.sort(E, 1); _, inv, cnt = np.unique(key[:, 0].astype(np.int64) * len(P) + key[:, 1], return_inverse=True, return_counts=True); R = E[cnt[inv] == 1]; k = len(P); V = np.concatenate([np.column_stack([P, Z + z + side]), np.column_stack([P, np.full(k, z)])]); F = np.concatenate([F, np.column_stack([R[:, 1], R[:, 0], R[:, 0] + k, R[:, 1] + k])]); u, i = np.unique(F, return_inverse=True); return mesh(n, V[u], i.reshape(-1, 4), m, 40)
@@ -45,7 +49,7 @@ def marks_(r1, l, w, L, W, z, m, skip=(), h=2.): [bar(30 * i, r1 - (L if i % 3 =
 
 def cham():
     """a chameleon changes its look; its back carries the hours, its eye is a watch"""
-    b = gold('body', .24, GOLDA); x, y, r = S['eye']; puff('body', S['body'], 0, b, soft(22, 36, 2.), S['holes'], soft(22, 3.2), 2, .5, S['mouth'])
+    b = gold('body', .24, GOLDA); x, y, r = S['eye']; puff('body', S['body'], 0, b, soft(22, 36, 2.), S['holes'], soft(22, 3.2), 2, .5, S['mouth'], 260)
     dial('well', r + 1, 7, onyx('ink'), x, y); rim('ring', r - 7.5, r - 1.8, 6, 20, edge(), 2.2, x, y); dial('eye', r - 7, 15, ray(x, y, PALE, .26), x, y); k = deep(); facet('hour', HR, bat(13, 5.2, 7.4, -2), 16, 1.6, k, x, y, side=.8); facet('minute', MN, bat(17.5, 4.8, 6.8, -2), 17, 1.6, k, x, y, side=.8); hub(17.5, 4, k, 0, None, x, y, 3); floor(lac()); table(1.5)
 
 

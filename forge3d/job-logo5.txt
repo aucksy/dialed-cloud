@@ -1,5 +1,2 @@
 # max 4
-logo5 1024 150 two.0 gbird.0
-logo5 1024 150 cham.0 bird.1
-logo5 1024 150 owl.0 gowl.0
-logo5 1024 150 peel.0
+logo5 1024 130 cham.0
