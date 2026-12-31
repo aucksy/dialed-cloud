@@ -1,5 +1,5 @@
-# max 5
-parts still 0 1440 90
-parts still 1 1440 90 base0 lip petal drop flat row00 row01 row02 row03 row04 row05 row06 row07 row08 row09 hour0 hour1 hour2 hour3 hour4 hour5 hour6 hour7 minute0 minute1 minute2 minute3 minute4 minute5 minute6 minute7
-parts still 2 1440 90 base0 lip petal drop flat row00 row01 row02 row03 row04 row05 row06 row07 row08 row09 hour0 hour1 hour2 hour3 hour4 hour5 hour6 hour7 minute0 minute1 minute2 minute3 minute4 minute5 minute6 minute7
-parts still 3 1440 90 base0 lip petal drop flat row00 row01 row02 row03 row04 row05 row06 row07 row08 row09 hour0 hour1 hour2 hour3 hour4 hour5 hour6 hour7 minute0 minute1 minute2 minute3 minute4 minute5 minute6 minute7
+# max 4
+parts still 0 1440 90 row00 row01 row02 row03 row04 row05 row06
+parts still 1 1440 90 row00 row01 row02 row03 row04 row05 row06
+parts still 2 1440 90 row00 row01 row02 row03 row04 row05 row06
+parts still 3 1440 90 row00 row01 row02 row03 row04 row05 row06

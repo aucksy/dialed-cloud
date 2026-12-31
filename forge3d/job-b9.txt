@@ -1,0 +1,5 @@
+# max 5
+parts pool 0 1440 64
+parts pool 1 960 40
+parts pool 2 960 40
+parts pool 3 960 40
