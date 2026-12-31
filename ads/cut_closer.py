@@ -41,93 +41,102 @@ def pyr(a):
     return L
 
 
+FAR, NEARPX = 3000, 1800
+TO_LIGHT = lin(np.arange(256, dtype=np.float32) / 255)
+u8 = lambda a: np.clip(a * 255 + .5, 0, 255).astype(np.uint8)
+
+
+def spot(im, half):
+    """The part of the picture where the dial stands, as light without the last tone, ready for the dial of each moment."""
+    s = im.shape[0]; R = s / 2 / half; x0 = int(s / 2 - R) - 2; m = s - 2 * x0; yy, xx = np.mgrid[:m, :m].astype(np.float32); h = np.hypot(xx - m / 2 + .5, yy - m / 2 + .5)
+    return x0, m, R, untone(lin(np.float32(im[x0:x0 + m, x0:x0 + m]) / 255)), np.clip(R * .997 - h + .5, 0, 1)[..., None].astype(np.float32)
+
+
 @lru_cache(4)
 def plate(src, k):
     w = K.W[k]; out = []
-    for n in (k, 10 + k):
-        p = os.path.join(src, f'closer-{n:04d}.png'); im = cv2.imread(p)
+    for n, px in ((k, FAR), (10 + k, NEARPX)):
+        im = cv2.imread(os.path.join(src, f'closer-{n:04d}.png'))
         if im is None:
             im = np.full((800, 800, 3), rgb(w['room']), np.float32); q = 400 / (K.NEAR if n >= 10 else K.HALF)
             cv2.rectangle(im, (int(400 - .5 * q), 0), (int(400 + .5 * q), 800), rgb(w['strap']).tolist(), -1); cv2.circle(im, (400, 400), int(1.22 * q), [190, 190, 195], -1, cv2.LINE_AA); cv2.circle(im, (400, 400), int(1.06 * q), [3, 3, 3], -1, cv2.LINE_AA)
-        else: im = cv2.cvtColor(im, cv2.COLOR_BGR2RGB).astype(np.float32)
-        out.append(im / 255)
-    far = pyr(lin(out[0])); n = out[1]; s = n.shape[0]; x = np.minimum(np.arange(s) + .5, s - np.arange(s) - .5) / (s * .03); a = np.clip(x, 0, 1); a = np.minimum(a[:, None], a[None]); a = (a * a * (3 - 2 * a)).astype(np.float32)
-    R = s / 2 / K.NEAR; x0 = int(s / 2 - R) - 2; m = s - 2 * x0; yy, xx = np.mgrid[:m, :m].astype(np.float32); h = np.hypot(xx - m / 2 + .5, yy - m / 2 + .5)
-    return far, lin(n), a, x0, m, untone(lin(n[x0:x0 + m, x0:x0 + m])), np.clip(R * .997 - h + .5, 0, 1)[..., None], R
-
-
-def near(src, k, t):
-    """The watch k, near, with its dial at this moment, as light, with a soft edge (4 channels)."""
-    far, n, a, x0, m, base, disc, R = plate(src, k % K.N); w = K.W[k % K.N]; u = t - arrive(k); s = int(os.environ.get('DIAL', 2 * round(R)))
-    tilt = round(w['sway'] * math.sin(2 * math.pi * u / 4) * 2) / 2
-    d = bare(w['face'], K.tm(w['sec'] + u), tilt, s, tuple(sorted(w['conf'].items())), '2026-06-17', False)[..., :3]; q = 2 * R / s; o = m / 2 - R
-    d = cv2.warpAffine(d, np.float32([[q, 0, o + q / 2 - .5], [0, q, o + q / 2 - .5]]), (m, m), flags=cv2.INTER_LINEAR if q >= .7 else cv2.INTER_AREA)
-    y = n.copy(); y[x0:x0 + m, x0:x0 + m] = np.clip(tone(base + GLASS * d * disc), 0, 1); return pyr(np.dstack([y * a[..., None], a]))
+        else: im = cv2.cvtColor(im, cv2.COLOR_BGR2RGB)
+        out.append(im.astype(np.uint8))
+    far = cv2.resize(out[0], (FAR, FAR), interpolation=cv2.INTER_CUBIC); g = int(round(FAR * K.NEAR / K.HALF / 2)) * 2; n = cv2.resize(out[1], (g, g), interpolation=cv2.INTER_AREA).astype(np.float32)
+    x = np.clip(np.minimum(np.arange(g) + .5, g - np.arange(g) - .5) / (g * .04), 0, 1); a = np.minimum(x[:, None], x[None]); a = (a * a * (3 - 2 * a)).astype(np.float32)[..., None]; o = (FAR - g) // 2      # the near picture has finer metal
+    far[o:o + g, o:o + g] = np.clip(far[o:o + g, o:o + g] * (1 - a) + n * a + .5, 0, 255).astype(np.uint8); near = cv2.resize(out[1], (NEARPX, NEARPX), interpolation=cv2.INTER_AREA)
+    return far, spot(far, K.HALF), near, spot(near, K.NEAR)
 
 
 @lru_cache(12)
-def text(k, form):
-    """The words stand in the room, over the watch: they come nearer with it and fly past us. 4 channels, at 1.5 times the size of the film."""
-    W, H, cx, cy, s0, x, y, z = FORM[form]; w = K.W[k % K.N]; q = 1.5; G = (int(W * q), int(H * q)); c = ink(w['room']); a = np.zeros((G[1], G[0], 3), np.float32); L = []
+def words(src, k, form):
+    """The words stand in the room, over the watch: they come nearer with it and fly past us. A piece of the far picture with the words on it, and where it belongs."""
+    W, H, cx, cy, s0, x, y, z = FORM[form]; w = K.W[k]; q = FAR / 2 / K.HALF / s0; c = ink(w['room']); L = []
     if w['say'] is None:
         g = .80 if form == 'square' else 1; y0 = {'tall': 338, 'square': 112, 'wide': 470}[form]; b = {'tall': 128, 'square': 104, 'wide': 122}[form]
         L = [('DIALED', y0, b, 'mark', .20), ('Living watch faces', y0 + 76 * g, 42 * g, 'strong', 0), ('For watches with Wear OS 6 or later.', y0 + 142 * g, 31 * g, 'text', 0), ('Free to start, with in-app purchases.', y0 + 186 * g, 31 * g, 'text', 0)]
     elif w['say']:
-        rows = w['say'] if form == 'wide' else (' '.join(w['say']),); y0 = y + (.36 * z if form == 'wide' and len(rows) == 1 else 0)
-        L = [(s, y0 + i * z * 1.0, z, 'strong', -.022) for i, s in enumerate(rows)]
+        rows = w['say'] if form == 'wide' else (' '.join(w['say']),); y0 = y + (.36 * z if form == 'wide' and len(rows) == 1 else 0); L = [(s, y0 + i * z, z, 'strong', -.022) for i, s in enumerate(rows)]
     if not L: return None
-    for s, yy, z, f, tr in L: T.line(a, s, (x + (z * tr / 2 if tr > 0 else 0)) * q, yy * q, f, int(round(z * q)), tr, (1, 1, 1), 'c')
-    m = a[..., 0]; r = np.where(m.max(1) > 0)[0]; y0, y1 = max(0, r[0] - 6), min(G[1], r[-1] + 7); m = m[y0:y1]
-    return pyr(np.dstack([m[..., None] * lin(np.float32(c) / 255), m])), q, y0
+    o = np.zeros((int(H * q), int(W * q), 3), np.float32)
+    for s, yy, z, f, tr in L: T.line(o, s, (x + (z * tr / 2 if tr > 0 else 0)) * q, yy * q, f, int(round(z * q)), tr, (1, 1, 1), 'c')
+    m = o[..., 0]; r, l = np.where(m.max(1) > 0)[0], np.where(m.max(0) > 0)[0]; m = m[r[0]:r[-1] + 1, l[0]:l[-1] + 1, None]; X, Y = int(round(FAR / 2 + l[0] - cx * q)), int(round(FAR / 2 + r[0] - cy * q)); h, v = m.shape[:2]
+    assert X >= 0 and Y >= 0 and X + v <= FAR, (form, k, X, Y, v)
+    return X, Y, np.clip(plate(src, k)[0][Y:Y + h, X:X + v] * (1 - m) + np.float32(c) * m + .5, 0, 255).astype(np.uint8)
 
 
-def lay(o, L, A, B, o0, k, W, H, solid=False):
-    """Puts the picture L (with its smaller copies) on o. One of its points is o0 + k * w in the room; the room stands at A, B."""
-    z = abs(A) / k; i = 0
-    while z < .72 and i < len(L) - 1: i += 1; z *= 2
-    a = L[i]; f = L[0].shape[1] / a.shape[1]; g = A / k * f; h = A * (complex(.5 * f - .5, .5 * f - .5) - o0) / k + B - complex(0, 0)
-    M = np.float32([[g.real, -g.imag, h.real], [g.imag, g.real, h.imag]])
-    r = cv2.warpAffine(a, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE if solid else cv2.BORDER_CONSTANT, borderValue=0)
-    return r if solid else o * (1 - r[..., 3:]) + r[..., :3]
+def alive(src, k, t, close):
+    """The room k (or the watch in it, near) with the dial of this moment."""
+    j = k % K.N; far, sf, near, sn = plate(src, j); im, (x0, m, R, base, disc) = (near, sn) if close else (far, sf); w = K.W[j]; u = t - arrive(k); s = int(2 * round(R)); tilt = round(w['sway'] * math.sin(2 * math.pi * u / 4) * 2) / 2
+    d = np.float32(bare(w['face'], K.tm(w['sec'] + u), tilt, s, tuple(sorted(w['conf'].items())), '2026-06-17', False)[..., :3]); o = m / 2 - s / 2; d = cv2.warpAffine(d, np.float32([[1, 0, o], [0, 1, o]]), (m, m), flags=cv2.INTER_LINEAR)
+    im = im.copy(); im[x0:x0 + m, x0:x0 + m] = u8(srgb(np.clip(tone(base + GLASS * d * disc), 0, 1))); return im
 
 
 @lru_cache(3)
 def grid(W, H): y, x = np.mgrid[:H, :W].astype(np.float32); return x, y
 
 
-def room(src, k, nr, A, B, form):
-    W, H, cx, cy, s0, *_ = FORM[form]; far = plate(src, k % K.N)[0]; s = far[0].shape[0]; o = lay(None, far, A, B, complex(s / 2 - .5, s / 2 - .5), s / 2 / K.HALF, W, H, True)
-    s = nr[0].shape[0]; o = lay(o, nr, A, B, complex(s / 2 - .5, s / 2 - .5), s / 2 / K.NEAR, W, H); x = text(k % K.N, form)
-    if x: q = x[1]; o = lay(o, x[0], A, B, complex(cx * q, cy * q - x[2]), s0 * q, W, H)
-    return o
+def room(L, half, A, B, W, H):
+    """The room L (a picture and its smaller copies) as light. It stands at A, B."""
+    s = L[0].shape[0]; k = s / 2 / half; z = abs(A) / k; i = 0
+    while z < .72 and i < len(L) - 1: i += 1; z *= 2
+    f = 2 ** i; g = A / k * f; h = A * (complex(.5 * f - .5, .5 * f - .5) - complex(s / 2 - .5, s / 2 - .5)) / k + B
+    return cv2.LUT(cv2.warpAffine(L[i], np.float32([[g.real, -g.imag, h.real], [g.imag, g.real, h.imag]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE), TO_LIGHT)
 
 
-def draw(src, t, form, NR):
-    W, H, *_ = FORM[form]; beat = lambda t: 1 + .011 * math.exp(-((t + 1e-6) % K.BEAT) * 9); C = complex(FORM[form][2], FORM[form][3])
-    a, b = place(t, form), place(min(t + .6 / FPS, arrive(place(t, form)[0] + 1) - 1e-6), form); ext = abs(b[1][0] - a[1][0]) / abs(a[1][0]) * math.hypot(W, H) / 2 * .8; n = int(min(30, max(1, ext / 3.2))); acc = 0
+def draw(src, t, form, get):
+    W0, H0, *_ = FORM[form]; beat = lambda t: 1 + .011 * math.exp(-((t + 1e-6) % K.BEAT) * 9); C = complex(FORM[form][2], FORM[form][3])
+    stop = arrive(place(t, form)[0] + 1) - 1e-6; a, b = place(t, form), place(min(t + .6 / FPS, stop), form); ext = abs(b[1][0] - a[1][0]) / abs(a[1][0]) * math.hypot(W0, H0) / 2 * .8
+    q = .5 if ext > 44 else 1.; W, H = int(W0 * q), int(H0 * q); n = int(min(32, max(1, ext * q / 2.2))); acc = np.zeros((H, W, 3), np.float32)      # what is fast is soft: then half the size is enough
     for j in range(n):
-        g = min(t + .6 / FPS * (j / n), arrive(a[0] + 1) - 1e-6); k, (A, B), (A2, B2), o = place(g, form); z = beat(t); A, A2, B, B2 = A * z, A2 * z, C + (B - C) * z, C + (B2 - C) * z
+        g = min(t + .6 / FPS * (j / n), stop); k, (A, B), (A2, B2), o = place(g, form); z = beat(t); A, A2, B, B2 = A * z * q, A2 * z * q, (C + (B - C) * z) * q, (C + (B2 - C) * z) * q
         rad = abs(A) * hole(k)[1] * o; full = o >= 1 and rad > max(abs(complex(x, y) - B2) for x in (0, W) for y in (0, H)) + 2
-        im = None if full else room(src, k, NR(k), A, B, form)
+        def one(k, A, B):
+            close = max(abs(complex(x, y) - B) for x in (0, W) for y in (0, H)) < abs(A) * (K.NEAR - .02); return room(get(k, close, form), K.NEAR if close else K.HALF, A, B, W, H)
+        if full: acc += one(k + 1, A2, B2); continue
+        im = one(k, A, B)
         if o > 0 and rad > .5:
-            q = room(src, k + 1, NR(k + 1), A2, B2, form)
-            if full: im = q
-            else:
-                x, y = grid(W, H); dx, dy = x - B2.real, y - B2.imag; h = np.hypot(dx, dy); side = (-dx * .6 - dy * .8) / (h + 1e-3)         # the light comes from the top left
-                rim = max(1.2, .030 * rad); m = np.clip(rad - h + .5, 0, 1); mr = np.clip(rad + rim - h + .5, 0, 1); d = (rad - h) / rad
-                sh = np.clip(1 - d / (.10 + .10 * np.clip(side, 0, 1)), 0, 1) ** 1.6 * (.42 + .30 * side); q = q * (1 - sh)[..., None]
-                ring = (.50 - .34 * side + .30 * np.clip(-side, 0, 1) ** 3)[..., None] * np.float32((1., .93, .84))
-                im = im * (1 - mr[..., None]) + (ring * (1 - m[..., None]) + q * m[..., None]) * mr[..., None]
-        acc = acc + im
-    return T.bloom(255 * srgb(np.clip(acc / n, 0, 1)), .05, W)
+            rim = max(1.2, .030 * rad); e = rad + rim + 2; x0, x1, y0, y1 = max(0, int(B2.real - e)), min(W, int(B2.real + e) + 1), max(0, int(B2.imag - e)), min(H, int(B2.imag + e) + 1)
+            if x1 > x0 and y1 > y0:
+                i = one(k + 1, A2, B2)[y0:y1, x0:x1]; x, y = grid(W, H); dx, dy = x[y0:y1, x0:x1] - B2.real, y[y0:y1, x0:x1] - B2.imag; h = np.sqrt(dx * dx + dy * dy); side = (-dx * .6 - dy * .8) / (h + 1e-3)         # the light comes from the top left
+                m = np.clip(rad - h + .5, 0, 1); mr = np.clip(rad + rim - h + .5, 0, 1); d = (rad - h) / rad
+                sh = np.clip(1 - d / (.10 + .10 * np.clip(side, 0, 1)), 0, 1); sh = sh * np.sqrt(sh) * (.42 + .30 * side); ring = (.50 - .34 * side + .30 * np.clip(-side, 0, 1) ** 3)[..., None] * np.float32((1., .93, .84))
+                im[y0:y1, x0:x1] = im[y0:y1, x0:x1] * (1 - mr[..., None]) + (ring * (1 - m[..., None]) + i * ((1 - sh) * m)[..., None]) * mr[..., None]
+        acc += im
+    o = 255 * srgb(np.clip(acc / n, 0, 1)); o = o if q == 1 else cv2.resize(o, (W0, H0), interpolation=cv2.INTER_CUBIC); return T.bloom(o, .05, W0)
 
 
 def one(a):
     f, src, forms = a; cv2.setNumThreads(1); t = f / FPS; memo = {}
-    def NR(k):
-        if k not in memo: memo[k] = near(src, k, t)
-        return memo[k]
-    return [np.clip(T.grain(draw(src, t, form, NR), f, .8) + .5, 0, 255).astype(np.uint8) for form in forms]
+    def get(k, close, form):
+        if (k, close) not in memo: memo[k, close] = alive(src, k, t, close)
+        if close: return memo.setdefault((k, close, 'p'), None) or memo.__setitem__((k, close, 'p'), [memo[k, close]]) or memo[k, close, 'p']
+        if (k, form) not in memo:
+            im = memo[k, close]; w = words(src, k % K.N, form)
+            if w: im = im.copy(); X, Y, p = w; im[Y:Y + p.shape[0], X:X + p.shape[1]] = p
+            memo[k, form] = pyr(im)
+        return memo[k, form]
+    return [np.clip(T.grain(draw(src, t, form, get), f, .8) + .5, 0, 255).astype(np.uint8) for form in forms]
 
 
 def film(src, mus, dst, only=None):
