@@ -1,0 +1,4 @@
+# max 5
+parts cargop 0 960 32 base0 sea* court* small folk mast rows* truck*
+parts cargop 0 960 32 ship* s_* w_* x_*
+parts cargop 0 960 32 arm* hook* trolley* load*

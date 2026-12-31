@@ -1,0 +1,8 @@
+# max 5
+parts jewelp 0 1440 90 base* full lit*
+parts jewelp 0 1440 90 hour* min* run* hub*
+parts jewelp 3 1440 90 base* full lit*
+parts jewelp 1 1440 90 base0 full lit*
+parts jewelp 1 1440 90 hour* min* run* hub*
+parts jewelp 2 1440 90 base0 full lit*
+parts jewelp 2 1440 90 hour* min* run* hub*

@@ -1,0 +1,4 @@
+# max 5
+info 300 16 neon2.0 f0-4 f58-66 f70 f78 f87 f96
+info 300 16 lido.0 f0-4 f58-66 f70 f78 f87 f96
+info 300 16 giant.0 f0-4 f58-66 f70 f78 f87 f96
