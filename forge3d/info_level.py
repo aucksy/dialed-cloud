@@ -3,7 +3,7 @@ LEAN, SWING, GLOW, EXP = 12., 34., .42, .3
 SEA, AMB, RED = [((.16, 1., .78), (1., .50, .10), (1., .13, .07)), ((.25, .62, 1.), (1., .85, .6), (1., .2, .3)), ((1., .62, .2), (1., .9, .7), (1., .16, .08)), ((.75, 1., .35), (.3, .9, 1.), (1., .25, .1))][look]
 ALU = [(.90, .80, .62), (.80, .81, .84), (.20, .20, .22), (.88, .88, .90)][look]
 CO, RO = 13, 9
-PARTS = 'ONLY' in globals()                                                          # info_parts.py takes it apart: all lamps give their light to glass and mesh, but the camera does not see them (forge/level_art.py makes them); the parts that are off are there everywhere
+PARTS = 'ONLY' in globals()                                                          # info_parts.py takes it apart: no lamp is on (forge/level_art.py makes their light); the parts that are off are there everywhere
 APART = dict(base=dict(clear=False, lean=False), layers=dict(knob=dict(parts=('knob',), lean=False), teeth=dict(parts=('teeth',), lean=False), mark=dict(parts=('mark',), lean=False), glass=dict(parts=('glass',), lean=False)))
 SEG = dict(zip('0123456789', ('abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg', 'abcdfg')))
 
@@ -84,9 +84,7 @@ def build():
     studio(.72, 15, (1, .95, .88), 42); lamp(318, 24, (7, 2.4), 3.4, (1, .95, .86), see='shine'); lamp(120, 26, (6, 1.6), 1.5, (.9, .95, 1), see='shine')
     if PARTS:
         shiny = {'sea', 'amb', 'red', 'last', 'colon'}
-        for o in col.objects:
-            if o.type in ('MESH', 'CURVE', 'FONT') and o.data.materials and o.data.materials[0].name.split('.')[0] in shiny: o.visible_camera = False
-        shine(sea, 2.1)
+        for o in [o for o in col.objects if o.type in ('MESH', 'CURVE', 'FONT') and o.data.materials and o.data.materials[0].name.split('.')[0] in shiny]: bpy.data.objects.remove(o)
 
 
 def pose(n):

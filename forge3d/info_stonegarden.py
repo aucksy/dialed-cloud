@@ -84,8 +84,8 @@ def build():
 def pose(n):
     global FRESH; SUN.data.energy = 0. if n.t >= 1000 else 4.2; t = n.t; a = n.second; i = n.i; w = n.w; st = n.minute if n.new < 0 else 54. - 6 * (1 - ease(n.new / .35)) + .7 * spring(n.new - .3, 2.2, 6.) if n.i is not None else n.minute
     if n.i is not None and n.new < 0: st = 48.
-    if n.i is None: st = n.M * 6.
-    move('hour', n.hour); move('min', st); r = 224; x, y = at(a, r)[:2]; ph = t * 2.2 * math.pi; on = math.exp(-((((a - 236 + 180) % 360) - 180) / 9.) ** 2); move('bug', a + 90 + 7 * math.sin(ph), x, y, 1.6 + .25 * abs(math.sin(ph)) + 5.5 * on)
+    if n.i is None: st = n.M * 6. if n.minute else 0.                              # info_parts.py: all hands at 12
+    move('hour', n.hour); move('min', st); r = 224; x, y = at(a, r)[:2]; ph = t * 2.2 * math.pi if not PARTS else 0.; on = math.exp(-((((a - 236 + 180) % 360) - 180) / 9.) ** 2); move('bug', a + 90 + 7 * math.sin(ph), x, y, 1.6 + .25 * abs(math.sin(ph)) + 5.5 * on)
     move('leaf', -38 + 16 * late(n, .25) + 1.2 * math.sin(t * 1.12), *(lambda p: (p[0] + 9 * late(n, .25), p[1] - 2.5 * late(n, .25)))(at(247, 201)), 4.6); q = 2 * math.pi * (i if i is not None else 0) / 112; move('branch', 1.4 * math.sin(q), 4 * math.sin(q + .6), 3 * math.sin(2 * q), 92, about=(-330, 40))
     # the new minute: a fresh wave runs out through the raked lines
     k = n.new if i is not None else -1
