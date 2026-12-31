@@ -34,7 +34,7 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           A=$(python -c "import json; print(json.load(open('ads/job.json')).get('again', ''))"); [ -z "$A" ] && exit 0
-          gh run download $A -R ${{ github.repository }} -n dials-0 -D out/dials; gh run download $A -R ${{ github.repository }} -n plates -D plates; ls out/dials | wc -l
+          gh run download $A -R ${{ github.repository }} -n dials-0 -D out/dials; P=$(python -c "import json; print(json.load(open('ads/job.json'))['platesof'])"); gh run download $P -R ${{ github.repository }} -n plates -D plates; ls plates | wc -l; ls out/dials | wc -l
           for k in $(python -c "import json; print(*json.load(open('ads/job.json')).get('new', []))"); do rm -f out/dials/$k-*; done; ls out/dials | wc -l
       - name: All dials
         if: ${{ !cancelled() }}
