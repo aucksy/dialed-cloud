@@ -1,0 +1,3 @@
+# max 2
+parts lighthouse 2 960 24 base0 sea stones lens beamo*
+parts lighthouse 3 960 24 base0 sea stones lens beamo*

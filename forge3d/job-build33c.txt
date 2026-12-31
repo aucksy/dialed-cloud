@@ -1,0 +1,5 @@
+# max 5
+kit7 flannel 0 1440 64
+kit7 flannel 1 1440 56
+kit7 flannel 2 1440 56
+kit7 flannel 3 1440 56
