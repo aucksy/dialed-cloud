@@ -36,6 +36,10 @@ WEIGHT = {
     **{f'lanes_{k}': 'NORMAL' for k in ('rest', *(f'w{i}' for i in range(8)), *(f's{i}' for i in range(4)))}, 'barlow_lanes': 'MEDIUM',
     # Neon Alley: figures that are bent from tubes, and the same in the wet street
     **{f'neon_{k}': 'NORMAL' for k in ('t', 'c', 'g', 'h')}, **{f'neon_{k}': 'LIGHT' for k in ('line', *(f'm{i}' for i in range(6)), *(f'r{i}' for i in range(12)))},
+    # Top Plate: the narrow letter of the steps, the thin figures of the night
+    'topplate_tall': 'BLACK', 'topplate_line': 'LIGHT',
+    # Metro: the thin figures of the night
+    'metro_line': 'LIGHT',
     # Control Room: one letter with its two soft lights, the large figures, the thin ones of the night
     'control_t': 'MEDIUM', 'control_g': 'MEDIUM', 'control_h': 'MEDIUM', 'control_big': 'NORMAL', 'control_bigg': 'NORMAL', 'control_bigh': 'NORMAL', 'control_thin': 'LIGHT',
     # Ghost: segments and their soft shadows; the narrow letters of the date
