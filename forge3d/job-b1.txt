@@ -1,0 +1,6 @@
+# max 5
+parts paper 0 960 24
+parts passport 0 960 24
+parts kintsugi 0 960 24
+parts barograph 0 960 24
+parts fan 0 960 24
