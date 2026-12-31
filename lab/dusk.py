@@ -11,6 +11,10 @@ The second fault (lab, 1 Jan 2027, `night=15`): a part that comes up only while 
 fade: from the first new minute on it stood there as in the day (Railway, Pinball too bright; Paddock grey and full instead of its outline). So a night fade
 never stands inside a Condition: lift() puts it on a group round the Condition.
 
+The same inside the slots (lab, 1 Jan 2027, `ticks=`): an app sends words of another shape while the watch rests (a title, no sign), another arm of a Condition comes
+up, and its words are gone or stand there as in the day (Lanes, Ghost, Typist: each time; with the fade outside the Condition: never, 40 changes). late_data() finds
+these Conditions, also those on weather, pulse or steps. It is no fault that stops a build: many such faces come up right (Metro, Cockpit, Rally).
+
   dusk.py <FaceDir> ...    changes faces that are written already. Face.write() does the same for new ones. Safe to run twice.
   dusk.py --list           says which faces still have it
 """
@@ -155,9 +159,26 @@ def late(xml):
     return list(go(tree(xml)))
 
 
-def lift(xml, say=None):
+def moving(xml, n):
+    """a Condition that asks for data (of an app in a slot, weather, pulse, steps ...): it can change while the watch rests"""
+    return n['tag'] == 'Condition' and any(re.search(r'\[(?!CONFIGURATION|IS_24)[A-Z]', xml[e['a']:e['b']]) for q in n['kids'] if q['tag'] == 'Expressions' for e in q['kids'])
+
+
+def late_data(xml):
+    """The outermost Conditions on data, also inside the slots, with a night fade inside them"""
+    def go(n):
+        for k in n['kids']:
+            if moving(xml, k) and any(q['tag'] == 'Variant' for q in walk(k)): yield k
+            else: yield from go(k)
+    return list(go(tree(xml)))
+
+
+def lift(xml, say=None): return raise_(raise_(xml, late, 'still', say), late_data, 'calm', say)
+
+
+def raise_(xml, find, name, say):
     out, at, count = [], 0, 0
-    for n in late(xml):
+    for n in find(xml):
         try: runs = pieces(xml, n)
         except ValueError as e:
             if say: say(f'   stays in its Condition: {e}')
@@ -166,7 +187,7 @@ def lift(xml, say=None):
         while not ('width' in box['at'] and 'height' in box['at']): box = box['up']
         w = ''
         for f, words in runs:
-            if f: w += f'<Group name="still_{count}" x="0" y="0" width="{box["at"]["width"]}" height="{box["at"]["height"]}"' + (f' alpha="{f[1]}"' if f[1] is not None else '') + f'>{f[0]}{words}</Group>'; count += 1
+            if f: w += f'<Group name="{name}_{count}" x="0" y="0" width="{box["at"]["width"]}" height="{box["at"]["height"]}"' + (f' alpha="{f[1]}"' if f[1] is not None else '') + f'>{f[0]}{words}</Group>'; count += 1
             else: w += words
         out += [xml[at:n['a']], w]; at = n['b']
     return ''.join(out) + xml[at:]
@@ -177,11 +198,11 @@ if __name__ == '__main__':
     for d in sys.argv[1:] if sys.argv[1:] != ['--list'] else sorted(glob.glob(os.path.join(root, 'Lucent-*'))):
         p = os.path.join(d, 'app/src/main/res/raw/watchface.xml')
         if not os.path.exists(p): continue
-        old = open(p, encoding='utf-8', newline='').read(); n = len(faults(old)) + len(late(old))
+        old = open(p, encoding='utf-8', newline='').read(); count = lambda x: len(faults(x)) + len(late(x)) + len(late_data(x)); n = count(old)
         if sys.argv[1:] == ['--list']:
             if n: print(os.path.basename(d), n)
             continue
         new = lift(dusk(old), print)
         if new != old:
             open(p, 'w', encoding='utf-8', newline='').write(new)
-        print(os.path.basename(d), f'{n} places, {new.count(chr(34) + "dusk_") - old.count(chr(34) + "dusk_")} groups, {len(faults(new)) + len(late(new))} left')
+        print(os.path.basename(d), f'{n} places, {new.count(chr(34) + "dusk_") - old.count(chr(34) + "dusk_")} groups, {count(new)} left')

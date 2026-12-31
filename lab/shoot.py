@@ -6,7 +6,7 @@
 Each tour line:  name | FaceDir | config overrides | options
   overrides:  theme=2 pureBlack=TRUE
   overrides also: slots=ABC, slot1=STEP_COUNT:SHORT_TEXT (see pack.py)
-  options:    log=1 (what the watch says about the slots)  take=STEPS,HEART,DATA (without these permissions)  time=22:14:05  date=2026-06-17  zone=Asia/Kolkata (time and date are those of Greenwich)  tilt=3:2:9  aod=0  batt=34  wait=8  wake=1  dark=4  naps=20  night=15  letters=0 (the fonts without their own weights)
+  options:    log=1 (what the watch says about the slots)  take=STEPS,HEART,DATA (without these permissions)  time=22:14:05  date=2026-06-17  zone=Asia/Kolkata (time and date are those of Greenwich)  tilt=3:2:9  aod=0  batt=34  wait=8  wake=1  dark=4  naps=20  night=15  ticks=0913 (slots=X)  tick=0913 (with naps)  late=8  letters=0 (the fonts without their own weights)
 Every shot writes shots/<name>.png (awake) and shots/<name>~aod.png (ambient).
 wake=1 also films the watch as it wakes: shots/<name>~wake.mp4 (forge/strip.py turns it into a sheet of frames).
 """
@@ -190,9 +190,13 @@ for i, (name, face, conf, opts) in enumerate(rows):
             clock(o.get('date', '2026-06-17'), o.get('time', '10:08:36'))
         sh('input keyevent KEYCODE_WAKEUP')
         time.sleep(1.2 + k % 4 * .5)
+        if o.get('tick'):  # tick=0913: new words for the slots (slots=X) just before the watch goes dark
+            sh(f"am broadcast -n com.dialed.probe/.Tick -f 32 --ei n {o['tick'][k % len(o['tick'])]}")
+            time.sleep(k % 5 * .15)
         sh('input keyevent KEYCODE_SLEEP')
         time.sleep(float(o.get('nap', 3)))
         cap(f'{name}~nap{k:02d}')
+        print('   nap', k, sh("dumpsys power | grep -m1 mWakefulness="))  # Dozing with the whole dial still as in the day is a true find about the face (late=), not the test watch
     if o.get('night'):  # night=15: sleeps on, a photo each 10 seconds, so many: does a new minute come up in the always-on view? (<name>~night<k>.png)
         sh('input keyevent KEYCODE_WAKEUP')
         time.sleep(2)
@@ -201,6 +205,37 @@ for i, (name, face, conf, opts) in enumerate(rows):
             time.sleep(10)
             cap(f'{name}~night{k:02d}')
             print('   ', k, sh('date +%H:%M:%S'))
+    if o.get('ticks'):  # ticks=0913807 with slots=X: rests, and before each new minute the slots get the next words from the test app (0 = source A, 1 = B ... 9 = no data): the watch draws them with the new minute. Photos <name>~tick<k>-<n>.png, the last one awake
+        sh('input keyevent KEYCODE_WAKEUP')
+        time.sleep(2)
+        sh('input keyevent KEYCODE_SLEEP')
+        time.sleep(4)
+        cap(f'{name}~tick00')
+        for k, n in enumerate(o['ticks']):
+            sh(f'am broadcast -n com.dialed.probe/.Tick -f 32 --ei n {n}')
+            time.sleep(3)
+            clock(o.get('date', '2026-06-17'), f'10:{20 + k}:57')
+            time.sleep(8)
+            cap(f'{name}~tick{k + 1:02d}-{n}')
+            print('   tick', k + 1, sh('date +%H:%M:%S'))
+        for ln in sh('logcat -d | grep LABTICK').splitlines()[-40:]:
+            print('     ', ln[6:14], ln[-40:])
+        sh('input keyevent KEYCODE_WAKEUP')
+        time.sleep(3)
+        cap(f'{name}~tickwake')
+    if o.get('late'):  # late=8: goes dark so many times, photos 2, 3, 4, 6 and 10 seconds after the key, and beside each what the watch says of itself (<name>~late<k>-<s>.png; the log has the true times). How long does the dial stay as in the day, and does the watch still say that it is awake?
+        states = "dumpsys power | grep -m1 -o 'mWakefulness=[A-Za-z]*'; dumpsys display | grep -o -E 'mGlobalDisplayState=[A-Z_]*|mActualState=[A-Z_]*|mScreenState=[A-Z_]*' | sort -u | tr '\\n' ' '"
+        for k in range(int(o['late'])):
+            if 'Control' not in face and hung():  # the white control is as small a photo as a black one
+                revive(pkg)
+            sh('input keyevent KEYCODE_WAKEUP')
+            time.sleep(1.2 + k % 4 * .5)
+            sh('logcat -c')
+            print(sh('rm -f /sdcard/l*.png; now() { date +%s%3N; }; input keyevent KEYCODE_SLEEP; T=$(now); for s in 2 3 4 6 10; do while [ $(($(now) - T)) -lt $((s * 1000)) ]; do sleep 0.05; done; echo "   late ' + str(k) + ' $s at $(($(now) - T)) $(' + states + ' | tr \'\\n\' \' \')"; screencap -p /sdcard/l$s.png; echo "   photo ready $(($(now) - T))"; done', t=60))
+            for s_ in (2, 3, 4, 6, 10):
+                adb('pull', f'/sdcard/l{s_}.png', f'shots/{name}~late{k:02d}-{s_:02d}.png')
+            for ln in sh("logcat -d -v time | grep -iE 'ambient|dream|doze' | grep -vE 'avc|chatty'").splitlines()[:14 if k < 2 else 0]:
+                print('      ', ln[6:190])
     if o.get('aod', '1') == '1':
         sh('input keyevent KEYCODE_SLEEP')
         time.sleep(3.2)
