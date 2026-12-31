@@ -19,7 +19,7 @@ def after(n):
     if name == 'desk':                                                                   # boom, on each full second (the numbers for the real face: DESK-BEAT.txt)
         x = n.t - math.floor(n.t + 1e-6); g = lambda up, end: math.sin(math.pi / 2 * x / up) if x < up else (lambda u: (1 - u) ** 2 * (1 + 2 * u))(min(1., (x - up) / (end - up)))
         for i, v in enumerate((-46 + 92 * 28 / 120, -46 + 92 * .643)): X, Y = VU[i]; move(f'needle{i}', a=v + 14. * g(.07, .60), about=(X, Y - 30))      # from the true value 14 degrees up, never more
-        for i, m in enumerate(LEDS): u = min(1., max(0., 12. * g(.10, .55) - i)); shine(m, max(.03 if n.s < i * 5 else .08, .5 * u))                        # the row of small lamps is the level of the bass
+        for i, m in enumerate(LEDS): u = min(1., max(0., 12. * g(.10, .55) - i)); shine(m, max(.03 if n.s < i * 5 else .08, (.3,.4,.5,.6,.75,.3,.4,.5,.6,.75,.4,.55)[i] * u))                        # the row of small lamps is the level of the bass
 
 
 sys.argv = sys.argv[:sys.argv.index('--') + 1] + _a[:5] + ['s']

@@ -46,7 +46,7 @@ def build():
     # the row of small lamps: one more lights up every five seconds
     global LEDS; LEDS = []
     part('')
-    for i in range(12): x = -165 + i * 30; m = light(f'led{i}', (1., .03, .01) if i > 9 else (1., .27, .005), .1); LEDS.append(m); lathe('ledr', [(3.6, 7), (3.6, 9.4), (4.6, 9.8), (5.6, 8.8), (5.8, 7)], chrome, 40, 40, (x, -36.5)); ball('led', (x, -36.5, 8.2), 3.4, m, (1, 1, .6), seg=20)
+    for i in range(12): x = -165 + i * 30; m = light(f'led{i}', (1., .03, .01) if i > 9 else (1., .27, .005) if i < 5 else (1., .22, .02), .1); LEDS.append(m); lathe('ledr', [(3.6, 7), (3.6, 9.4), (4.6, 9.8), (5.6, 8.8), (5.8, 7)], chrome, 40, 40, (x, -36.5)); ball('led', (x, -36.5, 8.2), 3.4, m, (1, 1, .6), seg=20)
     # words on tape: the next event above, the day below
     plate('tape', [shift(rr(132, 26, .8), 0, 194, -1.)], 8, .5, tape, .1); text('LUNCH 12:30', 0, 193.5, 8.5, 25, ink, 'marker_400', .08, .02); plate('tape', [shift(rr(82, 24, .8), 0, -208, 1.2)], 8, .5, tape, .1); text('WED 17', 0, -208.5, 8.5, 24, ink, 'marker_400', .08, .02)
     studio(.74, 15, (1, .95, .87), 42)
