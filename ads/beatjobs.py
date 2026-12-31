@@ -7,6 +7,17 @@ COST = dict(still=8, tempo=9, breeze=9, typist=3, pinball=4, passport=3, paper=4
 WOW = dict(tempo='metronome', breeze='deskfan', veranda='sector')
 
 
+def large(k, name, seen={}):
+    """is this picture seen while the watch is large? (then many pixels; in the small windows few are enough)"""
+    if k not in seen:
+        F = beat.FACES + [beat.CALM]; i = [q['k'] for q in F].index(k); a = F[i]['a'] - F[i].get('lead', 0); e = beat.END if k == 'veranda' else F[i + 1]['a'] + .15 if i < 7 else beat.STOP + .4
+        seen[k] = {beat.moment(k, f / beat.FPS)[0] for f in range(int(a * beat.FPS), int(e * beat.FPS))}
+    return name in seen[k]
+
+
+def cost(k, name): D = J['dials']; f = lambda px, spp: (px / 360) ** 2 * (spp / 8) * COST[k] * .5 + 2; return f(D['px'], D['spp']) if not D.get('small') or large(k, name) else f(*D['small'])
+
+
 def work():
     D = J['dials']; W = []
     for q in beat.FACES + [beat.CALM]:
@@ -14,8 +25,8 @@ def work():
         P = beat.pictures(q['k'], thin=D.get('thin', 1)); P = P[::max(1, len(P) // D['probe'])][:D['probe']] if D.get('probe') else P
         if J.get('look'): P = list({(m := beat.moment(q['k'], float(T)))[0]: (m[0], m[1], m[2]) for k, T in J['look'] if k == q['k']}.values())
         W += [(q['k'], p) for p in P]
-    t = sum(COST[k] for k, _ in W); n = D['machines']; out = [[] for _ in range(n)]; c = 0
-    for k, p in W: out[min(n - 1, int(c * n / t))].append((k, p)); c += COST[k]
+    t = sum(cost(k, p[0]) for k, p in W); n = D['machines']; out = [[] for _ in range(n)]; c = 0
+    for k, p in W: out[min(n - 1, int(c * n / t))].append((k, p)); c += cost(k, p[0])
     return out
 
 
@@ -40,7 +51,13 @@ def dials(share, px, spp):
     miss = [f'{k}-{p[0]}' for k, p in share if not os.path.exists(f'out/dials/{k}-{p[0]}.png')]; print('## missing', len(miss), miss[:8]); return len(miss)
 
 
+def all_(share):
+    D = J['dials']; S = D.get('small'); bad = 0
+    for big in (1, 0): L = [(k, p) for k, p in share if not S or large(k, p[0]) == bool(big)]; bad += dials(L, *((D['px'], D['spp']) if big else S)) if L and (big or S) else 0
+    return bad
+
+
 if __name__ == '__main__':
     if len(sys.argv) > 2: J['dials']['probe'] = int(sys.argv[2])                    # first only a few of each face
     if len(sys.argv) < 2: print('shards=' + json.dumps(list(range(J['dials']['machines'])) if 'dials' in J else [])); print('plates=' + str(J.get('plates', {}).get('spp', ''))); print('one=' + str(J.get('one', ''))); print('look=' + ('1' if J.get('look') else ''))
-    else: sys.exit(1 if dials(work()[int(sys.argv[1])], J['dials']['px'], J['dials']['spp']) else 0)
+    else: sys.exit(1 if all_(work()[int(sys.argv[1])]) else 0)

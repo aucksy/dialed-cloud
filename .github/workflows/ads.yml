@@ -97,8 +97,24 @@ jobs:
           for n in 1 2 3 4 5 6; do [ -x ~/blender/blender ] && break; mkdir -p ~/blender; curl -fsSL https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz -o /tmp/b.tar.xz && tar xJf /tmp/b.tar.xz -C ~/blender --strip-components=1 || sleep $((RANDOM % 40 + 15)); done; ~/blender/blender --version | head -1
       - name: Watches
         run: |
-          python -c "import json; print(json.dumps([['reel', 'sono', i] for i in range(9)]))" > work.json; python ads/dials.py work.json dials
+          python -c "import json; print(json.dumps([['reel', 'sono', i] for i in range(9)] + [['reel', 'sonot', i] for i in (0, 8)]))" > work.json; python ads/dials.py work.json dials
           ~/blender/blender -b --factory-startup -P ads/watch.py -- work.json dials/index.json out $(python -c "import json; p = json.load(open('ads/job.json'))['plates']; print(p['spp'], p['percent'])") 2>&1 | grep -E '##|Error|error|Traceback|File '; ls out | wc -l
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: plates, path: out, compression-level: 0, retention-days: 30 }
+  film:
+    needs: [plan, dials, plates]
+    if: ${{ needs.plan.outputs.one == '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'dials-*', path: dials, merge-multiple: true }
+      - uses: actions/download-artifact@v4
+        with: { name: plates, path: plates }
+      - run: pip install -q numpy pillow opencv-python-headless; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null; ls dials | wc -l; ls plates; python ads/cut_sono.py plates dials film | grep -v "^picture" | head -40
+      - uses: actions/upload-artifact@v4
+        with: { name: film, path: film, compression-level: 0, retention-days: 30 }
