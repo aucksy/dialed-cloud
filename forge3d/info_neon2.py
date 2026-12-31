@@ -100,11 +100,12 @@ def build():
 
 
 DROPS = [np.random.default_rng(i + 40).uniform(0, 1, 4) for i in range(16)]
-def street(t):
+def street(t, loop=False):
     """the skin of the water: slow waves and the rings of a few drops. e = distance on the ground, seen from the wall"""
     x, d = W['x'], W['d']; e = d * T; h = np.zeros_like(x)
     for lx, le, a, v, p in ((210, 58, .11, .35, 0), (-160, 41, .07, .5, 1.3), (90, 33, .045, .7, 2.1), (-75, 26, .028, .9, .4), (44, 19, .015, 1.3, 3.)): h += a * np.sin(2 * math.pi * (x / lx + e / le - v * t) + p + .9 * np.sin(x / 47. + p))
-    for i in range(6):
+    if loop: h = sum(a * np.sin(2 * math.pi * (x / lx + e / le - m * t / 6) + p + .9 * np.sin(x / 47. + p)) for lx, le, a, m, p in ((210, 58, .11, 1, 0), (-160, 41, .07, 2, 1.3), (90, 33, .045, 2, 2.1), (-75, 26, .028, 3, .4), (44, 19, .015, 3, 3.)))
+    for i in range(0 if loop else 6):
         k = int(math.floor(t * .5 + i / 6)); q = t * .5 + i / 6 - k; R = DROPS[(k * 5 + i * 3) % 16]; cx, ce = -170 + 340 * R[0], 40 + 200 * R[1]; r = np.hypot(x - cx, e - ce); c = 88 * q; h += .11 * (1 - q) ** 1.5 * np.sin((r - c) * 2 * math.pi / 9.) * np.exp(-((r - c + 6) / 11.) ** 2)
     n = (-math.sin(math.radians(TILT)), math.cos(math.radians(TILT))); return np.stack([x, FY - d - h * n[0], WALL + e + h * n[1]], -1).reshape(-1, 3)
 
@@ -159,6 +160,26 @@ def apart():
         for o in tubes: o.visible_glossy = False
         shot('street', (-240, -240, 240, math.ceil(FY) + 4), False)
         for o in street_: o.hide_render = True
+    # what the street shows of each figure, of the two dots, of the small words and of the small signs: twelve steps of waves that come back after six seconds. On black, look 0 only
+    if look == 0 and any(q[0] == 'r' for q in SHOTS):
+        for o in col.objects:
+            if o.type == 'LIGHT': o.hide_render = True
+        for q in sc.world.node_tree.nodes:
+            if q.bl_idname == 'ShaderNodeBackground': q.inputs['Strength'].default_value = 0.
+        for o in walls + tubes: o.hide_render = True
+        for o in street_: o.hide_render = False; o.visible_camera = True
+        part('mir'); H, Y0, SETS = 134., 2., {}; ONE = gas('onem', A); level(ONE, 1.)
+        for c in '0123456789': part('mir' + c); w = FIG[c][0] * H; [pipe_([(p[0] * H - w / 2, Y0 - H / 2 + p[1] * H) for p in S], 6.3, ONE, Z, sm=5. if c == '1' else 3.6) for S in FIG[c][1]]; part(''); SETS[c] = ([o for o in col.objects if who(o) == 'mir' + c], (-66, -240, 66, math.ceil(FY) + 1))
+        warm = [o for o in tubes if not who(o) and 'warm' in mats(o)]; SETS['c'] = ([o for o in tubes if who(o) == 'colon'], (-40, -240, 40, math.ceil(FY) + 1)); SETS['w'] = (warm, (-240, -240, 240, math.ceil(FY) + 1)); SETS['i'] = ([o for o in tubes if not who(o) and any(m in ('ice', 'heart', 'la') for m in mats(o))], SETS['w'][1])
+        for P, _ in SETS.values():
+            for o in P: o.hide_render = True
+        level(COLON, 1.); level(HEART, 1.); level(LEGA, .95)
+        for c, (P, b) in SETS.items():
+            for o in P: o.hide_render = False; o.visible_camera = False; o.visible_glossy = True
+            for j in range(12):
+                if want(f'r{c}_{j}'): refresh(W['o'], street(j / 2., True)); shot(f'r{c}_{j}', b, False)
+            for o in P: o.hide_render = True
+        json.dump(dict(look=look, px=px, box=J), open(os.path.join(out, 'mirror.json'), 'w')); print('## done', flush=True); os._exit(0)
     # one thing alone, see-through
     for o in walls + street_: o.visible_camera = False
     for o in tubes: o.hide_render = True

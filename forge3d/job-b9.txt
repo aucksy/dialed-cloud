@@ -1,5 +1,5 @@
 # max 5
-parts neon2 0 1440 64
-parts neon2 1 1440 64
-parts neon2 2 1440 64
-parts neon2 3 1440 64
+parts neon2 0 960 48 r[0-3]_*
+parts neon2 0 960 48 r[4-6]_*
+parts neon2 0 960 48 r[7-9]_*
+parts neon2 0 960 48 r[cwi]_*
