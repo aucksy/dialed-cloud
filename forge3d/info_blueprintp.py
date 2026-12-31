@@ -8,9 +8,11 @@ def build():
     _build()
     for o in list(col.objects):
         if o.name[:5] == 'screw' and '|' in o.name: o.name = 'balance|screw'
-    # Blender leaves a gap in the rim of each wheel, always at the lower left. The same wheel once more, made upside down and turned back, has it at the upper right: together they are whole
-    P = json.load(open(os.path.join(prep, 'parts.json')))['parts']
-    for n, m in dict(barrel='brass', centre='gold', third='brass', fourth='brass', escape='steel').items(): part(n); plate(n, [[(-u, -v) for u, v in o] for o in P[n]['o']], -.02, P[n]['h'], bpy.data.materials[m], .8, 3).rotation_euler[2] = math.pi
+    # Blender fills such fine teeth wrongly when they are so small (gaps in the rims). Made 60 times larger and then made small again they are whole
+    P = json.load(open(os.path.join(prep, 'parts.json')))['parts']; L = 60.
+    for n, m in dict(barrel='brass', centre='gold', third='brass', fourth='brass', escape='steel', balance='gold').items():
+        [bpy.data.objects.remove(o) for o in list(col.objects) if o.name.partition('|')[0] == n and o.name.partition('|')[2].split('.')[0] == n]
+        part(n); o = plate(n, [[(u * L, v * L) for u, v in q] for q in P[n]['o']], 0, P[n]['h'] * L, bpy.data.materials[m], .8 * L if n != 'escape' else .5 * L, 3); o.location = o.location / L; o.scale = (1 / L,) * 3
     part('')
 
 
