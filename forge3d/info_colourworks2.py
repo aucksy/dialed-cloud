@@ -1,7 +1,7 @@
 """COLOUR WORKS, second drawing: fine watchmaking. One great steel wheel with very fine teeth stands in the middle and turns five dials. Only the rim of each dial wheel is anodised in its own colour: steps blue, heart coral, weather saffron, battery green, rain violet. A calm frosted ivory ground with polished edges, three real levels. The black hands stand high above."""
 exec(open(os.path.join(HERE, 'info_r1_kit.py'), encoding='utf8').read(), globals())
-LEAN, SWING, GLOW, EXP = 8., 40., .0, .12
-GROUND, FLOOR, INKC, BODY = [((.90, .865, .79), (.42, .42, .43), '#101319', STEEL), ((.80, .81, .83), (.20, .21, .24), '#0c1017', STEEL), ((.93, .76, .66), (.40, .33, .31), '#1d1012', STEEL), ((.13, .135, .15), (.05, .05, .055), '#e9e4d8', STEEL)][look]
+LEAN, SWING, GLOW, EXP = 8., 40., .0, .34
+GROUND, FLOOR, INKC, BODY = [((.97, .945, .885), (.52, .52, .53), '#101319', STEEL), ((.80, .81, .83), (.20, .21, .24), '#0c1017', STEEL), ((.93, .76, .66), (.40, .33, .31), '#1d1012', STEEL), ((.13, .135, .15), (.05, .05, .055), '#e9e4d8', STEEL)][look]
 COL = dict(blue=(.02, .16, .62), coral=(.86, .10, .07), saffron=(.95, .47, .03), green=(.02, .42, .26), violet=(.33, .12, .62)); RB, RC, HUB = 66., 67.5, 133.5; NB, NC = 132, 135; F = 'barlow_condensed_semibold'
 TR = [('steps', 0, '6,432', .643, 'blue'), ('heart', 72, '68', .33, 'coral'), ('sun', 144, '21°', .60, 'saffron'), ('battery', 216, '78%', .78, 'green'), ('drop', 288, '10%', .10, 'violet')]
 
@@ -24,7 +24,7 @@ def screw(x, y, z, r, a): plate('head', [disc(r, x, y, 64), shift(rr(r * 1.5, r 
 def build():
     global RUBY, GOLDM, BLUE, POL
     POL = metal('pol', BODY, .07); RUBY = glow_(mat('ruby', '#c80f38', .04, 0., Coat_Weight=1.), '#ff1a48', .12); GOLDM = metal('gold', (1., .74, .38), .12); BLUE = metal('blued', (.02, .07, .42), .12); ink = mat('ink', INKC, .4, 0., Specular_IOR_Level=.3); lac = mat('lac', '#07090d' if look != 3 else '#f2eee4', .16, 0., Coat_Weight=1., Coat_Roughness=.03)
-    ground = frost('ground', GROUND, .46, .30, 160., .10); floor = spun('floor', FLOOR, 0, 0, .34, .25, .6); st = cut('steel', BODY, .26, .07, 'blast', 0, .10); white = mat('white', '#fbfaf5' if look != 3 else '#17181b', .32, 0., Coat_Weight=.7, Coat_Roughness=.05)
+    hm = handmat('handm', '#06080c' if look != 3 else '#f2eee4', .30, .22); ground = glow_(frost('ground', GROUND, .46, .30, 160., .10), GROUND, .10); floor = spun('floor', FLOOR, 0, 0, .34, .25, .6); st = glow_(cut('steel', BODY, .26, .07, 'blast', 0, .10), BODY, .16); white = mat('white', '#fdfaf2' if look != 3 else '#17181b', .5, 0., Coat_Weight=.25, Coat_Roughness=.2); glow_(white, '#fffaf0' if look != 3 else '#000000', .16)
     part('base'); plate('floor', [disc(207, n=300)], -34, 3, floor, .1); H = [rosette(71.5, 70.2)]; plate('ground', [disc(207, n=400)] + H, -16, 12, ground, 1.9, 5)
     plate('step', [disc(207, n=300)] + [rosette(75.5, 74.2)], -26, 8, frost('ground2', tuple(q * .80 for q in GROUND), .42, .3, 160., .1), 1.4, 4)
     for a in (36, 108, 252, 324): x, y = at(a, 178)[:2]; screw(x, y, -3.6, 6.6, 20 + a * 1.7)
@@ -45,11 +45,11 @@ def build():
         for j in range(12): p = at(j * 30, RB - 8.7)[:2]; lathe('pin', [(1.5, -6), (1.5, -4.0), (1.1, -3.5), (0, -3.4)], POL, 20, 30, (x + p[0], y + p[1]))
         part(f'dial{i}'); lathe('hoop', [(50.4, -14), (50.4, -5.6), (51.2, -4.2), (52.2, -4.0), (53, -4.8), (53, -14)], POL, 240, 30, (x, y)); plate('disc', [disc(50.8, x, y, 200)], -9.4, 2., white, .1); zt = -7.5; col_ = glow_(mat(f'c{i}', c, .3, 0., Coat_Weight=1., Coat_Roughness=.04), c, .10)
         for j in range(21): p = -135 + 13.5 * j; plate('t', [shift(rr(1.5 if j % 5 == 0 else .8, 6 if j % 5 == 0 else 3.6, .2, 0, 46.2 if j % 5 == 0 else 47.4), x, y, p)], zt, .35, ink, .05)
-        sign(s, x, y + 20, zt, 26 if s in ('battery', 'steps') else 24, col_, .8, .2); text(t, x + (3 if '°' in t else 0), y - 9.5, zt + .2, 42 if len(t) > 4 else 49, ink, F, .3, .12, .15)
+        sign(s, x, y + 20, zt, 26 if s in ('battery', 'steps') else 24, col_, .8, .2); text(t, x + (3 if '°' in t else 0), y - 9.5, zt + .2, 42 if len(t) > 4 else 49, ink, F, .3, .12, .05)
         part(f'nd{i}'); plate('needle', [shift([(-4.6, 32), (4.6, 32), (0, 46)], x, y, -135 + 270 * v)], zt + 2.6, 1.8, col_, .5, 3)
-    edge = POL if look != 3 else mat('edge', '#0a0b0d', .2, 0., Coat_Weight=1.); part('hour'); blade(114, 12.6, 15, 6.2, lac, 26, .34, .60, .46, edge, 1.5, None); part('min'); blade(192, 10., 24, 6.2, lac, 32, .34, .60, .46, edge, 1.4, None)
+    edge = POL if look != 3 else mat('edge', '#0a0b0d', .2, 0., Coat_Weight=1.); part('hour'); blade(116, 15., 15, 6.2, hm, 26, .34, .60, .46, edge, 1.5, None); part('min'); blade(194, 12., 24, 6.2, hm, 32, .34, .60, .46, edge, 1.4, None)
     lum = glow_(mat('lum', '#fffdf6' if look != 3 else '#0c0d10', .4, 0., Coat_Weight=.5), '#ffffff', .12)
-    for p, L, w, z in (('hour', 114, 12.6, 15), ('min', 192, 10., 24)): part(p); plate('lum', [[(-1.9, L * .24), (-2.6, L * .34), (-.9, L * .82), (.9, L * .82), (2.6, L * .34), (1.9, L * .24)]], z + 4.4, 2.3, lum, .3, 2)
+    for p, L, w, z in (('hour', 114, 12.6, 15), ('min', 192, 10., 24)): part(p); plate('lum', [[(-1.3, L * .30), (-1.7, L * .38), (-.7, L * .78), (.7, L * .78), (1.7, L * .38), (1.3, L * .30)]], z + 4.4, 2.3, lum, .3, 2)
     part('hub'); lathe('hub', [(14, 16), (14, 31), (12.8, 32.4), (6.6, 32.8)], lac, 96, 30); ruby(0, 0, 33.2, 4.6)
     part('sec'); red = gloss('red', '#e8402a', .05); plate('needle', [[(-1.5, -52), (1.5, -52), (1.2, 0), (.5, 203), (-.5, 203), (-1.2, 0)]], 34.5, 1.4, red, .4, 3); lathe('scap', [(4.2, 32.8), (4.2, 36.6), (3.4, 37.2), (0, 37.3)], POL, 64, 30); plate('tail', [disc(5.4, 0, -44, 48), disc(3., 0, -44, 48)], 34.2, 1.9, red, .5, 3)
     part(''); glints(1.6, 120.); sky('#101114', '#c9ccd2', .72); lamp(316, 44, (1.7, 1.7), 40., (1, .965, .91), see='matt'); lamp(130, 60, (8, 8), 1.6, (.90, .95, 1), see='matt')
@@ -58,7 +58,7 @@ def build():
 
 def pose(n):
     b = n.i is None; mi = n.minute if b else 48 + (6 * (ease(n.new / .35) + .10 * spring(n.new - .3, 3., 6.)) if n.new >= 0 else 0.); glint(n, 980., 1330.)
-    move('hour', n.hour); move('min', mi); move('sec', n.tick * 6 + 6 * ease(n.f / .16) - 6 if not b else n.second); c0 = n.t * 6. + (24 * ease(n.new / 1.6) if n.new > 0 and not b else 0.); move('centre', c0); move('gold', -c0 * 1.6)
+    move('hour', n.hour); move('min', mi); move('sec', n.tick * 6 + 6 * ease(n.f / .16) - 6 if not b else n.second); c0 = n.t * 6. + (8 * 360 / NC * (ease(n.new / .26) + .05 * spring(n.new - .22, 5., 8.)) if n.new > 0 and not b else 0.); move('centre', c0); move('gold', -c0 * 1.6)
     for i, (s, a, t, v, k) in enumerate(TR):
         x, y = at(a, HUB)[:2]; frac = ((a - c0) * NC / 360) % 1; r = a + 180 - 360 / NB * (.5 - frac); r -= 0; turns = c0 * NC / NB; base = -turns; per = 360 / NB; r = base + ((r - base + per / 2) % per - per / 2); move(f'big{i}', r, about=(x, y))
         nd = 0. if b else ((4 * n.pulse if s == 'heart' else 0) + 9 * spring(n.new - .10 * i, 2.2, 3.) + 3. * late(n, .1)); move(f'nd{i}', nd, about=(x, y))

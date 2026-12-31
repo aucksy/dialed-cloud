@@ -1,17 +1,21 @@
-"""the burnt clay of the bowl, the evening sky and the moon that lie in the water.   python info_still_prep.py <look> <folder>"""
+"""the evening sky and the branch that lie in the water.   python info_still_prep.py <look> <folder>"""
 import sys
 from info_b6prep import *
 from scipy import ndimage as nd
 look, out = int(sys.argv[1]), sys.argv[2]; os.makedirs(out, exist_ok=True); st = lambda a, b, x: (lambda q: q * q * (3 - 2 * q))(np.clip((x - a) / (b - a), 0, 1))
-P = [dict(clay=('#2a1712', '#5f3626', '#96603f'), sky=('#070d1f', '#16264a', '#3c4f7c', '#b9869a', '#f3bd95')), dict(clay=('#14171a', '#33393c', '#66706f'), sky=('#04120f', '#0d3330', '#2f6660', '#a9c0a0', '#f1e2b6')), dict(clay=('#191a22', '#3f4152', '#7d8094'), sky=('#120a1e', '#33204c', '#6d4a80', '#cf8fa0', '#ffd0b0')), dict(clay=('#3a2c22', '#8a705a', '#c8ad90'), sky=('#0a0a0c', '#20232a', '#4a505c', '#9aa0a8', '#e2ded4'))][look]
-n = 1800; y, x = np.mgrid[0:n, 0:n].astype(np.float32); x, y = (x - n / 2) / n * 484, (n / 2 - y) / n * 484; r = np.hypot(x, y); th = (np.arctan2(x, y) / (2 * np.pi)) % 1
-A, B, C = cloudy(n, 2.8, 1), cloudy(n, 2., 2), cloudy(n, .9, 3); w = np.interp(r + 1.1 * A, np.linspace(0, 360, 1400), nd.gaussian_filter1d(np.random.default_rng(3).standard_normal(1400), 5) * 4.)      # the lines of the turning wheel
-g = np.random.default_rng(8); J = g.uniform(.08, .92, (40, 40, 2)).astype(np.float32); X, Y = (x + 4 * nd.gaussian_filter(A, 7) + 260) / 16., (y + 4 * nd.gaussian_filter(cloudy(n, 2.8, 17), 7) + 260) / 16.; i0, j0 = np.floor(Y).astype(int), np.floor(X).astype(int); d1, d2 = np.full((n, n), 9., np.float32), np.full((n, n), 9., np.float32)
-for di in (-1, 0, 1):
-    for dj in (-1, 0, 1): i, j = i0 + di, j0 + dj; p = J[i % 40, j % 40]; d = np.hypot(j + p[..., 0] - X, i + p[..., 1] - Y); d2 = np.where(d < d1, d1, np.minimum(d2, d)); d1 = np.minimum(d1, d)
-cr = np.exp(-((d2 - d1) * 16 / .75) ** 2) * .8 * st(-.4, .9, cloudy(n, 2.6, 9))
-smoke = st(-.7, 1.3, A + .35 * B + .5 * st(214, 242, r)); t = np.clip(.52 + .14 * w + .10 * B + .06 * C, 0, 1)[..., None]; c = [rgb(v) for v in P['clay']]; im = c[1] * (1 - t) + c[2] * t; im = im * (1 - .72 * smoke[..., None]) + c[0] * .72 * smoke[..., None]; im = mixin(im, cr, c[0] * .5, .75); sp = (cloudy(n, .5, 12) > 2.9).astype(np.float32); im = mixin(im, nd.gaussian_filter(sp, 1.4) * 2., c[0] * .6, .8)
-save(im, out, 'clay.png'); h = .5 + .13 * w + .05 * B + .035 * C - .22 * cr; Image.fromarray((np.clip(h, 0, 1) * 255).astype(np.uint8)).save(os.path.join(out, 'clay_h.png'))
-# the sky: dark at the upper left, the last light at the lower right, long thin clouds
-n = 1000; y, x = np.mgrid[0:n, 0:n].astype(np.float32) / n * 2 - 1; y = -y; a = cloudy(n, 2.9, 21); lo = nd.zoom(cloudy(n, 2.7, 22)[:, : n // 6 + 1], (1, 6), order=1)[:, :n]; u = np.clip(.44 + .36 * (x * .55 - y * .83) + .035 * a, 0, 1); k = np.interp(u, (0, .3, .52, .74, .95), range(5)); c = np.array([rgb(v) for v in P['sky']]); i = np.minimum(k.astype(int), 3); f = (k - i)[..., None]; im = c[i] * (1 - f) + c[i + 1] * f; m = st(.35, 1.9, lo) * st(.25, .7, u); im = mixin(im, m, c[4], .55); im = mixin(im, st(.2, 1.8, -lo) * .5, c[1], .5); save(im, out, 'sky.png')
-n = 400; y, x = np.mgrid[-1:1:n * 1j, -1:1:n * 1j]; q = np.hypot(x, y); s = .86 - .20 * st(-.1, 1.1, nd.gaussian_filter(cloudy(n, 3.0, 5), 5) * 1.2) - .06 * st(0, 1, cloudy(n, 2., 6)); im = np.dstack([s, s * .955, s * .86, np.clip((.985 - q) * n / 3, 0, 1)]); Image.fromarray((np.clip(im, 0, 1) * 255).astype(np.uint8), 'RGBA').save(os.path.join(out, 'moon.png'))
+P = [dict(sky=('#0a1433', '#1c3468', '#56619c', '#c9849c', '#ffc6a4'), dark='#070914'), dict(sky=('#04120f', '#0d3330', '#2f6660', '#a9c0a0', '#f1e2b6'), dark='#030a08'), dict(sky=('#120a1e', '#33204c', '#6d4a80', '#cf8fa0', '#ffd0b0'), dark='#08040c'), dict(sky=('#0a0a0c', '#20232a', '#4a505c', '#9aa0a8', '#e2ded4'), dark='#050506')][look]
+# the sky: deep blue at the upper left, rose at the lower right, soft clouds that catch the last light from below
+n = 1000; y, x = np.mgrid[0:n, 0:n].astype(np.float32) / n * 2 - 1; y = -y; g = x * .5 - y * .86; a = cloudy(n, 3.2, 21); b = nd.zoom(cloudy(n, 3.0, 27)[:, : n // 3 + 1], (1, 3), order=1)[:, :n]; f = cloudy(n, 2.3, 24); u = np.clip(.44 + .50 * g + .02 * a, 0, 1); c = np.array([rgb(v) for v in P['sky']])
+def ramp(u): k = np.interp(u, (0, .26, .50, .72, .95), range(5)); i = np.minimum(k.astype(int), 3); f = (k - i)[..., None]; return c[i] * (1 - f) + c[i + 1] * f
+im = ramp(u); d = .75 * b + .45 * a + .22 * f; m = st(.35, 1.7, d); lit = st(-.02, .05, nd.gaussian_filter(d, 5) - nd.gaussian_filter(np.roll(d, (-16, -9), (0, 1)), 5)); cl = ramp(np.clip(u + .10 + .20 * lit, 0, 1)); im = im * (1 - .8 * m[..., None]) + cl * .8 * m[..., None]; save(im, out, 'sky.png')
+# one branch from the right, already soft, as the water shows it
+n = 1440; from PIL import ImageDraw, ImageFilter; q = Image.new('L', (n, n), 0); d = ImageDraw.Draw(q); g = np.random.default_rng(15); X = lambda p: ((p[0] + 240) * n / 480, (240 - p[1]) * n / 480)
+def leaf(p, a, L): t = np.linspace(0, np.pi, 14); w = L * .17 * np.sin(t); s = L * (1 - np.cos(t)) / 2; c_, s_ = np.cos(a), np.sin(a); o = [(p[0] + s[i] * c_ - k * w[i] * s_, p[1] + s[i] * s_ + k * w[i] * c_) for k, r in ((1, range(14)), (-1, range(13, -1, -1))) for i in r]; d.polygon([X(v) for v in o], fill=235)
+def twig(p, a, L, w, deep):
+    k = int(L / 2); p = np.array(p, float); bend = g.normal(0, .006)
+    for i in range(k):
+        f = i / k; a += bend + g.normal(0, .035); e = p + 2 * np.array([np.cos(a), np.sin(a)]); r = w * (1 - .75 * f) * n / 480 / 2; x0, y0 = X(e); d.line([X(p), X(e)], fill=255, width=max(2, int(r * 2))); d.ellipse((x0 - r, y0 - r, x0 + r, y0 + r), fill=255); p = e
+        if deep and i > 8 and i % 13 == 6: twig(p, a + g.choice((-1, 1)) * g.uniform(.45, .8), L * g.uniform(.25, .42) * (1.1 - .4 * f), w * .5 * (1 - .4 * f), deep - 1)
+        if deep < 2 and i > 4 and i % 5 == 2: leaf(p, a + g.choice((-1, 1)) * g.uniform(.5, .9), g.uniform(11, 17))
+    leaf(p, a, 15)
+twig((236, -52), np.radians(226), 250, 7.5, 2); al = np.asarray(q.filter(ImageFilter.GaussianBlur(1.5 * n / 480)), np.float32) / 255; o = np.zeros((n, n, 4), np.float32); o[..., :3] = rgb(P['dark']); o[..., 3] = al * .96; Image.fromarray((o * 255).astype(np.uint8), 'RGBA').save(os.path.join(out, 'branch.png'))

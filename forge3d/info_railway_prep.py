@@ -2,7 +2,7 @@
 import json, math, os, sys
 import numpy as np
 look, out = int(sys.argv[1]), sys.argv[2]; os.makedirs(out, exist_ok=True)
-RT, RHO, CREST, LOW, TOP = 203., 39.5, 48., 15., 92.                                         # reach of the outer track, radius of a loop, the second when the ball is on the crest, lowest and highest rail
+RT, RHO, CREST, LOW, TOP = 203., 44.5, 48., 15., 92.                                         # reach of the outer track, radius of a loop, the second when the ball is on the crest, lowest and highest rail
 N = 4000
 
 
@@ -26,6 +26,13 @@ t = np.arange(0, 60, .05); at = np.interp((t - CREST + tc) % 60, T, a); B = [np.
 m = int(L / 3.2); u = np.arange(m) / m * L; C = [np.interp(u, a, q) for q in (X, Y, Z)]; spd = np.hypot(np.diff(B[0]), np.diff(B[1])) * 20
 c = (x[np.argmin(np.abs(s - p[1]))], ) ; i = (np.abs(s - p[1]) < p[2] / 2); mid = (float(x[i].mean()), float(y[i].mean())); json.dump(dict(P=np.stack(C, 1).round(3).tolist(), ball=B, loop=mid, L=L), open(os.path.join(out, 'track.json'), 'w'))
 print('length', round(L), 'loop at', np.round(mid, 1), 'speed', spd.min().round(1), 'to', spd.max().round(1), 'at 36:', [round(q[720]) for q in B], 'at 57/60/61/62/63', [[round(q[int(k * 20) % 1200]) for q in B] for k in (57, 60, 61, 62, 63)])
+# the ground: rays and waves cut into metal by an old engine, under clear deep enamel
+from PIL import Image
+Q = 4; n = 480 * Q; v = (np.arange(n, dtype=np.float32) + .5) / Q - 240; GX, GY = np.meshgrid(v, -v); R = np.hypot(GX, GY); A = np.arctan2(GX, GY); W = 112
+g = .5 + .5 * np.cos(W * (A + .022 * np.sin(R / 5.2))); g = g ** .8 * np.clip(R / 40, 0, 1); hexa = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float32) / 255
+MID, RIM = [tuple(hexa(q) for q in w) for w in (('#c01a1c', '#4c060c'), ('#0e6a68', '#042a2c'), ('#ffc02c', '#b86a08'), ('#24386e', '#080f24'))][look]
+k = np.clip((R / 232) ** 2.1, 0, 1)[..., None]; EN = (MID * (1 - k) + RIM * k) * (.93 + .07 * g[..., None])
+Image.fromarray((EN.clip(0, 1) * 255).astype(np.uint8)).save(os.path.join(out, 'enamel.png')); Image.fromarray((g.clip(0, 1) * 255).astype(np.uint8)).save(os.path.join(out, 'engraved.png'))
 if len(sys.argv) > 3:
     from PIL import Image, ImageDraw; im = Image.new('RGB', (480, 480), '#7a1016'); d = ImageDraw.Draw(im); P = np.stack(C, 1)
     for q in np.argsort(P[:, 2]): r = 6.5; d.ellipse((240 + P[q, 0] - r, 240 - P[q, 1] - r, 240 + P[q, 0] + r, 240 - P[q, 1] + r), fill=(int(120 + P[q, 2]), int(90 + P[q, 2]), 60))

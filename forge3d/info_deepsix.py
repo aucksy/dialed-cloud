@@ -7,7 +7,7 @@ TW = (-11., 25., 118., 22.)                                                     
 W = [('steps', 77., -128., 50., 56., 0, '#ffffff', '6,432', .643), ('sun', 144., -53., 43., 10., 1, '#14161c', '21°', .68), ('heart', 156.5, 31., 35.5, 34., 2, '#ffffff', '68', .30), ('battery', -23.5, -149.5, 46., 24., 3, '#0b1f1a', '78%', .78), ('date', -108.5, -114., 39.5, 4., 4, '#ffffff', '17', None)]
 
 APART = dict(live=('x[0-4]', 'said'), base=dict(clear=True, w=(0,)), turn=dict(hour=8, min=8, sec=8),      # info_parts.py: for the watch. deep = the wells as you see them when the wrist is turned furthest: only their walls show, beside the floors that slide
-             layers=dict(deep=dict(parts=('block', 'w[0-4]', 'lens'), w=(-1,), clear=False, also=True), hub=dict(parts=('hub',)), **{f'w{i}': dict(parts=(f'w{i}',)) for i in range(5)}, lens=dict(parts=('lens',)), **{f'nd{i}': dict(parts=(f'nd{i}',)) for i in range(4)}))
+             layers=dict(well=dict(parts=('well',)), deep=dict(parts=('block', 'well', 'w[0-4]', 'lens'), w=(-1,), clear=False, also=True), hub=dict(parts=('hub',)), **{f'w{i}': dict(parts=(f'w{i}',)) for i in range(5)}, lens=dict(parts=('lens',)), **{f'nd{i}': dict(parts=(f'nd{i}',)) for i in range(4)}))
 
 def lacquer(n, c, k=.0): m = mat(n, c, .34, 0., Coat_Weight=1., Coat_Roughness=.03, Coat_IOR=1.7); p = psh(m); p.inputs['Emission Color'].default_value = hexc(c); p.inputs['Emission Strength'].default_value = k; return m
 
@@ -22,7 +22,7 @@ def round_text(t, x, y, r, a, size, m, font, z=-.05):
 
 def build():
     cer = mat('ceramic', WHITE, .34, 0., Coat_Weight=.8, Coat_Roughness=.12); wall = mat('wall', WHITE, .5, 0.); st = metal('steel', (.90, .905, .92), .09); ink = matte('ink', TXT, .6); F = 'outfit_600'
-    part('block'); H = [disc(r, x, y, 220) for x, y, r in [TW[:3]] + [w[1:4] for w in W]]; plate('top', [disc(208, n=360)] + H, -8, 8, cer, 2.2, 6); plate('deep', [disc(207, n=200)] + [disc(q[3] + .6, q[1], q[2], 160) for q in [('', *TW[:3])] + W], -74, 66.4, wall, .1)
+    part('block'); H = [disc(r, x, y, 220) for x, y, r in [TW[:3]] + [w[1:4] for w in W]]; plate('top', [disc(208, n=360)] + H, -8, 8, cer, 2.2, 6); part('well'); plate('deep', [disc(207, n=200)] + [disc(q[3] + .6, q[1], q[2], 160) for q in [('', *TW[:3])] + W], -74, 66.4, wall, .1); part('block')
     g = [(208.0, -4), (208.0, -1.2), (208.6, -.2), (209.6, 0)] + [(218.4 - 7.4 * math.cos(t), -.2 - 7. * math.sin(t)) for t in np.linspace(.12, math.pi - .12, 26)] + [(227.2, .1)] + [(230 + 9.6 * math.sin(t), -9.4 + 9.6 * math.cos(t)) for t in np.linspace(-.2, .75, 16)] + [(246, -5.), (285, -8)]; lathe('rim', g, cer, 360, 40)
     lathe('channel', [(209.6, -3), (209.6, .3), (210.2, .8), (211.2, .5)] + [(218.4 - 6.9 * math.cos(t), -.4 - 6.6 * math.sin(t)) for t in np.linspace(.1, math.pi - .1, 26)] + [(225.6, .5), (226.6, .8), (227.2, .3), (227.2, -3)], metal('chan', (.88, .89, .91), .16), 360, 40)
     for x, y, r in [TW[:3]] + [w[1:4] for w in W]: lathe('edge', [(r - 2., -9), (r - 2., -1.6)] + [(r - .1 + 1.95 * math.sin(t), -1.5 + 2.0 * math.cos(t)) for t in np.linspace(-1.4, 1.4, 10)] + [(r + 1.8, -4)], st, 200, 40, (x, y))
