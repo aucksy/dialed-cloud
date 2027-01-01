@@ -18,14 +18,15 @@ s=$(adb shell wm size | tail -1 | tr -dc '0-9x '); s=${s##* }; w=${s%x*}; h=${s#
 if [ "$2" = phone ]; then adb shell input swipe $((w / 2)) $((h * 88 / 100)) $((w / 2)) $((h * 20 / 100)) 300; sleep 4; snap 3_apps
 else
   for i in 1 2 3; do adb shell input keyevent KEYCODE_STEM_PRIMARY; sleep 5; snap "3_press$i"; see 'Dialed' 1 && break; see '(Settings|Alarm|Play Store|Timer)' 1 && break; done
-  for i in 1 2 3 4 5 6; do see 'Dialed' 1 && break; adb shell input swipe $((w / 2)) $((h * 70 / 100)) $((w / 2)) $((h * 35 / 100)) 600; sleep 2; done
+  for i in 1 2 3; do adb shell input swipe $((w / 2)) $((h * 70 / 100)) $((w / 2)) $((h * 30 / 100)) 600; sleep 2; tap 'All apps' 1 && break; done; sleep 4; snap 3_all
+  for i in $(seq 12); do see 'Dialed' 1 && break; adb shell input swipe $((w / 2)) $((h * 70 / 100)) $((w / 2)) $((h * 35 / 100)) 600; sleep 2; done
   snap 4_apps
 fi
-# The start picture with the logo comes only after a tap on the icon (not after a command), and it lives for a short time: take many.
+# The start picture with the logo comes only after a tap on the icon (not after a command), and it lives for a short time: make a film.
 must see 'Dialed' 4
 adb shell am force-stop $P; sleep 1
-adb shell "input tap $X $Y & i=0; while [ \$i -lt 9 ]; do screencap -p /sdcard/s\$i.png; i=\$((i+1)); done; wait"
-for i in 0 1 2 3 4 5 6 7 8; do adb pull -q /sdcard/s$i.png "shots/7_start$i.png" > /dev/null; done
+adb shell 'screenrecord --time-limit 9 --bit-rate 8000000 /sdcard/start.mp4' & film=$!
+sleep 2; adb shell input tap "$X" "$Y"; wait $film; sleep 1; adb pull -q /sdcard/start.mp4 shots/start.mp4 > /dev/null; snap 7_open
 adb shell pidof $P > /dev/null || { echo '::error::the app is not running'; exit 1; }
 ls shots
 exit ${fail:-0}
