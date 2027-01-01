@@ -131,7 +131,7 @@ def brush(t):
     for i, u in enumerate(k):
         if not u: continue
         cx, cy = SEEDS[i][:2]; near = (abs(x - cx - (4 if i == 6 else 0)) < 62) & (abs(y - cy) < 46); wipe = np.clip((A.ease(u) * 1.5 - (x - cx + 55) / 110) / .5, 0, 1) if u < 1 else 1.; o = np.maximum(o, INK * near * wipe)
-    a = np.ones((1440, 1440, 4), np.float32); a[..., :3] = o[::-1, :, None]; q = os.path.join(OUT, '..', f'ink{PART}.png'); new_i = bpy.data.images.new('inknow', 1440, 1440, alpha=False); new_i.colorspace_settings.name = 'Non-Color'; new_i.pixels.foreach_set(a.ravel()); new_i.filepath_raw = q; new_i.file_format = 'PNG'; new_i.save(); old = INKT.image; INKT.image = bpy.data.images.load(q, check_existing=False); INKT.image.colorspace_settings.name = 'Non-Color'; bpy.data.images.remove(new_i); bpy.data.images.remove(old)      # a new picture each time: Blender keeps the first state of a changed one
+    a = np.ones((1440, 1440, 4), np.float32); a[..., :3] = o[::-1, :, None]; q = os.path.join(OUT, '..', f'ink{PART}-{abs(hash(k))}.png'); new_i = bpy.data.images.new('inknow', 1440, 1440, alpha=False); new_i.colorspace_settings.name = 'Non-Color'; new_i.pixels.foreach_set(a.ravel()); new_i.filepath_raw = q; new_i.file_format = 'PNG'; new_i.save(); old = INKT.image; INKT.image = bpy.data.images.load(q, check_existing=False); INKT.image.colorspace_settings.name = 'Non-Color'; bpy.data.images.remove(new_i); bpy.data.images.remove(old)      # a new FILE NAME each time: Blender keeps the first state of a name
 
 
 b_ = picture(os.path.join(DIALS, 'facts.png'), True); a = np.zeros(1440 * 1440 * 4, np.float32); b_.pixels.foreach_get(a); INK = a.reshape(1440, 1440, 4)[::-1, :, 0].copy(); said = None; brush(0)
