@@ -125,7 +125,7 @@ def picture(a):
                 if g >= 0: put(img, w + '?', x + dx * 1.6 * o, y + dy * 1.6 * o, z, CREAM if i % 2 == 0 else (255, 214, 60) if i % 4 == 1 else (255, 150, 190), rot=r, k=.5 + .5 * back((g + 1) / 6, 2.6), alpha=clamp(1.2 - 1.2 * o))
         if s['s'] <= f < A.TELL: i, g = divmod(f - s['s'], 14); stick(img, ('Two!', '6,432!', '21\u00b0!', '68!', '12:30!', 'Nope!')[i], s['strap'], 540, 470, 150, -4 if i % 2 else 4, back((g + 1) / 5, 2.4) * (1 if g < 12 else .8))
         if A.TELL + 2 <= f < A.DOOR: lines(img, ['Ask', 'your', 'wrist'], f, A.TELL + 3, 150, 900, 135, 9)
-        if A.DOOR + 14 <= f < A.CAT + 4: lines(img, ['Did I lock', 'the door'], f, A.DOOR + 16, 100, 1138, 104, 8)
+        if A.DOOR + 14 <= f < A.CAT + 4: lines(img, ['Did I lock', 'the door'], f, A.DOOR + 16, 100, 1116, 104, 8)
         if f >= A.LAST: stick(img, 'Ask the cat.', s['strap'], 540, 470, 118, -3, back((f - A.LAST + 1) / 7, 2.))
     else:
         g = f - s['s']; q = s['q']; z = fit(q, 530, 225)
