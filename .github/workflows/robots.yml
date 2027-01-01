@@ -17,8 +17,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # robots/old: only the oldest phone we allow (a short walk). Any other name: the two watches and the new phone.
-        include: ${{ fromJSON(github.ref == 'refs/heads/robots/old' && '[{"who":"phone","name":"phone-old","artifact":"dialed-app","img":"system-images;android-26;google_apis;x86_64","device":"pixel_7","lcd":"480x1068","short":"1"}]' || '[{"who":"watch","name":"watch","artifact":"watch-test","img":"system-images;android-36;android-wear-signed;x86_64","device":"wearos_large_round"},{"who":"watch","name":"watch7","artifact":"watch-test","img":"system-images;android-37.2;android-wear-signed;x86_64","device":"wearos_large_round"},{"who":"phone","name":"phone","artifact":"dialed-app","img":"system-images;android-35;google_apis;x86_64","device":"pixel_7","lcd":"480x1068"}]') }}
+        # robots/old: only the oldest phone we allow (a short walk). robots/oldwalk: the same phone, a picture of each face. Any other name: the two watches and the new phone.
+        include: ${{ fromJSON(github.ref == 'refs/heads/robots/oldwalk' && '[{"who":"phone","name":"phone-oldwalk","artifact":"dialed-app","img":"system-images;android-26;google_apis;x86_64","device":"pixel_7","lcd":"480x1068","short":"1","walk":"1"}]' || github.ref == 'refs/heads/robots/old' && '[{"who":"phone","name":"phone-old","artifact":"dialed-app","img":"system-images;android-26;google_apis;x86_64","device":"pixel_7","lcd":"480x1068","short":"1"}]' || '[{"who":"watch","name":"watch","artifact":"watch-test","img":"system-images;android-36;android-wear-signed;x86_64","device":"wearos_large_round"},{"who":"watch","name":"watch7","artifact":"watch-test","img":"system-images;android-37.2;android-wear-signed;x86_64","device":"wearos_large_round"},{"who":"phone","name":"phone","artifact":"dialed-app","img":"system-images;android-35;google_apis;x86_64","device":"pixel_7","lcd":"480x1068"}]') }}
     env:
       ANDROID_USER_HOME: /home/runner/.android
       ANDROID_AVD_HOME: /home/runner/.android/avd
@@ -26,6 +26,7 @@ jobs:
       IMG: ${{ matrix.img }}
       LCD: ${{ matrix.lcd }}
       SHORT: ${{ matrix.short }}
+      WALK: ${{ matrix.walk }}
     steps:
       - uses: actions/checkout@v4
         with:

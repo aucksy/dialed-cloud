@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The phone app on a booted phone emulator: a robot opens it, tilts it, swipes, changes a look, moves the sun, and counts how long each picture takes.
 #   SHORT=1 phone.sh <phone.apk>    only the ways, without the whole line and without the counting (for the oldest Android)
+#   WALK=1 phone.sh <phone.apk>     only a picture of each face, alive, one after the other (to find what an old phone draws wrong)
 #   phone.sh <phone.apk>      pictures and logs go to shots/. It fails when the app crashes or when a step does not work.
 set -u
 . tools/proof/health.sh
@@ -70,6 +71,14 @@ must see 'All [0-9]+ faces' 20; sleep 2; shot p03_wall_again; must tap 'Show the
 must top; must first
 drag 80 60 25 60 500; sleep 1.5; shot p03_turned; drag 20 60 75 60 500; sleep 1.5; must first  # the tray turns, and turns back
 must tap 'Soleil, .*'; must see 'Face 1 of [0-9]+, .*'; shot p03_stage
+if [ -n "${WALK:-}" ]; then  # each face alone: shots/w_001.png and so on. A look at the words each ten faces, because that is slow
+  see 'Face [0-9]+ of [0-9]+, .*' 4; last=${W#*of }; last=${last%%,*}
+  for i in $(seq "$last"); do
+    [ $((i % 10)) = 1 ] && { must go_to "$i" || break; }
+    sleep 1; shot "$(printf 'w_%03d' "$i")"; [ "$i" -lt "$last" ] && { drag 80 38 20 38 400; sleep 1; }
+  done
+  alive "the walk"; exit $fail
+fi
 i=0
 for n in soleil tourbillon selene abyss summit; do
   i=$((i + 1)); must go_to $i || break
