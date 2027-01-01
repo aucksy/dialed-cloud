@@ -29,7 +29,7 @@ go_to() {  # go_to <n>: swipe on the stage until face n is there
 
 top() {  # the first page, all the way up
   local k
-  for k in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do see 'Set up my watch' 1 > /dev/null && return 0; drag 50 34 50 84 400; sleep 0.6; done
+  for k in $(seq 22); do see 'Set up my watch' 1 > /dev/null && return 0; drag 50 34 50 84 400; sleep 0.6; done
   see 'Set up my watch' 2
 }
 first() {  # the tray of the first group, turned back until its first face stands there: the tray rests on the face they looked at last

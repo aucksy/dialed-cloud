@@ -23,7 +23,7 @@ private val WAITING = setOf(
 /** The groups with many new faces: they carry the word "New" on the first page. */
 private val FRESH = setOf("group_tools", "group_sky", "group_cloth", "group_study")
 
-/** The faces that are new, or were made again, in 1.13: the line below them says "new". */
+/** The faces that are new, or were made again, in 1.14: the line below them says "new". */
 private val NEW = setOf("topplate", "ghost", "paddock", "barograph", "controlroom", "oneline", "windrose", "level", "nightsky", "still", "seawindow", "cupola", "saturn", "worldtime", "lighthouse", "lido", "silk", "linen", "tartan", "camel", "corduroy", "sherwani", "denim", "flannel", "library", "passport", "morningpaper", "frontdesk", "collector", "blueprint", "typist", "daylight", "veranda", "goldenseam", "jewelbox", "eightstones", "cargo", "lanes", "stonegarden", "observatory", "wintergarden", "railway", "mixingdesk", "tempo", "neonalley", "colourworks", "metro", "deepsix", "colourfan", "pinball", "paintbox", "swing", "breeze")
 
 /** The groups in store order. In a group the star stands first, and it is locked; the free face stands second. All faces, in this order, must match tools/line.json (LineTest checks it). */

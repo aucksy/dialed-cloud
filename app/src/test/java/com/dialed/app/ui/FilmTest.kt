@@ -242,7 +242,7 @@ class FilmTest {
             "record", "abyss", "poise", "necklace", "openwork", "map", "selene", "soleil", "flurry", "sunray", "blacktie", "pebbles",
             "eclipse", "regatta", "houndstooth", "iris", "sextant", "nightwatch", "herringbone", "giant", "chalkstripe", "raven", "spiral", "velvet", "glencheck", "pearls", "doctor", "sector", "dome", "rally",
             "runway", "windowpane", "plasma", "medusa", "disco", "sequin", "betta", "magnolia", "butterfly", "ribbon", "planets", "tape", "radio", "hourglass", "meter", "orbit", "cockpit", "summit", "kintsugi", "facet", "swirl", "marble", "weave", "bubble", "loop",
-        ).map(::the)
+        ).filter { n -> FaceCatalog.faces.any { it.id == "lucent_$n" } }.map(::the) // without those that wait, when the app hides them
         var walls by mutableStateOf(line)
         var round by mutableIntStateOf(0)
         var rest = line[0]

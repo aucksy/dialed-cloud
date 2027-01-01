@@ -126,6 +126,9 @@ class ScreensTest {
     private val all = Locks(Rights(setOf(EVERYTHING)), prices)
     private fun the(key: String) = faces.first { it.id == "lucent_$key" }
 
+    /** [key], or [instead] when the app hides the faces that wait (HIDE_WAITING). */
+    private fun or(key: String, instead: String) = if (faces.any { it.id == "lucent_$key" }) key else instead
+
     private object Folders : FaceBox {
         private val root = File(System.getProperty("faces.root")!!)
         private val line = File(System.getProperty("line.json")!!).readText()
@@ -171,11 +174,11 @@ class ScreensTest {
     @Composable private fun Studio(key: String, locks: Locks = all) = StudioScreen(the(key), looks[the(key).id].orEmpty(), pixel, locks, null, {}, {}, {})
 
     @Test fun stage() = shots(faces.map { "stage-${it.id.substringAfter('_')}" }) { Stage(it) }
-    @Test fun studio() = shots(listOf("soleil", "overprint", "gt", "pulse", "garden", "theatre", "cablecar", "zip", "swirl").map { "studio-$it" }) { Studio(listOf("soleil", "overprint", "gt", "pulse", "garden", "theatre", "cablecar", "zip", "swirl")[it], if (it == 1) shut else all) }
+    @Test fun studio() = listOf("soleil", or("overprint", "paper"), "gt", or("pulse", "pebbles"), "garden", "theatre", "cablecar", "zip", "swirl").let { l -> shots(l.map { "studio-$it" }) { Studio(l[it], if (it == 1) shut else all) } }
     /** For the pictures of the store page (docs/store): the first page with only the faces that the owner loves or likes (docs/VERDICTS.md), and one face with its colours. Sharper than the other pictures. */
     @Test @Config(qualifiers = "w412dp-h892dp-480dpi") fun store() {
         val away = "sextant sector dome openwork holo fluff duck bubble eclipse iris giant plasma medusa marble disco sequin columns loop firstsnow beach city planets dominoes wheels hourglass radio mixer pulse pace meter orbit cockpit kintsugi shutter water overprint".split(' ').map { "lucent_$it" }
-        val shown = faces.filter { it.id !in away }; check(shown.size == faces.size - away.size) { "a name in the list is wrong" }
+        val shown = faces.filter { it.id !in away }; check(FaceCatalog.every.count { it.id in away } == away.size) { "a name in the list is wrong" } // some of them may be hidden already
         val inTheMiddle = listOf("aperture" to 7, "aperture" to 11, "aperture" to 23, "soleil" to 7, "soleil" to 11, "tourbillon" to 7)
         shots(inTheMiddle.map { "store-wall-${it.first}-${it.second}" } + "store-studio-gt-3") {
             if (it < inTheMiddle.size) WallScreen(shown, looks, pixel, all, null, the(inTheMiddle[it].first), {}, {}, {}, kotlin.random.Random(inTheMiddle[it].second)) else StudioScreen(the("gt"), mapOf("tone" to "3"), pixel, all, null, {}, {}, {})
@@ -247,14 +250,14 @@ class ScreensTest {
         val sent = mutableListOf<String>()
         alone { SetupScreen(faces[0], WatchSetup(WatchSetupState.READY, "Pixel Watch 4"), false, null, {}, {}, {}, onNext = { sent += it.name }, guide = true, choice = free) }
         rule.onNodeWithText("Put Night Watch on my watch").assertExists()
-        rule.onNodeWithText("All\u00A0twelve\u00A0are\u00A0free", substring = true).assertExists()
+        rule.onNodeWithText("All\u00A0sixteen\u00A0are\u00A0free", substring = true).assertExists()
         rule.onNodeWithText("Look at all faces first").assertExists()
-        rule.onNodeWithText("1 of 12").assertDoesNotExist() // it is one word for a voice, not a row of letters
-        rule.onNodeWithContentDescription("1 of 12").assertExists()
+        rule.onNodeWithText("1 of 16").assertDoesNotExist() // it is one word for a voice, not a row of letters
+        rule.onNodeWithContentDescription("1 of 16").assertExists()
         rule.onNodeWithContentDescription("Birdseye, ", substring = true).performClick() // the one at the side comes to the middle
         rule.waitForIdle()
         rule.onNodeWithText("Put Birdseye on my watch").assertExists()
-        repeat(11) { rule.onRoot().performTouchInput { swipe(Offset(right * 0.7f, bottom * 0.45f), Offset(right * 0.3f, bottom * 0.45f), 200) }; rule.waitForIdle() }
+        repeat(15) { rule.onRoot().performTouchInput { swipe(Offset(right * 0.7f, bottom * 0.45f), Offset(right * 0.3f, bottom * 0.45f), 200) }; rule.waitForIdle() }
         rule.onNodeWithText("Put Soleil on my watch").performClick() // on the watch already since the setup, so it comes last
         assertEquals(listOf("Soleil"), sent)
     }
@@ -782,7 +785,7 @@ class ScreensTest {
         val root = rule.onRoot()
         root.performTouchInput { swipeUp(bottom * 0.7f, bottom * 0.35f, 400) }; rule.waitForIdle()
         lately().let { assertTrue("$it", it.count { f -> f == Feel.GRAIN } >= 3 && Feel.STEP in it) }
-        repeat(14) { root.performTouchInput { swipeUp(bottom * 0.8f, bottom * 0.2f, 120) } }; rule.waitForIdle()
+        repeat(20) { root.performTouchInput { swipeUp(bottom * 0.8f, bottom * 0.2f, 120) } }; rule.waitForIdle()
         lately().let { assertEquals("one bump at the end, not one for each push: $it", 1, it.count { f -> f == Feel.END }) }
         root.performTouchInput { swipe(Offset(right * 0.7f, bottom * 0.66f), Offset(right * 0.3f, bottom * 0.66f), 300) }; rule.waitForIdle()
         lately().let { assertTrue("a watch that passes ticks and comes to rest: $it", Feel.TICK in it && it.last() == Feel.STEP) }
@@ -851,7 +854,7 @@ class ScreensTest {
 
     @Test @Config(qualifiers = LAND) fun landscape() = shots(listOf("land-stage", "land-studio", "land-hand", "land-home", "land-shop", "land-wall", "land-wait", "land-wall-setup")) {
         when (it) { 5 -> Wall("soleil"); 7 -> Wall("aperture", unfinished = true); 6 -> SetupScreen(faces[0], WatchSetup(WatchSetupState.WATCH_APP_MISSING, "Pixel Watch 4"), false, null, {}, {}, {}, Knock.OPENED, since = SystemClock.elapsedRealtime() - 12_000)
-            0 -> Stage(faces.indexOf(the("aloft"))); 1 -> Studio("overprint"); 3 -> Home(shut); 4 -> Shop(Wish(groups[1], the("gt"))); else -> HandOver(the("aloft"), emptyMap(), PushStatus.Done(false), "Pixel Watch 4", false, null, {}, {}, {}) }
+            0 -> Stage(faces.indexOf(the("aloft"))); 1 -> Studio(or("overprint", "paper")); 3 -> Home(shut); 4 -> Shop(Wish(groups[1], the("gt"))); else -> HandOver(the("aloft"), emptyMap(), PushStatus.Done(false), "Pixel Watch 4", false, null, {}, {}, {}) }
     }
 }
 
