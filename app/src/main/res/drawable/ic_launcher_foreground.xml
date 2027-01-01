@@ -1,29 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The logo: a watch, and the two wings of a bird are its hands. Made by tools/designs/icon.py: change it there. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Dial ring -->
-    <path
-        android:pathData="M34,54 a20,20 0 1,1 40,0 a20,20 0 1,1 -40,0"
-        android:strokeColor="#F4F2ED"
-        android:strokeWidth="5"
-        android:fillColor="#00000000" />
-    <!-- Single gold hand resting at 1 o'clock (30deg) -->
-    <group
-        android:name="hand"
-        android:pivotX="54"
-        android:pivotY="54"
-        android:rotation="30">
-        <path
-            android:pathData="M54,54 L54,38"
-            android:strokeColor="#D8BC7A"
-            android:strokeWidth="5"
-            android:strokeLineCap="round"
-            android:fillColor="#00000000" />
+    <group android:scaleX="0.140625" android:scaleY="0.140625" android:translateX="18" android:translateY="18">
+        <path android:fillColor="#FFF3DC" android:pathData="M154,118L176,-44V-144H336V-44L358,118ZM154,394L176,556V656H336V556L358,394Z" />
+        <path android:pathData="M52,265a204,204 0 1,0 408,0a204,204 0 1,0 -408,0Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="radial" android:centerX="256" android:centerY="265" android:gradientRadius="204">
+                    <item android:offset="0.80" android:color="#5C000000" />
+                    <item android:offset="0.90" android:color="#24000000" />
+                    <item android:offset="1" android:color="#00000000" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path android:fillColor="#0D0D10" android:pathData="M84,256a172,172 0 1,0 344,0a172,172 0 1,0 -344,0Z" />
+        <path android:fillColor="#0D0D10" android:pathData="M428,232H442A10,10 0 0,1 452,242V270A10,10 0 0,1 442,280H428A10,10 0 0,1 418,270V242A10,10 0 0,1 428,232Z" />
+        <path android:pathData="M256,135.5L256,120.5" android:strokeColor="#FFF3DC" android:strokeWidth="13" android:strokeLineCap="round" />
+        <path android:pathData="M321.5,142.55L324.5,137.35" android:strokeColor="#FFF3DC" android:strokeWidth="10" android:strokeLineCap="round" />
+        <path android:pathData="M376.5,256L391.5,256" android:strokeColor="#FFF3DC" android:strokeWidth="13" android:strokeLineCap="round" />
+        <path android:pathData="M369.45,321.5L374.65,324.5" android:strokeColor="#FFF3DC" android:strokeWidth="10" android:strokeLineCap="round" />
+        <path android:pathData="M321.5,369.45L324.5,374.65" android:strokeColor="#FFF3DC" android:strokeWidth="10" android:strokeLineCap="round" />
+        <path android:pathData="M256,376.5L256,391.5" android:strokeColor="#FFF3DC" android:strokeWidth="13" android:strokeLineCap="round" />
+        <path android:pathData="M190.5,369.45L187.5,374.65" android:strokeColor="#FFF3DC" android:strokeWidth="10" android:strokeLineCap="round" />
+        <path android:pathData="M142.55,321.5L137.35,324.5" android:strokeColor="#FFF3DC" android:strokeWidth="10" android:strokeLineCap="round" />
+        <path android:pathData="M135.5,256L120.5,256" android:strokeColor="#FFF3DC" android:strokeWidth="13" android:strokeLineCap="round" />
+        <path android:pathData="M190.5,142.55L187.5,137.35" android:strokeColor="#FFF3DC" android:strokeWidth="10" android:strokeLineCap="round" />
+        <path android:fillColor="#E9B44C" android:pathData="M256,278.84C251.76,242.8 219.96,198.28 156.36,187.68C179.68,211 186.04,232.2 205.12,255.52C219.96,272.48 241.16,285.2 256,278.84Z" />
+        <path android:fillColor="#E9B44C" android:pathData="M256,278.84C262.36,238.56 309,181.32 385.32,162.24C353.52,194.04 345.04,221.6 319.6,251.28C302.64,270.36 275.08,285.2 256,278.84Z" />
+        <path android:fillColor="#E9B44C" android:pathData="M235.86,268.24a20.14,20.14 0 1,0 40.28,0a20.14,20.14 0 1,0 -40.28,0Z" />
+        <path android:fillColor="#0D0D10" android:pathData="M248.05,268.24a7.95,7.95 0 1,0 15.9,0a7.95,7.95 0 1,0 -15.9,0Z" />
     </group>
-    <!-- Center cap -->
-    <path
-        android:pathData="M54,54 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0"
-        android:fillColor="#F4F2ED" />
 </vector>

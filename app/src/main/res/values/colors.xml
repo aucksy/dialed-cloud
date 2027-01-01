@@ -2,6 +2,4 @@
 <resources>
     <!-- The app is a dark room: the window behind it has the same black, so nothing flashes at the start. -->
     <color name="dialed_background">#FF09090A</color>
-    <!-- Under the dial mark of the launcher icon. -->
-    <color name="ic_launcher_background">#FF0B0B0D</color>
 </resources>
