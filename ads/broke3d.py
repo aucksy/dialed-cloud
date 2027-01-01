@@ -41,7 +41,7 @@ glaze, N, Lk = new('glaze'); n = Net(glaze); p = N['Principled BSDF']; uv = n('U
 tex = lambda im: n('TexImage', uv, image=im, extension='EXTEND', interpolation='Cubic')
 ink = bpy.data.images.new('ink', 1440, 1440, alpha=False, float_buffer=False); ink.colorspace_settings.name = 'Non-Color'
 run = n('Value'); run.outputs[0].default_value = -1; RUN = run.outputs[0]
-c = n('Mix', data_type='RGBA'); n.to(tex(ink).outputs[0], c, 0); n.to(tex(picture(os.path.join(M, 'glaze.png'))).outputs[0], c, 6); c.inputs[7].default_value = (.0098, .0409, .1878, 1)
+c = n('Mix', data_type='RGBA'); INKT = tex(ink); n.to(INKT.outputs[0], c, 0); n.to(tex(picture(os.path.join(M, 'glaze.png'))).outputs[0], c, 6); c.inputs[7].default_value = (.0098, .0409, .1878, 1)
 v = n('VectorMath', uv, (.5, .5, 0), operation='SUBTRACT').outputs[0]; r = n.math('MULTIPLY', n('VectorMath', v, operation='LENGTH').outputs['Value'], 480.); line = n.math('SUBTRACT', 1.5, n.math('ABSOLUTE', n.math('SUBTRACT', r, 229.5))); line = n('Clamp', line).outputs[0]
 there = n('Clamp', n.math('MULTIPLY', n.math('SUBTRACT', RUN, n.math('ADD', tex(picture(os.path.join(M, 'way.png'), True)).outputs[0], .01)), 60.)).outputs[0]; g = n.math('MULTIPLY', line, there)
 k = n('Mix', data_type='RGBA'); n.to(g, k, 0); n.to(c.outputs[2], k, 6); k.inputs[7].default_value = (*GOLD, 1); n.to(n('VectorMath', k.outputs[2], (.85, .85, .855), operation='MULTIPLY').outputs[0], p, 'Base Color'); n.to(g, p, 'Metallic'); p.inputs['Roughness'].default_value = .34; p.inputs['Coat Weight'].default_value = .9; p.inputs['Coat Roughness'].default_value = .09; p.inputs['Subsurface Weight'].default_value = .0
@@ -131,7 +131,7 @@ def brush(t):
     for i, u in enumerate(k):
         if not u: continue
         cx, cy = SEEDS[i][:2]; near = (abs(x - cx - (4 if i == 6 else 0)) < 62) & (abs(y - cy) < 46); wipe = np.clip((A.ease(u) * 1.5 - (x - cx + 55) / 110) / .5, 0, 1) if u < 1 else 1.; o = np.maximum(o, INK * near * wipe)
-    a = np.ones((1440, 1440, 4), np.float32); a[..., :3] = o[::-1, :, None]; ink.pixels.foreach_set(a.ravel()); ink.update(); ink.update_tag()
+    a = np.ones((1440, 1440, 4), np.float32); a[..., :3] = o[::-1, :, None]; q = os.path.join(OUT, '..', f'ink{PART}.png'); new_i = bpy.data.images.new('inknow', 1440, 1440, alpha=False); new_i.colorspace_settings.name = 'Non-Color'; new_i.pixels.foreach_set(a.ravel()); new_i.filepath_raw = q; new_i.file_format = 'PNG'; new_i.save(); old = INKT.image; INKT.image = bpy.data.images.load(q, check_existing=False); INKT.image.colorspace_settings.name = 'Non-Color'; bpy.data.images.remove(new_i); bpy.data.images.remove(old)      # a new picture each time: Blender keeps the first state of a changed one
 
 
 b_ = picture(os.path.join(DIALS, 'facts.png'), True); a = np.zeros(1440 * 1440 * 4, np.float32); b_.pixels.foreach_get(a); INK = a.reshape(1440, 1440, 4)[::-1, :, 0].copy(); said = None; brush(0)
@@ -213,9 +213,9 @@ def scene(f):
     t = f / A.FPS; b = T['land']; tau, Rc, cy, cz = A.camera(f); up = Vector((0, -math.sin(math.radians(tau)), math.cos(math.radians(tau)))); dist = FPX / Rc; mid = Vector((0, 0, cz)); cam.matrix_world = Matrix.Translation(mid + up * dist) @ Matrix.Rotation(math.radians(tau), 4, 'X'); C.shift_y = (cy - A.H / 2) / A.W; C.dof.focus_distance = dist
     # the whole plate comes down
     WHOLE.hide_render = t >= b; u = A.clamp(t / b); h = 1.05 * (1 - u ** 1.9); WHOLE.matrix_world = Matrix.Translation((0, 0, h)) @ Matrix.Rotation(math.radians(9 * (1 - u) ** .9 + .0), 4, 'X') @ Matrix.Rotation(math.radians(-8 * (1 - u) ** .9), 4, 'Y')
-    lift = A.soft((t - T['lift']) / .68) * (A.DIAL + .22 - .058) - .22 * A.ease((t - 13.98) / .2); g = t - b
+    lift = A.soft((t - T['lift']) / .68) * (A.DIAL + .22 - .058) - .22 * A.ease((t - 14.23) / .2); g = t - b
     for q in PIECE:
-        o = q['o']; o.hide_render = t < b or t > 13.15
+        o = q['o']; o.hide_render = t < b or t > 13.40
         if o.hide_render: continue
         k = (1 - math.exp(-g / .13)) * (1 - .0) if g < 2 else 1.; k *= 1 - A.ease((g - .9) / .01) * 0; hop = .10 * (.5 + .5 * q['r']) * max(0., math.sin(math.pi * A.clamp(g / .34))) ; w = A.soft((t - q['go']) / .58); k *= 1 - w; hop += .07 * math.sin(math.pi * w) if 0 < w < 1 else 0
         rot = Matrix.Identity(4).to_quaternion().slerp(q['rot'], k).to_matrix().to_4x4() @ Matrix.Rotation(math.radians(7 * q['spin'] * math.sin(math.pi * A.clamp(g / .34))), 4, 'X'); o.matrix_world = Matrix.Translation(q['c'] + Vector((q['to'][0] * k, q['to'][1] * k, (q['rest'] - q['c'].z) * k + hop + lift))) @ rot
@@ -223,10 +223,10 @@ def scene(f):
         o = q['o']; o.hide_render = t < b or t > T['home'] + 1.3
         if o.hide_render: continue
         k = 1 - math.exp(-g / .17); w = A.soft((t - T['home'] - .5) / .8); p = q['at'] + (q['to'] - q['at']) * k * (1 - w); z = .004 + q['up'] * max(0., 1 - (2 * g / .42 - 1) ** 2) * (g < .42); o.matrix_world = Matrix.Translation((*p, z)) @ Matrix.Rotation(q['turn'] * k, 4, 'Z') @ Matrix.Scale(max(.001, 1 - w), 4)
-    pour(t); SEAM.location = (0, 0, lift); SEAM.hide_render = SEAM.hide_render or t > 13.15; brush(t)
+    pour(t); SEAM.location = (0, 0, lift); SEAM.hide_render = SEAM.hide_render or t > 13.40; brush(t)
     # the watch
-    on = t > T['lift']; slide = A.ease(1 - (1 - A.clamp((t - 12.98) / .95)) ** 2.2); WATCH.matrix_world = Matrix.Translation((0, -8.5 * (1 - slide), A.DIAL))
-    down = A.soft((t - 13.35) / .95); RING.matrix_world = Matrix.Translation(Vector((0, 0, A.DIAL)) + up * 9.6 * (1 - down))
+    on = t > T['lift']; slide = A.ease(1 - (1 - A.clamp((t - 13.23) / .95)) ** 2.2); WATCH.matrix_world = Matrix.Translation((0, -8.5 * (1 - slide), A.DIAL))
+    down = A.soft((t - 13.60) / .95); RING.matrix_world = Matrix.Translation(Vector((0, 0, A.DIAL)) + up * 9.6 * (1 - down))
     for o in LOW: o.hide_render = not on
     for o in TOP: o.hide_render = not on or down <= 0
     face_.hide_render = not on; SHOW.default_value = A.ease((t - T['lift'] - .02) / .34); face_.matrix_world = Matrix.Translation((0, 0, .058 + lift))
