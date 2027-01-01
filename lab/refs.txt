@@ -1,0 +1,64 @@
+# The photos that the player tests compare with (player/lib/src/test/photos). Branch lab/photos.
+warm-a | Zz-Probe | | aod=0
+warm-b | Zz-Probe | | aod=0
+warm-c | Zz-Probe | | aod=0
+warm-d | Zz-Probe | | aod=0
+warm-e | Zz-Probe | | aod=0
+warm-f | Zz-Probe | | aod=0
+warm-g | Zz-Probe | | aod=0
+warm-h | Zz-Probe | | aod=0
+warm-i | Zz-Probe | | aod=0
+warm-j | Zz-Probe | | aod=0
+warm-k | Zz-Probe | | aod=0
+warm-l | Zz-Probe | | aod=0
+warm-m | Zz-Probe | | aod=0
+warm-n | Zz-Probe | | aod=0
+warm-o | Zz-Probe | | aod=0
+warm-p | Zz-Probe | | aod=0
+Lucent-Aloft | Lucent-Aloft | | wait=9
+Lucent-Aperture | Lucent-Aperture | | wait=9
+Lucent-Betta | Lucent-Betta | | wait=9
+Lucent-Cockpit | Lucent-Cockpit | | wait=9
+Lucent-Columns | Lucent-Columns | | wait=9
+Lucent-Elixir | Lucent-Elixir | | wait=9
+Lucent-Facet | Lucent-Facet | | wait=9
+Lucent-Insomnia | Lucent-Insomnia | | wait=9
+Lucent-Lantern | Lucent-Lantern | | wait=9
+Lucent-Loop | Lucent-Loop | | wait=9
+Lucent-Midnight | Lucent-Midnight | | wait=9
+Lucent-Pebbles | Lucent-Pebbles | | wait=9
+Lucent-Prism | Lucent-Prism | | wait=9
+Lucent-Raven | Lucent-Raven | | wait=9
+Lucent-Serpent | Lucent-Serpent | | wait=9
+Lucent-Velodrome | Lucent-Velodrome | | wait=9
+Lucent-Weave | Lucent-Weave | | wait=9
+Lucent-Zip | Lucent-Zip | | wait=9
+soleil-0 | Lucent-Soleil | tone=0 |  wait=9
+soleil-5 | Lucent-Soleil | tone=5 | time=19:22:48 tilt=4:2:8 wait=9
+soleil-9 | Lucent-Soleil | tone=9 finish=2 | time=13:52:20 wait=9 aod=0
+abyss-1 | Lucent-Abyss | tone=1 lume=1 | time=21:40:17 tilt=4:2:8 wait=9
+abyss-0 | Lucent-Abyss |  |  wait=9
+horizon-0 | Lucent-Horizon |  | time=17:32:10 wait=9
+horizon-3 | Lucent-Horizon |  | time=22:40:10 date=2026-06-24 wait=9
+horizon-6 | Lucent-Horizon |  | time=19:40:10 date=2026-06-19 wait=9
+gt-0 | Lucent-GT |  |  wait=9
+gt-1 | Lucent-GT | tone=1 | time=16:25:50 wait=9 aod=0
+gt-2 | Lucent-GT | tone=2 | time=13:52:10 wait=9
+selene-1 | Lucent-Selene | side=1 | date=2026-06-26 wait=9 aod=0
+soleil-1 | Lucent-Soleil | tone=6 finish=1 | time=13:52:10 wait=9 aod=0
+tourbillon-1 | Lucent-Tourbillon | tone=2 | time=07:22:10 wait=9 aod=0
+filament-1 | Lucent-Filament | gas=2 | time=21:45:10 wait=9 aod=0
+pulse-1 | Lucent-Pulse | effort=FALSE look=1 | time=17:47:20 wait=9
+poise-3 | Lucent-Poise | room=3 seconds=FALSE | time=08:21:40 wait=9
+bloc-0 | Lucent-Bloc |  |  wait=9
+overprint-0 | Lucent-Overprint |  |  wait=9
+overprint-1 | Lucent-Overprint | inks=2 | time=21:36:20 wait=9 aod=0
+sequin-1 | Lucent-Sequin | look=1 | time=22:47:20 wait=9
+canyon-0 | Lucent-Canyon |  | tilt=0:7:7 wait=9
+canyon-1 | Lucent-Canyon | look=1 | time=22:47:20 tilt=4:6:6 wait=9 aod=0
+whale-1 | Lucent-Whale | look=1 | time=22:47:20 tilt=4:6:6 wait=9 aod=0
+harbor-2 | Lucent-Harbor | look=2 | time=07:36:50 tilt=-4:6:6 wait=9 aod=0
+flurry-0 | Lucent-Flurry |  | tilt=0:7:7 wait=9
+fluff-1 | Lucent-Fluff | look=1 | time=22:47:20 tilt=4:6:6 wait=9 aod=0
+kaleido-0 | Lucent-Kaleido |  | tilt=0:7:7 wait=9
+kaleido-1 | Lucent-Kaleido | look=1 | time=22:47:20 tilt=4:6:6 wait=9 aod=0
