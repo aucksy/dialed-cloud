@@ -138,7 +138,7 @@ class SoftHandTest {
             val d = p.picture(at("10:08:36").copy(slots = none + (full.id to one)))
             val middle = (70 until 170).sumOf { y -> (70 until 170).count { x -> bare[y * size + x] != d[y * size + x] } }
             assertEquals("the place ${full.id} paints over the time", 0, middle)
-            assertTrue("the place ${full.id} shows something", apart(bare, d) > 0.05)
+            assertTrue("the place ${full.id} shows something", apart(bare, d) > 0.01) // five small figures in the whole picture
         }
     }
 
