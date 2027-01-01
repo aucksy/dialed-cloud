@@ -325,6 +325,10 @@ class FaceTest {
             "bloc-0" to 2.8f, "bloc-0~aod" to 1.3f, "Lucent-Facet~aod" to 1.2f,
             // Looked at, 30 Dec 2026: the same pictures. Crane: the wings beat, and the delay is found to half a second. Tunnel at rest: only hair lines. Turbine: its orange mark stands on another blade, all blades look alike.
             "Lucent-Crane" to 7.5f, "Lucent-Tunnel~aod" to 1.9f, "Lucent-Turbine" to 2.8f,
+            // Looked at, 1 Jan 2027, photo beside ours: the same pictures. These never stand still (gears, a fan, water, rings, light in a tube, a card that bobs), and the delay is found to half a second.
+            "Lucent-Blueprint" to 2.8f, "Lucent-Breeze" to 6.6f, "Lucent-ControlRoom" to 3.0f, "Lucent-Daylight" to 3.4f, "Lucent-Lanes" to 3.8f, "Lucent-Level" to 3.0f, "Lucent-Lido" to 2.9f, "Lucent-NeonAlley" to 4.0f, "Lucent-Paddock" to 3.0f, "Lucent-Saturn" to 2.7f, "Lucent-Still" to 8.7f, "Lucent-WindRose~aod" to 4.7f,
+            // Looked at, 1 Jan 2027: the same pictures. Only the edges of their many letters and hair lines, less than a dot off.
+            "Lucent-Cargo~aod" to 1.8f, "Lucent-ColourFan" to 2.4f, "Lucent-ColourFan~aod" to 1.4f, "Lucent-Ghost~aod" to 1.5f, "Lucent-Lanes~aod" to 1.4f, "Lucent-Level~aod" to 4.3f, "Lucent-Lido~aod" to 2.2f, "Lucent-Metro~aod" to 1.9f, "Lucent-MixingDesk~aod" to 1.3f, "Lucent-MorningPaper" to 4.0f, "Lucent-MorningPaper~aod" to 2.0f, "Lucent-OneLine" to 3.0f, "Lucent-OneLine~aod" to 1.2f, "Lucent-Passport~aod" to 1.6f, "Lucent-Saturn~aod" to 1.4f, "Lucent-SeaWindow~aod" to 1.5f, "Lucent-Tartan" to 2.5f, "Lucent-TopPlate~aod" to 1.6f, "Lucent-Typist~aod" to 1.8f,
             "soleil-0~aod" to 0.4f, "soleil-5~aod" to 0.4f, "abyss-1~aod" to 0.4f,
         )
     }
