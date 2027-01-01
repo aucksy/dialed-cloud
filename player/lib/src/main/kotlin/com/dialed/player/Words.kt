@@ -8,7 +8,6 @@ import android.graphics.Typeface
 import android.text.TextPaint
 import android.text.TextUtils
 import java.util.Locale
-import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
 
@@ -249,8 +248,7 @@ internal class WordsNode(
         layout(e)
         if (runs.isEmpty()) return
         paint.textSize = used
-        // Seen in the photos: spacing under about 0.055 em is measured for the layout but not drawn (three faces, cause unknown).
-        paint.letterSpacing = if (abs(space) < 0.055f) 0f else space
+        paint.letterSpacing = space
         paint.mix(f.blend)
         val col = mul(font.color.get(e), t)
         if (arc == null) {

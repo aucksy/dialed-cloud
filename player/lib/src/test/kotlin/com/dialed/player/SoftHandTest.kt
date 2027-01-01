@@ -117,15 +117,8 @@ class SoftHandTest {
         }
     }
 
-    @Test fun fluffAndBuddyBlink() {
-        val f = player("Lucent-Fluff")
-        val open = f.picture(at("10:08:15.900"))
-        val shut = apart(open, f.picture(at("10:08:16.180")))
-        val half = apart(open, f.picture(at("10:08:16.060")))
-        val after = apart(open, f.picture(at("10:08:16.400")))
-        println("BLINK Fluff half %.2f shut %.2f after %.2f".format(Locale.US, half, shut, after))
-        assertTrue("shuts its eyes: $half $shut", shut > 0.4 && half > 0.1 && half < shut)
-        assertTrue("opens them again: $after", after < shut * 0.3)
+    /** Fluff does not blink: the first Fluff is back since 30 Dec 2026 (the owner's words, a7a8c9ba), and its eyes have no lids. */
+    @Test fun buddyWinks() {
         // The cat hops and wags once a second, so only pictures of the same second can be compared: the same time apart, once with the wink in it and once without.
         val b = player("Lucent-Buddy")
         val awake = b.picture(at("10:08:16.500"))

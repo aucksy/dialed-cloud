@@ -139,7 +139,7 @@ class FaceTest {
                     // The emulator's step counter and the delay of the photo are unknown, so find them.
                     steps = (0..90 step 10).minBy { err(late, it) }
                     late = LATE.minBy { err(it, steps) }
-                }
+                } else if (err(7f, steps) < err(late, steps)) late = 7f // a face without seconds says nothing about the delay, and a wrong guess can reach the next minute (Typist)
                 val e = err(late, steps)
                 save(shot, "${s.name}$mode")
                 sheet(photo, shot, "${s.name}$mode")

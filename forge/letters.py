@@ -10,6 +10,8 @@ import re
 
 # There are more fonts than weights, so some share one. Only fonts that look alike do (lab, 27 Dec 2026: 1 of 467 photos had the letters of
 # another face with the same weight, a narrow sports letter on the jewels): when it happens all the same, nobody sees it.
+# Fonts whose figures are much larger or smaller than usual (Ghost, Cargo) or no figures at all (the rings of One Line) stand with the fewest others, at THIN and
+# EXTRA_LIGHT: in the lab of 1 Jan 2027, Neon Alley stood at night in the segments of Ghost, twice too large (both had LIGHT). 1 of 108 photos.
 WEIGHT = {
     # one alone: the letters of most faces
     'jost_600': 'SEMI_BOLD', 'outfit_600': 'BOLD', 'archivo_700': 'EXTRA_BOLD', 'archivo_700_time': 'EXTRA_BOLD', 'archivo_black': 'BLACK',
@@ -33,7 +35,7 @@ WEIGHT = {
     # Mixing Desk: a pen; Railway: the narrow one stands beside barlowsemicondensed_700
     'marker_400': 'LIGHT', 'bigshoulders_rail': 'BLACK',
     # One Line: whole rings as letters, and the words beside them
-    'oneline_rings': 'NORMAL', 'oneline_600': 'MEDIUM',
+    'oneline_rings': 'THIN', 'oneline_600': 'MEDIUM',
     # Lanes: one figure in twelve waves; whichever the watch takes, it is the same figure
     **{f'lanes_{k}': 'NORMAL' for k in ('rest', *(f'w{i}' for i in range(8)), *(f's{i}' for i in range(4)))}, 'barlow_lanes': 'MEDIUM',
     # Lido: one figure in six waves, the same one dot smaller, the thin one of the night (beside jost_600)
@@ -48,13 +50,13 @@ WEIGHT = {
     # Sea Window: the thin figures of the night
     'seawindow_line': 'LIGHT',
     # Cargo: the outlines of its containers, for the shade and for the night
-    'cargo_box': 'NORMAL', 'cargo_line': 'LIGHT',
+    'cargo_box': 'THIN', 'cargo_line': 'EXTRA_LIGHT',
     # Metro: the thin figures of the night
     'metro_line': 'LIGHT',
     # Control Room: one letter with its two soft lights, the large figures, the thin ones of the night
     'control_t': 'MEDIUM', 'control_g': 'MEDIUM', 'control_h': 'MEDIUM', 'control_big': 'NORMAL', 'control_bigg': 'NORMAL', 'control_bigm': 'NORMAL', 'control_bigh': 'NORMAL', 'control_bigl': 'NORMAL', 'control_bigi': 'NORMAL', 'control_bigx': 'NORMAL', 'control_thin': 'LIGHT',
     # Ghost: segments and their soft shadows; the narrow letters of the date
-    **{f'ghost_{k}': 'NORMAL' for k in ('t', 'big', *(f't{i}' for i in range(6)))}, **{f'ghost_{k}': 'LIGHT' for k in ('thin', 'line')}, **{f'ghost_{k}': 'MEDIUM' for k in ('s', *(f's{i}' for i in range(6)))},
+    **{f'ghost_{k}': 'THIN' for k in ('t', 'big', *(f't{i}' for i in range(6)))}, **{f'ghost_{k}': 'EXTRA_LIGHT' for k in ('thin', 'line')}, **{f'ghost_{k}': 'MEDIUM' for k in ('s', *(f's{i}' for i in range(6)))},
 }
 
 
