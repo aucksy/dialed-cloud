@@ -1,5 +1,9 @@
 package com.dialed.probe
 
+import android.content.BroadcastReceiver
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.LinearGradient
@@ -11,6 +15,7 @@ import androidx.wear.watchface.complications.data.ComplicationType
 import androidx.wear.watchface.complications.data.GoalProgressComplicationData
 import androidx.wear.watchface.complications.data.MonochromaticImage
 import androidx.wear.watchface.complications.data.MonochromaticImageComplicationData
+import androidx.wear.watchface.complications.data.NoDataComplicationData
 import androidx.wear.watchface.complications.data.PlainComplicationText
 import androidx.wear.watchface.complications.data.RangedValueComplicationData
 import androidx.wear.watchface.complications.data.ShortTextComplicationData
@@ -18,6 +23,7 @@ import androidx.wear.watchface.complications.data.SmallImage
 import androidx.wear.watchface.complications.data.SmallImageComplicationData
 import androidx.wear.watchface.complications.data.SmallImageType
 import androidx.wear.watchface.complications.datasource.ComplicationDataSourceService
+import androidx.wear.watchface.complications.datasource.ComplicationDataSourceUpdateRequester
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
 
 private fun words(s: String) = PlainComplicationText.Builder(s).build()
@@ -37,8 +43,8 @@ private fun photo(): Bitmap = Bitmap.createBitmap(160, 160, Bitmap.Config.ARGB_8
 
 /** What a slot may get on a real watch. The longest ones are what Google's own sources send: a date, a time of 12 hours, a number with a comma. */
 abstract class Source(private val text: String, private val title: String? = null, private val sign: Boolean = true, private val value: Float = 40f, private val min: Float = 0f, private val max: Float = 100f) : ComplicationDataSourceService() {
-    private fun data(type: ComplicationType): ComplicationData? {
-        val image = MonochromaticImage.Builder(Icon.createWithResource(this, R.drawable.sign)).build()
+    fun data(type: ComplicationType, at: Context = this): ComplicationData? {
+        val image = MonochromaticImage.Builder(Icon.createWithResource(at, R.drawable.sign)).build()
         val mark = if (sign) image else null
         return when (type) {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(words(text), words(text)).setTitle(title?.let(::words)).setMonochromaticImage(mark).build()
@@ -62,3 +68,21 @@ class E : Source("100%", value = 100f)
 class F : Source("-12", title = "Mumbai", value = -12f, min = -20f, max = 40f)
 class G : Source("MMMMMMM", sign = false)
 class H : Source("8", value = 0f)
+class I : Source("6,402", value = 64f)
+
+/** Its words change when the lab says so, also while the watch rests: am broadcast -n com.dialed.probe/.Tick -f 32 --ei n 3 (the words of source D). ticks= in lab/shoot.py */
+class X : Source("27 Dec") {
+    override fun onComplicationRequest(request: ComplicationRequest, listener: ComplicationRequestListener) {
+        val n = getSharedPreferences("x", MODE_PRIVATE).getInt("n", 0)
+        android.util.Log.i("LABTICK", "slot ${request.complicationInstanceId} asks, gets $n")
+        if (n == 9) listener.onComplicationData(NoDataComplicationData()) // nothing to say, like a calendar without a next event
+        else listener.onComplicationData(listOf(A(), B(), C(), D(), E(), F(), G(), H(), I())[n % 9].data(request.complicationType, this))
+    }
+}
+
+class Tick : BroadcastReceiver() {
+    override fun onReceive(c: Context, i: Intent) {
+        c.getSharedPreferences("x", Context.MODE_PRIVATE).edit().putInt("n", i.getIntExtra("n", 0)).commit()
+        ComplicationDataSourceUpdateRequester.create(c, ComponentName(c, X::class.java)).requestUpdateAll()
+    }
+}

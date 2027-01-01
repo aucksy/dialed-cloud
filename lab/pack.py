@@ -12,6 +12,7 @@ Runs in the cloud lab only.
 import glob, os, re, shutil, subprocess, sys, tempfile
 
 sys.path.insert(0, 'forge')
+from dusk import faults, late
 from letters import own_weights
 
 face, out, pkg, sets = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
@@ -26,6 +27,8 @@ with tempfile.TemporaryDirectory() as t:
     shutil.copytree(f'{main}/res', f'{t}/res')
     wf = f'{t}/res/raw/watchface.xml'
     x = open(wf, encoding='utf-8').read()
+    if n := len(faults(x)) + len(late(x)):  # dusk.py tells why
+        sys.exit(f'{face}: {n} places do not go dark as they should in the always-on view. Repair: python lab/dusk.py {face}')
     for s in sets:
         k, v = s.split('=', 1)
         if re.fullmatch(r'slots?\d*', k):
