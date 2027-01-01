@@ -44,6 +44,16 @@ internal class Pen(val env: Env, val pics: Pics) {
         return c.saveLayer(room.left.toFloat(), room.top.toFloat(), room.right.toFloat(), room.bottom.toFloat(), paint)
     }
 
+    /**
+     * The sheet of a mask. Android 8 puts a sheet down only where something was drawn on it, so what lies beside the mask would stay
+     * (Top Plate showed its whole number wheels, 1 January 2027). One clear stroke over all of it makes the sheet count everywhere.
+     */
+    fun maskSheet(c: Canvas, w: Float, h: Float): Int {
+        val n = sheet(c, w, h, maskPaint)
+        if (OLD) c.drawColor(0, PorterDuff.Mode.CLEAR)
+        return n
+    }
+
     private companion object {
         /** Until Android 8.1 a layer has the size of what is in it; later it has the size that it takes on the screen. */
         val OLD = Build.VERSION.SDK_INT < 28
@@ -54,9 +64,18 @@ internal class Pen(val env: Env, val pics: Pics) {
 /** One picture, decoded once, near the size it is drawn at. */
 internal class Pic(val name: String) {
     var bitmap: Bitmap? = null
-        set(b) { field = b; knife = null }
+        set(b) { field = b; knife = null; solid = null }
     /** The same picture for [PicPainter.cut]. */
     var knife: BitmapShader? = null
+    private var solid: Boolean? = null
+
+    /** True when no point of the picture is clear, not even by half. Looked at once. */
+    fun solid(): Boolean = solid ?: runCatching {
+        val b = bitmap!!
+        val row = IntArray(b.width)
+        !b.hasAlpha() || (0 until b.height).all { y -> b.getPixels(row, 0, b.width, 0, y, b.width, 1); row.all { it ushr 24 == 255 } }
+    }.getOrDefault(false).also { solid = it }
+
     var asked = 0
     var whole = false
 }
@@ -204,7 +223,7 @@ internal class Group(f: Frame, all: List<Node>) : Framed(f) {
         } else if (masks.isNotEmpty()) {
             layered(c, p, a, null) {
                 for (k in kids) k.draw(c, p, 1f, t)
-                val n = p.sheet(c, f.w.get(p.env), f.h.get(p.env), p.maskPaint)
+                val n = p.maskSheet(c, f.w.get(p.env), f.h.get(p.env))
                 for (k in masks) k.draw(c, p, 1f, -1)
                 c.restoreToCount(n)
             }
@@ -264,7 +283,7 @@ internal class PicPainter {
     fun draw(c: Canvas, p: Pen, pic: Pic, x: Float, y: Float, w: Float, h: Float, a: Float, t: Int, blend: Blend?, filter: ColorFilter? = null) {
         if (w <= 0f || h <= 0f) return
         val b = p.pics.get(pic, max(w, h) * p.scale) ?: return
-        draw(c, b, x, y, w, h, a, t, blend, filter)
+        draw(c, b, x, y, w, h, a, t, blend?.solid { fade(a, t) == 255 && pic.solid() }, filter)
     }
 
     private val way = Matrix()
