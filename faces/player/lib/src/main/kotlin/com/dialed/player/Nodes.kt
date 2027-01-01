@@ -44,6 +44,16 @@ internal class Pen(val env: Env, val pics: Pics) {
         return c.saveLayer(room.left.toFloat(), room.top.toFloat(), room.right.toFloat(), room.bottom.toFloat(), paint)
     }
 
+    /**
+     * The sheet of a mask. Android 8 puts a sheet down only where something was drawn on it, so what lies beside the mask would stay
+     * (Top Plate showed its whole number wheels, 1 January 2027). One clear stroke over all of it makes the sheet count everywhere.
+     */
+    fun maskSheet(c: Canvas, w: Float, h: Float): Int {
+        val n = sheet(c, w, h, maskPaint)
+        if (OLD) c.drawColor(0, PorterDuff.Mode.CLEAR)
+        return n
+    }
+
     private companion object {
         /** Until Android 8.1 a layer has the size of what is in it; later it has the size that it takes on the screen. */
         val OLD = Build.VERSION.SDK_INT < 28
@@ -204,7 +214,7 @@ internal class Group(f: Frame, all: List<Node>) : Framed(f) {
         } else if (masks.isNotEmpty()) {
             layered(c, p, a, null) {
                 for (k in kids) k.draw(c, p, 1f, t)
-                val n = p.sheet(c, f.w.get(p.env), f.h.get(p.env), p.maskPaint)
+                val n = p.maskSheet(c, f.w.get(p.env), f.h.get(p.env))
                 for (k in masks) k.draw(c, p, 1f, -1)
                 c.restoreToCount(n)
             }
