@@ -15,5 +15,5 @@ Lucent-NeonAlley | Lucent-NeonAlley | | wait=9
 Lucent-Ghost | Lucent-Ghost | | wait=9
 Lucent-Cargo | Lucent-Cargo | | wait=9
 Lucent-OneLine | Lucent-OneLine | | wait=9
-neon-look2 | Lucent-NeonAlley | look=2 | wait=9
+level-look2 | Lucent-Level | look=2 | wait=9
 ghost-look2 | Lucent-Ghost | look=2 | wait=9

@@ -13,7 +13,7 @@ import glob, os, re, shutil, subprocess, sys, tempfile
 
 sys.path.insert(0, 'forge')
 from dusk import faults, late
-from letters import own_weights
+from letters import lane, own_weights
 
 face, out, pkg, sets = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
 sdk = os.environ['ANDROID_HOME']
@@ -58,7 +58,7 @@ with tempfile.TemporaryDirectory() as t:
         if not done:
             sys.exit(f'{face}: no configuration "{k}"')
     if os.environ.get('LETTERS') != '0':
-        x = own_weights(x)
+        x = own_weights(x); lane(f'{t}/res/font')
     open(wf, 'w', encoding='utf-8').write(x)
 
     m = open(f'{main}/AndroidManifest.xml', encoding='utf-8').read()

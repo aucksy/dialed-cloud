@@ -8,6 +8,7 @@ import android.graphics.Typeface
 import android.text.TextPaint
 import android.text.TextUtils
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
 
@@ -248,7 +249,10 @@ internal class WordsNode(
         layout(e)
         if (runs.isEmpty()) return
         paint.textSize = used
-        paint.letterSpacing = space
+        // Seen in the photos of 30 faces (1 Jan 2027): a text of figures alone with a spacing under about 0.055 em is measured with it but drawn without it (cause
+        // unknown); as soon as there is a letter in the text, the spacing is drawn too.
+        val tight = abs(space) < 0.055f && now.none { s -> s!!.any(Char::isLetter) }
+        paint.letterSpacing = if (tight) 0f else space
         paint.mix(f.blend)
         val col = mul(font.color.get(e), t)
         if (arc == null) {
