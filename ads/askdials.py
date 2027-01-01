@@ -14,7 +14,7 @@ def comps(face):
 def one(a):
     from look import look
     f, out, size = a; name, t = A.clock(f); p = os.path.join(out, name + '.png')
-    if not os.path.exists(p): s = A.shot(f) or A.S[-1]; look(os.path.join(R, 'Lucent-' + s['face']), size=size, time=t, comps=comps(s['face']), **s['env']).convert('RGB').save(p, compress_level=1)
+    if not os.path.exists(p): s = A.shot(f) or A.S[-1]; size = size if s['near'] and f < A.END else min(size, 1080); look(os.path.join(R, 'Lucent-' + s['face']), size=size, time=t, comps=comps(s['face']), **s['env']).convert('RGB').save(p, compress_level=1)
     return name
 
 

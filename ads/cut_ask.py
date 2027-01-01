@@ -106,7 +106,7 @@ def camera(f):
 
 # ---------- the film ----------
 RIGHT = 584                                 # the words end here, the strap is their "?" and "!"
-PILED = [('Mail', 60, 330, 170, -8), ('Steps', 470, 1720, 180, 5), ('Warm', 40, 1560, 150, -6), ('Pulse', 40, 640, 150, 6), ('Rain', 690, 270, 135, 7), ('Lunch', 30, 1050, 160, -4), ('Battery', 30, 1310, 140, 7), ('Date', 745, 480, 125, -6)]
+PILED = [('Mail', 60, 330, 170, -8), ('Steps', 500, 1765, 150, 4), ('Warm', 40, 1560, 150, -6), ('Pulse', 40, 610, 122, 6), ('Rain', 690, 270, 135, 7), ('Lunch', 30, 1060, 140, -4), ('Battery', 30, 1300, 108, 6), ('Date', 745, 425, 112, -5)]
 
 
 def lines(img, rows, f, a, size, y, gap, step=3):
@@ -125,7 +125,7 @@ def picture(a):
                 if g >= 0: put(img, w + '?', x + dx * 1.6 * o, y + dy * 1.6 * o, z, CREAM if i % 2 == 0 else (255, 214, 60) if i % 4 == 1 else (255, 150, 190), rot=r, k=.5 + .5 * back((g + 1) / 6, 2.6), alpha=clamp(1.2 - 1.2 * o))
         if s['s'] <= f < A.TELL: i, g = divmod(f - s['s'], 14); stick(img, ('Two!', '6,432!', '21\u00b0!', '68!', '12:30!', 'Nope!')[i], s['strap'], 540, 470, 150, -4 if i % 2 else 4, back((g + 1) / 5, 2.4) * (1 if g < 12 else .8))
         if A.TELL + 2 <= f < A.DOOR: lines(img, ['Ask', 'your', 'wrist'], f, A.TELL + 3, 150, 900, 135, 9)
-        if A.DOOR + 14 <= f < A.CAT + 4: lines(img, ['Did I lock', 'the door'], f, A.DOOR + 16, 106, 1048, 112, 8)
+        if A.DOOR + 14 <= f < A.CAT + 4: lines(img, ['Did I lock', 'the door'], f, A.DOOR + 16, 100, 1138, 104, 8)
         if f >= A.LAST: stick(img, 'Ask the cat.', s['strap'], 540, 470, 118, -3, back((f - A.LAST + 1) / 7, 2.))
     else:
         g = f - s['s']; q = s['q']; z = fit(q, 530, 225)

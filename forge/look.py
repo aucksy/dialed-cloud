@@ -192,7 +192,7 @@ class Env:
             return (self.comp or {}).get(k[13:], '')
         if k == 'REFERENCE.restY':  # the slow leader: it is this much behind (a picture of a watch that lies still: 0)
             return self.v['ACCELEROMETER_ANGLE_Y'] - self.v.get('BEHIND', 0)
-        if k in ('REFERENCE.whirl', 'REFERENCE.tick'):  # a leader that follows the clock and not the hand: where its walk is now (barograph)
+        if k in ('REFERENCE.whirl', 'REFERENCE.tick') or k.startswith('REFERENCE.go'):  # a leader that follows the clock and not the hand: where its walk is now (barograph)
             return self.walk_of(k[10:])
         if k.startswith('REFERENCE.'):  # a leader (lab/soft.py): a film gives the hand softly already, so it is where its walk ends
             return self.ev(self.refs[k[10:]])
@@ -209,6 +209,7 @@ SIGNS = {  # Material icon outlines (Apache 2.0), the same as in the player (Slo
     'CALENDAR': 'M19 4h-1V2h-2v2H8V2H6v2H5C3.89 4 3.01 4.9 3.01 6L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM19 20H5V8.5h14V20z',
     'STEPS': 'M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7z',
     'SUN': 'M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z',
+    'SUNRISE': 'M17.45 8.33L19.78 5.99L21.34 7.55L19.01 9.88zM1.00 18.60L23.00 18.60L23.00 20.80L1.00 20.80zM10.90 3.20L13.10 3.20L13.10 6.50L10.90 6.50zM2.70 7.52L4.25 5.96L6.59 8.29L5.03 9.85zM4.30 16.40L19.70 16.40L19.62 15.26L19.37 14.17L18.98 13.15L18.46 12.20L17.81 11.35L17.05 10.59L16.20 9.94L15.25 9.41L14.23 9.03L13.14 8.78L12.00 8.70L10.86 8.78L9.77 9.03L8.75 9.41L7.80 9.94L6.95 10.59L6.19 11.35L5.54 12.20L5.01 13.15L4.63 14.17L4.38 15.26z',
     'BELL': 'M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z',
     'HEART': 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z',
     'CLOCK': 'M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z',

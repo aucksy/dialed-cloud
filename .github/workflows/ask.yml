@@ -5,11 +5,29 @@ on:
 permissions: { contents: read, actions: read }
 concurrency: { group: '${{ github.ref }}', cancel-in-progress: true }
 jobs:
-  look:
+  quick:
+    if: ${{ endsWith(github.ref, '-look') }}
     runs-on: ubuntu-latest
-    strategy: { fail-fast: false, matrix: { part: [control, library] } }
-    env: { WHO: '${{ matrix.part }}' }
-    timeout-minutes: 90
+    timeout-minutes: 20
+    env: { LOOK: '30,57,90,125,160,197,253,309,351,379,407,435,500,503,530,586,640,690,735,800,880' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy pillow opencv-python-headless resvg_py; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'out-*', path: in, merge-multiple: true, run-id: 52999686222, github-token: '${{ github.token }}' }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'new-*', path: in, merge-multiple: true, run-id: 53006844084, github-token: '${{ github.token }}' }
+      - run: rm -rf in/dials; python ads/askdials.py in/dials 1080 && SCALE=.5 python ads/cut_ask.py in/straps in/dials film && cd film/pictures && ffmpeg -v error -y -pattern_type glob -i '*.jpg' -vf 'scale=360:-1,tile=7x3' -frames:v 1 ../sheet.jpg
+      - uses: actions/upload-artifact@v4
+        with: { name: sheet, path: film/sheet.jpg, retention-days: 3 }
+  look:
+    if: ${{ !endsWith(github.ref, '-look') }}
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] } }
+    env: { PART: '${{ matrix.part }}' }
+    timeout-minutes: 170
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,16 +47,14 @@ jobs:
   cut:
     needs: look
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install -q numpy pillow opencv-python-headless; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null
       - uses: actions/download-artifact@v4
-        with: { pattern: 'out-*', path: in, merge-multiple: true, run-id: 52999686222, github-token: '${{ github.token }}' }
-      - uses: actions/download-artifact@v4
         with: { pattern: 'new-*', path: in, merge-multiple: true }
-      - run: python ads/cut_ask.py check in/straps in/dials && SCALE=.66667 python ads/cut_ask.py in/straps in/dials film
+      - run: python ads/cut_ask.py check in/straps in/dials && python ads/cut_ask.py in/straps in/dials film
       - uses: actions/upload-artifact@v4
         with: { name: film, path: film, compression-level: 0, retention-days: 14 }
