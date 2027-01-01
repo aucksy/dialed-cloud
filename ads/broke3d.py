@@ -172,7 +172,7 @@ THREAD = obj('thread', V, F, cream, 60); STRAP.parent = THREAD.parent = WATCH
 RING = bpy.data.objects.new('ring', None); sc.collection.objects.link(RING)
 TOP = [o for o in bpy.data.objects if o.name.split('.')[0] in ('bezel', 'glass', 'edge', 'groove')]
 for o in TOP: o.parent = RING; o.visible_shadow = o.name.split('.')[0] != 'glass'      # seen from below the glass would be a mirror and keep the sun out
-lathe('lid', [(1e-4, -.092), (1.213, -.092)], satin).parent = WATCH
+lathe('lid', [(1e-4, -.092), (1.213, -.092)], satin).parent = WATCH; lathe('well', [(1e-4, -.088), (1.04, -.088)], black).parent = WATCH
 LOW = [o for o in bpy.data.objects if o.parent == WATCH]
 # the real dial: paint that the morning light falls on, and a little light of its own
 N, Lk = dial.node_tree.nodes, dial.node_tree.links; n = Net(dial); gain = n('VectorMath', img.outputs[0], (1.05, 1.045, 1.035), operation='MULTIPLY').outputs[0]; df = n('BsdfDiffuse', gain); N.remove(em); e2 = n('Emission', gain, .16); ad = n('AddShader', df.outputs[0], e2.outputs[0]); tr_ = n('BsdfTransparent'); mix = n('MixShader', 0., tr_.outputs[0], ad.outputs[0]); SHOW = mix.inputs[0]; Lk.new(mix.outputs[0], N['Material Output'].inputs[0]); face_.parent = None; face_.visible_shadow = False

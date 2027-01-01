@@ -35,7 +35,7 @@ def picture(a):
     f, P, out = a; i = cv2.imread(os.path.join(P, f'{f:04d}.png')); i = cv2.cvtColor(cv2.resize(i, (W, H), interpolation=cv2.INTER_AREA if i.shape[1] > W else cv2.INTER_CUBIC), cv2.COLOR_BGR2RGB).astype(np.float32); t = f / A.FPS
     hot = np.maximum(i - 205, 0); i = i + .22 * cv2.GaussianBlur(hot, (0, 0), 12 * Z) + .16 * cv2.GaussianBlur(hot, (0, 0), 46 * Z); g = t - T['minute']; flash = A.ease(g / .2) * (1 - A.ease((g - .5) / .7)) if g > 0 else 0
     if flash:
-        gold = np.where((i[..., 0] > i[..., 2] + 60)[..., None], i, 0); yy, xx = np.mgrid[:H, :W]; gold *= (np.hypot(xx - W / 2, yy - 1000 * Z) < 292 * Z)[..., None]; i = i + flash * (.8 * cv2.GaussianBlur(gold, (0, 0), 9 * Z) * np.float32((1., .78, .4)) + .22 * gold)
+        gold = np.where((i[..., 0] > i[..., 2] + 60)[..., None], i, 0); yy, xx = np.mgrid[:H, :W]; gold *= (np.hypot(xx - W / 2, yy - 1000 * Z) < 292 * Z)[..., None]; i = i + flash * (.34 * cv2.GaussianBlur(gold, (0, 0), 9 * Z) * np.float32((1., .78, .4)) + .07 * gold)
     i = words(i, t); i = np.clip(i + np.random.default_rng(f).normal(0, 1.4, i.shape[:2])[..., None], 0, 255).astype(np.uint8); cv2.imwrite(os.path.join(out, f'{f:04d}.jpg'), cv2.cvtColor(i, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 96])
 
 
