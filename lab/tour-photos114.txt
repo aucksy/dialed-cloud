@@ -1,0 +1,67 @@
+# 1.14.0: one day and one night photo of each new face, for the player test. name | FaceDir | overrides | options
+warm-a | Zz-Probe | | aod=0
+warm-b | Zz-Probe | | aod=0
+warm-c | Zz-Probe | | aod=0
+warm-d | Zz-Probe | | aod=0
+warm-e | Zz-Probe | | aod=0
+warm-f | Zz-Probe | | aod=0
+heart-a | Lucent-Level | | wait=9 aod=0
+heart-b | Lucent-Level | | wait=9 aod=0
+heart-c | Lucent-Level | | wait=9 aod=0
+heart-d | Lucent-Level | | wait=9 aod=0
+heart-e | Lucent-Level | | wait=9 aod=0
+heart-f | Lucent-Level | | wait=9 aod=0
+Lucent-Badges | Lucent-Badges | | wait=9
+Lucent-Barograph | Lucent-Barograph | | wait=9
+Lucent-Blueprint | Lucent-Blueprint | | wait=9
+Lucent-Breeze | Lucent-Breeze | | wait=9
+Lucent-Camel | Lucent-Camel | | wait=9
+Lucent-Cargo | Lucent-Cargo | | wait=9
+Lucent-Collector | Lucent-Collector | | wait=9
+Lucent-ColourFan | Lucent-ColourFan | | wait=9
+Lucent-ColourWorks | Lucent-ColourWorks | | wait=9
+Lucent-ControlRoom | Lucent-ControlRoom | | wait=9
+Lucent-Corduroy | Lucent-Corduroy | | wait=9
+Lucent-Cupola | Lucent-Cupola | | wait=9
+Lucent-Daylight | Lucent-Daylight | | wait=9
+Lucent-DeepSix | Lucent-DeepSix | | wait=9
+Lucent-Denim | Lucent-Denim | | wait=9
+Lucent-EightStones | Lucent-EightStones | | wait=9
+Lucent-Flannel | Lucent-Flannel | | wait=9
+Lucent-FrontDesk | Lucent-FrontDesk | | wait=9
+Lucent-Ghost | Lucent-Ghost | | wait=9
+Lucent-GoldenSeam | Lucent-GoldenSeam | | wait=9
+Lucent-JewelBox | Lucent-JewelBox | | wait=9
+Lucent-Lanes | Lucent-Lanes | | wait=9
+Lucent-Level | Lucent-Level | | wait=9
+Lucent-Library | Lucent-Library | | wait=9
+Lucent-Lido | Lucent-Lido | | wait=9
+Lucent-Lighthouse | Lucent-Lighthouse | | wait=9
+Lucent-Linen | Lucent-Linen | | wait=9
+Lucent-Metro | Lucent-Metro | | wait=9
+Lucent-MixingDesk | Lucent-MixingDesk | | wait=9
+Lucent-MorningPaper | Lucent-MorningPaper | | wait=9
+Lucent-NeonAlley | Lucent-NeonAlley | | wait=9
+Lucent-NightSky | Lucent-NightSky | | wait=9
+Lucent-Observatory | Lucent-Observatory | | wait=9
+Lucent-OneLine | Lucent-OneLine | | wait=9
+Lucent-Paddock | Lucent-Paddock | | wait=9
+Lucent-Paintbox | Lucent-Paintbox | | wait=9
+Lucent-Passport | Lucent-Passport | | wait=9
+Lucent-Pinball | Lucent-Pinball | | wait=9
+Lucent-Railway | Lucent-Railway | | wait=9
+Lucent-Saturn | Lucent-Saturn | | wait=9
+Lucent-SeaWindow | Lucent-SeaWindow | | wait=9
+Lucent-Sherwani | Lucent-Sherwani | | wait=9
+Lucent-Silk | Lucent-Silk | | wait=9
+Lucent-Still | Lucent-Still | | wait=9
+Lucent-StoneGarden | Lucent-StoneGarden | | wait=9
+Lucent-Swing | Lucent-Swing | | wait=9
+Lucent-Tartan | Lucent-Tartan | | wait=9
+Lucent-Tempo | Lucent-Tempo | | wait=9
+Lucent-TopPlate | Lucent-TopPlate | | wait=9
+Lucent-Typist | Lucent-Typist | | wait=9
+Lucent-Veranda | Lucent-Veranda | | wait=9
+Lucent-WindRose | Lucent-WindRose | | wait=9
+Lucent-WinterGarden | Lucent-WinterGarden | | wait=9
+Lucent-WorldTime | Lucent-WorldTime | | wait=9
