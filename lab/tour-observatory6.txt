@@ -1,0 +1,11 @@
+# Observatory. name | FaceDir | overrides | options
+warm-a | Zz-Probe | | aod=0
+warm-b | Zz-Probe | | aod=0
+warm-c | Zz-Probe | | aod=0
+warm-d | Zz-Probe | | aod=0
+warm-e | Zz-Probe | | aod=0
+warm-f | Zz-Probe | | aod=0
+own-0 | Lucent-Observatory | | time=10:08:36 wait=9 log=1
+own-0b | Lucent-Observatory | | time=10:08:36 wait=14
+other | Lucent-Observatory | slots=ABCDEF | time=10:08:36 wait=9
+other2 | Lucent-Observatory | slots=FEDCBA look=1 | time=10:08:36 wait=9
