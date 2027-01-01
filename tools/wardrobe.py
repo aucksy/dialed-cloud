@@ -25,7 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = f'{ROOT}/app/src/main/assets/faces'
 WATCH = f'{ROOT}/wear/src/main/assets'
 sys.path.insert(0, f'{ROOT}/faces/forge')
-from letters import own_weights  # noqa: E402
+from letters import lane, own_weights  # noqa: E402
 
 KEYSTORE = f'{ROOT}/dialed-faces.keystore'      # never the app key: Watch Face Push refuses that
 LAST = ['AndroidManifest.xml', 'resources.arsc', 'res/raw/watchface.xml']
@@ -143,6 +143,7 @@ class Face:
                 assert im.convert('RGBA').getchannel('A').getextrema()[0] == 255, f'{p}: see-through, and Google\'s checker cannot read each WebP of that kind'
                 im.convert('RGB').save(p[:-3] + 'webp', quality=90, method=6)
             os.remove(p)
+        lane(f'{res}/font')
         run(f'{BT}/aapt2', 'compile', '--dir', res, '-o', f'{self.dir}/r.zip')
 
     def link(self, v, look):

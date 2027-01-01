@@ -254,9 +254,9 @@ class ScreensTest {
         rule.onNodeWithText("Look at all faces first").assertExists()
         rule.onNodeWithText("1 of 16").assertDoesNotExist() // it is one word for a voice, not a row of letters
         rule.onNodeWithContentDescription("1 of 16").assertExists()
-        rule.onNodeWithContentDescription("Birdseye, ", substring = true).performClick() // the one at the side comes to the middle
+        rule.onNodeWithContentDescription("${free[1].name}, ", substring = true).performClick() // the one at the side comes to the middle
         rule.waitForIdle()
-        rule.onNodeWithText("Put Birdseye on my watch").assertExists()
+        rule.onNodeWithText("Put ${free[1].name} on my watch").assertExists()
         repeat(15) { rule.onRoot().performTouchInput { swipe(Offset(right * 0.7f, bottom * 0.45f), Offset(right * 0.3f, bottom * 0.45f), 200) }; rule.waitForIdle() }
         rule.onNodeWithText("Put Soleil on my watch").performClick() // on the watch already since the setup, so it comes last
         assertEquals(listOf("Soleil"), sent)
@@ -736,10 +736,10 @@ class ScreensTest {
         var opened: Face? = null
         var offers = 0
         alone { HomeScreen(looks, wrist, locks, null, { opened = it }, {}, { offers++ }, {}, {}, offer = offer, onOfferClosed = { offer = false }) }
-        val price = "Unlock The Classics, 7 faces, $2.49"
+        val price = "Unlock The Classics, ${groups[0].paid.size} faces, $2.49"
         fun there(price: Int, card: Int) {
             rule.waitForIdle()
-            rule.onAllNodesWithContentDescription("Unlock The Classics, 7 faces, $2.49").assertCountEquals(price)
+            rule.onAllNodesWithContentDescription("Unlock The Classics, ${groups[0].paid.size} faces, $2.49").assertCountEquals(price)
             rule.onAllNodesWithText("See the offer").assertCountEquals(card)
             rule.onAllNodesWithText("$", substring = true).assertCountEquals(0)
         }
