@@ -13,7 +13,7 @@
       <ColorOption id="4" displayName="@string/look_4" colors="#ff20242b #ffa89f92 #ff71829a #ffe4e6ea #fff1f2f4"/>
     </ColorConfiguration>
   </UserConfigurations>
-  <Scene backgroundColor="#ff000000">
+  <Scene backgroundColor="#ff000000"><Group name="handX" x="239" y="239" width="2" height="2" pivotX="0.5" pivotY="0.5"><Transform target="angle" value="[ACCELEROMETER_ANGLE_X]"><Animation duration="0.2" interpolation="LINEAR"/></Transform><Reference name="handX" source="angle" defaultValue="0"/><PartDraw x="0" y="0" width="2" height="2"><Rectangle x="0" y="0" width="2" height="2"><Fill color="#ff000000"/></Rectangle></PartDraw></Group><Group name="handY" x="239" y="239" width="2" height="2" pivotX="0.5" pivotY="0.5"><Transform target="angle" value="[ACCELEROMETER_ANGLE_Y]"><Animation duration="0.2" interpolation="LINEAR"/></Transform><Reference name="handY" source="angle" defaultValue="0"/><PartDraw x="0" y="0" width="2" height="2"><Rectangle x="0" y="0" width="2" height="2"><Fill color="#ff000000"/></Rectangle></PartDraw></Group>
     <BooleanConfiguration id="effort">
       <BooleanOption id="TRUE">
         <Group name="orb" x="0" y="0" width="480" height="480">
@@ -45,23 +45,29 @@
               <Transform target="tintColor" value="extractColorFromColors(#ff0b2a6e #ff0a4a5e #ff0a5a34 #ff5e3a04 #ff6a0c14, true, clamp((([HEART_RATE] &gt; 30 ? [HEART_RATE] : 60) - 50) / 110, 0, 1))"/>
               <Image resource="core"/>
             </PartImage>
-            <Group name="silkA" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
-              <Transform target="angle" value="(([SECOND] + 1) * 6 + 0) % 360">
-                <Animation duration="1" interpolation="LINEAR" angleDirection="CLOCKWISE"/>
-              </Transform>
-              <PartImage x="86" y="87" width="308" height="290" blendMode="SCREEN">
-                <Transform target="tintColor" value="extractColorFromColors(#ff22b8ff #ff1fe0e0 #ff5dff7a #ffffb52e #ffff4a2a, true, clamp((([HEART_RATE] &gt; 30 ? [HEART_RATE] : 60) - 50) / 110, 0, 1))"/>
-                <Image resource="silk_a"/>
-              </PartImage>
+            <Group name="silkA0" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
+              <Transform target="angle" value="([REFERENCE.handX] + [REFERENCE.handY]) * 0.7"/>
+              <Group name="silkA" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
+                <Transform target="angle" value="(([SECOND] + 1) * 6 + 0) % 360">
+                  <Animation duration="1" interpolation="LINEAR" angleDirection="CLOCKWISE"/>
+                </Transform>
+                <PartImage x="86" y="87" width="308" height="290" blendMode="SCREEN">
+                  <Transform target="tintColor" value="extractColorFromColors(#ff22b8ff #ff1fe0e0 #ff5dff7a #ffffb52e #ffff4a2a, true, clamp((([HEART_RATE] &gt; 30 ? [HEART_RATE] : 60) - 50) / 110, 0, 1))"/>
+                  <Image resource="silk_a"/>
+                </PartImage>
+              </Group>
             </Group>
-            <Group name="silkB" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
-              <Transform target="angle" value="360 - (([SECOND] + 1) * 12 + 0) % 360">
-                <Animation duration="1" interpolation="LINEAR" angleDirection="COUNTER_CLOCKWISE"/>
-              </Transform>
-              <PartImage x="87" y="86" width="306" height="308" blendMode="SCREEN">
-                <Transform target="tintColor" value="extractColorFromColors(#ff7a5cff #ff3a8dff #ff18c8b0 #ffff6a2a #ffff2d7a, true, clamp((([HEART_RATE] &gt; 30 ? [HEART_RATE] : 60) - 50) / 110, 0, 1))"/>
-                <Image resource="silk_b"/>
-              </PartImage>
+            <Group name="silkB0" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
+              <Transform target="angle" value="([REFERENCE.handX] + [REFERENCE.handY]) * -0.5"/>
+              <Group name="silkB" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
+                <Transform target="angle" value="360 - (([SECOND] + 1) * 12 + 0) % 360">
+                  <Animation duration="1" interpolation="LINEAR" angleDirection="COUNTER_CLOCKWISE"/>
+                </Transform>
+                <PartImage x="87" y="86" width="306" height="308" blendMode="SCREEN">
+                  <Transform target="tintColor" value="extractColorFromColors(#ff7a5cff #ff3a8dff #ff18c8b0 #ffff6a2a #ffff2d7a, true, clamp((([HEART_RATE] &gt; 30 ? [HEART_RATE] : 60) - 50) / 110, 0, 1))"/>
+                  <Image resource="silk_b"/>
+                </PartImage>
+              </Group>
             </Group>
             <PartImage x="82" y="82" width="316" height="316" blendMode="SCREEN">
               <Transform target="tintColor" value="extractColorFromColors(#ff22b8ff #ff1fe0e0 #ff5dff7a #ffffb52e #ffff4a2a, true, clamp((([HEART_RATE] &gt; 30 ? [HEART_RATE] : 60) - 50) / 110, 0, 1))"/>
@@ -76,7 +82,7 @@
             </PartImage>
           </Group>
           <Group name="glossTurn" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
-            <Transform target="angle" value="(clamp([ACCELEROMETER_ANGLE_X], -50, 50) + clamp([ACCELEROMETER_ANGLE_Y], -50, 50)) * 0.35"/>
+            <Transform target="angle" value="([REFERENCE.handX] + [REFERENCE.handY]) * 0.8"/>
             <PartImage x="128" y="94" width="216" height="279" alpha="210">
               <Image resource="gloss"/>
             </PartImage>
@@ -112,21 +118,27 @@
             <PartImage x="82" y="82" width="316" height="316" tintColor="[CONFIGURATION.look.0]">
               <Image resource="core"/>
             </PartImage>
-            <Group name="silkA" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
-              <Transform target="angle" value="(([SECOND] + 1) * 6 + 0) % 360">
-                <Animation duration="1" interpolation="LINEAR" angleDirection="CLOCKWISE"/>
-              </Transform>
-              <PartImage x="86" y="87" width="308" height="290" tintColor="[CONFIGURATION.look.1]" blendMode="SCREEN">
-                <Image resource="silk_a"/>
-              </PartImage>
+            <Group name="silkA0" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
+              <Transform target="angle" value="([REFERENCE.handX] + [REFERENCE.handY]) * 0.7"/>
+              <Group name="silkA" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
+                <Transform target="angle" value="(([SECOND] + 1) * 6 + 0) % 360">
+                  <Animation duration="1" interpolation="LINEAR" angleDirection="CLOCKWISE"/>
+                </Transform>
+                <PartImage x="86" y="87" width="308" height="290" tintColor="[CONFIGURATION.look.1]" blendMode="SCREEN">
+                  <Image resource="silk_a"/>
+                </PartImage>
+              </Group>
             </Group>
-            <Group name="silkB" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
-              <Transform target="angle" value="360 - (([SECOND] + 1) * 12 + 0) % 360">
-                <Animation duration="1" interpolation="LINEAR" angleDirection="COUNTER_CLOCKWISE"/>
-              </Transform>
-              <PartImage x="87" y="86" width="306" height="308" tintColor="[CONFIGURATION.look.2]" blendMode="SCREEN">
-                <Image resource="silk_b"/>
-              </PartImage>
+            <Group name="silkB0" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
+              <Transform target="angle" value="([REFERENCE.handX] + [REFERENCE.handY]) * -0.5"/>
+              <Group name="silkB" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
+                <Transform target="angle" value="360 - (([SECOND] + 1) * 12 + 0) % 360">
+                  <Animation duration="1" interpolation="LINEAR" angleDirection="COUNTER_CLOCKWISE"/>
+                </Transform>
+                <PartImage x="87" y="86" width="306" height="308" tintColor="[CONFIGURATION.look.2]" blendMode="SCREEN">
+                  <Image resource="silk_b"/>
+                </PartImage>
+              </Group>
             </Group>
             <PartImage x="82" y="82" width="316" height="316" tintColor="[CONFIGURATION.look.1]" blendMode="SCREEN">
               <Transform target="alpha" value="fract([SECOND_MILLISECOND] * ([HEART_RATE] &gt; 30 ? [HEART_RATE] : 60) / 60) &lt; 0.32 ? 150 : 0">
@@ -139,7 +151,7 @@
             </PartImage>
           </Group>
           <Group name="glossTurn" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
-            <Transform target="angle" value="(clamp([ACCELEROMETER_ANGLE_X], -50, 50) + clamp([ACCELEROMETER_ANGLE_Y], -50, 50)) * 0.35"/>
+            <Transform target="angle" value="([REFERENCE.handX] + [REFERENCE.handY]) * 0.8"/>
             <PartImage x="128" y="94" width="216" height="279" alpha="210">
               <Image resource="gloss"/>
             </PartImage>

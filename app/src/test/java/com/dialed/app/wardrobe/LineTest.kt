@@ -16,11 +16,12 @@ class LineTest {
 
     @Test fun `catalog and line json list the same faces in the same order`() {
         val line = Regex("\"(\\w+)\":").findAll(File("../tools/line.json").readText()).map { "lucent_" + it.groupValues[1] }.toList()
-        assertEquals(line, FaceCatalog.faces.map { it.id })
+        assertEquals(line, FaceCatalog.every.map { it.id })
     }
 
     @Test fun `every look rebuilds to a whole apk`() {
         assumeTrue(assets.isDirectory)
+        assertEquals(FaceCatalog.faces.map { it.id }.toSet(), assets.list()!!.map { it.substringBefore('.') }.toSet()) // and nothing that waits is in the bundle
         val seen = HashSet<String>()
         val tmp = File.createTempFile("look", ".apk")
         for (face in FaceCatalog.faces) {
@@ -57,5 +58,8 @@ class LineTest {
         write("a", "lucent_soleil", mapOf("tone" to "1", "finish" to "0"))
         write("b", "lucent_soleil", mapOf("tone" to "4", "finish" to "2"))
         write("c", "lucent_gt", mapOf("tone" to "3", "lume" to "1"))
+        write("d", "lucent_palace", mapOf("look" to "2")) // the newest faces
+        write("e", "lucent_prism", mapOf("look" to "1"))
+        write("f", "lucent_fluff", mapOf("look" to "1"))
     }
 }

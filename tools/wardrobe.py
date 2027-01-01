@@ -14,10 +14,13 @@ tools/line.json lists the faces and the settings that make looks. The first look
 watch app, as the face it brings along (DefaultFace.kt).
 """
 import glob, io, itertools, json, os, re, shutil, struct, subprocess, sys, tempfile, time, zipfile, zlib
+import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 
+from PIL import Image
+
 APP = 'com.dialedfaces.app'
-FACE_CODE = '5'  # add 1 when a face that people already wear changes. 2 = 24 Dec 2026, smooth motion. 3 = 26 Dec 2026, letters. 4 = 27 Dec 2026, slots that start filled. 5 = 27 Dec 2026, a pulse and messages that live
+FACE_CODE = '9'  # add 1 when a face that people already wear changes. 2 = 24 Dec 2026, smooth motion. 3 = 26 Dec 2026, letters. 4 = 27 Dec 2026, slots that start filled. 5 = 27 Dec 2026, a pulse and messages that live. 6 = 29 Dec 2026, what follows the hand glides. 7 = 30 Dec 2026, the new Aloft. 8 = 1.13.0, new Fluff, First Snow and Cockpit. 9 = 1.14.0, Eclipse goes dark, long words in Abyss and Peacock, night words in Bullseye, Citrus, Ferris, Lens, Woofer
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = f'{ROOT}/app/src/main/assets/faces'
 WATCH = f'{ROOT}/wear/src/main/assets'
@@ -96,6 +99,22 @@ def utf(s):
     return struct.pack('>H', len(b)) + b
 
 
+def stays_lit(xml):
+    """Places that do not go dark as they should in the always-on view (lab, 31 Dec 2026). The same rules as in faces/lab/dusk.py, which also repairs them.
+    1. A picture with an alpha of its own AND the fade for the night: the watch can give it its own alpha back, and it stays lit alone.
+    2. A fade for the night inside a Condition on the clock: at the next new minute the new figure comes up in its form of the day."""
+    at = lambda n, tag, **kw: any(all(k.get(a) == v for a, v in kw.items()) for k in n.findall(tag))
+    root = ET.fromstring(xml.encode())
+    one = sum(at(n, 'Transform', target='alpha') and at(n, 'Variant', target='alpha', value='0') for n in root.iter())
+
+    def two(n):
+        if n.tag == 'ComplicationSlot':
+            return 0
+        clock = n.tag == 'Condition' and any(re.search(r'\[(YEAR|MONTH|DAY|HOUR|MINUTE|SECOND)', e.text or '') for e in n.iter('Expression'))
+        return 1 if clock and n.find('.//Variant') is not None else sum(map(two, n))
+    return one + two(root)
+
+
 class Face:
     def __init__(self, name, keys, tmp):
         self.name, self.key = name, f'lucent_{name}'
@@ -104,6 +123,8 @@ class Face:
         os.makedirs(self.dir)
         with open(f'{self.main}/res/raw/watchface.xml', encoding='utf-8') as f:
             self.xml = own_weights(f.read())
+        if n := stays_lit(self.xml):
+            sys.exit(f'::error::{folder}: {n} places do not go dark as they should in the always-on view. Repair it in the faces: python lab/dusk.py {folder}')
         opts = [options(self.xml, k) for k in keys]
         base = tuple(d for d, _ in opts)
         looks = sorted(itertools.product(*(ids for _, ids in opts)), key=lambda c: c != base)  # the default look is v000
@@ -114,7 +135,15 @@ class Face:
         return f'{APP}.watchfacepush.lucent.{self.name}.{v}'
 
     def compile(self):
-        run(f'{BT}/aapt2', 'compile', '--dir', f'{self.main}/res', '-o', f'{self.dir}/r.zip')
+        # The two pictures that only a list of faces shows (preview, icon) are large as PNG: 22 MB in 120 faces. In the pack they are WebP.
+        res = f'{self.dir}/res'
+        shutil.copytree(f'{self.main}/res', res)
+        for p in (f'{res}/drawable-nodpi/preview.png', f'{res}/drawable/ic_launcher.png'):
+            with Image.open(p) as im:
+                assert im.convert('RGBA').getchannel('A').getextrema()[0] == 255, f'{p}: see-through, and Google\'s checker cannot read each WebP of that kind'
+                im.convert('RGB').save(p[:-3] + 'webp', quality=90, method=6)
+            os.remove(p)
+        run(f'{BT}/aapt2', 'compile', '--dir', res, '-o', f'{self.dir}/r.zip')
 
     def link(self, v, look):
         base = f'{self.dir}/{v}'
@@ -184,6 +213,11 @@ def main(validator):
     t0 = time.time()
     with open(f'{ROOT}/tools/line.json') as f:
         line = json.load(f)
+    with open(f'{ROOT}/app/src/main/java/com/dialed/app/catalog/FaceCatalog.kt', encoding='utf-8') as f:
+        text = f.read()
+    hide, waits = re.search(r'const val HIDE_WAITING = (true|false)\s+private val WAITING = setOf\((.*?)\n\)', text, re.S).groups()
+    if hide == 'true':      # they are not in the app, so they are not in the bundle
+        line = {k: v for k, v in line.items() if k not in re.findall(r'\w+', waits)}
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(OUT)
     with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor((os.cpu_count() or 2) + 2) as ex:
@@ -201,7 +235,12 @@ def main(validator):
         mark('signed')
         with open(f'{tmp}/check', 'w') as o:
             o.writelines(f'{p}.apk\n' for p in paths)
-        run('java', '-cp', validator, f'{ROOT}/tools/wardrobe/Check.java', APP, f'{tmp}/check')
+        try:
+            run('java', '-cp', validator, f'{ROOT}/tools/wardrobe/Check.java', APP, f'{tmp}/check')
+        except SystemExit as e:
+            bad = sorted({f.main for f in faces if f'{f.dir}/' in str(e)})     # it never says which picture it means
+            if bad: print(run('java', '-cp', validator, f'{ROOT}/tools/wardrobe/Pictures.java', *bad), flush=True)
+            raise
         mark('all passed the push validator')
         with open(f'{paths[-1]}.apk.token') as f:
             token = f.read()

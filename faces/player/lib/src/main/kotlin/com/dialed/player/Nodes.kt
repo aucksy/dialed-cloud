@@ -1,6 +1,7 @@
 package com.dialed.player
 
 import android.graphics.Bitmap
+import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.ColorMatrix
@@ -52,6 +53,9 @@ internal class Pen(val env: Env, val pics: Pics) {
 /** One picture, decoded once, near the size it is drawn at. */
 internal class Pic(val name: String) {
     var bitmap: Bitmap? = null
+        set(b) { field = b; knife = null }
+    /** The same picture for [PicPainter.cut]. */
+    var knife: BitmapShader? = null
     var asked = 0
     var whole = false
 }
@@ -262,6 +266,28 @@ internal class PicPainter {
         draw(c, b, x, y, w, h, a, t, blend, filter)
     }
 
+    private val way = Matrix()
+
+    /**
+     * The picture as a knife: only what lies under it stays. Its border goes on outside its box, so a point of the screen that the box
+     * covers only by half is cut like its neighbours. With drawBitmap half of the colour stayed there, as a thin line along the box.
+     */
+    fun cut(c: Canvas, p: Pen, pic: Pic, x: Float, y: Float, w: Float, h: Float, a: Float) {
+        if (w <= 0f || h <= 0f) return
+        val b = p.pics.get(pic, max(w, h) * p.scale) ?: return
+        val s = pic.knife ?: BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).also { pic.knife = it }
+        way.setScale(w / b.width, h / b.height)
+        way.postTranslate(x, y)
+        s.setLocalMatrix(way)
+        paint.shader = s
+        paint.alpha = fade(a, -1)
+        paint.colorFilter = null
+        paint.mix(Blend.CUT)
+        val out = 2f / max(p.scale, 0.01f)
+        c.drawRect(x - out, y - out, x + w + out, y + h + out, paint)
+        paint.shader = null
+    }
+
     fun draw(c: Canvas, b: Bitmap, x: Float, y: Float, w: Float, h: Float, a: Float, t: Int, blend: Blend?, filter: ColorFilter? = null) {
         paint.alpha = fade(a, t)
         paint.colorFilter = filter ?: tinter.get(t)
@@ -287,7 +313,7 @@ internal class ImageNode(f: Frame, private val frames: Array<Pic>, private val f
     /** Keeps only what lies under this picture, inside its own box. */
     fun cut(c: Canvas, p: Pen) {
         val e = p.env
-        painter.draw(c, p, frames[0], f.x.get(e), f.y.get(e), f.w.get(e), f.h.get(e), (f.alpha.get(e) / 255f).coerceIn(0f, 1f), -1, Blend.CUT)
+        painter.cut(c, p, frames[0], f.x.get(e), f.y.get(e), f.w.get(e), f.h.get(e), (f.alpha.get(e) / 255f).coerceIn(0f, 1f))
     }
 
     private fun filter(t: Int): ColorFilter {

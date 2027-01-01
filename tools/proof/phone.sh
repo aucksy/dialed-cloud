@@ -18,13 +18,13 @@ smooth() {  # smooth <name> [app]: how long the frames took since the last time.
 go_to() {  # go_to <n>: swipe on the stage until face n is there
   local k ms
   for ms in 400 800 1200 1800 2500 1200 1800 2500; do
-    see 'Face [0-9]+ of 96, .*' 4 || { echo 'a swipe took us away from the stage'; return 1; }
-    k=${W#Face }; k=${k%% of 96*}
+    see 'Face [0-9]+ of [0-9]+, .*' 4 || { echo 'a swipe took us away from the stage'; return 1; }
+    k=${W#Face }; k=${k%% of *}
     [ "$k" = "$1" ] && return 0
     if [ "$k" -lt "$1" ]; then drag 83 38 19 38 $ms; else drag 19 38 83 38 $ms; fi
     sleep 1.5
   done
-  see "Face $1 of 96, .*" 3
+  see "Face $1 of [0-9]+, .*" 3
 }
 
 top() {  # the first page, all the way up
@@ -52,9 +52,7 @@ for a in 2.5:8.6:3.7 0:9.0:3.9 -2.5:8.6:3.7 0:9.0:3.9; do tilt $a; sleep 0.2; do
 must tap 'Get started'  # a new person comes to the setup by themselves. Here is no watch, so it says so
 must see 'Step 1 of 4'; must see 'No watch in reach' 20; shot p02_setup
 must tap 'Do this later'
-must see 'Finish the setup' 20; must see 'The Classics'; sleep 2; shot p03_home
-drag 80 55 25 55 500; sleep 1.5; shot p03_turned; drag 20 55 75 55 500; sleep 1.5  # the tray turns, and turns back
-must tap 'All faces at once'; must see 'All 96 faces'; sleep 2; shot p03_wall; alive "the wall"; fresh
+must see 'Finish the setup' 20; must see 'All [0-9]+ faces'; sleep 2; shot p03_wall; alive "the wall"; fresh  # the first page is the wall
 buzzes() { adb shell dumpsys vibrator_manager 2> /dev/null | grep -c "$P"; }  # how many vibrations of ours the phone remembers
 motor() { adb shell cmd vibrator_manager list 2> /dev/null | tr -d '\r' | grep -qE '^[0-9]+$'; }
 felt=$(buzzes)
@@ -64,23 +62,30 @@ if motor; then  # the wall alone: three pushes must be felt
   [ "$now" -gt "$felt" ] || { echo '::error::the wall never vibrated'; fail=1; }
 fi
 must tap 'Surprise me'; sleep 1; shot p03_wall_flies; must see 'Look at .*' 10; sleep 1; shot p03_wall_landed
-must tap 'Look at .*'; must see 'Face [0-9]+ of 96, .*'; must tap 'Back'; must see 'All 96 faces'; must tap 'Back'; must see 'Connect your watch'  # the page stands at the group of the face where the wall came to rest
+must tap 'Look at .*'; must see 'Face [0-9]+ of [0-9]+, .*'; must tap 'Back'; must see 'All [0-9]+ faces'
+must tap 'Show the collections'; must see 'Connect your watch'; sleep 2; shot p03_home  # the page stands at the group of the face where the wall came to rest
+must tap 'All faces at once'; must see 'All [0-9]+ faces'
+adb shell am force-stop $P; sleep 1; adb shell am start -W -n $P/com.dialed.app.MainActivity > /dev/null  # the app remembers the wall
+must see 'All [0-9]+ faces' 20; sleep 2; shot p03_wall_again; must tap 'Show the collections'; must see 'Connect your watch'
 must top; must first
-must tap 'Soleil, .*'; must see 'Face 1 of 96, .*'; shot p03_stage
+drag 80 60 25 60 500; sleep 1.5; shot p03_turned; drag 20 60 75 60 500; sleep 1.5; must first  # the tray turns, and turns back
+must tap 'Soleil, .*'; must see 'Face 1 of [0-9]+, .*'; shot p03_stage
 i=0
-for n in soleil abyss gt tourbillon selene sextant; do
+for n in soleil tourbillon selene abyss summit; do
   i=$((i + 1)); must go_to $i || break
   sleep 1; fresh; sleep 4; smooth "$n at rest"; shot "f_$n"; alive $n
 done
-# The whole line, so that the memory of 96 faces is really asked for.
+# The whole line, so that the memory of all faces is really asked for.
 # Two swipes without a look, then one with a look: to look at each face takes this slow machine half an hour.
-for i in $([ -n "${SHORT:-}" ] || seq 8 3 95); do
+see 'Face [0-9]+ of [0-9]+, .*' 4; last=${W#*of }; last=${last%%,*}; echo "the line has $last faces" | tee -a shots/numbers.txt
+for i in $([ -n "${SHORT:-}" ] || seq 8 3 "$last"); do
   drag 83 38 19 38 400; sleep 1.2; [ $i -gt 8 ] && { drag 83 38 19 38 400; sleep 1.2; }
   must go_to $i || break
   [ $((i % 2)) = 0 ] && { sleep 1; shot "f_$i"; alive "face $i"; tail -1 shots/mem.txt; }
 done
+[ -n "${SHORT:-}" ] || { must go_to "$last"; sleep 1; shot f_last; alive "the last face"; }
 must tap 'Back'; must see 'Connect your watch'; must top; must first
-must tap 'Abyss, .*'; must see 'Face 2 of 96, .*'
+must tap 'Tourbillon, .*'; must see 'Face 2 of [0-9]+, .*'
 fresh
 for i in 1 2 3 4 5; do drag 19 38 83 38 350; sleep 0.8; done
 smooth swipes; shot p04_after5; alive swipes
@@ -98,7 +103,7 @@ must tap '.*Back to now'; must see 'Drag the sun to see the day'
 must tap 'See the face asleep'; must see 'Wake the face'; sleep 1; shot p12_asleep
 must tap 'Wake the face'
 must tap '(Colour: )?Havana'; sleep 1.5; shot p13_look
-must tap 'Back'; must see 'Face 1 of 96, .*'; shot p14_stage
+must tap 'Back'; must see 'Face 1 of [0-9]+, .*'; shot p14_stage
 must tap 'Back'; must see 'Connect your watch'; sleep 2; shot p15_home; fresh
 for i in 1 2 3; do drag 50 80 50 35 700; sleep 1; done; smooth 'the home page'; shot p15_home_low
 # What the motor of the phone got from us. A phone without a motor has nothing to say here.
@@ -109,16 +114,21 @@ if motor; then
 else echo 'this phone has no motor' | tee -a shots/numbers.txt; fi
 # At a new minute the numbers of Paper fold flat. On Android 8 that once asked for a giant picture, and the app stopped (27 Dec 2026).
 if [ -n "${SHORT:-}" ]; then
-  for i in $(seq 24); do see 'Paper, .*' 1 > /dev/null && break; drag 50 78 50 32 600; sleep 1; done
+  for i in $(seq 30); do see 'Poise, .*' 1 > /dev/null && break; drag 50 78 50 32 600; sleep 1; done
   drag 50 70 50 52 700; sleep 1  # away from the edge of the page
-  must tap 'Paper, .*'; must see 'Paper'; must see 'Face [0-9]+ of 96, .*'; there=$W
+  for i in $(seq 14); do  # Paper is the fourth in its tray. A slow, short pull turns the tray by one face; too far means back
+    see 'Paper, .*' 1 > /dev/null && break
+    if see '(Poise|Bloc|Crane), .*' 1; then y=$((Y * 100 / HIGH)); drag 66 $y 34 $y 1100; sleep 1.5
+    elif see '(Words|Tunnel|Rope|Kintsugi|Shutter|Overprint|Iris|Giant), .*' 1; then y=$((Y * 100 / HIGH)); drag 34 $y 66 $y 1100; sleep 1.5; fi
+  done
+  must tap 'Paper, .*'; must see 'Paper'; must see 'Face [0-9]+ of [0-9]+, .*'; there=$W
   for i in 1 2 3; do s=$(adb shell date +%S | tr -dc 0-9); sleep $((65 - 10#$s)); done
   must see "$there"; shot p16_paper; must tap 'Back'; must see 'Connect your watch'
 fi
 must top; must first
 # A locked face opens the shop. There is no Google Play on this emulator, so the shop must say so, and the way back must work.
-must tap 'Abyss, .*'; must see 'Face 2 of 96, .*'; there=$W; shot p16_locked
-must tap 'Unlock .*'; must see 'Wear Abyss'; must see 'The prices did not come.*' 20; shot p17_shop; alive "the shop"
+must tap 'Tourbillon, .*'; must see 'Face 2 of [0-9]+, .*'; there=$W; shot p16_locked
+must tap 'Unlock .*'; must see 'Wear Tourbillon'; must see 'The prices did not come.*' 20; shot p17_shop; alive "the shop"
 if grep -q 'HERE = true' app/src/main/java/com/dialed/app/shop/TestMode.kt; then
   # A test version opens all faces for free, also when Google Play says no. (In 1.3.0 the owner stood before "Try again" here.)
   must see 'Unlock all for free'; must tap 'Ask for the price again'; must see 'The prices did not come.*' 25
@@ -150,7 +160,7 @@ adb shell settings put system user_rotation 0; sleep 3; must see "$there"; shot 
 must tap 'Heart for Soleil'; sleep 1; shot p24_heart
 adb shell dumpsys meminfo $P | grep -E 'TOTAL PSS|Native Heap|Graphics:|Java Heap:' | tr -s ' ' | tee -a shots/numbers.txt
 adb shell am force-stop $P; sleep 1
-adb shell am start -W -n $P/com.dialed.app.MainActivity | grep -E 'TotalTime' | tee -a shots/numbers.txt; must see 'The Classics'; must see 'Favourites'; must top; sleep 2; shot p25_again
+adb shell am start -W -n $P/com.dialed.app.MainActivity | grep -E 'TotalTime' | tee -a shots/numbers.txt; must see 'The Classics'; must see 'Favourites'; must top; sleep 2; shot p25_again  # and it remembers the collections
 told=; for i in $(seq 20); do adb logcat -d -s Dialed | grep -E 'shared: .* 1 hearts' && { told=1; break; }; sleep 2; done
 if [ -z "$told" ]; then
   adb logcat -d -s Dialed | grep 'shared' | tail -3

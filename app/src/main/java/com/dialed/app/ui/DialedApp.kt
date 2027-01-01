@@ -53,6 +53,7 @@ import com.dialed.app.ui.live.rememberLean
 import com.dialed.app.ui.parts.Flight
 import com.dialed.app.ui.parts.LocalFlight
 import com.dialed.app.ui.home.HomeScreen
+import com.dialed.app.data.Start
 import com.dialed.app.ui.home.WallScreen
 import com.dialed.app.ui.home.traysOf
 import com.dialed.app.ui.parts.Hearts
@@ -90,12 +91,12 @@ fun DialedApp(model: MainViewModel) {
     val feels by model.feels.collectAsStateWithLifecycle()
     SideEffect { hand.on = feels }
     CompositionLocalProvider(LocalTouch provides hand, LocalShelf provides model.shelf, LocalStill provides calm, LocalWide provides (window.width > window.height)) {
-        Rooms(model, if (start.welcomed) Place.HOME else Place.WELCOME, start.faceId)
+        Rooms(model, start)
     }
 }
 
 @Composable
-private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
+private fun Rooms(model: MainViewModel, start: Start) {
     val faces = model.faces
     val lean = rememberLean()
     val hand = rememberTouch()
@@ -123,8 +124,11 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
     val given by model.hearts.collectAsStateWithLifecycle()
     val hearts = remember(given) { Hearts(given, model::heart) }
 
-    var place by rememberSaveable { mutableStateOf(begin) }
-    val pager = rememberPagerState(faces.indexOfFirst { it.id == lastId }.coerceAtLeast(0)) { faces.size }
+    // The first page has two views: the wall of all faces, and the collections. The app keeps the one that was used last.
+    var wall by rememberSaveable { mutableStateOf(start.wall) }
+    val first = if (wall) Place.WALL else Place.HOME
+    var place by rememberSaveable { mutableStateOf(if (start.welcomed) first else Place.WELCOME) }
+    val pager = rememberPagerState(faces.indexOfFirst { it.id == start.faceId }.coerceAtLeast(0)) { faces.size }
     val face = faces[pager.currentPage]
     val lookOf = { f: Face -> looks[f.id].orEmpty() }
 
@@ -135,16 +139,15 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
     LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.collect { if (place != Place.WELCOME) model.remember(faces[it]) } }
 
     // Setup and "More" are reached from more than one page, and go back to where the person was.
-    var behind by rememberSaveable { mutableStateOf(Place.HOME) }
+    var behind by rememberSaveable { mutableStateOf(first) }
     val visit = { to: Place -> if (place != to) { if (place != Place.SETUP && place != Place.MORE) behind = place; model.forgetKnock(); model.forgetRestored(); place = to } }
     // The face that waits for the watch app: it can go as soon as the watch is ready.
     var next by rememberSaveable { mutableStateOf<String?>(null) }
     // A new person is led to their first face; so is one who comes to a setup that has not ended.
     var guide by rememberSaveable { mutableStateOf(false) }
     val list = rememberLazyListState()
-    // Which watch each tray of the first page shows, and whether the stage was opened from the wall.
+    // Which watch each tray of the first page shows.
     val spots = remember { HashMap<String, Int>() }
-    var fromWall by rememberSaveable { mutableStateOf(false) }
     var fromHearts by rememberSaveable { mutableStateOf(false) }
     // The first page turns to the face they come back from, so that the watch can fly home.
     val turnHome = { f: Face ->
@@ -159,12 +162,13 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
         place = when (place) {
             Place.STUDIO -> Place.STAGE
             Place.SETUP, Place.MORE -> behind
-            Place.STAGE -> if (fromWall) Place.WALL else { turnHome(face); Place.HOME }
-            else -> Place.HOME
+            Place.STAGE -> { if (!wall) turnHome(face); first }
+            else -> first
         }
     }
-    BackHandler(place != Place.HOME && place != Place.WELCOME) { back() }
-    val open = { f: Face, wall: Boolean -> pager.requestScrollToPage(faces.indexOf(f)); fromWall = wall; fromHearts = false; place = Place.STAGE }
+    BackHandler(place != first && place != Place.WELCOME) { back() }
+    val open = { f: Face -> pager.requestScrollToPage(faces.indexOf(f)); fromHearts = false; place = Place.STAGE }
+    val show = { all: Boolean -> if (!all) turnHome(face); wall = all; model.setWall(all); place = if (all) Place.WALL else Place.HOME }
 
     val wear = { f: Face ->
         when {
@@ -197,7 +201,7 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
             val flight = if (still) null else Flight(this@SharedTransitionLayout, this)
             CompositionLocalProvider(LocalFlight provides flight) {
                 when (here) {
-                    Place.WELCOME -> WelcomeScreen(faces[0], lean) { model.forgetKnock(); guide = true; behind = Place.HOME; place = Place.SETUP }
+                    Place.WELCOME -> WelcomeScreen(FaceCatalog.first, lean) { model.forgetKnock(); guide = true; behind = first; place = Place.SETUP }
                     Place.STAGE -> StageScreen(
                         faces, pager, looks, wrist, locks, lean,
                         onLook = model::setLook,
@@ -210,21 +214,23 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
                     )
                     Place.HOME -> HomeScreen(
                         looks, wrist, locks, lean, list = list,
-                        onFace = { open(it, false) },
+                        onFace = open,
                         onGroup = { model.openShop(Wish(it)) },
                         onEverything = { model.openShop(Wish(null)) },
                         onMore = { visit(Place.MORE) },
                         onSetup = { visit(Place.SETUP) }, unfinished = unfinished, since = since,
-                        spots = spots, onWall = { place = Place.WALL }, hearts = hearts, onHeartFace = { open(it, false); fromHearts = true },
+                        spots = spots, onWall = { show(true) }, hearts = hearts, onHeartFace = { open(it); fromHearts = true },
                         knock = knock, onUpdate = { model.updateWatch() },
                         offer = !model.offerClosed.collectAsStateWithLifecycle().value, onOfferClosed = model::closeOffer,
                     )
                     // It opens on the face they looked at last, and rests on the one they come back from.
                     Place.WALL -> WallScreen(
                         faces, looks, wrist, locks, lean, start = face,
-                        onRest = { if (place == Place.WALL) pager.requestScrollToPage(faces.indexOf(it)) },
-                        onFace = { open(it, true) },
-                        onBack = { turnHome(face); back() },
+                        onRest = { if (place == Place.WALL) { pager.requestScrollToPage(faces.indexOf(it)); model.remember(it) } },
+                        onFace = open,
+                        onGroups = { show(false) },
+                        onMore = { visit(Place.MORE) },
+                        onSetup = { visit(Place.SETUP) }, unfinished = unfinished, since = since, knock = knock, onUpdate = { model.updateWatch() },
                     )
                     Place.STUDIO -> StudioScreen(face, lookOf(face), wrist, locks, lean, { model.setLook(face, it) }, { wear(face) }, back)
                     Place.SETUP -> {
@@ -235,7 +241,7 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
                             if (setup.state == WatchSetupState.WATCH_APP_MISSING || setup.state == WatchSetupState.OPEN_ON_WATCH) guide = true
                         }
                         SetupScreen(
-                            faces[0], setup, declined, lean,
+                            FaceCatalog.first, setup, declined, lean,
                             onRefresh = model::refreshWatchSetup, onDone = { next = null; back() }, onBack = { next = null; back() },
                             knock = knock, onInstall = { model.installOnWatch() }, onOpenWatch = { model.openOnWatch() },
                             next = faces.firstOrNull { it.id == next }, onNext = { next = null; back(); wear(it) },
@@ -243,14 +249,14 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
                         )
                     }
                     Place.MORE -> MoreScreen(
-                        wrist, faces.firstOrNull { it.id == worn?.faceId }?.name,
+                        wrist, FaceCatalog.every.firstOrNull { it.id == worn?.faceId }?.name,
                         removing = model.uninstallingFaceId.collectAsStateWithLifecycle().value != null,
                         problem = model.uninstallError.collectAsStateWithLifecycle().value,
                         rights = locks.rights, restored = model.restored.collectAsStateWithLifecycle().value,
                         onSetup = { visit(Place.SETUP) }, knock = knock, onUpdate = { model.updateWatch() },
                         onShop = { model.openShop(Wish(null)) },
                         onRestore = model::restore,
-                        onRemove = { faces.firstOrNull { it.id == worn?.faceId }?.let(model::uninstallFace) },
+                        onRemove = { FaceCatalog.every.firstOrNull { it.id == worn?.faceId }?.let(model::uninstallFace) },
                         onBack = { model.clearUninstallError(); back() },
                         test = model.test.collectAsStateWithLifecycle().value, onCode = model::openTest, onTest = model::setTest,
                         onAgain = { place = Place.WELCOME },
@@ -264,7 +270,7 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
         }
     }
 
-    AnimatedContent(wish, transitionSpec = { (fadeIn(tween(320)) + scaleIn(tween(420), 0.96f)) togetherWith fadeOut(tween(240)) }, label = "shop") { w ->
+    AnimatedContent(wish, transitionSpec = { (fadeIn(tween(320)) + scaleIn(tween(420), 0.96f)) togetherWith fadeOut(tween(240)) using null }, label = "shop") { w ->
         if (w != null) ShopScreen(
             w, looks, wrist, locks, payment, lean,
             onBuy = { product -> activity?.let { model.buy(it, product) } },
@@ -274,13 +280,14 @@ private fun Rooms(model: MainViewModel, begin: Place, lastId: String?) {
         )
     }
 
-    AnimatedContent(asking, transitionSpec = { fadeIn(tween(320)) togetherWith fadeOut(tween(240)) }, label = "ask") { f ->
+    AnimatedContent(asking, transitionSpec = { fadeIn(tween(320)) togetherWith fadeOut(tween(240)) using null }, label = "ask") { f ->
         if (f != null) AskScreen(f, lookOf(f), lean, onYes = { model.setShare(true) }, onNo = { model.setShare(false) })
     }
 
     val look by model.pushingChoices.collectAsStateWithLifecycle()
     val news by model.pushStatus.collectAsStateWithLifecycle()
-    AnimatedContent(going, transitionSpec = { (fadeIn(tween(320)) + scaleIn(tween(420), 0.96f)) togetherWith fadeOut(tween(240)) }, label = "handover") { it ->
+    // It fades and does not grow: a page that grows shows a strip of the page behind it at the edges. The watch on it rises by itself.
+    AnimatedContent(going, transitionSpec = { fadeIn(tween(320)) togetherWith fadeOut(tween(240)) using null }, label = "handover") { it ->
         if (it != null) HandOver(
             it, look, news, status.deviceName, declined, lean,
             onRetry = model::retryPush,

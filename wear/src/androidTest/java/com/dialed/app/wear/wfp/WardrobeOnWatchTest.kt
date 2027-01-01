@@ -70,6 +70,12 @@ class WardrobeOnWatchTest {
 
     @Test fun s4_sameLookAgain() = swapTo("b")
 
+    @Test fun s4a_newPalace() = swapTo("d")
+
+    @Test fun s4b_newPrism() = swapTo("e")
+
+    @Test fun s4c_newFluff() = swapTo("f")
+
     @Test fun s5_otherFace() = swapTo("c")
 
     /** Push over the active face: it must be replaced, and stay active with no new activation. */

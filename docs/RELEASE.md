@@ -1,3 +1,67 @@
+# Dialed 1.13.1
+
+Two changes.
+
+- **Eclipse is made new** (After Dark). The moon covers the sun, and the time stands large on the dark moon. The bright spark is the minute. Turn your wrist, and the crown of light moves softly. Four colours: White, Gold, Ice blue and Rose.
+- **Fluff is the old Fluff again.** It holds the time in its mouth, and its eyes roll when you tip your wrist.
+- **If you wear Fluff or Eclipse,** send it from the phone again to get the new look.
+
+# Dialed 1.13.0
+
+New collections, sorted by look, and many new faces.
+
+- **The collections are new.** Faces that look alike now stand together. Jewels, Seen from Above and Just for Fun are new names. The first watch of each collection is its star. The free one stands right beside it.
+- **Jewels:** Palace, Straw (free), Prism, Knot, Peacock and Opal. Stone, glass and gold that shine when you turn your wrist.
+- **Seen from Above:** Chateau, Velodrome and Skyline. A palace garden, a cycle track and a city of small pins.
+- **Just for Fun:** Donut (free), Ramen, Buddy and Keys.
+- **Machines:** Turbine and Flip. **After Dark:** Lightning. **Moving Art:** Crane, Tunnel and Rope.
+- **Two faces are made new.** The fox of First Snow slips on the snow. Cockpit has a big ball that stays level while your hand turns.
+- **The line below each new face says "new",** so you find it fast.
+- **If you wear the old First Snow or Cockpit,** it stays on your watch until you send the face again from the phone.
+
+# Dialed 1.12.0
+
+Two new faces, and the app opens with all faces side by side.
+
+- **Aperture** (Old Machines). The front of a camera lens. Two rings turn, and the time is at the mark on top. The words round the glass are your day: the date, your heart, your steps and your battery. Turn your wrist, and the light moves in the glass. Four colours: Black, Silver, Green and Blue.
+- **Aloft is made new** (At a Glance). You look down on hot-air balloons over the fields. The large one carries the time, four small ones carry your steps, your heart, your battery and the day. Turn your wrist, and they drift. Four seasons: Summer, Spring, Autumn and Winter.
+- **All faces at once.** Dialed now opens with every face side by side. Push them around, and tap the one you like. One tap shows the collections.
+- **Dialed remembers your view.** If you like the collections more, it opens with them the next time.
+- **If you wear the old Aloft,** it stays on your watch until you send a face again from the phone.
+
+# Dialed 1.11.1
+
+Every face that follows your hand now feels a small turn of the wrist.
+
+- **A turn of the wrist is enough.** Before, most faces moved only when the whole arm moved. Now 45 faces answer a turn of the wrist as strongly as a move of the arm.
+- **Duck, Harbor, Flurry and the others that go from side to side** swing when you turn your wrist, and then come to rest, as real water does.
+- **Kaleido, Bubble, Eclipse and Disco turn round and round** with your wrist. They have no end stop any more.
+- **The light on cloth and metal dials** now goes clearly from one side to the other: all of Tailor and Chronographs, Pleat, Groove, Night Drive and First Snow.
+- **Selene:** the whole sky turns behind the moon. **Tourbillon:** the glint on the blue waves is stronger.
+- **Serpent has a new head.** It grows out of the body, with a neck and the same scales.
+- **To get it, send the face to your watch again** from the phone. A face that is already on your watch stays the old one.
+
+# Dialed 1.11.0
+
+Four new faces. Each one stands second in its group.
+
+- **Pleat** (Flowers and Jewels). A dial of silk in fine folds. Turn your wrist, and light runs over the silk. One brooch holds the date, your steps and your battery.
+- **Night Drive** (Old Machines). The big dial of an old car at night. The time rolls on small drums. The needle climbs for one minute and falls back. Your battery is the fuel, your heart is the heat. A blue lamp shines when you have messages, a green one when the watch charges.
+- **Groove** (At a Glance). A disc of polished stone with three grooves. A gold ball shows your steps, a pearl your battery, a red ball your heart. They roll to their places when you look.
+- **First Snow** (Little Worlds). A small red fox walks round the time, one step each minute. At the full hour it snows, and its tracks are gone.
+- The line below each new face says "new", so you find it fast.
+- Pleat, Night Drive and Groove have four colours. First Snow has three: morning, sunset and moonlight.
+
+# Dialed 1.10.1
+
+The faces follow your hand softly.
+
+- **No more small jumps when you turn your wrist.** 41 faces move or shine with your hand. Before, they jumped to a new place about 7 times a second. Now they glide, with 15 pictures a second, the most that Google gives a watch face. It costs the watch less work than before.
+- **To get it, send the face to your watch again** from the phone. A face that is already on your watch stays the old one.
+- **Always-on pictures** of Night Watch, Openwork, Regatta and Runway show only the glowing paint.
+- **A page opens at once in its full size**, not from one corner.
+- One colour of GT has a new name: Sky.
+
 # Dialed 1.10.0
 
 First try, then buy. And the pages that the law wants from a shop.

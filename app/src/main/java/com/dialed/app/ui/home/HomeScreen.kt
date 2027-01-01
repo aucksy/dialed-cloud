@@ -85,6 +85,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
@@ -173,7 +174,7 @@ fun HomeScreen(
     val loved = remember { mutableStateOf<String?>(null) }
     // First try, then buy: until some faces were on the wrist, a group says "1 free" and not what it costs. A tap on a locked face still
     // opens the shop, with every price. A person who bought something before sees the prices at once.
-    val tried = (wrist.ever - FaceCatalog.faces[0].id).size
+    val tried = (wrist.ever - FaceCatalog.first.id).size
     val priced = tried >= TRY || locks.rights.owned.isNotEmpty()
     // Not for a watch that cannot wear them.
     val offered = offer && tried >= TRY && !locks.rights.full && !wrist.status.isUnsupported
@@ -306,7 +307,7 @@ private fun Tray(
             }
             if (group.id != LOVED) {
                 if (priced || locks.rights.has(group)) Price(locks.rights.has(group), locks.counter[group.id], group) { onGroup(group) }
-                else OneFree(group) { onFace(faces[0]) }
+                else OneFree(group) { onFace(group.free) }
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -345,7 +346,7 @@ internal fun Watches(
         ) { page ->
             val face = faces[page]
             val middle = page == pager.currentPage
-            val news = when { face.id == wrist.worn?.faceId -> ", on your wrist"; face.free -> ", free"; locks.on(face) -> ", locked"; else -> "" }
+            val news = when { face.id == wrist.worn?.faceId -> ", on your wrist"; face.free -> ", free"; locks.on(face) -> ", locked"; else -> "" } + if (face.fresh) ", new" else ""
             val touch = remember { MutableInteractionSource() }
             Box(
                 Modifier.size(step, big).zIndex(if (middle) 1f else 0f)
@@ -399,24 +400,24 @@ private fun Name(face: Face, pager: PagerState, wrist: Wrist, locks: Locks) {
     }
 }
 
-/** On your wrist, free, or what kind of watch it is; with a lock when it is not theirs yet. */
+/** On your wrist, free, new, or what kind of watch it is; with a lock when it is not theirs yet. */
 @Composable
 internal fun FaceNews(face: Face, worn: Boolean, locked: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         if (worn || locked) Icon(if (worn) Icons.Check else Icons.Lock, null, Modifier.size(15.dp), tint = if (worn) Room.Gold else Room.Soft)
-        val words = when { worn -> "On your wrist"; face.free -> "${face.kind}, free"; else -> face.kind }
-        Text(words, style = Voice.Small, color = if (worn) Room.Gold else if (face.free) Room.Ink else Room.Soft, maxLines = 1)
+        val words = when { worn -> "On your wrist"; face.free -> "${face.kind}, free"; face.fresh -> "${face.kind}, new"; else -> face.kind }
+        Text(words, style = Voice.Small, color = if (worn) Room.Gold else if (face.free || face.fresh) Room.Ink else Room.Soft, maxLines = 1)
     }
 }
 
-/** Before the prices: the first face of each group is free, and a tap opens it. */
+/** Before the prices: one face of each group is free, and a tap opens it. */
 @Composable
 private fun OneFree(group: Group, onClick: () -> Unit) {
     val touch = remember { MutableInteractionSource() }
     val hand = rememberTouch()
     Box(
         Modifier.gives(touch, 0.92f).clip(CircleShape).clickable(touch, ripple(color = Room.Ink), role = Role.Button) { hand.press(); onClick() }.defaultMinSize(minHeight = 48.dp)
-            .semantics { contentDescription = "1 face of ${group.name} is free: ${group.faces[0].name}" },
+            .semantics { contentDescription = "1 face of ${group.name} is free: ${group.free.name}" },
         contentAlignment = Alignment.Center,
     ) {
         Text("1 free", Modifier.border(1.dp, Room.Gold.copy(alpha = 0.6f), CircleShape).padding(horizontal = 16.dp, vertical = 8.dp).clearAndSetSemantics { }, style = Voice.Button, color = Room.Gold, maxLines = 1)
@@ -495,7 +496,7 @@ private fun OfferCard(tried: Int, locks: Locks, onAll: () -> Unit, onClosed: () 
     val shut = FaceCatalog.groups.filter { !locks.rights.has(it) }
     Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(horizontalArrangement = Arrangement.spacedBy((-10).dp)) {
-            shut.take(6).forEach { g -> Dial(g.paid.first(), Modifier.size(54.dp).border(3.dp, Room.Sheet, CircleShape).padding(3.dp)) }
+            shut.take(if (LocalConfiguration.current.screenWidthDp < 390) 5 else 6).forEach { g -> Dial(g.paid.first(), Modifier.size(54.dp).border(3.dp, Room.Sheet, CircleShape).padding(3.dp)) }
         }
         Text("You tried $tried faces", Modifier.padding(top = 14.dp).semantics { heading() }, style = Voice.Group, color = Room.Ink, textAlign = TextAlign.Center)
         Text("${shut.sumOf { it.paid.size }} more wait for you. Unlock one group, or all of them.", Modifier.widthIn(max = 320.dp).padding(top = 6.dp), style = Voice.Say, color = Room.Soft)

@@ -46,7 +46,7 @@ adb shell dumpsys package $P | grep 'com.google.wear.permission' | tee shots/per
 
 # The test has to look inside, so it uses the debug build. Same key: it goes over the other one and keeps everything.
 adb install -r -t --no-incremental "$2" && adb install -r -t --no-incremental "$3" || exit 1
-for s in s0_supported s1_setupPutTheDefaultFaceOn s2_firstLook s3_otherLookOfSameFace s4_sameLookAgain s5_otherFace s6_uninstallGoesBackToTheDefaultFace s7_remove; do
+for s in s0_supported s1_setupPutTheDefaultFaceOn s2_firstLook s3_otherLookOfSameFace s4_sameLookAgain s4a_newPalace s4b_newPrism s4c_newFluff s5_otherFace s6_uninstallGoesBackToTheDefaultFace s7_remove; do
   alive "before $s"
   adb logcat -c
   timeout 120 adb shell am instrument -w -r -e class "$T#$s" $P.test/androidx.test.runner.AndroidJUnitRunner > shots/$s.txt 2>&1

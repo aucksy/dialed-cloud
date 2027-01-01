@@ -17,7 +17,7 @@ permissions:
 
 env:
   # Pinned: the push validator that also mints the tokens.
-  VALIDATOR: 1.0.0-alpha09
+  VALIDATOR: 1.1.0-alpha01
 
 jobs:
   build:
@@ -79,6 +79,9 @@ jobs:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
 
+      # The switch HIDE_WAITING and its list decide too which faces are packed.
+      - run: echo "HIDDEN=$(sed -n '/^const val HIDE_WAITING/,/^)/p' app/src/main/java/com/dialed/app/catalog/FaceCatalog.kt | sha1sum | cut -c1-10)" >> "$GITHUB_ENV"
+
       # Same inputs, same APKs and tokens: skip the work.
       - name: Cached faces
         id: faces
@@ -87,7 +90,7 @@ jobs:
           path: |
             app/src/main/assets/faces
             wear/src/main/assets
-          key: wardrobe2-${{ hashFiles('faces/Lucent-*/app/src/main/**', 'tools/line.json', 'tools/wardrobe.py', 'tools/wardrobe/**', 'faces/forge/letters.py', 'dialed-faces.keystore') }}-${{ env.VALIDATOR }}
+          key: wardrobe2-${{ hashFiles('faces/Lucent-*/app/src/main/**', 'tools/line.json', 'tools/wardrobe.py', 'tools/wardrobe/**', 'faces/forge/letters.py', 'dialed-faces.keystore') }}-${{ env.HIDDEN }}-${{ env.VALIDATOR }}
       - name: Google's push validator
         if: steps.faces.outputs.cache-hit != 'true'
         run: |
@@ -96,7 +99,9 @@ jobs:
 
       - name: Wardrobe (every look of every face, validated)
         if: steps.faces.outputs.cache-hit != 'true'
-        run: python3 tools/wardrobe.py "$RUNNER_TEMP/validator-cli.jar"
+        run: |
+          python3 -m pip install -q --break-system-packages pillow
+          python3 tools/wardrobe.py "$RUNNER_TEMP/validator-cli.jar"
 
       # Both apps sign with the committed stable key, so upgrades install in place and the Data Layer pairs them.
       - name: Unit tests, phone app, watch app
