@@ -24,7 +24,7 @@ jobs:
       - name: Draw
         run: |
           case "$GITHUB_REF_NAME" in *-look) export LOOK=$(cat ads/look.txt);; esac
-          [ -n "$LOOK" ] || export LOOK=$(seq -s, 270 572)      # only what changed; the pictures before come from run 53167340140
+          [ -n "$LOOK" ] || export LOOK=$(seq -s, 270 677)      # only what changed; the pictures before come from run 53167340140
           bash ads/run.sh
       - uses: actions/upload-artifact@v4
         if: always()
@@ -40,7 +40,7 @@ jobs:
       - run: pip install -q numpy pillow opencv-python-headless; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null
       - uses: actions/download-artifact@v4
         with: { pattern: 'out-*', path: in, merge-multiple: true, run-id: 53167340140, github-token: '${{ github.token }}' }
-      - run: for f in $(seq 270 545); do rm -f in/pictures/0$f.png; done; ls in/pictures | wc -l
+      - run: for f in $(seq 270 572); do rm -f in/pictures/0$f.png; done; ls in/pictures | wc -l
       - uses: actions/download-artifact@v4
         with: { pattern: 'out-*', path: in, merge-multiple: true }
       - run: |

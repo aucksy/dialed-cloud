@@ -9,7 +9,7 @@ H_ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H_)
 import broke as A
 Z = float(os.environ.get('SCALE', 1)); W, H = int(round(A.W * Z)), int(round(A.H * Z)); INK = np.float32((0x19, 0x39, 0x78)); FONTS = os.path.join(H_, '..', 'tools', 'fonts'); T = A.T
 # from, to, line, base line, size
-WORDS = [(*T['broke'], 'It broke.', 475, 146), (*T['used'], 'So we used gold.', 520, 132), (*T['tells'], 'Now every piece', 392, 112), (*T['tells'], 'tells you something.', 504, 112), (*T['better'], 'It broke.', 372, 122), (T['better'][0] + .35, T['better'][1], 'Now it is better.', 494, 122)]
+WORDS = [(*T['broke'], 'It broke.', 475, 146), (*T['used'], 'So we used gold.', 520, 132), (*T['tells'], 'Now it tells you', 392, 116), (*T['tells'], 'eight things.', 508, 116), (*T['better'], 'It broke.', 372, 122), (T['better'][0] + .35, T['better'][1], 'Now it is better.', 494, 122)]
 
 
 @lru_cache(None)

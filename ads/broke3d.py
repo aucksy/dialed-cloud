@@ -210,12 +210,12 @@ ALL = [q['o'] for q in PIECE] + [q['o'] for q in CR]
 
 
 def scene(f):
-    t = f / A.FPS; b = T['land']; tau, Rc, cy, cz = A.camera(f); up = Vector((0, -math.sin(math.radians(tau)), math.cos(math.radians(tau)))); dist = FPX / Rc; mid = Vector((0, 0, cz)); cam.matrix_world = Matrix.Translation(mid + up * dist) @ Matrix.Rotation(math.radians(tau), 4, 'X'); C.shift_y = (cy - A.H / 2) / A.W; C.dof.focus_distance = dist
+    t = f / A.FPS; n = A.build(t); b = T['land']; tau, Rc, cy, cz = A.camera(f); up = Vector((0, -math.sin(math.radians(tau)), math.cos(math.radians(tau)))); dist = FPX / Rc; mid = Vector((0, 0, cz)); cam.matrix_world = Matrix.Translation(mid + up * dist) @ Matrix.Rotation(math.radians(tau), 4, 'X'); C.shift_y = (cy - A.H / 2) / A.W; C.dof.focus_distance = dist
     # the whole plate comes down
     WHOLE.hide_render = t >= b; u = A.clamp(t / b); h = 1.05 * (1 - u ** 1.9); WHOLE.matrix_world = Matrix.Translation((0, 0, h)) @ Matrix.Rotation(math.radians(9 * (1 - u) ** .9 + .0), 4, 'X') @ Matrix.Rotation(math.radians(-8 * (1 - u) ** .9), 4, 'Y')
-    lift = A.soft((t - T['lift']) / .68) * (A.DIAL + .22 - .058) - .22 * A.ease((t - 14.23) / .2); g = t - b
+    lift = A.soft((n - 13.) / .68) * (A.DIAL + .22 - .058) - .22 * A.ease((n - 14.23) / .2); g = t - b
     for q in PIECE:
-        o = q['o']; o.hide_render = t < b or t > 13.40
+        o = q['o']; o.hide_render = t < b or n > 13.40
         if o.hide_render: continue
         k = (1 - math.exp(-g / .13)) * (1 - .0) if g < 2 else 1.; k *= 1 - A.ease((g - .9) / .01) * 0; hop = .10 * (.5 + .5 * q['r']) * max(0., math.sin(math.pi * A.clamp(g / .34))) ; w = A.soft((t - q['go']) / .58); k *= 1 - w; hop += .07 * math.sin(math.pi * w) if 0 < w < 1 else 0
         rot = Matrix.Identity(4).to_quaternion().slerp(q['rot'], k).to_matrix().to_4x4() @ Matrix.Rotation(math.radians(7 * q['spin'] * math.sin(math.pi * A.clamp(g / .34))), 4, 'X'); o.matrix_world = Matrix.Translation(q['c'] + Vector((q['to'][0] * k, q['to'][1] * k, (q['rest'] - q['c'].z) * k + hop + lift))) @ rot
@@ -223,13 +223,13 @@ def scene(f):
         o = q['o']; o.hide_render = t < b or t > T['home'] + 1.3
         if o.hide_render: continue
         k = 1 - math.exp(-g / .17); w = A.soft((t - T['home'] - .5) / .8); p = q['at'] + (q['to'] - q['at']) * k * (1 - w); z = .004 + q['up'] * max(0., 1 - (2 * g / .42 - 1) ** 2) * (g < .42); o.matrix_world = Matrix.Translation((*p, z)) @ Matrix.Rotation(q['turn'] * k, 4, 'Z') @ Matrix.Scale(max(.001, 1 - w), 4)
-    pour(t); SEAM.location = (0, 0, lift); SEAM.hide_render = SEAM.hide_render or t > 13.40; brush(t)
+    pour(t); SEAM.location = (0, 0, lift); SEAM.hide_render = SEAM.hide_render or n > 13.40; brush(t)
     # the watch
-    on = t > T['lift']; slide = A.ease(1 - (1 - A.clamp((t - 13.23) / .95)) ** 2.2); WATCH.matrix_world = Matrix.Translation((0, -8.5 * (1 - slide), A.DIAL))
-    down = A.soft((t - 13.60) / .95); RING.matrix_world = Matrix.Translation(Vector((0, 0, A.DIAL)) + up * 9.6 * (1 - down))
+    on = n > 13.; slide = A.ease(1 - (1 - A.clamp((n - 13.23) / .95)) ** 2.2); WATCH.matrix_world = Matrix.Translation((0, -8.5 * (1 - slide), A.DIAL))
+    down = A.soft((n - 13.60) / .95); RING.matrix_world = Matrix.Translation(Vector((0, 0, A.DIAL)) + up * 9.6 * (1 - down))
     for o in LOW: o.hide_render = not on
     for o in TOP: o.hide_render = not on or down <= 0
-    face_.hide_render = not on; SHOW.default_value = A.ease((t - T['lift'] - .02) / .34); face_.matrix_world = Matrix.Translation((0, 0, .058 + lift))
+    face_.hide_render = not on; SHOW.default_value = A.ease((n - 13.02) / .34); face_.matrix_world = Matrix.Translation((0, 0, .058 + lift))
     LEAF.location = sx * (.05 * math.sin(t * .9)) + sy * (.04 * math.sin(t * .7 + 1))
 
 
