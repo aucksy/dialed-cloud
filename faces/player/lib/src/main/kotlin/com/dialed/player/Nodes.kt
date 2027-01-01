@@ -64,9 +64,18 @@ internal class Pen(val env: Env, val pics: Pics) {
 /** One picture, decoded once, near the size it is drawn at. */
 internal class Pic(val name: String) {
     var bitmap: Bitmap? = null
-        set(b) { field = b; knife = null }
+        set(b) { field = b; knife = null; solid = null }
     /** The same picture for [PicPainter.cut]. */
     var knife: BitmapShader? = null
+    private var solid: Boolean? = null
+
+    /** True when no point of the picture is clear, not even by half. Looked at once. */
+    fun solid(): Boolean = solid ?: runCatching {
+        val b = bitmap!!
+        val row = IntArray(b.width)
+        !b.hasAlpha() || (0 until b.height).all { y -> b.getPixels(row, 0, b.width, 0, y, b.width, 1); row.all { it ushr 24 == 255 } }
+    }.getOrDefault(false).also { solid = it }
+
     var asked = 0
     var whole = false
 }
@@ -274,7 +283,7 @@ internal class PicPainter {
     fun draw(c: Canvas, p: Pen, pic: Pic, x: Float, y: Float, w: Float, h: Float, a: Float, t: Int, blend: Blend?, filter: ColorFilter? = null) {
         if (w <= 0f || h <= 0f) return
         val b = p.pics.get(pic, max(w, h) * p.scale) ?: return
-        draw(c, b, x, y, w, h, a, t, blend, filter)
+        draw(c, b, x, y, w, h, a, t, blend?.solid { fade(a, t) == 255 && pic.solid() }, filter)
     }
 
     private val way = Matrix()

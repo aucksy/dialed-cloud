@@ -1,3 +1,11 @@
+# Dialed 1.15.0
+
+A new logo, and only our best faces.
+
+- **A new logo on the phone and the watch:** a watch on burnt orange. Its hands are the two wings of a gold bird.
+- **32 faces are away for now.** We make them better first. If you wear one of them, it stays on your watch.
+- **Morning Paper shows its small picture** on older phones too.
+
 # Dialed 1.14.0
 
 Four new collections, and many new faces.

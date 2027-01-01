@@ -6,7 +6,7 @@ import com.dialed.app.R
  * The owner said "Improve it" to the faces in [WAITING] (30 Dec 2026). True: they are nowhere in the app, not on the wall, in a group, in a
  * number, in the shop or in the bundle (tools/wardrobe.py and build.yml read these two values). A watch that wears one still gets its name.
  */
-const val HIDE_WAITING = false
+const val HIDE_WAITING = true
 private val WAITING = setOf(
     "sextant", "sector", "dome",
     "openwork",
