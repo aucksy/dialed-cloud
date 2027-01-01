@@ -1,0 +1,10 @@
+# One Line and Paintbox going dark. name | FaceDir | overrides | options
+warm-a | Zz-Probe | | aod=0
+warm-b | Zz-Probe | | aod=0
+again-1 | Lucent-OneLine | | time=10:08:36 wait=9 log=1
+again-2 | Lucent-OneLine | | time=10:08:36 wait=9
+again-3 | Lucent-OneLine | | time=10:08:36 wait=9 log=1
+again-4 | Lucent-OneLine | | time=10:08:36 wait=9
+naps-ol | Lucent-OneLine | | time=10:08:36 wait=9 naps=20 aod=0
+naps-ol3 | Lucent-OneLine | look=3 | time=10:08:36 wait=9 naps=20 aod=0
+naps-pb | Lucent-Paintbox | | time=10:08:36 wait=9 naps=20 aod=0

@@ -1,0 +1,29 @@
+# 1.13.0, twelve reserve faces, third round: only what was repaired after run 52730187806. The full list: git show 31cbfeb2:lab/tour-rel113a.txt
+# name | FaceDir | overrides | options
+warm-a | Zz-Probe | | aod=0
+warm-b | Zz-Probe | | aod=0
+warm-c | Zz-Probe | | aod=0
+warm-d | Zz-Probe | | aod=0
+warm-e | Zz-Probe | | aod=0
+warm-f | Zz-Probe | | aod=0
+crane-own0 | Lucent-Crane | | wait=9
+peacock-own0 | Lucent-Peacock | | wait=9
+opal-own0 | Lucent-Opal | | wait=9
+straw-own0 | Lucent-Straw | | wait=9
+donut-own0 | Lucent-Donut | | wait=9
+tunnel-own0 | Lucent-Tunnel | | wait=9
+rope-own0 | Lucent-Rope | | wait=9
+crane-range1 | Lucent-Crane | look=1 slots=EF* | time=11:05:10 wait=12 aod=0 tilt=-3:6:7.2
+opal-range1 | Lucent-Opal | look=1 slots=EF* | time=11:05:10 wait=12 aod=0 tilt=-3:6:7.2
+straw-range1 | Lucent-Straw | look=1 slots=EF* | time=11:05:10 wait=12 aod=0 tilt=-3:6:7.2
+buddy-range1 | Lucent-Buddy | look=1 slots=EF* | time=11:05:10 wait=12 aod=0 tilt=-3:6:7.2
+flip-range1 | Lucent-Flip | look=1 slots=EF* | time=11:05:10 wait=12 aod=0 tilt=-3:6:7.2
+donut-range1 | Lucent-Donut | look=1 slots=EF* | time=11:05:10 wait=12 aod=0 tilt=-3:6:7.2
+peacock-text0 | Lucent-Peacock | slots=AB | wait=12 tilt=0:6:7.7
+donut-own1 | Lucent-Donut | look=1 | time=07:20:20 batt=40 wait=11 tilt=0:6:7.7
+donut-left | Lucent-Donut | look=1 | tilt=-5:5:6.7 wait=11 aod=0
+donut-right | Lucent-Donut | look=1 | tilt=5:5:6.7 wait=11 aod=0
+rope-own3 | Lucent-Rope | look=3 | time=01:50:50 batt=64 wait=11 tilt=0:6:7.7
+tunnel-own1 | Lucent-Tunnel | look=1 | time=07:20:20 batt=40 wait=11 tilt=0:6:7.7
+tunnel-own3 | Lucent-Tunnel | look=3 | time=01:50:50 batt=64 wait=11 tilt=0:6:7.7
+tunnel-left | Lucent-Tunnel | | tilt=-5:5:6.7 wait=11 aod=0
