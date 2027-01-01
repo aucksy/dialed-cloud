@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The ground of the logo. Made by tools/designs/icon.py. -->
 <resources>
-    <color name="logo_light">#16A67F</color>
-    <color name="logo_deep">#067158</color>
+    <color name="logo_light">#4A6BFF</color>
+    <color name="logo_deep">#1F36C7</color>
 </resources>
