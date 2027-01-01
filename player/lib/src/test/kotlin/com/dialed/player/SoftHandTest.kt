@@ -132,13 +132,13 @@ class SoftHandTest {
     @Test fun aFullPlaceCoversOnlyItsArc() {
         val p = player("Lucent-Paintbox")
         val none = p.slots.associate { it.id to SlotData(type = "EMPTY") }
-        val one = SlotData(text = "12:30", icon = SlotIcon.CALENDAR)
+        val one = SlotData(type = "SHORT_TEXT", text = "12:30", icon = SlotIcon.CALENDAR) // without a type the place takes its own default, and that is EMPTY
         val bare = p.picture(at("10:08:36").copy(slots = none))
         for (full in p.slots) {
             val d = p.picture(at("10:08:36").copy(slots = none + (full.id to one)))
             val middle = (70 until 170).sumOf { y -> (70 until 170).count { x -> bare[y * size + x] != d[y * size + x] } }
             assertEquals("the place ${full.id} paints over the time", 0, middle)
-            assertTrue("the place ${full.id} shows something", apart(bare, d) > 0.01) // five small figures in the whole picture
+            assertTrue("the place ${full.id} shows something", apart(bare, d) > 0.05)
         }
     }
 
