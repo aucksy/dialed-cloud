@@ -9,7 +9,7 @@ H_ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H_)
 import broke as A
 Z = float(os.environ.get('SCALE', 1)); W, H = int(round(A.W * Z)), int(round(A.H * Z)); INK = np.float32((0x19, 0x39, 0x78)); FONTS = os.path.join(H_, '..', 'tools', 'fonts'); T = A.T
 # from, to, line, base line, size
-WORDS = [(*T['broke'], 'It broke.', 432, 138), (*T['used'], 'So we used gold.', 455, 124), (*T['tells'], 'Now every piece', 388, 112), (*T['tells'], 'tells you something.', 498, 112), (*T['better'], 'It broke.', 350, 112), (T['better'][0] + .35, T['better'][1], 'Now it is better.', 460, 112)]
+WORDS = [(*T['broke'], 'It broke.', 475, 146), (*T['used'], 'So we used gold.', 520, 132), (*T['tells'], 'Now every piece', 392, 112), (*T['tells'], 'tells you something.', 504, 112), (*T['better'], 'It broke.', 372, 122), (T['better'][0] + .35, T['better'][1], 'Now it is better.', 494, 122)]
 
 
 @lru_cache(None)
@@ -26,8 +26,8 @@ def words(img, t):
         if u > 0: put(s, y, font(size), u)
     g = t - T['name']
     if g > 0:
-        put('DIALED', 352, font(112, True), A.ease(g / .4), .16 * 112 * Z); put('Living watch faces', 412, font(56), A.ease((g - .12) / .4))
-        for i, s in enumerate(('For watches with Wear OS 6 or later.', 'Free to start, with in-app purchases.')): put(s, 452 + 33 * i, font(27, True), A.ease((g - .24) / .4))
+        put('DIALED', 372, font(118, True), A.ease(g / .4), .16 * 118 * Z); put('Living watch faces', 448, font(66), A.ease((g - .12) / .4))
+        for i, s in enumerate(('For watches with Wear OS 6 or later.', 'Free to start, with in-app purchases.')): put(s, 502 + 40 * i, font(33, True), A.ease((g - .24) / .4))
     m = (np.asarray(L, np.float32) / 255)[..., None]; return img if not m.any() else img * (1 - m) + INK * m
 
 
@@ -35,7 +35,7 @@ def picture(a):
     f, P, out = a; i = cv2.imread(os.path.join(P, f'{f:04d}.png')); i = cv2.cvtColor(cv2.resize(i, (W, H), interpolation=cv2.INTER_AREA if i.shape[1] > W else cv2.INTER_CUBIC), cv2.COLOR_BGR2RGB).astype(np.float32); t = f / A.FPS
     hot = np.maximum(i - 205, 0); i = i + .22 * cv2.GaussianBlur(hot, (0, 0), 12 * Z) + .16 * cv2.GaussianBlur(hot, (0, 0), 46 * Z); g = t - T['minute']; flash = A.ease(g / .2) * (1 - A.ease((g - .5) / .7)) if g > 0 else 0
     if flash:
-        gold = np.where((i[..., 0] > i[..., 2] + 60)[..., None], i, 0); yy, xx = np.mgrid[:H, :W]; gold *= (np.hypot(xx - W / 2, yy - 975 * Z) < 262 * Z)[..., None]; i = i + flash * (.8 * cv2.GaussianBlur(gold, (0, 0), 9 * Z) * np.float32((1., .78, .4)) + .22 * gold)
+        gold = np.where((i[..., 0] > i[..., 2] + 60)[..., None], i, 0); yy, xx = np.mgrid[:H, :W]; gold *= (np.hypot(xx - W / 2, yy - 1000 * Z) < 292 * Z)[..., None]; i = i + flash * (.8 * cv2.GaussianBlur(gold, (0, 0), 9 * Z) * np.float32((1., .78, .4)) + .22 * gold)
     i = words(i, t); i = np.clip(i + np.random.default_rng(f).normal(0, 1.4, i.shape[:2])[..., None], 0, 255).astype(np.uint8); cv2.imwrite(os.path.join(out, f'{f:04d}.jpg'), cv2.cvtColor(i, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 96])
 
 

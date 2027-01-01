@@ -44,7 +44,7 @@ run = n('Value'); run.outputs[0].default_value = -1; RUN = run.outputs[0]
 c = n('Mix', data_type='RGBA'); n.to(tex(ink).outputs[0], c, 0); n.to(tex(picture(os.path.join(M, 'glaze.png'))).outputs[0], c, 6); c.inputs[7].default_value = (.0098, .0409, .1878, 1)
 v = n('VectorMath', uv, (.5, .5, 0), operation='SUBTRACT').outputs[0]; r = n.math('MULTIPLY', n('VectorMath', v, operation='LENGTH').outputs['Value'], 480.); line = n.math('SUBTRACT', 1.5, n.math('ABSOLUTE', n.math('SUBTRACT', r, 229.5))); line = n('Clamp', line).outputs[0]
 there = n('Clamp', n.math('MULTIPLY', n.math('SUBTRACT', RUN, n.math('ADD', tex(picture(os.path.join(M, 'way.png'), True)).outputs[0], .01)), 60.)).outputs[0]; g = n.math('MULTIPLY', line, there)
-k = n('Mix', data_type='RGBA'); n.to(g, k, 0); n.to(c.outputs[2], k, 6); k.inputs[7].default_value = (*GOLD, 1); n.to(k.outputs[2], p, 'Base Color'); n.to(g, p, 'Metallic'); p.inputs['Roughness'].default_value = .34; p.inputs['Coat Weight'].default_value = .9; p.inputs['Coat Roughness'].default_value = .09; p.inputs['Subsurface Weight'].default_value = .0
+k = n('Mix', data_type='RGBA'); n.to(g, k, 0); n.to(c.outputs[2], k, 6); k.inputs[7].default_value = (*GOLD, 1); n.to(n('VectorMath', k.outputs[2], (.85, .85, .855), operation='MULTIPLY').outputs[0], p, 'Base Color'); n.to(g, p, 'Metallic'); p.inputs['Roughness'].default_value = .34; p.inputs['Coat Weight'].default_value = .9; p.inputs['Coat Roughness'].default_value = .09; p.inputs['Subsurface Weight'].default_value = .0
 bn = n('TexNoise', uv); bn.inputs['Scale'].default_value = 9; bn.inputs['Detail'].default_value = 1; bu = n('Bump'); bu.inputs['Distance'].default_value = .010; bu.inputs['Strength'].default_value = .5; n.to(bn.outputs[0], bu, 'Height'); n.to(bu.outputs[0], p, 'Coat Normal')
 bisque = principled('bisque', bump=(60, (1, 1, 1), .006, .9), Base_Color=(.80, .74, .65, 1), Roughness=.9)
 gold = principled('honey', bump=(14, (1, 1, 1), .010, .35), Metallic=1., Roughness=.20, Base_Color=(1., .66, .27, 1))
@@ -171,10 +171,11 @@ for k in range(len(path) - 1):
 THREAD = obj('thread', V, F, cream, 60); STRAP.parent = THREAD.parent = WATCH
 RING = bpy.data.objects.new('ring', None); sc.collection.objects.link(RING)
 TOP = [o for o in bpy.data.objects if o.name.split('.')[0] in ('bezel', 'glass', 'edge', 'groove')]
-for o in TOP: o.parent = RING
+for o in TOP: o.parent = RING; o.visible_shadow = o.name.split('.')[0] != 'glass'      # seen from below the glass would be a mirror and keep the sun out
+lathe('lid', [(1e-4, -.092), (1.213, -.092)], satin).parent = WATCH
 LOW = [o for o in bpy.data.objects if o.parent == WATCH]
 # the real dial: paint that the morning light falls on, and a little light of its own
-N, Lk = dial.node_tree.nodes, dial.node_tree.links; n = Net(dial); gain = n('VectorMath', img.outputs[0], (1.22, 1.215, 1.20), operation='MULTIPLY').outputs[0]; df = n('BsdfDiffuse', gain); N.remove(em); e2 = n('Emission', gain, .16); ad = n('AddShader', df.outputs[0], e2.outputs[0]); tr_ = n('BsdfTransparent'); mix = n('MixShader', 0., tr_.outputs[0], ad.outputs[0]); SHOW = mix.inputs[0]; Lk.new(mix.outputs[0], N['Material Output'].inputs[0]); face_.parent = None; face_.visible_shadow = False
+N, Lk = dial.node_tree.nodes, dial.node_tree.links; n = Net(dial); gain = n('VectorMath', img.outputs[0], (1.05, 1.045, 1.035), operation='MULTIPLY').outputs[0]; df = n('BsdfDiffuse', gain); N.remove(em); e2 = n('Emission', gain, .16); ad = n('AddShader', df.outputs[0], e2.outputs[0]); tr_ = n('BsdfTransparent'); mix = n('MixShader', 0., tr_.outputs[0], ad.outputs[0]); SHOW = mix.inputs[0]; Lk.new(mix.outputs[0], N['Material Output'].inputs[0]); face_.parent = None; face_.visible_shadow = False
 
 # ---------- morning light ----------
 sc.world = bpy.data.worlds.new('w'); sc.world.use_nodes = True; N, Lk = sc.world.node_tree.nodes, sc.world.node_tree.links; n = Net(sc.world); bg = N['Background']; lp = n('LightPath'); s = n('SeparateXYZ', n('TexCoord').outputs['Generated']); ramp = n('ValToRGB', n.math('ADD', .5, n.math('MULTIPLY', .5, n.math('ADD', n.math('MULTIPLY', s.outputs[0], -.62), n.math('MULTIPLY', s.outputs[1], .62))))); E = ramp.color_ramp.elements
@@ -184,10 +185,10 @@ mx = n('Mix', data_type='RGBA'); n.to(lp.outputs['Is Glossy Ray'], mx, 0); mx.in
 
 
 def aim(o, a, to): o.matrix_world = Matrix.Translation(a) @ (Vector(a) - Vector(to)).to_track_quat('Z', 'Y').to_matrix().to_4x4()
-SUN = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); sc.collection.objects.link(SUN); DIR = Vector((-.74, .62, .78)).normalized(); aim(SUN, DIR * 10, (0, 0, 0)); SUN.data.energy = 3.15; SUN.data.color = (1., .91, .79); SUN.data.angle = math.radians(2.6)
+SUN = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); sc.collection.objects.link(SUN); DIR = Vector((-.74, .62, .78)).normalized(); aim(SUN, DIR * 10, (0, 0, 0)); SUN.data.energy = 3.15; SUN.data.color = (1., .91, .79); SUN.data.angle = math.radians(4.2)
 WIN = bpy.data.objects.new('win', bpy.data.lights.new('win', 'AREA')); sc.collection.objects.link(WIN); WIN.data.shape = 'RECTANGLE'; WIN.data.size, WIN.data.size_y = 3.2, 3.2; aim(WIN, (-5.5, 5.5, 5.5), (0, 0, 0)); WIN.data.energy = 190; WIN.data.color = (1., .94, .86)
 for ix in (0, 1):                             # the same window as the glaze and the gold see it: four soft panes
-    for iy in (0, 1): d = bpy.data.lights.new('pane', 'AREA'); d.shape = 'RECTANGLE'; d.size, d.size_y = 1.16, 1.42; d.energy = 24; d.color = (1., .97, .92); o = bpy.data.objects.new('pane', d); sc.collection.objects.link(o); o.matrix_world = Matrix.Translation((-2.55 + 1.32 * ix, 3.15 + 1.58 * iy, 6.)); o.visible_diffuse = False
+    for iy in (0, 1): d = bpy.data.lights.new('pane', 'AREA'); d.shape = 'RECTANGLE'; d.size, d.size_y = 1.16, 1.42; d.energy = 40; d.color = (1., .97, .92); o = bpy.data.objects.new('pane', d); sc.collection.objects.link(o); o.matrix_world = Matrix.Translation((-2.55 + 1.32 * ix, 3.65 + 1.58 * iy, 6.)); o.visible_diffuse = False
 # the window and a branch before it: soft shadows on the cloth
 shade = principled('shade', Base_Color=(.05, .05, .05, 1), Roughness=1.); up_ = Vector((0, 0, 1)); sx = up_.cross(DIR).normalized(); sy = DIR.cross(sx); far = DIR * 9.; GO = []
 def board(x0, y0, x1, y1): o = obj('bar', [tuple(far + sx * x + sy * y) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))], [(0, 1, 2, 3)], shade); GO.append(o)
@@ -212,7 +213,7 @@ def scene(f):
     t = f / A.FPS; b = T['land']; tau, Rc, cy, cz = A.camera(f); up = Vector((0, -math.sin(math.radians(tau)), math.cos(math.radians(tau)))); dist = FPX / Rc; mid = Vector((0, 0, cz)); cam.matrix_world = Matrix.Translation(mid + up * dist) @ Matrix.Rotation(math.radians(tau), 4, 'X'); C.shift_y = (cy - A.H / 2) / A.W; C.dof.focus_distance = dist
     # the whole plate comes down
     WHOLE.hide_render = t >= b; u = A.clamp(t / b); h = 1.05 * (1 - u ** 1.9); WHOLE.matrix_world = Matrix.Translation((0, 0, h)) @ Matrix.Rotation(math.radians(9 * (1 - u) ** .9 + .0), 4, 'X') @ Matrix.Rotation(math.radians(-8 * (1 - u) ** .9), 4, 'Y')
-    lift = A.soft((t - T['lift']) / 1.0) * (A.DIAL + .22 - .058) - .22 * A.ease((t - 13.85) / .22); g = t - b
+    lift = A.soft((t - T['lift']) / .68) * (A.DIAL + .22 - .058) - .22 * A.ease((t - 13.98) / .2); g = t - b
     for q in PIECE:
         o = q['o']; o.hide_render = t < b or t > 13.15
         if o.hide_render: continue
@@ -224,8 +225,8 @@ def scene(f):
         k = 1 - math.exp(-g / .17); w = A.soft((t - T['home'] - .5) / .8); p = q['at'] + (q['to'] - q['at']) * k * (1 - w); z = .004 + q['up'] * max(0., 1 - (2 * g / .42 - 1) ** 2) * (g < .42); o.matrix_world = Matrix.Translation((*p, z)) @ Matrix.Rotation(q['turn'] * k, 4, 'Z') @ Matrix.Scale(max(.001, 1 - w), 4)
     pour(t); SEAM.location = (0, 0, lift); SEAM.hide_render = SEAM.hide_render or t > 13.15; brush(t)
     # the watch
-    on = t > T['lift']; slide = A.ease(1 - (1 - A.clamp((t - 12.85) / 1.0)) ** 2.2); WATCH.matrix_world = Matrix.Translation((0, -8.5 * (1 - slide), A.DIAL))
-    down = A.soft((t - 13.25) / .95); RING.matrix_world = Matrix.Translation(Vector((0, 0, A.DIAL)) + up * 9.6 * (1 - down))
+    on = t > T['lift']; slide = A.ease(1 - (1 - A.clamp((t - 12.98) / .95)) ** 2.2); WATCH.matrix_world = Matrix.Translation((0, -8.5 * (1 - slide), A.DIAL))
+    down = A.soft((t - 13.35) / .95); RING.matrix_world = Matrix.Translation(Vector((0, 0, A.DIAL)) + up * 9.6 * (1 - down))
     for o in LOW: o.hide_render = not on
     for o in TOP: o.hide_render = not on or down <= 0
     face_.hide_render = not on; SHOW.default_value = A.ease((t - T['lift'] - .02) / .34); face_.matrix_world = Matrix.Translation((0, 0, .058 + lift))

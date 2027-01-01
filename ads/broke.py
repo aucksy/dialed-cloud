@@ -9,7 +9,7 @@ def ease(t): t = clamp(t); return t * t * (3 - 2 * t)
 def soft(t): t = clamp(t); return t * t * t * (t * (6 * t - 15) + 10)
 def go(t, a, b): return ease((t - a) / (b - a))
 # camera: from (second) -> how far from straight above, dots for the radius, place of the middle on the film, how high the middle is
-CAM = [(0, (23, 402, 1010, .03)), (T['near'][0], (23, 402, 1010, .03)), (T['near'][1], (37, 690, 1215, .05)), (T['back'][0], (37, 690, 1215, .05)), (T['back'][1], (13, 420, 1000, .05)), (T['lift'], (13, 420, 1000, .05)), (14.3, (17, 262, 975, DIAL)), (99, (17, 262, 975, DIAL))]
+CAM = [(0, (23, 402, 1010, .03)), (T['near'][0], (23, 402, 1010, .03)), (T['near'][1], (37, 690, 1215, .05)), (T['back'][0], (37, 690, 1215, .05)), (T['back'][1], (13, 420, 1000, .05)), (T['lift'], (13, 420, 1000, .05)), (14.3, (17, 294, 1000, DIAL)), (99, (17, 294, 1000, DIAL))]
 
 
 def camera(f):
