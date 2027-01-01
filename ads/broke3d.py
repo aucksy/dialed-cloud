@@ -44,7 +44,7 @@ run = n('Value'); run.outputs[0].default_value = -1; RUN = run.outputs[0]
 c = n('Mix', data_type='RGBA'); n.to(tex(ink).outputs[0], c, 0); n.to(tex(picture(os.path.join(M, 'glaze.png'))).outputs[0], c, 6); c.inputs[7].default_value = (.0098, .0409, .1878, 1)
 v = n('VectorMath', uv, (.5, .5, 0), operation='SUBTRACT').outputs[0]; r = n.math('MULTIPLY', n('VectorMath', v, operation='LENGTH').outputs['Value'], 480.); line = n.math('SUBTRACT', 1.5, n.math('ABSOLUTE', n.math('SUBTRACT', r, 229.5))); line = n('Clamp', line).outputs[0]
 there = n('Clamp', n.math('MULTIPLY', n.math('SUBTRACT', RUN, n.math('ADD', tex(picture(os.path.join(M, 'way.png'), True)).outputs[0], .01)), 60.)).outputs[0]; g = n.math('MULTIPLY', line, there)
-k = n('Mix', data_type='RGBA'); n.to(g, k, 0); n.to(c.outputs[2], k, 6); k.inputs[7].default_value = (*GOLD, 1); n.to(k.outputs[2], p, 'Base Color'); n.to(g, p, 'Metallic'); p.inputs['Roughness'].default_value = .34; p.inputs['Coat Weight'].default_value = .9; p.inputs['Coat Roughness'].default_value = .05; p.inputs['Subsurface Weight'].default_value = .0
+k = n('Mix', data_type='RGBA'); n.to(g, k, 0); n.to(c.outputs[2], k, 6); k.inputs[7].default_value = (*GOLD, 1); n.to(k.outputs[2], p, 'Base Color'); n.to(g, p, 'Metallic'); p.inputs['Roughness'].default_value = .34; p.inputs['Coat Weight'].default_value = .9; p.inputs['Coat Roughness'].default_value = .09; p.inputs['Subsurface Weight'].default_value = .0
 bn = n('TexNoise', uv); bn.inputs['Scale'].default_value = 9; bn.inputs['Detail'].default_value = 1; bu = n('Bump'); bu.inputs['Distance'].default_value = .010; bu.inputs['Strength'].default_value = .5; n.to(bn.outputs[0], bu, 'Height'); n.to(bu.outputs[0], p, 'Coat Normal')
 bisque = principled('bisque', bump=(60, (1, 1, 1), .006, .9), Base_Color=(.80, .74, .65, 1), Roughness=.9)
 gold = principled('honey', bump=(14, (1, 1, 1), .010, .35), Metallic=1., Roughness=.20, Base_Color=(1., .66, .27, 1))
@@ -105,8 +105,8 @@ for i in range(12):
 ORDER = [9, 8, 7, 0, 1, 2, 10, 3, 4, 5, 6, 11]
 for k, i in enumerate(ORDER): PIECE[i]['go'] = T['home'] + .125 * k
 CR = []
-for k in range(34):
-    a = rnd.uniform(0, 6.283); s = rnd.uniform(.004, .012); V = [(s * math.cos(u) * rnd.uniform(.5, 1.2), s * math.sin(u) * rnd.uniform(.5, 1.2), h * s * rnd.uniform(.6, 1)) for h in (0, .8) for u in (0, 1.3, 2.5, 3.8, 5.1)]; F = [(4, 3, 2, 1, 0), (5, 6, 7, 8, 9)] + [(j, (j + 1) % 5, 5 + (j + 1) % 5, 5 + j) for j in range(5)]
+for k in range(20):
+    a = rnd.uniform(0, 6.283); s = rnd.uniform(.004, .010); V = [(s * math.cos(u) * rnd.uniform(.5, 1.2), s * math.sin(u) * rnd.uniform(.5, 1.2), h * s * rnd.uniform(.6, 1)) for h in (0, .8) for u in (0, 1.3, 2.5, 3.8, 5.1)]; F = [(4, 3, 2, 1, 0), (5, 6, 7, 8, 9)] + [(j, (j + 1) % 5, 5 + (j + 1) % 5, 5 + j) for j in range(5)]
     o = mesh('crumb', V, F, [bisque if k % 3 else glaze], uvs=[(.5, .3)] * 10); w = rnd.random() ** .7; CR.append(dict(o=o, at=BLOW + np.array((math.cos(a), math.sin(a))) * w * .12, to=BLOW + np.array((math.cos(a), math.sin(a))) * (.12 + 1.15 * w), turn=rnd.uniform(-9, 9), up=rnd.uniform(.05, .25)))
 
 # the gold: a skin over all seams; where it has not run yet it lies under the table
@@ -130,7 +130,7 @@ def brush(t):
     said = k; o = np.zeros_like(INK); y, x = np.mgrid[719.5:-720.5:-1, -719.5:720.5] / 3
     for i, u in enumerate(k):
         if not u: continue
-        cx, cy = SEEDS[i]; near = (abs(x - cx - (4 if i == 6 else 0)) < 62) & (abs(y - cy) < 46); wipe = np.clip((A.ease(u) * 1.5 - (x - cx + 55) / 110) / .5, 0, 1) if u < 1 else 1.; o = np.maximum(o, INK * near * wipe)
+        cx, cy = SEEDS[i][:2]; near = (abs(x - cx - (4 if i == 6 else 0)) < 62) & (abs(y - cy) < 46); wipe = np.clip((A.ease(u) * 1.5 - (x - cx + 55) / 110) / .5, 0, 1) if u < 1 else 1.; o = np.maximum(o, INK * near * wipe)
     a = np.ones((1440, 1440, 4), np.float32); a[..., :3] = o[::-1, :, None]; ink.pixels.foreach_set(a.ravel()); ink.update(); ink.update_tag()
 
 
@@ -149,7 +149,7 @@ def thread_(a, along):
 ax, nx = thread_(s.outputs[0], s.outputs[1]); ay, ny = thread_(s.outputs[1], s.outputs[0]); over = n.math('SINE', n.math('MULTIPLY', s.outputs[0], PX)); over2 = n.math('SINE', n.math('MULTIPLY', s.outputs[1], PX)); ch = n.math('ADD', .5, n.math('MULTIPLY', .5, n.math('MULTIPLY', over, over2)))
 hx, hy = n.math('MULTIPLY', ax, n.math('ADD', .45, ch)), n.math('MULTIPLY', ay, n.math('SUBTRACT', 1.45, ch)); h_ = n.math('MAXIMUM', n.math('MULTIPLY', hx, n.math('ADD', .55, nx)), n.math('MULTIPLY', hy, n.math('ADD', .55, ny)))
 bu = n('Bump'); bu.inputs['Distance'].default_value = .0055; bu.inputs['Strength'].default_value = .55; n.to(h_, bu, 'Height'); n.to(bu.outputs[0], p, 'Normal')
-tone = n('Clamp', n.math('ADD', n.math('MULTIPLY', h_, .45), n.math('ADD', n.math('MULTIPLY', nx, .32), n.math('MULTIPLY', ny, .32)))).outputs[0]; c = n('Mix', data_type='RGBA'); n.to(tone, c, 0); c.inputs[6].default_value, c.inputs[7].default_value = (.40, .315, .225, 1), (.80, .69, .545, 1); n.to(c.outputs[2], p, 'Base Color'); p.inputs['Roughness'].default_value = .92; p.inputs['Sheen Weight'].default_value = .15; p.inputs['Specular IOR Level'].default_value = .2
+tone = n('Clamp', n.math('ADD', n.math('MULTIPLY', h_, .45), n.math('ADD', n.math('MULTIPLY', nx, .32), n.math('MULTIPLY', ny, .32)))).outputs[0]; c = n('Mix', data_type='RGBA'); n.to(tone, c, 0); c.inputs[6].default_value, c.inputs[7].default_value = (.47, .40, .32, 1), (.86, .79, .69, 1); n.to(c.outputs[2], p, 'Base Color'); p.inputs['Roughness'].default_value = .92; p.inputs['Sheen Weight'].default_value = .15; p.inputs['Specular IOR Level'].default_value = .2
 TABLE = mesh('table', np.c_[X.ravel(), Y.ravel(), Z.ravel()], F, [linen], sharp=180)
 
 # ---------- the watch: the strap is closed, it stands on it ----------
@@ -184,8 +184,10 @@ mx = n('Mix', data_type='RGBA'); n.to(lp.outputs['Is Glossy Ray'], mx, 0); mx.in
 
 
 def aim(o, a, to): o.matrix_world = Matrix.Translation(a) @ (Vector(a) - Vector(to)).to_track_quat('Z', 'Y').to_matrix().to_4x4()
-SUN = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); sc.collection.objects.link(SUN); DIR = Vector((-.74, .62, .78)).normalized(); aim(SUN, DIR * 10, (0, 0, 0)); SUN.data.energy = 3.5; SUN.data.color = (1., .87, .70); SUN.data.angle = math.radians(2.6)
+SUN = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); sc.collection.objects.link(SUN); DIR = Vector((-.74, .62, .78)).normalized(); aim(SUN, DIR * 10, (0, 0, 0)); SUN.data.energy = 3.15; SUN.data.color = (1., .91, .79); SUN.data.angle = math.radians(2.6)
 WIN = bpy.data.objects.new('win', bpy.data.lights.new('win', 'AREA')); sc.collection.objects.link(WIN); WIN.data.shape = 'RECTANGLE'; WIN.data.size, WIN.data.size_y = 3.2, 3.2; aim(WIN, (-5.5, 5.5, 5.5), (0, 0, 0)); WIN.data.energy = 190; WIN.data.color = (1., .94, .86)
+for ix in (0, 1):                             # the same window as the glaze and the gold see it: four soft panes
+    for iy in (0, 1): d = bpy.data.lights.new('pane', 'AREA'); d.shape = 'RECTANGLE'; d.size, d.size_y = 1.16, 1.42; d.energy = 24; d.color = (1., .97, .92); o = bpy.data.objects.new('pane', d); sc.collection.objects.link(o); o.matrix_world = Matrix.Translation((-2.55 + 1.32 * ix, 3.15 + 1.58 * iy, 6.)); o.visible_diffuse = False
 # the window and a branch before it: soft shadows on the cloth
 shade = principled('shade', Base_Color=(.05, .05, .05, 1), Roughness=1.); up_ = Vector((0, 0, 1)); sx = up_.cross(DIR).normalized(); sy = DIR.cross(sx); far = DIR * 9.; GO = []
 def board(x0, y0, x1, y1): o = obj('bar', [tuple(far + sx * x + sy * y) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))], [(0, 1, 2, 3)], shade); GO.append(o)
