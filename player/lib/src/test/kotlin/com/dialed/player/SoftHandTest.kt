@@ -128,6 +128,20 @@ class SoftHandTest {
         assertTrue("winks: $wink $none", wink > none + 0.01)
     }
 
+    /** Each of the eight places of Paintbox paints the whole tin again and trusts that the watch cuts it off at its arc. Without that cut the time was gone (1 Jan 2027: the photos had empty places only). */
+    @Test fun aFullPlaceCoversOnlyItsArc() {
+        val p = player("Lucent-Paintbox")
+        val none = p.slots.associate { it.id to SlotData(type = "EMPTY") }
+        val one = SlotData(text = "12:30", icon = SlotIcon.CALENDAR)
+        val bare = p.picture(at("10:08:36").copy(slots = none))
+        for (full in p.slots) {
+            val d = p.picture(at("10:08:36").copy(slots = none + (full.id to one)))
+            val middle = (70 until 170).sumOf { y -> (70 until 170).count { x -> bare[y * size + x] != d[y * size + x] } }
+            assertEquals("the place ${full.id} paints over the time", 0, middle)
+            assertTrue("the place ${full.id} shows something", apart(bare, d) > 0.05)
+        }
+    }
+
     /** The wheels turn at the start of each second and then stand still. Fluff sways a little all the time, so it always wants every picture. */
     @Test fun aFaceThatStandsStillNeedsNoPictures() {
         val wheels = player("Lucent-Wheels")
