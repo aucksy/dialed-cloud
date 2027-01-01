@@ -58,8 +58,8 @@ class LineTest {
         write("a", "lucent_soleil", mapOf("tone" to "1", "finish" to "0"))
         write("b", "lucent_soleil", mapOf("tone" to "4", "finish" to "2"))
         write("c", "lucent_gt", mapOf("tone" to "3", "lume" to "1"))
-        write("d", "lucent_palace", mapOf("look" to "2")) // the newest faces
-        write("e", "lucent_prism", mapOf("look" to "1"))
-        write("f", "lucent_fluff", mapOf("look" to "1"))
+        write("d", "lucent_topplate", mapOf("look" to "2")) // the newest faces
+        write("e", "lucent_seawindow", mapOf("look" to "1"))
+        write("f", "lucent_silk", mapOf("look" to "1"))
     }
 }

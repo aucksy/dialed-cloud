@@ -29,7 +29,7 @@ go_to() {  # go_to <n>: swipe on the stage until face n is there
 
 top() {  # the first page, all the way up
   local k
-  for k in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do see 'Set up my watch' 1 > /dev/null && return 0; drag 50 34 50 84 400; sleep 0.6; done
+  for k in $(seq 22); do see 'Set up my watch' 1 > /dev/null && return 0; drag 50 34 50 84 400; sleep 0.6; done
   see 'Set up my watch' 2
 }
 first() {  # the tray of the first group, turned back until its first face stands there: the tray rests on the face they looked at last
@@ -114,7 +114,7 @@ if motor; then
 else echo 'this phone has no motor' | tee -a shots/numbers.txt; fi
 # At a new minute the numbers of Paper fold flat. On Android 8 that once asked for a giant picture, and the app stopped (27 Dec 2026).
 if [ -n "${SHORT:-}" ]; then
-  for i in $(seq 30); do see 'Poise, .*' 1 > /dev/null && break; drag 50 78 50 32 600; sleep 1; done
+  for i in $(seq 45); do see 'Poise, .*' 1 > /dev/null && break; drag 50 78 50 32 600; sleep 1; done
   drag 50 70 50 52 700; sleep 1  # away from the edge of the page
   for i in $(seq 14); do  # Paper is the fourth in its tray. A slow, short pull turns the tray by one face; too far means back
     see 'Paper, .*' 1 > /dev/null && break

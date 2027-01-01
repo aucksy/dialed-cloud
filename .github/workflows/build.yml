@@ -17,7 +17,7 @@ permissions:
 
 env:
   # Pinned: the push validator that also mints the tokens.
-  VALIDATOR: 1.0.0-alpha09
+  VALIDATOR: 1.1.0-alpha01
 
 jobs:
   build:
@@ -99,7 +99,9 @@ jobs:
 
       - name: Wardrobe (every look of every face, validated)
         if: steps.faces.outputs.cache-hit != 'true'
-        run: python3 tools/wardrobe.py "$RUNNER_TEMP/validator-cli.jar"
+        run: |
+          python3 -m pip install -q --break-system-packages pillow
+          python3 tools/wardrobe.py "$RUNNER_TEMP/validator-cli.jar"
 
       # Both apps sign with the committed stable key, so upgrades install in place and the Data Layer pairs them.
       - name: Unit tests, phone app, watch app

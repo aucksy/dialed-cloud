@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lucent · Morning Paper</string>
+    <string name="cfg_look">Colours</string>
+    <string name="look_0">Cream</string>
+    <string name="look_1">Pink</string>
+    <string name="look_2">White</string>
+    <string name="look_3">Night edition</string>
+    <string name="slot_7">Date</string>
+    <string name="slot_1">Weather</string>
+    <string name="slot_2">Rain</string>
+    <string name="slot_3">Heart rate</string>
+    <string name="slot_4">Steps</string>
+    <string name="slot_5">Next event</string>
+    <string name="slot_6">Battery</string>
+</resources>

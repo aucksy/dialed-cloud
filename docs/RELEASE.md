@@ -1,3 +1,17 @@
+# Dialed 1.14.0
+
+Four new collections, and many new faces.
+
+- **Instruments:** Top Plate, Ghost (free), Paddock, Barograph, Control Room, One Line, Wind Rose and Level. Your whole day, read like a fine machine.
+- **Sea and Sky:** Night Sky, Still (free), Sea Window, Cupola, Saturn, World Time, Lighthouse and Lido. Water, stars and the earth from far away.
+- **Fabrics:** Silk, Linen (free), Tartan, Camel, Corduroy, Sherwani, Denim and Flannel.
+- **The Study:** Library, Passport (free), Morning Paper, Front Desk, The Collector, Blueprint and Typist.
+- **New faces in the other collections too:** Daylight and Veranda (The Classics), Golden Seam, Jewel Box and Eight Stones (Jewels), Cargo, Lanes, Stone Garden and Observatory (Seen from Above), Winter Garden (Little Worlds), Railway, Mixing Desk and Tempo (Machines), Neon Alley (After Dark), Colour Works, Metro, Deep Six and Colour Fan (At a Glance), Pinball, Paintbox, Swing and Breeze (Just for Fun).
+- **The line below each new face says "new",** so you find it fast.
+- **Eclipse goes fully dark at night.** Before, the moon sometimes stayed lit when the watch went to sleep.
+- **Long words of other apps fit** in Abyss and Peacock.
+- **If you wear one of these three,** send it from the phone again to get the repair.
+
 # Dialed 1.13.1
 
 Two changes.

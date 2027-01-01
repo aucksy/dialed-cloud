@@ -13,8 +13,8 @@ android {
         applicationId = "com.dialedfaces.app"
         minSdk = 26 // Android 8: some testers have such phones. (A watch with Wear OS 6 wants a phone with Android 11 or newer.)
         targetSdk = 36
-        versionCode = 2020 // the watch app has 2021: in the Play Store each file needs its own number
-        versionName = "1.13.1"
+        versionCode = 2022 // the watch app has 2023: in the Play Store each file needs its own number
+        versionName = "1.14.0"
         vectorDrawables { useSupportLibrary = true }
     }
 
@@ -66,7 +66,7 @@ android {
         unitTests.isIncludeAndroidResources = true
         unitTests.all {
             // ScreensTest draws every screen with the real faces and keeps the pictures.
-            it.maxHeapSize = "3g"
+            it.maxHeapSize = "4g"
             it.systemProperty("robolectric.graphicsMode", "NATIVE")
             // Google's copy of Maven Central: the original sometimes says no to GitHub.
             it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
