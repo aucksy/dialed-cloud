@@ -70,7 +70,7 @@ def plate(d, k, name): return lin(cv2.cvtColor(cv2.imread(os.path.join(d, f'{k}-
 
 def watch(P, D, f, k, u, cam):
     """cam = (dots of the film for one radius, the place of the middle of the dial in dots of the full film)"""
-    R, x, y = cam; m = R / A.PX; big = u == 1. and m > 1.15 or not os.path.exists(os.path.join(P, f'{k}-{u:+.2f}.png')); a = plate(P, k, 'big' if big else f'{u:+.2f}'); q = a.shape[1] / A.W; s = m * Z / q
+    R, x, y = cam; m = R / A.PX; big = u == 1. and m > 1.15 or not os.path.exists(os.path.join(P, f'{k}-{u:+.2f}.png')); bend = u == 0. and m > 1.15 and os.path.exists(os.path.join(P, k + '-bend.png')); a = plate(P, k, 'bend' if bend else 'big' if big else f'{u:+.2f}'); q = a.shape[1] / A.W; s = m * Z / q
     if s < .55: a = cv2.resize(a, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA); q /= 2; s *= 2
     M = np.float32([[s, 0, x * Z - s * A.CX * q], [0, s, y * Z - s * A.CY * q]]); im = cv2.warpAffine(a, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     d = lin(cv2.cvtColor(cv2.imread(os.path.join(D, A.clock(f)[0] + '.png')), cv2.COLOR_BGR2RGB).astype(np.float32) / 255); n = d.shape[0]; r = R * Z; t = 2 * r / n

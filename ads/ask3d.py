@@ -93,11 +93,13 @@ def colours(s):
     for m in (polish, satin): m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*g, 1)
 
 
+BIG = float(os.environ.get('BIG', 2))
 work = [(s, u, big) for s in A.S if not ONLY or s['k'] in ONLY for u, big in [(q, 0) for q in A.poses(s['k'])] + [(1., 1)]]
+if os.environ.get('BIG'): work = [(s, 1., 1) for s in A.S if s['near']] + [(A.S[-1], 0., 2)]      # only the near ones, very fine
 if os.environ.get('LOOK'): work = [(s, float(q), 0) for s in A.S if not ONLY or s['k'] in ONLY for q in os.environ['LOOK'].split(',')]
 for i, (s, u, big) in enumerate(work):
-    p = os.path.join(OUT, f"{s['k']}-{'big' if big else f'{u:+.2f}'}.png")
+    p = os.path.join(OUT, f"{s['k']}-{('', 'big', 'bend')[big] if big else f'{u:+.2f}'}.png")
     if i % PARTS != PART or os.path.exists(p): continue
-    t = time.time(); colours(s); new_ = strap(u); r.resolution_percentage = PCT * (2 if big else 1); r.filepath = p; bpy.ops.render.render(write_still=True)
+    t = time.time(); colours(s); new_ = strap(u); r.resolution_percentage = int(PCT * (BIG if big else 1)); r.filepath = p; bpy.ops.render.render(write_still=True)
     for o in new_: d = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(d)
     print('##', os.path.basename(p), round(time.time() - t, 1), flush=True)
