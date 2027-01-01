@@ -10,6 +10,7 @@ import android.graphics.DashPathEffect
 import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.graphics.RadialGradient
@@ -237,7 +238,7 @@ internal class Condition(private val tests: Array<Ex>, private val branches: Arr
     }
 }
 
-internal class Slot(f: Frame, private val id: String, private val provider: String, private val type: String, private val blocks: Map<String, Array<Node>>, private val edge: RectF?) : Framed(f) {
+internal class Slot(f: Frame, private val id: String, private val provider: String, private val type: String, private val blocks: Map<String, Array<Node>>, private val edge: Path?) : Framed(f) {
     override val leaves = blocks.values.maxOfOrNull { b -> b.sumOf { it.leaves } } ?: 0
     private val sheet = blocks.values.any { b -> b.any { it.blends } }
     override fun paint(c: Canvas, p: Pen, a: Float, t: Int) {
@@ -245,7 +246,7 @@ internal class Slot(f: Frame, private val id: String, private val provider: Stri
         val d = e.state.slots[id] ?: e.samples.get(provider, e)
         val b = blocks[d.type ?: type] ?: (if (d.type == "EMPTY") null else FALLBACK.firstNotNullOfOrNull { blocks[it] }) ?: return
         e.comp = d
-        if (edge != null) c.clipRect(edge) // the watch cuts a slot off at the box round its bounding shape
+        if (edge != null) c.clipPath(edge) // the watch cuts a slot off at the box round its bounding shape, or at the arc
         if (sheet || a < 0.997f && leaves > 1) layered(c, p, a, null) { for (k in b) k.draw(c, p, 1f, t) }
         else for (k in b) k.draw(c, p, a, t)
         e.comp = null

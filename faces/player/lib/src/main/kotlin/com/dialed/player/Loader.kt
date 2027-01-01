@@ -1,6 +1,7 @@
 package com.dialed.player
 
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Build
@@ -217,7 +218,16 @@ internal class Loader(private val source: FaceSource, private val pics: Pics, pr
             fun v(k: String) = b[k]?.toFloatOrNull() ?: 0f
             val left = if (b.tag == "BoundingArc") v("centerX") - v("width") / 2 else v("x")
             val top = if (b.tag == "BoundingArc") v("centerY") - v("height") / 2 else v("y")
-            RectF(left, top, left + v("width"), top + v("height"))
+            val box = RectF(left, top, left + v("width"), top + v("height"))
+            Path().apply {
+                // An arc: its outer edge is the circle itself, and the thickness goes inward (lab, 30 Dec 2026). Paintbox paints its whole tin again in each of its eight slots and trusts this cut.
+                val from = v("startAngle") - 90; val sweep = v("endAngle") - v("startAngle"); val thick = v("thickness")
+                if (b.tag == "BoundingArc" && sweep > 0 && sweep < 360 && thick > 0) {
+                    arcTo(box, from, sweep)
+                    arcTo(RectF(box).apply { inset(thick, thick) }, from + sweep, -sweep)
+                    close()
+                } else addRect(box, Path.Direction.CW)
+            }
         }
         return Slot(f, id, provider, type, el.kids().filter { it.tag == "Complication" }.associate { (it["type"] ?: "") to kids(it) }, edge)
     }
