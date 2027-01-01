@@ -207,7 +207,7 @@ class ScreensTest {
     @Test fun home() = shots(listOf("home-1", "home-2", "home-3", "home-closed", "home-yours", "home-yours-end", "home-4", "home-5", "home-turned", "home-hearts", "home-hearts-india", "home-hearts-yours", "home-old-watch", "home-update", "home-update-opened", "home-update-no", "more-update", "home-early", "home-early-india", "home-offer-closed")) {  // [down] is a place on the page, the groups follow the news
         when (it) {
             0 -> Home(shut); 1 -> Home(shut, down = 2); 2 -> Home(shut, down = 4); 3 -> Home(Locks(), Wrist())
-            4 -> Home(Locks(Rights(setOf("group_flowers")), prices)); 5 -> Home(all, down = 10); 6 -> Home(shut, down = 6); 7 -> Home(shut, down = 9)
+            4 -> Home(Locks(Rights(setOf("group_flowers")), prices)); 5 -> Home(all, down = 14); 6 -> Home(shut, down = 6); 7 -> Home(shut, down = 9)
             9 -> Home(shut, hearts = given); 10 -> Home(Locks(Rights(), india), down = 1, hearts = given); 11 -> Home(all, hearts = Hearts(listOf("lucent_abyss")))
             12 -> Home(shut, Wrist(WatchStatus(WatchConnection.UNSUPPORTED, "Pixel Watch")))
             13, 14, 15 -> HomeScreen(looks, behind, shut, null, {}, {}, {}, {}, {}, knock = listOf(Knock.NONE, Knock.OPENED, Knock.NO_ANSWER)[it - 13])
@@ -264,10 +264,10 @@ class ScreensTest {
     /** The page with the free faces. */
     @Composable private fun Pick(at: Int, declined: Boolean = false) = Choose(free, "Pixel Watch 4", declined, 4, null, {}, {}, {}, start = at)
 
-    @Test fun choose() = shots(listOf("choose-first", "choose-middle", "choose-last", "choose-declined")) { Pick(listOf(0, 5, 11, 2)[it], it == 3) }
-    @Test @Config(qualifiers = SMALL) fun chooseSmall() = shots(listOf("small-choose", "small-choose-last", "small-choose-declined")) { Pick(listOf(1, 11, 2)[it], it == 2) }
-    @Test @Config(qualifiers = LAND) fun chooseWide() = shots(listOf("land-choose", "land-choose-last", "land-choose-declined")) { Pick(listOf(1, 11, 2)[it], it == 2) }
-    @Test fun chooseLarge() = shots(listOf("text-choose", "text-choose-last", "text-choose-declined"), 1.5f) { Pick(listOf(1, 11, 2)[it], it == 2) }
+    @Test fun choose() = shots(listOf("choose-first", "choose-middle", "choose-last", "choose-declined")) { Pick(listOf(0, 5, 15, 2)[it], it == 3) }
+    @Test @Config(qualifiers = SMALL) fun chooseSmall() = shots(listOf("small-choose", "small-choose-last", "small-choose-declined")) { Pick(listOf(1, 15, 2)[it], it == 2) }
+    @Test @Config(qualifiers = LAND) fun chooseWide() = shots(listOf("land-choose", "land-choose-last", "land-choose-declined")) { Pick(listOf(1, 15, 2)[it], it == 2) }
+    @Test fun chooseLarge() = shots(listOf("text-choose", "text-choose-last", "text-choose-declined"), 1.5f) { Pick(listOf(1, 15, 2)[it], it == 2) }
     @Test @Config(qualifiers = SMALL) fun chooseSmallLarge() = shots(listOf("small-text-choose", "small-text-wait", "small-text-ask"), 1.5f) { when (it) { 0 -> Pick(5); 1 -> Waits(); else -> Ask() } }
 
     @Composable private fun Waits(state: WatchSetupState = WatchSetupState.WATCH_APP_MISSING, knock: Knock = Knock.OPENED, name: String = "Pixel Watch 4") =
@@ -434,22 +434,24 @@ class ScreensTest {
         WallScreen(faces, looks, wrist, shut, null, the(key), onRest, onFace, onGroups, random, onSetup = onSetup, unfinished = unfinished)
 
     /** The newest faces where people meet them: on the wall, in their groups, on the stage, and in all their colours. */
-    private val young = listOf("palace", "fluff", "firstsnow")
-    @Composable private fun Newest(it: Int) = when (it) {
-        0, 1, 2 -> Wall(young[it])
-        3, 4, 5 -> the(young[it - 3]).let { f -> FaceCatalog.groupOf(f).let { g -> HomeScreen(looks, pixel, shut, null, {}, {}, {}, {}, {}, rememberLazyListState(groups.indexOf(g)), spots = hashMapOf(g.id to g.faces.indexOf(f))) } }
-        6, 7, 8 -> Stage(faces.indexOf(the(young[it - 6])))
-        else -> StudioScreen(the(young[(it - 9) / 4]), mapOf("look" to "${(it - 9) % 4}"), pixel, all, null, {}, {}, {})
-    }
+    private val young = listOf("topplate", "seawindow", "silk", "library")
+    @Composable private fun Newest(it: Int) = young.size.let { n -> the(young[if (it < 3 * n) it % n else it / 4 - 3 * n / 4]).let { f ->
+        when (it / n) {
+            0 -> Wall(f.id.substringAfter('_'))
+            1 -> FaceCatalog.groupOf(f).let { g -> HomeScreen(looks, pixel, shut, null, {}, {}, {}, {}, {}, rememberLazyListState(groups.indexOf(g)), spots = hashMapOf(g.id to g.faces.indexOf(f))) }
+            2 -> Stage(faces.indexOf(f))
+            else -> StudioScreen(f, mapOf("look" to "${it % 4}"), pixel, all, null, {}, {}, {})
+        }
+    } }
     private val newest = young.map { "wall-$it" } + young.map { "group-$it" } + young.map { "stage-$it" } + young.flatMap { k -> List(4) { "studio-$k-$it" } }
 
-    /** The whole first page with all twelve groups, and the shop page of each group. */
-    @Test @Config(qualifiers = "w412dp-h5400dp-port-hdpi") fun homeWhole() = shots(listOf("whole-home", "whole-home-mine")) { Home(if (it == 0) shut else all) }
+    /** The whole first page with all sixteen groups, and the shop page of each group. */
+    @Test @Config(qualifiers = "w412dp-h7200dp-port-hdpi") fun homeWhole() = shots(listOf("whole-home", "whole-home-mine")) { Home(if (it == 0) shut else all) }
     @Test fun everyShop() = shots(groups.map { "shop-of-${it.id.substringAfter('_')}" }) { Shop(Wish(groups[it])) }
     @Test fun newest() = shots(newest.map { "newest-$it" }) { Newest(it) }
     @Test @Config(qualifiers = SMALL) fun newestSmall() = shots(newest.map { "small-newest-$it" }) { Newest(it) }
     @Test @Config(qualifiers = LAND) fun newestWide() = shots(newest.map { "land-newest-$it" }) { Newest(it) }
-    @Test fun newestLarge() = shots(newest.take(10).map { "text-newest-$it" }, 1.5f) { Newest(it) }
+    @Test fun newestLarge() = shots(newest.take(3 * young.size + 1).map { "text-newest-$it" }, 1.5f) { Newest(it) }
 
     @Test fun wall() = shots(listOf("wall-soleil", "wall-new", "wall-fresh", "wall-setup", "wall-old", "wall-edge")) { when (it) { 0 -> Wall("soleil"); 1 -> Wall("zip", Wrist()); 2 -> Wall("pleat"); 3 -> Wall("soleil", Wrist(WatchStatus(WatchConnection.APP_MISSING, "Pixel Watch 4")), unfinished = true); 4 -> Wall("soleil", behind); else -> Wall(faces.last().id.substringAfter('_')) } }
 
@@ -510,7 +512,7 @@ class ScreensTest {
     /** Every watch has its own place, and all of them lie close together. */
     @Test fun theWallHasNoHoles() {
         // Upright, sideways and almost square; all faces, and some fewer.
-        for (shape in listOf(0.55f, 0.65f, 1.2f, 1.9f)) for (n in setOf(faces.size, 120, 118, 87)) {
+        for (shape in listOf(0.55f, 0.65f, 1.2f, 1.9f)) for (n in setOf(faces.size, 173, 141, 120, 118, 87)) {
             val tiles = Tiles(n, shape)
             val spots = tiles.spots
             assertEquals(n, spots.toSet().size)

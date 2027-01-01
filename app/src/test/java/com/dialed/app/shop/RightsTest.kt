@@ -43,7 +43,7 @@ class RightsTest {
         val each = Rights(groups.map { it.id }.toSet()) // bought one by one: nothing is left today, but a later group is not theirs
         assertTrue(each.full); assertFalse(each.everything); assertFalse(each.has(later))
         assertFalse(Rights(groups.drop(1).map { it.id }.toSet()).full)
-        assertEquals(12, groups.size); assertEquals(FaceCatalog.faces.size, FaceCatalog.faces.map { it.id }.toSet().size)
+        assertEquals(16, groups.size); assertEquals(FaceCatalog.faces.size, FaceCatalog.faces.map { it.id }.toSet().size)
     }
 
     private fun worth(group: Double, all: Double) =
@@ -61,7 +61,7 @@ class RightsTest {
     @Test fun `faces that wait can go, and nothing else changes`() {
         val all = FaceCatalog.whole
         val open = FaceCatalog.shown(all, false); val shut = FaceCatalog.shown(all, true)
-        assertEquals(120, all.sumOf { it.faces.size }); assertEquals(33, open.sumOf { it.faces.size } - shut.sumOf { it.faces.size })
+        assertEquals(173, all.sumOf { it.faces.size }); assertEquals(32, open.sumOf { it.faces.size } - shut.sumOf { it.faces.size })
         assertEquals(open.map { it.id }, shut.map { it.id })
         assertFalse(shut.any { g -> g.faces.any { it.waits } })
         for (g in open + shut) { assertEquals(g.name, 1, g.faces.count { it.free }); assertTrue(g.name, g.paid.size >= 4) }
@@ -98,7 +98,7 @@ class RightsTest {
     }
 
     /** These ids stand in Play Console and on people's receipts. They can never change. */
-    @Test fun `the ids of the goods`() = assertEquals(listOf("group_classics", "group_chrono", "group_tailor", "group_wrist", "group_flowers", "group_sport", "group_worlds", "group_machines", "group_dark", "group_glance", "group_orb", "group_art", "first_80"), GOODS)
+    @Test fun `the ids of the goods`() = assertEquals(listOf("group_classics", "group_chrono", "group_tools", "group_sky", "group_wrist", "group_cloth", "group_tailor", "group_study", "group_sport", "group_machines", "group_dark", "group_glance", "group_flowers", "group_worlds", "group_orb", "group_art", "first_80"), GOODS)
 
     private fun bought(id: String, state: Int, confirmed: Boolean) =
         Purchase("""{"productIds":["$id"],"purchaseState":$state,"purchaseToken":"t-$id","acknowledged":$confirmed}""", "")
