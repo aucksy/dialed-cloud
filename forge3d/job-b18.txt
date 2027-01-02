@@ -1,0 +1,13 @@
+# max 5
+parts cargop 0 1440 90 base0 sea* court* small folk mast rows* truck*
+parts cargop 0 1440 90 ship* s_* w_* x_*
+parts cargop 0 1440 90 arm* hook* trolley* load*
+parts cargop 1 1440 90 base0 sea* court* small folk mast rows* truck*
+parts cargop 1 1440 90 ship* s_* w_* x_*
+parts cargop 1 1440 90 arm* hook* trolley* load*
+parts cargop 2 1440 90 base0 sea* court* small folk mast rows* truck*
+parts cargop 2 1440 90 ship* s_* w_* x_*
+parts cargop 2 1440 90 arm* hook* trolley* load*
+parts cargop 3 1440 90 base0 sea* court* small folk mast rows* truck*
+parts cargop 3 1440 90 ship* s_* w_* x_*
+parts cargop 3 1440 90 arm* hook* trolley* load*

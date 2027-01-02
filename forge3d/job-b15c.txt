@@ -1,0 +1,4 @@
+# max 5
+parts daylightp 11 1440 90 base0
+parts daylightp 12 1440 90 base0
+parts daylightp 13 1440 90 base0
