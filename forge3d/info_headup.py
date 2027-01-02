@@ -23,7 +23,7 @@ def build():
     m, soft_, warm = light('mint', MINT, 1.5), light('mint2', MINT, .95), light('trail', '#ffd8bf', .95); new = light('mintnew', MINT, 1.5)
     h, o_ = bare('halo'); x = node(h, 'MixShader'); e = node(h, 'Emission'); e.inputs[0].default_value = hexc('#1c1c44'); link(h, tex(h, 'halo.png', 620, 620, 0, 0, True).outputs[0], x.inputs[0]); link(h, node(h, 'BsdfTransparent').outputs[0], x.inputs[1]); link(h, e.outputs[0], x.inputs[2]); link(h, x.outputs[0], o_); part(''); flat('halo', 620, 620, 0, 0, -1, h)
     part('jet'); plate('jet', [[(0, .9), (0, -.9), (-150, -2.1), (-150, 2.1)]], -8.5, .2, warm, .02); part('')
-    part('hor'); rods('hor', [[(s * 116, HOR), (s * 168, HOR)] for s in (1, -1)] + [[(s * 116, HOR), (s * 116, HOR - 7)] for s in (1, -1)], 0, m, 1.9); part('')
+    0 and rods('hor', [[(s * 116, HOR), (s * 168, HOR)] for s in (1, -1)] + [[(s * 116, HOR), (s * 116, HOR - 7)] for s in (1, -1)], 0, m, 1.9); part('')
     rods('wing', [[(-50, HOR), (-16, HOR)], [(16, HOR), (50, HOR)], [(-16, HOR), (-16, HOR - 6)], [(16, HOR), (16, HOR - 6)]], 1, m, 2.3); plate('dot', [disc(4.6, 0, HOR, 40), disc(2.5, 0, HOR, 40)], 1, .3, m, .05)
     part('told'); T('10:08', 0, CY, 2, 92, m, F_, gap=.94, grow=.5); part('tnew'); T('10:09', 0, CY, 2, 92, new, F_, gap=.94, grow=.5); part('')
     # the day, as the heading
@@ -44,15 +44,15 @@ def build():
 def pose(n):
     a = -BANK * n.w; c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); t = (n.i or 0) / 20
     for p, v in (('sky', 0.), ('far', .004), ('mid', .013), ('near', .034)): k = math.exp(v * t); d = HOR * (1 - k); move(p, a, d * s, d * c, k=k)
-    move('hor', a); new = n.new; move('told', show=new < 0); move('tnew', show=new >= 0)
+    new = n.new; move('told', show=new < 0); move('tnew', show=new >= 0)
     for m in ('mint', 'mintnew'): pass
     shine(bpy.data.materials['mintnew'], 1.5 + 2.2 * math.exp(-max(0, new) / .22) * (new >= 0))
     f = (n.s % 1) if n.i is not None else .4
     for i in range(-9, 10): move(f'h{i}', x=-11 * 3 * ((n.s / 3) % 1), show=abs(i * 11 - 33 * ((n.s / 3) % 1)) < 99)
     for name, s, v in (('steps', -1, (n.steps - 6400) / 50), ('sun', 1, 0.)):
         for i in range(-7, 8):
-            y = (i - v) * 17.5
-            if name == 'sun': y = (i - 0.) * 17.5
-            move(f'{name}{i}', y=CY + y, show=17 < abs(y) < 76 if i % 2 == 0 else 17 < abs(y) < 80)
+            y = (i - v) * 21
+            if name == 'sun': y = i * 21
+            move(f'{name}{i}', y=CY + y, show=26 < abs(y) < 79 if i % 2 == 0 else 19 < abs(y) < 80)
     say('valsteps', f'{n.steps:,}'); q = (new + 2.6) / 5.; move('jet', 72, -190 + 420 * q, 88 + 136 * q, k=(.3 + .7 * ease(q * 2), 1, 1), show=n.i is not None and 0 < q < 1)
     for o in of('jet'): o.matrix_world = Matrix.Translation(Vector((-190 + 400 * q, 96 + 90 * q, 0)) * U) @ Matrix.Rotation(math.atan2(90, 400), 4, 'Z') @ Matrix.Scale(.25 + .75 * ease(q * 1.6), 4, Vector((1, 0, 0))) @ _first[o.name]

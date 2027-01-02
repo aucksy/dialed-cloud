@@ -1,6 +1,7 @@
 # max 3
-info 600 40 allweather.0 s w1
-info 600 40 allweather.1 s
-info 600 40 headup.0 s w1
-info 600 40 sixcyl.0 s w1
-info 600 40 jukebox.0 s w1
+info 600 64 allweather.0 s w1
+info 600 64 allweather.1 s
+info 600 64 allweather.2 s
+info 600 64 headup.0 s
+info 600 64 sixcyl.0 s
+info 600 64 jukebox.0 s

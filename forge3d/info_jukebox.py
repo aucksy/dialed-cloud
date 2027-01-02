@@ -44,7 +44,7 @@ def build():
     plate('bed2', [rec], -14, 4, gloss('bed', '#d9c9a6', .1), .2)
     for i, (k, t, v) in enumerate(CARDS):
         s = -1 if i < 3 else 1; y = YS[i % 3]; x = s * 76; plate('card', [rr(146, 30, 2.5, x, y)], -10, 1.2, card, .2); plate('cline', [rr(140, 24.6, 1.5, x, y), rr(137.6, 22.2, 1, x, y)], -8.8, .1, line, .02); a0 = x - 62
-        T(t, a0, y - .5, -8.8, 11.8, ink, F_, 'LEFT', .1, .03); T(v, x + 62, y - .5, -8.8, 14., ink, F_, 'RIGHT', .1, .03)
+        T(t, a0, y - .5, -8.8, 11.4, ink, F_, 'LEFT', .1, .03); T(v, x + 62, y - .5, -8.8, 13.6, ink, F_, 'RIGHT', .1, .03)
         part('k' + k); X0 = s * 165; loft('key', [(rr(24, 26, 5, X0, y), -12), (rr(24, 26, 5, X0, y), -1), (rr(22.6, 24.6, 5, X0, y), 1), (rr(20, 22, 4.5, X0, y), 2)], red, dish=.3); T(k, X0, y, 1.8, 12, key, 'jost_600', thick=.3, bevel=.05); part('')
     # the records: two racks, and one that plays
     vin, groove, lab, lab2 = gloss('vin', '#141316', .08), brushed('groove', (.055, .053, .06), .28, True, .5, .6), gloss('lab', CORAL if look != 2 else RED, .2), gloss('lab2', CREAM, .2); cols = [gloss(f's{i}', c, .2) for i, c in enumerate(('#f4ead4', CORAL, '#2f8f86', '#f2b441', '#fff8ea', '#e9785c', '#14484a'))]

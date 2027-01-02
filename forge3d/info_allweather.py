@@ -1,9 +1,9 @@
 """ALL WEATHER: a mountain guide's instrument. Bead-blasted titanium, four bolts, a deep liquid crystal glass: black figures that throw a soft shadow on a pale ground. TODAY'S WEATHER LIES ON THE GLASS.
 look 0 = rain (true drops), 1 = frost (ferns grow from the edge), 2 = sun (a warm flare, hard shadows), 3 = night (the back light)."""
 exec(open(os.path.join(HERE, 'info_w1kit.py'), encoding='utf8').read(), globals())
-LEAN, SWING, GLOW, EXP, GLASS = 9., 34., [0., 0., .25, .5][look], [.32, .3, .2, -.2][look], look == 0
+LEAN, SWING, GLOW, EXP, GLASS = 9., 34., [0., 0., .25, .5][look], [.44, .3, .2, -.2][look], look == 0
 GROUND = ['#dbe2dd', '#d3dadb', '#d9d4bd', '#0f2b2a'][look]; INK = '#0c0f10'; ORANGE = '#ff6a13'; F_ = 'barlowsemicondensed_700'
-WX = [('rain', 'umbrella', '17°', '90%', '19°  12°'), ('frost', 'snow', '-6°', '20%', '-2°  -9°'), ('sun', 'sun', '21°', '10%', '24°  14°'), ('night', 'moon', '16°', '10%', '24°  14°')][look]
+WX = [('rain', 'cloud', '17°', '90%', '19°  12°'), ('frost', 'snow', '-6°', '20%', '-2°  -9°'), ('sun', 'sun', '21°', '10%', '24°  14°'), ('night', 'moon', '16°', '10%', '24°  14°')][look]
 SEG = {'0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgcde', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg'}
 RW, ZF, ZS, ZG = 211., -8., -12.4, 4.6        # window, figures, top of the glass
 
@@ -27,16 +27,18 @@ def wet():
     R = np.random.default_rng(11); L = []; big = [(-58, 168, 9), (88, 150, 7.5), (-186, 62, 9.5), (194, 40, 7), (-196, -38, 7), (168, -96, 10.5), (-150, -128, 8), (104, -182, 8.5), (-96, -186, 10), (4, 92, 6.5), (-118, 88, 5.5), (118, 92, 6), (0, -52, 7.5), (-44, -98, 5), (188, -54, 5), (60, -140, 6), (-4, 196, 6.5), (-166, 104, 6), (150, 92, 4.5)]
     for x, y, r in big: L.append((x, y, r * 1.3, .72, R.uniform(1.05, 1.35)))
     free = lambda x, y, r, g: all((x - a) ** 2 + ((y - b) / 1.1) ** 2 > (r + c * 1.15 + g) ** 2 for a, b, c, *_ in L)
+    words = lambda x, y, q: any(abs(x) < w + q and abs(y - v) < 15 + q for v, w in ((160, 80), (116, 136), (-77, 150), (-120, 146), (-163, 92)))
+    L = [d for d in L if not words(d[0], d[1], d[2])]
     for lo, hi, k, g in ((4., 6.5, 40, 5), (2., 3.6, 110, 2.5), (.8, 1.7, 330, 1.2)):
         for _ in range(k * 6):
             if k <= 0: break
             r, a = 206 * math.sqrt(R.random()), R.uniform(0, 6.3); x, y, q = r * math.cos(a), r * math.sin(a), R.uniform(lo, hi); calm = (abs(x) < 190 and -44 < y < 88 and R.random() < (.85 if lo > 1.5 else .55))
-            if calm or (abs(abs(x) - 153) < 32 and abs(abs(y) - 153) < 32) or not free(x, y, q, g): continue
+            if (q > 1.1 and words(x, y, q)) or calm or (abs(abs(x) - 153) < 32 and abs(abs(y) - 153) < 32) or not free(x, y, q, g): continue
             L.append((x, y, q, .74, R.uniform(1., 1.25))); k -= 1
     return L
 
 
-RUN = [(-140, 150, 84, 9.), (34, 74, -32, 7.5), (176, 92, -20, 8.5)]                 # drops that run: x, from, now, size
+RUN = [(-172, 96, 22, 9.), (4, 84, -22, 7.5), (176, 92, -20, 8.5)]                 # drops that run: x, from, now, size
 way = lambda i, y: RUN[i][0] + 3.5 * math.sin(y / 17 + i * 2) + 1.6 * math.sin(y / 7.3 + i)
 
 
