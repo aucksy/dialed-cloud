@@ -1,16 +1,3 @@
-oneline | Lucent-OneLine
 facet | Lucent-Facet
 swirl | Lucent-Swirl
-pebbles | Lucent-Pebbles
-colourfan | Lucent-ColourFan
-paintbox | Lucent-Paintbox
-ghost | Lucent-Ghost
-deepsix | Lucent-DeepSix
-lido | Lucent-Lido
-saturn | Lucent-Saturn
-still | Lucent-Still
-lightning | Lucent-Lightning
-palace | Lucent-Palace
-wintergarden | Lucent-WinterGarden
 overprint | Lucent-Overprint
-pulse | Lucent-Pulse

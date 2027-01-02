@@ -1,6 +1,6 @@
 """The watch's own editor: hold the dial, press the pencil, go to the number fields, and touch each one.   editor.py <list> <shard> <shards>
 list: name | Face      pictures shots/<name>-<step>.png, the words on the screen shots/<name>-<step>.xml"""
-import math, os, re, shutil, subprocess, sys, time
+import json, math, os, re, shutil, subprocess, sys, time
 import xml.etree.ElementTree as ET
 src, shard, shards = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); os.makedirs('shots', exist_ok=True)
 
@@ -43,6 +43,7 @@ def home():
 for c in ('settings put global device_provisioned 1', 'settings put secure user_setup_complete 1', 'dumpsys battery unplug', 'dumpsys battery set status 3', 'dumpsys battery set level 78', 'settings put global auto_time 0', 'cmd alarm set-timezone UTC', 'settings put system screen_off_timeout 1800000', 'settings put global heads_up_notifications_enabled 0'): sh(c)
 time.sleep(4); home(); W = int(re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1][0]); Z = W / 480; M = W // 2
 for k in ('SLEEP', 'WAKEUP'): sh(f'input keyevent KEYCODE_{k}'); time.sleep(2)
+SPOT = json.load(open('lab/spots.json')) if os.path.exists('lab/spots.json') else {}      # where the numbers stand: python lab/spots.py
 rows = [[p.strip() for p in (l + '||').split('|')[:3]] for l in open(src) if l.strip()][shard::shards]
 for i, (name, face, tg) in enumerate(rows):
     d = 'x_' + name; shutil.copytree(face, d); wf = f'{d}/app/src/main/res/raw/watchface.xml'; x = open(wf, encoding='utf-8').read()
@@ -66,7 +67,7 @@ for i, (name, face, tg) in enumerate(rows):
         s = ET.fromstring(m.group(0)); b = next(c for c in s if c.tag.startswith('Bounding')); ox, oy = float(s.get('x')), float(s.get('y'))
         if b.tag == 'BoundingArc': a, q, c_, e = arc(b)
         else: a, q = float(b.get('x')), float(b.get('y')); c_, e = a + float(b.get('width')), q + float(b.get('height'))
-        cx, cy = int((ox + (a + c_) / 2) * Z), int((oy + (q + e) / 2) * Z); k = s.get('slotId'); print(f'   field {k}: finger at {cx},{cy}'); sh(f'input tap {cx} {cy}'); time.sleep(4)
+        k = s.get('slotId'); w_ = [v for v in SPOT.get(name, {}).get(k, [])]; cx, cy = (int(w_[0] * Z), int(w_[1] * Z)) if w_ else (int((ox + (a + c_) / 2) * Z), int((oy + (q + e) / 2) * Z));      # a finger goes to the number, not to the middle of the field print(f'   field {k}: finger at {cx},{cy}'); sh(f'input tap {cx} {cy}'); time.sleep(4)
         for _ in range(4):      # the list of apps comes: choose Alarm, and the picture after it shows which field changed
             n = see(f'{name}-3list{k}'); a_ = [b for w, b in n if w.startswith('Alarm')]
             if a_: break
