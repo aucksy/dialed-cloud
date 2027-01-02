@@ -1,0 +1,6 @@
+# max 3
+info 640 40 viewfinder.0 f45-74
+info 640 40 viewfinder.0 f75-104
+info 640 40 viewfinder.0 f15-44
+info 640 40 viewfinder.0 f0-14 f105-119
+info 1200 110 viewfinder.0 s
