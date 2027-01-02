@@ -246,7 +246,7 @@ private fun Rooms(model: MainViewModel, start: Start) {
                         spots = spots, onWall = { show(true) }, hearts = hearts, onHeartFace = { open(it); fromHearts = true },
                         knock = knock, onUpdate = { model.updateWatch() },
                         offer = !model.offerClosed.collectAsStateWithLifecycle().value, onOfferClosed = model::closeOffer,
-                        find = find, onFind = { finding = true }, onClear = { search(Find()) },
+                        find = find, onFind = search, onColour = { finding = true },
                     )
                     // It opens on the face they looked at last, and rests on the one they come back from.
                     Place.WALL -> WallScreen(
@@ -256,7 +256,7 @@ private fun Rooms(model: MainViewModel, start: Start) {
                         onGroups = { show(false) },
                         onMore = { visit(Place.MORE) },
                         onSetup = { visit(Place.SETUP) }, unfinished = unfinished, since = since, knock = knock, onUpdate = { model.updateWatch() },
-                        find = find, onFind = { finding = true }, onClear = { search(Find()) },
+                        find = find, onFind = search, onColour = { finding = true },
                     )
                     Place.STUDIO -> StudioScreen(face, lookOf(face), wrist, locks, lean, { setLook(face, it) }, { wear(face) }, back)
                     Place.SETUP -> {

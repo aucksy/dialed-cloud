@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -469,10 +470,18 @@ class ScreensTest {
     private val blue = Find(Shade.BLUE); private val gratis = Find(free = true)
     @Test fun find() = shots(Shade.entries.map { "find-wall-${it.name.lowercase()}" } + listOf("find-wall-free", "find-home-few", "find-home-blue", "find-home-free", "find-home-red-free", "find-sheet", "find-sheet-blue", "find-sheet-free", "find-stage-blue", "find-stage-pink", "find-stage-few")) {
         when (it - Shade.entries.size) {
-            0 -> Wall(gratis); 1 -> Home(Find(Shade.BLUE, true)); 2 -> Home(blue); 3 -> Home(gratis); 4 -> Home(Find(Shade.RED, true)); 5 -> Sheet(Find()); 6 -> Sheet(blue); 7 -> Sheet(gratis); 8 -> Stage(blue, 3); 9 -> Stage(Find(Shade.PINK), 27); 10 -> Stage(Find(Shade.BLUE, true), 1)
+            0 -> Wall(gratis); 1 -> Home(Find(Shade.BLUE, true)); 2 -> Home(blue); 3 -> Home(gratis); 4 -> Home(Find(Shade.RED, true)); 5 -> Sheet(Find()); 6 -> Sheet(blue); 7 -> Sheet(gratis); 8 -> Stage(blue, 3); 9 -> Stage(Find(Shade.PINK), Find(Shade.PINK).faces.lastIndex); 10 -> Stage(Find(Shade.BLUE, true), Find(Shade.BLUE, true).faces.lastIndex)
             else -> Wall(Find(Shade.entries[it]))
         }
     }
+    @Test @Config(qualifiers = "w360dp-h800dp-xhdpi") fun bar() = shots(listOf("bar-wall", "bar-wall-free", "bar-wall-navy", "bar-home", "bar-home-free", "bar-home-free-2", "bar-home-navy", "bar-end", "bar-end-all", "bar-sheet", "bar-sheet-free")) {
+        when (it) {
+            0 -> Wall("soleil"); 1 -> Wall(gratis); 2 -> Wall(Find(Shade.NAVY)); 3 -> Home(shut); 4 -> Home(gratis); 5 -> HomeScreen(looks, pixel, shut, null, {}, {}, {}, {}, {}, rememberLazyListState(3), find = gratis)
+            6 -> Home(Find(Shade.NAVY)); 7 -> Home(all, down = groups.size); 8 -> Home(all, pixel.copy(ever = faces.map { f -> f.id }.toSet()), down = groups.size); 9 -> Sheet(Find()); else -> Sheet(gratis)
+        }
+    }
+    @Test @Config(qualifiers = LAND) fun barWide() = shots(listOf("land-bar-wall", "land-bar-home", "land-bar-end")) { when (it) { 0 -> Wall(gratis); 1 -> Home(gratis); else -> Home(all, down = groups.size) } }
+    @Test fun barLarge() = shots(listOf("text-bar-wall", "text-bar-home", "text-bar-end"), 1.5f) { when (it) { 0 -> Wall(gratis); 1 -> Home(gratis); else -> Home(all, down = groups.size) } }
     @Test @Config(qualifiers = SMALL) fun findSmall() = shots(listOf("small-find-wall", "small-find-home", "small-find-sheet")) { when (it) { 0 -> Wall(Find(Shade.NAVY)); 1 -> Home(blue); else -> Sheet(blue) } }
     @Test @Config(qualifiers = LAND) fun findWide() = shots(listOf("land-find-wall", "land-find-home", "land-find-sheet")) { when (it) { 0 -> Wall(blue); 1 -> Home(blue); else -> Sheet(blue) } }
     @Test fun findLarge() = shots(listOf("text-find-wall", "text-find-home", "text-find-sheet"), 1.5f) { when (it) { 0 -> Wall(Find(Shade.NAVY)); 1 -> Home(blue); else -> Sheet(Find(Shade.NAVY, true)) } }
@@ -485,36 +494,70 @@ class ScreensTest {
         rule.onNodeWithContentDescription("Blue, ", substring = true).performClick()
         rule.waitForIdle()
         assertEquals(blue, find)
-        rule.onNodeWithText("Only free").performClick()
-        rule.waitForIdle()
-        assertEquals(Find(Shade.BLUE, true), find)
-        rule.onNodeWithText("Show ${find.title}").performClick()
+        rule.onNodeWithText("Show ${blue.title}").performClick()
         assertEquals(1, closed)
-        rule.onNodeWithContentDescription("Blue, ", substring = true).performClick()
-        rule.waitForIdle()
-        assertEquals(gratis, find)
         rule.onNodeWithText("Clear").performClick()
         rule.waitForIdle()
         assertEquals(Find(), find)
+        // With only the free faces on, a colour comes to them and goes again, and they stay.
+        rule.runOnIdle { find = gratis }
+        rule.onNodeWithContentDescription("Blue, ", substring = true).performClick()
+        rule.waitForIdle()
+        assertEquals(Find(Shade.BLUE, true), find)
+        rule.onNodeWithText("Show ${find.title}").assertExists()
+        rule.onNodeWithContentDescription("Blue, ", substring = true).performClick()
+        rule.waitForIdle()
+        assertEquals(gratis, find)
     }
 
-    /** From both first pages one tap opens the palette, and one tap goes back to all faces. */
-    @Test fun touchOnTheFilter() {
+    /** The bar is the same on both first pages: one tap shows only the free faces, one all of them, and one opens the palette. */
+    @Test fun touchOnTheBar() {
         faces.take(1).forEach(shelf::put)
-        var opened = 0; var cleared = 0; var wall by mutableStateOf(true)
+        var opened = 0; var find by mutableStateOf(Find()); var wall by mutableStateOf(true)
         alone {
-            if (wall) WallScreen(blue.faces, looks + blue.looks, pixel, shut, null, blue.faces[0], {}, {}, {}, kotlin.random.Random(7), find = blue, onFind = { opened++ }, onClear = { cleared++ })
-            else HomeScreen(looks + blue.looks, pixel, shut, null, {}, {}, {}, {}, {}, find = blue, onFind = { opened++ }, onClear = { cleared++ })
+            if (wall) key(find) { WallScreen(find.faces, looks + find.looks, pixel, shut, null, find.faces[0], {}, {}, {}, kotlin.random.Random(7), find = find, onFind = { find = it }, onColour = { opened++ }) }
+            else HomeScreen(looks + find.looks, pixel, shut, null, {}, {}, {}, {}, {}, find = find, onFind = { find = it }, onColour = { opened++ })
         }
+        for (w in listOf(true, false)) {
+            rule.runOnIdle { wall = w; find = Find() }
+            rule.waitForIdle()
+            rule.onNodeWithText("Free").performClick()
+            rule.waitForIdle()
+            assertEquals(gratis, find)
+            rule.onNodeWithText("16 free faces").assertExists()
+            rule.onNodeWithText("All").performClick()
+            rule.waitForIdle()
+            assertEquals(Find(), find)
+            rule.onNodeWithContentDescription("Choose a colour").performClick()
+            rule.runOnIdle { find = blue }
+            rule.waitForIdle()
+            rule.onNodeWithContentDescription("Choose a colour, now blue").performClick()
+            rule.onNodeWithText("All ${faces.size} faces").performClick()
+            rule.waitForIdle()
+            assertEquals(Find(), find)
+        }
+        assertEquals(4, opened)
+    }
+
+    /** A colour that no free face wears: "Free" is dim and does nothing. */
+    @Test fun noFreeFaceInThisColour() {
+        val none = Shade.entries.map { Find(it) }.firstOrNull { it.copy(free = true).faces.isEmpty() } ?: return
+        faces.take(1).forEach(shelf::put)
+        var find by mutableStateOf(none)
+        alone { HomeScreen(looks + none.looks, pixel, shut, null, {}, {}, {}, {}, {}, find = find, onFind = { find = it }) }
         rule.waitForIdle()
-        rule.onNodeWithContentDescription("Find a face", substring = true).performClick()
-        rule.onNodeWithText("All ${faces.size} faces").performClick()
-        assertEquals(1 to 1, opened to cleared)
-        rule.runOnIdle { wall = false }
+        rule.onNodeWithText("Free").assertIsNotEnabled()
+    }
+
+    /** The end of the collections leads to a face that was not worn yet. */
+    @Test fun touchOnTheEnd() {
+        faces.take(1).forEach(shelf::put)
+        val opened = mutableListOf<Face>()
+        alone { HomeScreen(looks, pixel, all, null, { opened += it }, {}, {}, {}, {}, rememberLazyListState(groups.size)) }
         rule.waitForIdle()
-        rule.onNodeWithContentDescription("Find a face", substring = true).performClick()
-        rule.onNodeWithText("All ${faces.size} faces").performClick()
-        assertEquals(2 to 2, opened to cleared)
+        rule.onNodeWithText("5 of ${faces.size} worn").assertExists()
+        rule.onNodeWithText("Look at ", substring = true).performClick()
+        assertTrue(opened.single().id !in pixel.ever)
     }
 
     /** The wall is a first page: from it one tap goes to the collections, and one to the setup that has not ended. */
@@ -539,7 +582,7 @@ class ScreensTest {
         rule.onNodeWithContentDescription("${faces[1].name}, ", substring = true).performClick()
         rule.waitForIdle()
         assertEquals(listOf("Soleil", faces[1].name), rests)
-        rule.onNodeWithText("Look at ${faces[1].name}").performClick()
+        rule.onNodeWithContentDescription("Look at ${faces[1].name}").performClick()
         assertEquals(listOf(faces[1].name), opened)
         rule.onNodeWithContentDescription("Surprise me").performClick()
         rule.waitForIdle()

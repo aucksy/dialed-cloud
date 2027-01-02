@@ -2,10 +2,12 @@
 
 Find a face that fits what you wear today.
 
-- **Choose a colour.** Tap the new button at the top, then tap a colour. You see only the faces that can wear it, and each one already has that colour on. There are 14 colours, from black and gold to pink and turquoise.
-- **See only the free faces.** Each collection has one.
+- **See only the free faces.** A new bar at the bottom has two sides: All and Free. Each collection has one free face.
+- **Choose a colour.** Tap the round colour button beside it, then tap a colour. You see only the faces that can wear it, and each one already has that colour on. There are 14 colours, from black and gold to pink and turquoise.
 - **Use both together,** for example free and blue. One tap brings all faces back.
-- It works on both first pages: all faces at once, and the collections.
+- The bar is the same on both first pages: all faces at once, and the collections.
+- **On the wall, tap the watch or its name to open it.**
+- **A new last page for people who have all faces:** a dial with one mark for each face, gold for the ones you wore, and one that you have not worn yet.
 
 # Dialed 1.15.0
 

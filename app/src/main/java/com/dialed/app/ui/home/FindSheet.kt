@@ -7,11 +7,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -69,8 +67,8 @@ import com.dialed.app.ui.theme.Room
 import com.dialed.app.ui.theme.Voice
 
 /**
- * Find a face: a palette of colours, and a way to see only the free ones. Each tap works at once, so the page behind
- * already shows what fits. What would leave no face at all is dim and cannot be tapped.
+ * A palette of colours. Each tap works at once, so the page behind already shows what fits. A colour that would leave no
+ * face at all is dim and cannot be tapped.
  */
 @Composable
 fun FindSheet(find: Find, onFind: (Find) -> Unit, onClose: () -> Unit) {
@@ -87,11 +85,10 @@ fun FindSheet(find: Find, onFind: (Find) -> Unit, onClose: () -> Unit) {
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(if (wide) WindowInsetsSides.Vertical + WindowInsetsSides.End else WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)),
             ) {
                 Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Find a face", Modifier.weight(1f).semantics { heading() }, style = Voice.Group, color = Room.Ink)
+                    Text("Choose a colour", Modifier.weight(1f).semantics { heading() }, style = Voice.Group, color = Room.Ink)
                     RoundButton(Icons.Close, "Close", onClose)
                 }
                 Column(Modifier.weight(1f, fill = false).clicks().verticalScroll(rememberScrollState()).padding(bottom = 8.dp)) {
-                    Text("Colour", Modifier.padding(start = 24.dp, top = 8.dp, bottom = 6.dp).semantics { heading() }, style = Voice.Label, color = Room.Ink)
                     val across = (if (wide) 7 else 5) - if (LocalDensity.current.fontScale > 1.3f) 1 else 0
                     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp).selectableGroup()) {
                         Shade.entries.chunked(across).forEach { row ->
@@ -104,15 +101,10 @@ fun FindSheet(find: Find, onFind: (Find) -> Unit, onClose: () -> Unit) {
                             }
                         }
                     }
-                    Text("Price", Modifier.padding(start = 24.dp, top = 12.dp, bottom = 6.dp).semantics { heading() }, style = Voice.Label, color = Room.Ink)
-                    FlowRow(Modifier.fillMaxWidth().padding(horizontal = 24.dp).selectableGroup(), Arrangement.spacedBy(8.dp)) {
-                        Chip("All", !find.free, true) { onFind(find.copy(free = false)) }
-                        Chip("Only free", find.free, find.copy(free = true).faces.isNotEmpty()) { onFind(find.copy(free = true)) }
-                    }
-                    Text("Each collection has one free face.", Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp), style = Voice.Small, color = Room.Soft)
+                    if (Shade.entries.any { Find(it, find.free).faces.isEmpty() }) Text("Colours without a free face are dim.", Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp), style = Voice.Small, color = Room.Soft)
                 }
                 Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 24.dp, top = 8.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (find.on) TextLink("Clear", { onFind(Find()) })
+                    if (find.shade != null) TextLink("Clear", { onFind(find.copy(shade = null)) })
                     else Box(Modifier.width(12.dp))
                     BigButton(if (find.on) "Show ${find.title}" else "Show all ${FaceCatalog.faces.size} faces", onClose, Modifier.weight(1f))
                 }
@@ -149,24 +141,13 @@ internal fun DrawScope.sun(shade: Shade, r: Float, at: Offset = center) {
     drawCircle(Color.Black.copy(alpha = 0.34f), r * 0.10f, at)
 }
 
-@Composable
-private fun Chip(words: String, on: Boolean, enabled: Boolean, onTap: () -> Unit) {
-    val hand = rememberTouch()
-    val touch = remember { MutableInteractionSource() }
-    Box(
-        Modifier.gives(touch).heightIn(min = 48.dp).selectable(on, touch, null, enabled = enabled, role = Role.RadioButton) { if (!on) { hand.step(); onTap() } }.graphicsLayer { alpha = if (enabled) 1f else 0.38f },
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(words, Modifier.clip(CircleShape).background(if (on) Room.Gold else Room.Fill).border(1.dp, if (on) Room.Gold else Room.Line, CircleShape).padding(horizontal = 18.dp, vertical = 9.dp), style = Voice.Label, color = if (on) Room.OnGold else Room.Ink)
-    }
-}
-
 /** What is looked for now, and the way back to all faces. */
 @Composable
 internal fun Found(find: Find, onClear: () -> Unit, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth().padding(start = 24.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         find.shade?.let { s -> Box(Modifier.padding(end = 10.dp).size(20.dp).drawBehind { sun(s, size.minDimension / 2) }) }
         Text(find.title, Modifier.weight(1f).semantics { heading() }, style = Voice.Title, color = Room.Ink)
-        TextLink("All ${FaceCatalog.faces.size} faces", onClear, color = Room.Gold)
+        if (find.shade != null) TextLink("All ${FaceCatalog.faces.size} faces", onClear, color = Room.Gold)
+        else Text("One in each collection", Modifier.padding(vertical = 15.dp).padding(end = 14.dp), style = Voice.Small, color = Room.Soft)
     }
 }

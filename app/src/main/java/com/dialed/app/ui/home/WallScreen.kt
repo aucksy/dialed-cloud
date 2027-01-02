@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -83,7 +84,6 @@ import com.dialed.app.model.WatchConnection
 import com.dialed.app.ui.live.Lean
 import com.dialed.app.ui.live.LocalShelf
 import com.dialed.app.ui.live.LocalStill
-import com.dialed.app.ui.parts.BigButton
 import com.dialed.app.ui.parts.GLASS
 import com.dialed.app.ui.parts.Icons
 import com.dialed.app.ui.parts.LiveWatch
@@ -93,6 +93,7 @@ import com.dialed.app.ui.parts.TextLink
 import com.dialed.app.ui.parts.Touch
 import com.dialed.app.ui.parts.comes
 import com.dialed.app.ui.parts.flies
+import com.dialed.app.ui.parts.gives
 import com.dialed.app.ui.parts.lightOf
 import com.dialed.app.ui.parts.rememberTouch
 import com.dialed.app.ui.parts.room
@@ -128,7 +129,7 @@ fun WallScreen(
     all: List<Face>, looks: Map<String, Map<String, String>>, wrist: Wrist, locks: Locks, lean: Lean?, start: Face,
     onRest: (Face) -> Unit, onFace: (Face) -> Unit, onGroups: () -> Unit, random: Random = Random.Default,
     onMore: () -> Unit = {}, onSetup: () -> Unit = {}, unfinished: Boolean = false, since: Long? = null, knock: Knock = Knock.NONE, onUpdate: () -> Unit = {},
-    /** What the person looks for; then [all] are the faces that fit. */ find: Find = Find(), onFind: () -> Unit = {}, onClear: () -> Unit = {},
+    /** What the person looks for; then [all] are the faces that fit. */ find: Find = Find(), onFind: (Find) -> Unit = {}, onColour: () -> Unit = {},
 ) {
     val still = LocalStill.current
     // A few faces do not fill a wall: they hang there more than once, so that no side of it is empty.
@@ -214,8 +215,9 @@ fun WallScreen(
         val title: @Composable (Modifier) -> Unit = { m ->
             Column(m.comes().heightIn(min = 48.dp), Arrangement.Center, Alignment.CenterHorizontally) {
                 Text(if (find.on) find.title else "All ${all.size} faces", Modifier.semantics { heading() }, style = Voice.Title, color = Room.Ink, textAlign = TextAlign.Center)
-                if (find.on) TextLink("All ${FaceCatalog.faces.size} faces", onClear, color = Room.Gold)
-                else if (wide && need != null) need() else Text(if (worn == 0) "Push the wall" else "You have worn $worn", style = Voice.Small, color = if (worn == 0) Room.Soft else Room.Gold)
+                if (find.shade != null) TextLink("All ${FaceCatalog.faces.size} faces", { onFind(Find()) }, color = Room.Gold)
+                else if (wide && need != null) need() else if (find.on) Text("One in each collection", style = Voice.Small, color = Room.Soft)
+                else Text(if (worn == 0) "Push the wall, tap a watch" else "You have worn $worn", style = Voice.Small, color = if (worn == 0) Room.Soft else Room.Gold)
             }
         }
         Column(Modifier.fillMaxWidth().drawBehind { drawRect(top) }.safeDrawingPadding().padding(bottom = 40.dp)) {
@@ -224,7 +226,7 @@ fun WallScreen(
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), Arrangement.spacedBy(8.dp), Alignment.Top) { // a longer title grows down, the buttons stay
                 RoundButton(Icons.Groups, "Show the collections", onGroups, filled = true)
                 if (!wide) title(Modifier.weight(1f))
-                RoundButton(Icons.Filter, "Find a face by colour or price", onFind, filled = true, on = find.on)
+                if (!wide) Spacer(Modifier.size(48.dp)) // so that the title stands in the middle
             }
             if (!wide && need != null) need()
         }
@@ -233,15 +235,21 @@ fun WallScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (wide) title(Modifier.padding(bottom = 14.dp))
-            Column(Modifier.graphicsLayer { alpha = awake.value; translationY = (1f - awake.value) * 10.dp.toPx() }, horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.height(48.dp * minOf(LocalDensity.current.fontScale, 1.15f)), contentAlignment = Alignment.Center) { FaceName(face, Modifier.wrapContentHeight(unbounded = true), scale = 0.78f) }
+            // The name opens the face, as the watch does.
+            val touch = remember { MutableInteractionSource() }
+            Column(
+                Modifier.graphicsLayer { alpha = awake.value; translationY = (1f - awake.value) * 10.dp.toPx() }.gives(touch)
+                    .clickable(touch, null, enabled = !wall.moving, role = Role.Button) { hand.press(); onFace(face) }.semantics { contentDescription = "Look at ${face.name}" }.padding(horizontal = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.height(48.dp * minOf(LocalDensity.current.fontScale, 1.15f)), contentAlignment = Alignment.Center) { FaceName(face, Modifier.wrapContentHeight(unbounded = true), scale = 0.78f) }
+                    Icon(Icons.Go, null, Modifier.padding(start = 2.dp).size(24.dp), tint = Room.Gold)
+                }
                 FaceNews(face, face.id == wrist.worn?.faceId, locks.on(face))
             }
             Spacer(Modifier.height(18.dp))
-            Row(Modifier.fillMaxWidth().comes(2).padding(bottom = 16.dp), Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
-                RoundButton(Icons.Dice, "Surprise me", toss, filled = true, large = true)
-                BigButton(if (wall.moving) "Let us see" else "Look at ${face.name}", { if (!wall.moving) onFace(face) }, Modifier.weight(1f, fill = false))
-            }
+            FindBar(find, onFind, onColour, Modifier.comes(2).padding(bottom = 16.dp), toss)
         }
     }
 }
