@@ -16,6 +16,8 @@ object Icons {
     val Moon = lines("moon", "M19 14.2A7.6 7.6 0 0 1 9.8 5a7.6 7.6 0 1 0 9.2 9.2z")
     val Watch = lines("watch", "M12 6.6a5.4 5.4 0 1 0 0 10.8a5.4 5.4 0 1 0 0-10.8M9.2 7.2L9.8 3.4h4.4l.6 3.8M9.2 16.8l.6 3.8h4.4l.6-3.8M12 9.7V12l1.6 1.1")
     val Looks = lines("looks", "M5 8h7.2M17.4 8H19M5 16h1.6M11.8 16H19M14.8 5.4a2.6 2.6 0 1 0 0 5.2a2.6 2.6 0 1 0 0-5.2M9.2 13.4a2.6 2.6 0 1 0 0 5.2a2.6 2.6 0 1 0 0-5.2")
+    /** Only some of them: three lines, each shorter than the one above. */
+    val Go = lines("go", "M9.8 6.6l5.4 5.4-5.4 5.4")
     val Lock = lines("lock", "M7.6 10.6h8.8a1.6 1.6 0 0 1 1.6 1.6v5.4a1.6 1.6 0 0 1-1.6 1.6H7.6A1.6 1.6 0 0 1 6 17.6v-5.4a1.6 1.6 0 0 1 1.6-1.6M8.6 10.6V8.2a3.4 3.4 0 0 1 6.8 0v2.4")
     private const val HEART = "M12 19.6C7.2 15.9 4.2 13.1 4.2 9.6A4.2 4.2 0 0 1 8.4 5.3C10 5.3 11.3 6.1 12 7.4C12.7 6.1 14 5.3 15.6 5.3A4.2 4.2 0 0 1 19.8 9.6C19.8 13.1 16.8 15.9 12 19.6z"
     val Heart = lines("heart", HEART)
