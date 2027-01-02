@@ -466,10 +466,10 @@ class ScreensTest {
     @Composable private fun Home(find: Find) = HomeScreen(looks + find.looks, pixel, shut, null, {}, {}, {}, {}, {}, find = find)
     @Composable private fun Stage(find: Find, at: Int) = StageScreen(find.faces, rememberPagerState(at) { find.faces.size }, looks + find.looks, pixel, all, null, { _, _ -> }, {}, {}, {}, {}, {})
     @Composable private fun Sheet(find: Find) = Box { Wall(find); FindSheet(find, {}, {}) }
-    private val blue = Find(Shade.BLUE); private val free = Find(free = true)
+    private val blue = Find(Shade.BLUE); private val gratis = Find(free = true)
     @Test fun find() = shots(Shade.entries.map { "find-wall-${it.name.lowercase()}" } + listOf("find-wall-free", "find-home-few", "find-home-blue", "find-home-free", "find-home-red-free", "find-sheet", "find-sheet-blue", "find-sheet-free", "find-stage-blue", "find-stage-pink", "find-stage-few")) {
         when (it - Shade.entries.size) {
-            0 -> Wall(free); 1 -> Home(Find(Shade.BLUE, true)); 2 -> Home(blue); 3 -> Home(free); 4 -> Home(Find(Shade.RED, true)); 5 -> Sheet(Find()); 6 -> Sheet(blue); 7 -> Sheet(free); 8 -> Stage(blue, 3); 9 -> Stage(Find(Shade.PINK), 27); 10 -> Stage(Find(Shade.BLUE, true), 1)
+            0 -> Wall(gratis); 1 -> Home(Find(Shade.BLUE, true)); 2 -> Home(blue); 3 -> Home(gratis); 4 -> Home(Find(Shade.RED, true)); 5 -> Sheet(Find()); 6 -> Sheet(blue); 7 -> Sheet(gratis); 8 -> Stage(blue, 3); 9 -> Stage(Find(Shade.PINK), 27); 10 -> Stage(Find(Shade.BLUE, true), 1)
             else -> Wall(Find(Shade.entries[it]))
         }
     }
@@ -492,7 +492,7 @@ class ScreensTest {
         assertEquals(1, closed)
         rule.onNodeWithContentDescription("Blue, ", substring = true).performClick()
         rule.waitForIdle()
-        assertEquals(free, find)
+        assertEquals(gratis, find)
         rule.onNodeWithText("Clear").performClick()
         rule.waitForIdle()
         assertEquals(Find(), find)
