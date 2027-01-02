@@ -1,3 +1,12 @@
-# max 3
-info 600 40 nighttrain.0 s w1 w-1 t59.8 t60.1
-info 600 40 lift.0 s t60.05
+# max 5
+info 640 40 nighttrain.0 f45-74
+info 640 40 nighttrain.0 f75-104
+info 640 40 nighttrain.0 f15-44
+info 640 40 nighttrain.0 f0-14 f105-119
+info 1200 110 nighttrain.0 s
+info 640 40 lift.0 f45-74
+info 640 40 lift.0 f75-104
+info 640 40 lift.0 f15-44
+info 640 40 lift.0 f0-14 f105-119
+info 1200 110 lift.0 s
+info 640 40 lift.0 t120.05 t180.05 t240.05 t300.05

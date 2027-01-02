@@ -12,7 +12,7 @@ def lawn(k, x, y, y1, h=(3, 7), c=(.075, .15, .032), end=4000): g = np.random.de
 
 def dog():
     """a good dog with a straw hat sits by the sea in the last warm light and looks at you"""
-    lawn(26000, 260, 120, 520, end=540); mesh('sea', [(-6000, 560, -14), (6000, 560, -14), (6000, 30000, -14), (-6000, 30000, -14)], [(0, 1, 2, 3)], (lambda m: (noise(m, 1.6, 3., (.35, 2.4, 1), .03, .4), m)[1])(mat('sea', '#2a7f9a', .16)), 0)
+    lawn(26000, 260, 120, 520, end=540); mesh('sea', [(-6000, 560, -14), (6000, 560, -14), (6000, 30000, -14), (-6000, 30000, -14)], [(0, 1, 2, 3)], (lambda m: (noise(m, 1.6, 3., (.35, 2.4, 1), .03, .4), m)[1])(mat('sea', '#1f86ad', .4, 0., Specular_IOR_Level=.25)), 0)
     fur = lambda n, c: (lambda m: (noise(m, 38, 4., (1, 1, .35), .01, .45), m)[1])(mat(n, c, .62, 0., Sheen_Weight=.35)); f, f2, cr = fur('coat', '#b8692c'), fur('ears', '#7a3d18'), fur('cream', '#f3dfbf'); dk = gloss('nose', '#17100d', .08); y = 250; A, B = [], []
     b = lambda p, r, s=(1, 1, 1), m=f, G=A: G.append(ball('d', p, r, m, s, None, 64))
     V = [(0, 0), (20, 0), (27, 7), (28.5, 18), (27, 32), (23.5, 48), (20, 62), (17.5, 74), (16, 84), (14, 93), (0, 98)]; a = np.linspace(0, 2 * np.pi, 96, endpoint=False); q = np.interp(np.linspace(0, 10, 70), range(11), [v[0] for v in V]); h = np.interp(np.linspace(0, 10, 70), range(11), [v[1] for v in V]); k = np.ones(9) / 9; q, h = [np.concatenate([e[:4], np.convolve(e, k, 'valid'), e[-4:]]) for e in (q, h)]
