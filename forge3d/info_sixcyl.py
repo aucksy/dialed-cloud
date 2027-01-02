@@ -8,7 +8,7 @@ CROWN = lambda v: -33 + 56 * v
 
 
 def build():
-    alu, alu2, cut = gloss('alu', ['#f0e5cf', '#e4ebee', '#2b2f38', '#e9ebe4'][look], .1), brushed('alu2', (.93, .90, .85), .26, False, .2), grain(metal('cut', (.84, .80, .74), .40), 180, .14); pol, dark, ink, lead = metal('pol', (.90, .90, .92), .12), metal('dark', (.52, .49, .46), .4), matte('ink', '#0c0d10', .7), gloss('lead', LEAD, .12); steel, brass, cer, blk = metal('steel', (.74, .75, .78), .2), metal('brass', (.93, .70, .36), .2), gloss('cer', '#f7f5ef', .08), matte('blk', '#141518', .45)
+    alu, alu2, cut = gloss('alu', ['#f0e5cf', '#e4ebee', '#2b2f38', '#e9ebe4'][look], .1), brushed('alu2', (.96, .93, .88), .40, False, .2), grain(metal('cut', (.84, .80, .74), .40), 180, .14); pol, dark, ink, lead = metal('pol', (.90, .90, .92), .12), metal('dark', (.52, .49, .46), .4), matte('ink', '#0c0d10', .7), gloss('lead', LEAD, .12); steel, brass, cer, blk = metal('steel', (.74, .75, .78), .2), metal('brass', (.93, .70, .36), .2), gloss('cer', '#f7f5ef', .08), matte('blk', '#141518', .45)
     bore = brushed('bore', (.80, .77, .73), .30, False, .3, .7)
     plate('back', [disc(246)], -74, 4, dark, .3)
     # the block with its comb: six bores that open into the crank room
@@ -55,7 +55,7 @@ def build():
         for u in (34, 58): plate('comb', [shift(rr(37, 8, 3), *at(s * u, 223)[:2], s * u + 90)], 1, 13.5, blk, 1.4, 3)
     plate('comb', [rr(9, 37, 3, 0, 223)], 1, 13.5, blk, 1.4, 3)
     plate('tag', [rr(150, 27, 6, 0, -204)], 0, 4, cer, .8); fact('event', 'Lunch 12:30', 0, -204, 4, 15.5, ink, F_)
-    studio(.52, 13.5, (1, .93, .84), 46); sun(304, 42, 2.3, (1, .84, .62), 1.8)
+    studio(.52, 13.5, (1, .93, .84), 46); sun(304, 42, 2.3, (1, .84, .62), 1.8); lamp(40, 50, (5, 5), 2.2, (1, .93, .84), see='shine'); lamp(0, 78, (7, 5), 1.6, (1, .96, .9), see='shine')
 
 
 def pose(n):

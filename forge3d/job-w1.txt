@@ -1,9 +1,21 @@
 # max 3
-info 480 40 allweather.0 s
-info 480 40 headup.0 s
-info 480 40 sixcyl.0 s
-info 480 40 jukebox.0 s
-info 300 16 allweather.0 f0 f5 f20 f45 f62 f70 f76 f82 f90 f96 f104 f114
-info 300 16 headup.0 f0 f20 f45 f59 f61 f70 f78 f87 f96 f119
-info 300 16 sixcyl.0 f0 f10 f59 f65 f72 f78 f84 f90 f98 f106
-info 300 16 jukebox.0 f0 f20 f40 f46 f52 f58 f63 f70 f80 f96
+info 640 40 headup.0 f0-29
+info 640 40 headup.0 f30-59
+info 640 40 headup.0 f60-89
+info 640 40 headup.0 f90-119
+info 1200 110 headup.0 s
+info 640 40 jukebox.0 f0-29
+info 640 40 jukebox.0 f30-59
+info 640 40 jukebox.0 f60-89
+info 640 40 jukebox.0 f90-119
+info 1200 110 jukebox.0 s
+info 640 40 allweather.0 f0-29
+info 640 40 allweather.0 f30-59
+info 640 40 allweather.0 f60-89
+info 640 40 allweather.0 f90-119
+info 1200 110 allweather.0 s
+info 640 40 sixcyl.0 f0-29
+info 640 40 sixcyl.0 f30-59
+info 640 40 sixcyl.0 f60-89
+info 640 40 sixcyl.0 f90-119
+info 1200 110 sixcyl.0 s

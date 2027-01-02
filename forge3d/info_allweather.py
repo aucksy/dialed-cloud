@@ -28,17 +28,25 @@ def wet():
     for x, y, r in big: L.append((x, y, r * 1.3, .72, R.uniform(1.05, 1.35)))
     free = lambda x, y, r, g: all((x - a) ** 2 + ((y - b) / 1.1) ** 2 > (r + c * 1.15 + g) ** 2 for a, b, c, *_ in L)
     words = lambda x, y, q: any(abs(x) < w + q and abs(y - v) < 15 + q for v, w in ((160, 80), (116, 136), (-77, 150), (-120, 146), (-163, 92)))
-    L = [d for d in L if not words(d[0], d[1], d[2])]
+    def figure(x, y, q):
+        y = abs(y - 22)
+        if y > 59 + q or abs(x) > 183 + q: return False
+        if abs(x) < 8 + q: return True
+        for i, c in enumerate((-142, -51, 51, 142)):
+            u = x - c
+            if abs(u) < 40 + q: return u > 21 - q if i == 0 else not (abs(u) < 21 - q and y < 39 - q and (i < 3 or y > 10 + q))
+        return False
+    near = lambda x, y, q: words(x, y, q) or figure(x, y, q); L = [d for d in L if not near(d[0], d[1], d[2])]
     for lo, hi, k, g in ((4., 6.5, 40, 5), (2., 3.6, 110, 2.5), (.8, 1.7, 330, 1.2)):
         for _ in range(k * 6):
             if k <= 0: break
             r, a = 206 * math.sqrt(R.random()), R.uniform(0, 6.3); x, y, q = r * math.cos(a), r * math.sin(a), R.uniform(lo, hi); calm = (abs(x) < 190 and -44 < y < 88 and R.random() < (.85 if lo > 1.5 else .55))
-            if (q > 1.1 and words(x, y, q)) or calm or (abs(abs(x) - 153) < 32 and abs(abs(y) - 153) < 32) or not free(x, y, q, g): continue
+            if (q > 1.1 and near(x, y, q)) or calm or (abs(abs(x) - 153) < 32 and abs(abs(y) - 153) < 32) or not free(x, y, q, g): continue
             L.append((x, y, q, .74, R.uniform(1., 1.25))); k -= 1
     return L
 
 
-RUN = [(-172, 96, 22, 9.), (4, 84, -22, 7.5), (176, 92, -20, 8.5)]                 # drops that run: x, from, now, size
+RUN = [(-158, 88, 16, 8.5), (-188, 66, -14, 7.), (194, 62, -8, 7.5)]                 # drops that run: x, from, now, size
 way = lambda i, y: RUN[i][0] + 3.5 * math.sin(y / 17 + i * 2) + 1.6 * math.sin(y / 7.3 + i)
 
 

@@ -37,7 +37,7 @@ def build():
         part('val' + name); T(val, s * 184, CY, 2, 18.6 if s < 0 else 21.5, m, F_)
         for i in range(-7, 8):
             part(f'{name}{i}'); big = i % 2 == 0; plate('tick', [rr(11 if big else 6, 1.7, .6, s * (151 + (5.5 if big else 3)), 0)], 2, .3, soft_, .05)
-            if big: t = f'{6400 + 50 * i:,}' if s < 0 else f'{21 + i // 2}°'; T(t, s * 168, 0, 2, 15, soft_, F_, 'RIGHT' if s < 0 else 'LEFT')
+            if big: t = f'{6400 + 50 * i:,}' if s < 0 else f'{21 + i // 2}°'; T(t, s * 167, 0, 2, 14, soft_, F_, 'RIGHT' if s < 0 else 'LEFT')
     part(''); fact('heart', '68', -112, -122, 2, 19.5, m, F_); fact('battery', '78%', 0, -122, 2, 19.5, m, F_); fact('drop', '10%', 112, -122, 2, 19.5, m, F_); fact('event', 'Lunch 12:30', 0, -164, 2, 19.5, m, F_)
 
 
@@ -53,6 +53,6 @@ def pose(n):
         for i in range(-7, 8):
             y = (i - v) * 21
             if name == 'sun': y = i * 21
-            move(f'{name}{i}', y=CY + y, show=27 < abs(y) < 69 if i % 2 == 0 else 19 < abs(y) < 80)
+            move(f'{name}{i}', y=CY + y, show=27 < abs(y) < 57 if i % 2 == 0 else 19 < abs(y) < 80)
     say('valsteps', f'{n.steps:,}'); q = (new + 2.6) / 5.; move('jet', 72, -190 + 420 * q, 88 + 136 * q, k=(.3 + .7 * ease(q * 2), 1, 1), show=n.i is not None and 0 < q < 1)
-    for o in of('jet'): o.matrix_world = Matrix.Translation(Vector((-190 + 400 * q, 96 + 90 * q, 0)) * U) @ Matrix.Rotation(math.atan2(90, 400), 4, 'Z') @ Matrix.Scale(.25 + .75 * ease(q * 1.6), 4, Vector((1, 0, 0))) @ _first[o.name]
+    for o in of('jet'): o.matrix_world = Matrix.Translation(Vector((-190 + 420 * q, 94 + 22 * q, 0)) * U) @ Matrix.Rotation(math.atan2(22, 420), 4, 'Z') @ Matrix.Scale(.25 + .75 * ease(q * 1.6), 4, Vector((1, 0, 0))) @ _first[o.name]

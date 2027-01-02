@@ -19,7 +19,7 @@ def tubelight(n, color, k):
 def build():
     cream, chrome, card, ink, red, glass_ = gloss('cream', CREAM, .07), metal('chrome', (.90, .91, .93), .07), matte('card', '#fffaf0', .7), matte('ink', '#1b1a1d', .6), gloss('red', RED, .06), gloss('teal', TEAL, .04); white = light('white', '#fff3df', 1.25); wnew = light('wnew', '#fff3df', 1.25); coral, mint = tubelight('coral', CORAL, 1.0), tubelight('mint', MINT, .85); line = matte('line', RED, .6); key = matte('keyink', '#fff8ea', .5)
     plate('back', [disc(246)], -40, 4, matte('bk', '#1a1512', .6), .3)
-    top, rec = arch(192, 31), [(-181, -84), (-181, 25), (181, 25), (181, -84)]; rec = rr(364, 107, 9, 0, -29); rack = [rr(60, 52, 7, s * 135, -124) for s in (-1, 1)]
+    top, rec = arch(192, 31), [(-181, -84), (-181, 25), (181, 25), (181, -84)]; rec = rr(364, 107, 9, 0, -29); rack = [rr(58, 50, 7, s * 120, -122) for s in (-1, 1)]
     ring_ = lambda o, r: tube('rim', [(p[0], p[1], 1.) for p in o], r, chrome, 14, True)
     plate('panel', [disc(198), top, rec, *rack], -16, 16, cream, 1.6, 4)
     for o in (top, rec, *rack): ring_([o[i] for i in range(len(o)) if math.hypot(o[i][0] - o[i - 1][0], o[i][1] - o[i - 1][1]) > .25], 2.6)
@@ -44,12 +44,13 @@ def build():
     plate('bed2', [rec], -14, 4, gloss('bed', '#d9c9a6', .1), .2)
     for i, (k, t, v) in enumerate(CARDS):
         s = -1 if i < 2 else 1; y = YS[i % 2]; x = s * 76; plate('card', [rr(148, 47, 3, x, y)], -10, 1.2, card, .2); plate('cline', [rr(142, 41, 2, x, y), rr(139.4, 38.4, 1.4, x, y)], -8.8, .1, line, .02); a0 = x - 62
-        T(t, a0, y + 9.5, -8.8, 12., ink, F_, 'LEFT', .1, .03); T(v, x + 63, y - 6.5, -8.8, 20., ink, F_, 'RIGHT', .1, .03)
+        T(t, a0, y + 10.5, -8.8, 9.8, ink, F_, 'LEFT', .1, .03); T(v, x + 63, y - 6.5, -8.8, 15.8, ink, F_, 'RIGHT', .1, .03)
         part('k' + k); X0 = s * 165; loft('key', [(rr(24, 45, 6, X0, y), -12), (rr(24, 45, 6, X0, y), -1), (rr(22.6, 43.6, 6, X0, y), 1), (rr(20, 41, 5.4, X0, y), 2)], red, dish=.3); T(k, X0, y, 1.8, 12, key, 'jost_600', thick=.3, bevel=.05); part('')
     # the records: two racks, and one that plays
     vin, groove, lab, lab2 = gloss('vin', '#141316', .08), brushed('groove', (.055, .053, .06), .28, True, .5, .6), gloss('lab', CORAL if look != 2 else RED, .2), gloss('lab2', CREAM, .2); mintl = gloss('mintl', '#1f9a84', .2); cols = [gloss(f's{i}', c, .2) for i, c in enumerate(('#f4ead4', CORAL, '#2f8f86', '#f2b441', '#fff8ea', '#e9785c', '#14484a'))]
-    for s, o, (sg, v) in zip((-1, 1), rack, (('sun', '21°'), ('drop', '10%'))): plate('rb', [o], -14, 4, glass_, .2); sign(sg, s * 135, -112, -9.9, 21, white, .8, .2); T(v, s * 135, -136, -9.9, 15, white, 'jost_600', thick=.4, bevel=.2)
+    for s, o, (sg, v) in zip((-1, 1), rack, (('sun', '21°'), ('drop', '10%'))): plate('rb', [o], -14, 4, glass_, .2); sign(sg, s * 117, -109.5, -9.9, 20, white, .8, .2); T(v, s * 116.5, -132, -9.9, 14.5, white, 'jost_600', thick=.4, bevel=.2)
     C = (0., -196.); lathe('platter', [(0, 2), (100, 2), (103, 3.5), (105.5, 3), (106.5, 0), (106.5, -6)], chrome, 360, 30, C)
+    plate('felt', [disc(97, *C)], 1.5, 1.6, matte('felt', '#1d5a57' if look == 0 else TEAL, .9, .3), .4)
     for dd in (1, 2):
      part(f'disc{dd}'); g = [(31, 7.6)]; lathe('record', [(30, 7.4), (34, 7.4), (35, 7.0), (93, 7.0), (94, 7.7), (97, 7.7), (98, 6.8), (98, 5)], groove, 360, 30)
      for r in (52, 70, 83): lathe('gap', [(r - .9, 7.05), (r - .5, 7.15), (r + .5, 7.15), (r + .9, 7.05)], vin, 300)
