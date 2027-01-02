@@ -61,7 +61,7 @@ def build():
     part('')
     # clay tags on the table
     clay = mat('clay', '#3c3f3e', .62); grain(clay, 60, .35, .008); cream = matte('cream', '#f4ead6', .6)
-    for s, t, x, y, w, a in (('sun', '21°', -99, -128, 66, 0), ('heart', '68', -30, -128, 62, 0), ('steps', '6,432', -86, -167, 92, 0), ('battery', '78%', 2, -167, 74, 0)):
+    for s, t, x, y, w, a in (('sun', '21°', -102, -129, 60, 0), ('heart', '68', -39, -129, 58, 0), ('steps', '6,432', -86, -167, 92, 0), ('battery', '78%', 2, -167, 74, 0)):
         z = ground(y - 16) + 8; plate('tag', [shift(rr(w, 31, 7), x, y, a)], z, 7, clay, 2.); i = 19; r = math.radians(-a); wd = wide_of(t, 16); u0 = -(i + 4 + wd) / 2; X = lambda u: (x + u * math.cos(r), y + u * math.sin(r)); p = X(u0 + i / 2); sign(s, p[0], p[1], z + 6.7, i, cream, .7, .1, a); p = X(u0 + i + 4 + wd / 2); put(t, p[0], p[1], 16, z + 6.8, cream, 'jost_600', .25, .08, a)
     # the paper strip that hangs from the low branch
     part('strip'); paper = matte('paper', '#fbf4e4', .8); grain(paper, 90, .2); plate('strip', [rr(58, 52, 1.5, 176, -50)], 96, .9, paper, .3); ink = matte('ink', '#2b2420', .7); put('WED', 176, -39, 13.5, 97, ink, 'jost_600', .1, .03); put('17', 176, -59.5, 20, 97, ink, 'jost_600', .1, .03); tube('thread', [(176, -27, 97), (176, -18, 97), (174, -4, 95)], .6, matte('thread', '#b0402c', .8), 6); tube('knot', [(173, -31, 97.4), (176, -27, 97.6), (179, -31, 97.4)], .8, matte('thread2', '#b0402c', .8), 6)

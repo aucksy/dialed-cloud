@@ -1,13 +1,20 @@
-# max 3
-info 640 40 cafe.0 f0-29
-info 640 40 cafe.0 f30-59
-info 640 40 cafe.0 f60-89
-info 640 40 cafe.0 f90-119
-info 1200 110 cafe.0 s
-info 640 40 sushi.0 f0-29
-info 640 40 sushi.0 f30-59
-info 640 40 sushi.0 f60-89
-info 640 40 sushi.0 f90-119
-info 1200 110 sushi.0 s
-info 600 40 bonsai.0 s t61 t61.6
-info 300 16 herbarium.0 f0 f19 f58 f60 f62 f66 f72 f78 f84 f87 f96 f108
+# max 5
+info 640 40 bonsai.0 f0-29
+info 640 40 bonsai.0 f30-59
+info 640 40 bonsai.0 f60-89
+info 640 40 bonsai.0 f90-119
+info 640 40 bonsai.2 f64-87
+info 640 40 bonsai.2 f88-111
+info 640 40 bonsai.3 f64-87
+info 640 40 bonsai.3 f88-111
+info 640 40 bonsai.1 f64-87
+info 640 40 bonsai.1 f88-111
+info 1200 110 bonsai.0 s
+info 640 40 herbarium.0 f0-29
+info 640 40 herbarium.0 f30-59
+info 640 40 herbarium.0 f60-89
+info 640 40 herbarium.0 f90-119
+info 1200 110 herbarium.0 s
+info 600 40 herbarium.1 s
+info 600 40 herbarium.2 s
+info 600 40 herbarium.3 s

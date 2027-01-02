@@ -94,7 +94,7 @@ pol_add = lambda c, a, r: (c[0] + r * math.sin(math.radians(a)), c[1] + r * math
 
 def build():
     global WIN; STUFF.update(stem=matte('stem', '#4f5f28', .7), leaf=painted('leafs', .65, .22, .10), strip=grain(matte('strip', '#f8f1de', .8), 80, .2)); sheet_ = mat('sheet', '#f1e7d0', .85); picture(sheet_, 'sheet.png', 480); grain(sheet_, 70, .22, .006); plate('sheet', [disc(240)], -4, 4, sheet_, .1)
-    brass = brushed('brass', (.86, .64, .33), .22, True, .12); lathe('frame', [(229, 0), (229, 6), (230, 8), (233, 10), (237, 10), (240, 7), (242, 0)], brass, 360)
+    brass = brushed('brass', (.86, .64, .33), .22, True, .12); lathe('frame', [(233, 0), (233, 6), (233.8, 7.6), (235.6, 9), (238, 9), (240.4, 7), (242, 0)], brass, 360)
     (poppy, tulip, maple, snowdrop)[look](); part('')
     F, H, Z = 'oldstandard_700', 112, .05; ink = matte('print', '#1c2a22', .7)
     for s, x in (('1', -160), ('0', -84), ('0', 84)): put(s, x, 1, H, Z, ink, F, .12, .03)
@@ -103,12 +103,12 @@ def build():
     for a, b, x, y in (('Heart', '68', -124, 124), ('Sun', '21°', 126, 124), ('Steps', '6,432', -124, -86), ('Battery', '78%', 122, -86)): W(a, x, y, 17, -2); W(b, x + 1, y - 32, 28, -2)
     plate('card', [rr(118, 32, 1.2, 0, -192)], .6, .8, STUFF['strip'], .2); W('Wed 17 June', 0, -192, 16)
     for o in list(col.objects)[-1:]: o.location.z += 1.5 * U
-    part('glass'); plate('glass', [disc(229.5, n=240)], 24, .8, pane('glass', '#ffffff', .45), .1).visible_shadow = False; part('')
+    part('glass'); plate('glass', [disc(233.5, n=240)], 24, .8, pane('glass', '#ffffff', .45), .1).visible_shadow = False; part('')
     v = sunway(AZ, EL); z = 620.; cx, cy = high(-6, 14, z, AZ, EL); part('window'); q = shift([(0, 0)], 0, 0)[0]; holes = [shift(rr(176, 214, 2, sx * 97, sy * 116), cx, cy, 14) for sx in (-1, 1) for sy in (-1, 1)]; unseen(plate('window', [rr(4200, 4200, 2, cx, cy)] + holes, z, 3, matte('shade', '#000000'), .1)); part('')
     sun(AZ, EL, 3.3, (1, .94, .82), 2.6); sky('#b7b2a6', '#eef2f6', 1.25); panes(312, 70.5, .8, 1.05, .14, 4.)
 
 
 def pose(n):
-    w = n.w; move('window', SWING * w, x=2.5 * math.sin(n.t * .8), y=1.5 * math.sin(n.t * .55))
+    w = n.w; move('window', SWING * w, x=2.5 * math.sin(n.t * .8) + 26 * spring(n.new, .45, 1.1), y=1.5 * math.sin(n.t * .55))
     k = ease((n.new + .35) / .8); fade(STUFF['8'], 1 - k); fade(STUFF['9'], k)
-    if look == 0: q = n.new; flip = ease((q - .1) / 1.3); move('turn', 2.2 * late(n, .12) + 2. * spring(n.f, 3, 4) , z=34 * math.sin(math.pi * flip), about=(2, 131, 4), tip=-38 * math.sin(math.pi * flip), toward=180)
+    if look == 0: a = 2.2 * late(n, .12) + 1.2 * spring(n.f, 3, 5) + 5 * spring(n.new, 2.6, 2.4); move('turn', a, about=(2, 130, 4), z=1.5 * abs(a), tip=-1.6 * abs(a), toward=180)      # the upper petal trembles: a little each second, more at the new minute
