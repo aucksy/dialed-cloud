@@ -220,7 +220,7 @@ fun HomeScreen(
                     val it = tray.group
                     // The card is a part of the first group and no item of its own: so the names of the groups still count the items.
                     Column {
-                        key(find) { Tray(it, tray.faces, looks, wrist, locks, priced, lean, start, end, spots, if (it.id == LOVED) onHeartFace else onFace, onGroup, hearts, loved) }
+                        key(find) { Tray(it, tray.faces, looks, wrist, locks, priced, lean, start, end, spots, if (it.id == LOVED) onHeartFace else onFace, onGroup, hearts, loved, find) }
                         if (it.id == FaceCatalog.groups[0].id) AnimatedVisibility(offered, exit = shrinkVertically(tween(if (still) 0 else 320, easing = Motion.Out)) + fadeOut(tween(if (still) 0 else 200))) {
                             OfferCard(tried, locks, onEverything, onOfferClosed, Modifier.padding(start = start - 8.dp, end = end - 8.dp, top = 6.dp, bottom = 14.dp))
                         }
@@ -239,7 +239,7 @@ fun HomeScreen(
 private fun Rail(names: List<String>, at: Int, onWall: () -> Unit, onFind: () -> Unit, finds: Boolean, modifier: Modifier, onPick: (Int) -> Unit) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         RoundButton(Icons.Wall, "All faces at once", onWall, Modifier.padding(start = 14.dp), filled = true)
-        RoundButton(Icons.Looks, "Find a face by colour or facts", onFind, Modifier.padding(start = 8.dp, end = 6.dp), filled = true, on = finds)
+        RoundButton(Icons.Filter, "Find a face by colour or price", onFind, Modifier.padding(start = 8.dp, end = 12.dp), filled = true, on = finds)
         val scroll = rememberScrollState()
         val places = remember(names) { mutableStateListOf<Rect>().apply { repeat(names.size) { add(Rect.Zero) } } }
         val here = places.getOrElse(at) { Rect.Zero }
@@ -277,7 +277,7 @@ private fun Rail(names: List<String>, at: Int, onWall: () -> Unit, onFind: () ->
 @Composable
 private fun Tray(
     group: Group, faces: List<Face>, looks: Map<String, Map<String, String>>, wrist: Wrist, locks: Locks, priced: Boolean, lean: Lean?, start: Dp, end: Dp,
-    spots: MutableMap<String, Int>, onFace: (Face) -> Unit, onGroup: (Group) -> Unit, hearts: Hearts, loved: MutableState<String?>,
+    spots: MutableMap<String, Int>, onFace: (Face) -> Unit, onGroup: (Group) -> Unit, hearts: Hearts, loved: MutableState<String?>, find: Find,
 ) {
     val pager = rememberPagerState((spots[group.id] ?: 0).coerceIn(faces.indices)) { faces.size }
     val hand = rememberTouch()
@@ -317,7 +317,7 @@ private fun Tray(
             }
             if (group.id != LOVED) {
                 if (priced || locks.rights.has(group)) Price(locks.rights.has(group), locks.counter[group.id], group) { onGroup(group) }
-                else OneFree(group) { onFace(group.free) }
+                else if (group.free in faces) OneFree(group) { onFace(group.free) }
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -330,7 +330,8 @@ private fun Tray(
         val worn = faces.count { it.id in wrist.ever }
         Row(Modifier.padding(top = 10.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
             Canvas(Modifier.size((faces.size * 11).dp, 16.dp)) { marks(faces.size, page + pager.currentPageOffsetFraction) { faces[it].id in wrist.ever } }
-            if (worn > 0) Roll("$worn of ${faces.size} worn", Voice.Small, Room.Soft)
+            if (find.on && group.id != LOVED) Text(find.part(faces.size, group.faces.size), style = Voice.Small, color = Room.Soft)
+            else if (worn > 0 && !find.on) Roll("$worn of ${faces.size} worn", Voice.Small, Room.Soft)
         }
     }
 }

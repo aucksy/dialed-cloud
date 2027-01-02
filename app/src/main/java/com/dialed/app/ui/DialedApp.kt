@@ -133,12 +133,12 @@ private fun Rooms(model: MainViewModel, start: Start) {
 
     // The first page has two views: the wall of all faces, and the collections. The app keeps the one that was used last.
     var wall by rememberSaveable { mutableStateOf(start.wall) }
-    val first = if (wall) Place.WALL else Place.HOME
-    var place by rememberSaveable { mutableStateOf(if (start.welcomed) first else Place.WELCOME) }
-    // What the person looks for: a colour, or faces full of facts. Both views show only what fits, and the stage goes through it too.
+    var place by rememberSaveable { mutableStateOf(if (!start.welcomed) Place.WELCOME else if (start.wall) Place.WALL else Place.HOME) }
+    // What the person looks for: a colour, or only the free faces. Both views show only what fits, and the stage goes through it too.
     var find by rememberSaveable(stateSaver = Saver<Find, String>({ it.save() }, { Find.read(it) })) { mutableStateOf(Find()) }
     var finding by rememberSaveable { mutableStateOf(false) }
     val shown = find.faces
+    val first = if (wall && (!find.on || find.wall)) Place.WALL else Place.HOME
     val last = remember { arrayOf(start.faceId) }
     // For each search its own pager: the same number is another face then. It begins at the face they saw last, when that one fits.
     val pager = key(find) { rememberPagerState(shown.indexOfFirst { it.id == last[0] }.coerceAtLeast(0)) { shown.size } }
@@ -180,15 +180,18 @@ private fun Rooms(model: MainViewModel, start: Start) {
         place = when (place) {
             Place.STUDIO -> Place.STAGE
             Place.SETUP, Place.MORE -> behind
-            Place.STAGE -> { if (!wall) turnHome(face); first }
+            Place.STAGE -> { if (first == Place.HOME) turnHome(face); first }
             else -> first
         }
     }
     BackHandler(place != first && place != Place.WELCOME) { back() }
     val open = { f: Face -> pager.requestScrollToPage(shown.indexOf(f)); fromHearts = false; place = Place.STAGE }
-    val show = { all: Boolean -> if (!all) turnHome(face); wall = all; model.setWall(all); place = if (all) Place.WALL else Place.HOME }
+    val show = { all: Boolean -> if (!all) turnHome(face) else if (find.on && !find.wall) find = Find() /* too few for a wall: then really all */; wall = all; model.setWall(all); place = if (all) Place.WALL else Place.HOME }
 
-    val search = { f: Find -> if (f != find) { if (f.on) last[0] = f.faces[0].id /* a new colour begins with its star */; find = f; list.requestScrollToItem(0) } }
+    val search = { f: Find -> if (f != find) { if (f.on) last[0] = f.faces[0].id /* a new colour begins with its star */
+        find = f; list.requestScrollToItem(0)
+        if (place == Place.WALL || place == Place.HOME) place = if (wall && (!f.on || f.wall)) Place.WALL else Place.HOME // two faces are no wall
+    } }
     BackHandler(find.on && !finding && place == first) { search(Find()) }
 
     val wear = { f: Face ->

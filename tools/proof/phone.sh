@@ -67,12 +67,17 @@ must tap 'Look at .*'; must see 'Face [0-9]+ of [0-9]+, .*'; must tap 'Back'; mu
 must tap 'Show the collections'; must see 'Connect your watch'; sleep 2; shot p03_home  # the page stands at the group of the face where the wall came to rest
 must tap 'All faces at once'; must see 'All [0-9]+ faces'
 # Find a face: a colour on the wall, one of its faces on the stage, the same colour in the collections, both filters together, and back to all.
-must tap 'Find a face by colour or facts'; must see 'Full of facts'; sleep 1; shot p03_find
+F='Find a face by colour or price'
+must tap "$F"; must see 'Each collection has one free face.'; sleep 1; shot p03_find
 must tap 'Blue, .*'; must tap 'Show [0-9]+ blue faces'; must see '[0-9]+ blue faces'; sleep 2; shot p03_find_blue
 must tap 'Look at Linen'; must see 'Face 1 of [0-9]+, .*'; sleep 1; shot p03_find_stage; drag 83 38 19 38 800; must see 'Face 2 of [0-9]+, .*'; alive "the blue faces"
-must tap 'Back'; must see '[0-9]+ blue faces'; must tap 'Show the collections'; must see 'Show all'; sleep 2; shot p03_find_home
-must tap 'Find a face by colour or facts'; must tap 'Full of facts'; must tap 'Show [0-9]+ blue faces full of facts'; must see 'Show all'; sleep 1; shot p03_find_both
-must tap 'Show all'; must tap 'All faces at once'; must see 'All [0-9]+ faces'
+must tap 'Back'; must see '[0-9]+ blue faces'; must tap 'Show the collections'; must see '[0-9]+ of [0-9]+ (is|are) blue'; sleep 2; shot p03_find_home
+must tap "$F"; must tap 'Only free'; must tap 'Show [0-9]+ free blue faces'; must see '[0-9]+ free blue faces'; sleep 1; shot p03_find_both
+must tap 'All [0-9]+ faces'; must tap 'All faces at once'; must see 'Push the wall'; must see 'All [0-9]+ faces'
+# A search with two or three faces makes no wall: the collections show them, and all faces bring the wall back.
+must tap "$F"; must tap 'Blue, .*'; must tap 'Only free'; must tap 'Show [0-9]+ free blue faces?'; must see 'All faces at once'; sleep 1; shot p03_find_few
+must tap 'All [0-9]+ faces'; must see 'Push the wall'
+must tap "$F"; must tap 'Only free'; must tap 'Show [0-9]+ free faces'; must see '[0-9]+ free faces'; sleep 2; shot p03_find_free; must tap 'All [0-9]+ faces'; must see 'Push the wall'
 adb shell am force-stop $P; sleep 1; adb shell am start -W -n $P/com.dialed.app.MainActivity > /dev/null  # the app remembers the wall
 must see 'All [0-9]+ faces' 20; sleep 2; shot p03_wall_again; must tap 'Show the collections'; must see 'Connect your watch'
 must top; must first

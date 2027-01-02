@@ -69,7 +69,7 @@ import com.dialed.app.ui.theme.Room
 import com.dialed.app.ui.theme.Voice
 
 /**
- * Find a face: a palette of colours, and a way to see only the faces full of facts. Each tap works at once, so the page behind
+ * Find a face: a palette of colours, and a way to see only the free ones. Each tap works at once, so the page behind
  * already shows what fits. What would leave no face at all is dim and cannot be tapped.
  */
 @Composable
@@ -91,25 +91,25 @@ fun FindSheet(find: Find, onFind: (Find) -> Unit, onClose: () -> Unit) {
                     RoundButton(Icons.Close, "Close", onClose)
                 }
                 Column(Modifier.weight(1f, fill = false).clicks().verticalScroll(rememberScrollState()).padding(bottom = 8.dp)) {
-                    Text("Colour", Modifier.padding(start = 24.dp, top = 8.dp, bottom = 6.dp).semantics { heading() }, style = Voice.Label, color = Room.Soft)
+                    Text("Colour", Modifier.padding(start = 24.dp, top = 8.dp, bottom = 6.dp).semantics { heading() }, style = Voice.Label, color = Room.Ink)
                     val across = (if (wide) 7 else 5) - if (LocalDensity.current.fontScale > 1.3f) 1 else 0
                     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp).selectableGroup()) {
                         Shade.entries.chunked(across).forEach { row ->
                             Row(Modifier.fillMaxWidth()) {
                                 row.forEach { s ->
-                                    val to = Find(s, find.full)
+                                    val to = Find(s, find.free)
                                     Swatch(s, find.shade == s, to.faces.size, Modifier.weight(1f)) { onFind(if (find.shade == s) find.copy(shade = null) else to) }
                                 }
                                 repeat(across - row.size) { Box(Modifier.weight(1f)) }
                             }
                         }
                     }
-                    Text("Facts", Modifier.padding(start = 24.dp, top = 12.dp, bottom = 6.dp).semantics { heading() }, style = Voice.Label, color = Room.Soft)
-                    FlowRow(Modifier.fillMaxWidth().padding(horizontal = 20.dp).selectableGroup(), Arrangement.spacedBy(8.dp)) {
-                        Chip("All faces", !find.full, true) { onFind(find.copy(full = false)) }
-                        Chip("Full of facts", find.full, find.copy(full = true).faces.isNotEmpty()) { onFind(find.copy(full = true)) }
+                    Text("Price", Modifier.padding(start = 24.dp, top = 12.dp, bottom = 6.dp).semantics { heading() }, style = Voice.Label, color = Room.Ink)
+                    FlowRow(Modifier.fillMaxWidth().padding(horizontal = 24.dp).selectableGroup(), Arrangement.spacedBy(8.dp)) {
+                        Chip("All", !find.free, true) { onFind(find.copy(free = false)) }
+                        Chip("Only free", find.free, find.copy(free = true).faces.isNotEmpty()) { onFind(find.copy(free = true)) }
                     }
-                    Text("Full of facts: ${Find.MANY} or more on one face, like steps, heart rate, battery and weather.", Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp), style = Voice.Small, color = Room.Soft)
+                    Text("Each collection has one free face.", Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp), style = Voice.Small, color = Room.Soft)
                 }
                 Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 24.dp, top = 8.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (find.on) TextLink("Clear", { onFind(Find()) })
@@ -167,6 +167,6 @@ internal fun Found(find: Find, onClear: () -> Unit, modifier: Modifier = Modifie
     Row(modifier.fillMaxWidth().padding(start = 24.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         find.shade?.let { s -> Box(Modifier.padding(end = 10.dp).size(20.dp).drawBehind { sun(s, size.minDimension / 2) }) }
         Text(find.title, Modifier.weight(1f).semantics { heading() }, style = Voice.Title, color = Room.Ink)
-        TextLink("Show all", onClear, color = Room.Gold)
+        TextLink("All ${FaceCatalog.faces.size} faces", onClear, color = Room.Gold)
     }
 }

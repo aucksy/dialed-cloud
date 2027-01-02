@@ -12,8 +12,7 @@ import java.io.File
 class FindTest {
     private val ids = FaceCatalog.faces.map { it.id }
 
-    @Test fun `every face has its number of facts and every colour has faces`() {
-        assertEquals("run tools/colours.py again", ids.toSet(), Shades.FACTS.keys)
+    @Test fun `every colour has faces`() {
         assertEquals(Shade.entries.map { it.name }.toSet(), Shades.LOOKS.keys)
         for (s in Shade.entries) {
             assertTrue("$s ${s.wearers.size}", s.wearers.size >= 8)
@@ -38,15 +37,16 @@ class FindTest {
     }
 
     @Test fun `the two filters work together and come back after the app was away`() {
-        val full = Find(full = true); val blue = Find(Shade.BLUE); val both = Find(Shade.BLUE, true)
-        assertTrue(full.faces.size in 20 until ids.size && full.faces.all { Find.facts(it) >= Find.MANY })
-        assertEquals(blue.faces.filter { it in full.faces }, both.faces)
+        val free = Find(free = true); val blue = Find(Shade.BLUE); val both = Find(Shade.BLUE, true)
+        assertEquals(FaceCatalog.groups.map { it.free }, free.faces)
+        assertEquals(blue.faces.filter { it in free.faces }, both.faces)
         assertEquals(ids, Find().faces.map { it.id })
-        assertTrue(!Find().on && Find().looks.isEmpty() && full.looks.isEmpty())
-        for (f in listOf(Find(), full, blue, both)) assertEquals(f, Find.read(f.save()))
+        assertTrue(!Find().on && Find().looks.isEmpty() && free.looks.isEmpty())
+        for (f in listOf(Find(), free, blue, both)) assertEquals(f, Find.read(f.save()))
         assertEquals(Find(), Find.read("LILAC;false")) // a colour that a later version took out
         assertEquals("${blue.faces.size} blue faces", blue.title)
-        assertEquals("${full.faces.size} faces full of facts", full.title)
+        assertEquals("${free.faces.size} free faces", free.title)
+        assertEquals("2 of 7 are blue", blue.part(2, 7)); assertEquals("1 of 7 is blue and free", both.part(1, 7)); assertEquals("1 of 6 is free", free.part(1, 6))
         assertNull(Find.picture(FaceCatalog.faces[0], emptyMap()))
     }
 }

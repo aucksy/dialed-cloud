@@ -466,16 +466,16 @@ class ScreensTest {
     @Composable private fun Home(find: Find) = HomeScreen(looks + find.looks, pixel, shut, null, {}, {}, {}, {}, {}, find = find)
     @Composable private fun Stage(find: Find, at: Int) = StageScreen(find.faces, rememberPagerState(at) { find.faces.size }, looks + find.looks, pixel, all, null, { _, _ -> }, {}, {}, {}, {}, {})
     @Composable private fun Sheet(find: Find) = Box { Wall(find); FindSheet(find, {}, {}) }
-    private val blue = Find(Shade.BLUE); private val full = Find(full = true)
-    @Test fun find() = shots(Shade.entries.map { "find-wall-${it.name.lowercase()}" } + listOf("find-wall-full", "find-wall-few", "find-home-blue", "find-home-full", "find-home-red-full", "find-sheet", "find-sheet-blue", "find-sheet-full", "find-stage-blue", "find-stage-pink", "find-stage-few")) {
+    private val blue = Find(Shade.BLUE); private val free = Find(free = true)
+    @Test fun find() = shots(Shade.entries.map { "find-wall-${it.name.lowercase()}" } + listOf("find-wall-free", "find-home-few", "find-home-blue", "find-home-free", "find-home-red-free", "find-sheet", "find-sheet-blue", "find-sheet-free", "find-stage-blue", "find-stage-pink", "find-stage-few")) {
         when (it - Shade.entries.size) {
-            0 -> Wall(full); 1 -> Wall(Find(Shade.CREAM, true)); 2 -> Home(blue); 3 -> Home(full); 4 -> Home(Find(Shade.RED, true)); 5 -> Sheet(Find()); 6 -> Sheet(blue); 7 -> Sheet(full); 8 -> Stage(blue, 3); 9 -> Stage(Find(Shade.PINK), 27); 10 -> Stage(Find(Shade.CREAM, true), 1)
+            0 -> Wall(free); 1 -> Home(Find(Shade.BLUE, true)); 2 -> Home(blue); 3 -> Home(free); 4 -> Home(Find(Shade.RED, true)); 5 -> Sheet(Find()); 6 -> Sheet(blue); 7 -> Sheet(free); 8 -> Stage(blue, 3); 9 -> Stage(Find(Shade.PINK), 27); 10 -> Stage(Find(Shade.BLUE, true), 1)
             else -> Wall(Find(Shade.entries[it]))
         }
     }
-    @Test @Config(qualifiers = SMALL) fun findSmall() = shots(listOf("small-find-wall", "small-find-home", "small-find-sheet")) { when (it) { 0 -> Wall(Find(Shade.NAVY, true)); 1 -> Home(blue); else -> Sheet(blue) } }
+    @Test @Config(qualifiers = SMALL) fun findSmall() = shots(listOf("small-find-wall", "small-find-home", "small-find-sheet")) { when (it) { 0 -> Wall(Find(Shade.NAVY)); 1 -> Home(blue); else -> Sheet(blue) } }
     @Test @Config(qualifiers = LAND) fun findWide() = shots(listOf("land-find-wall", "land-find-home", "land-find-sheet")) { when (it) { 0 -> Wall(blue); 1 -> Home(blue); else -> Sheet(blue) } }
-    @Test fun findLarge() = shots(listOf("text-find-wall", "text-find-home", "text-find-sheet"), 1.5f) { when (it) { 0 -> Wall(Find(Shade.NAVY, true)); 1 -> Home(blue); else -> Sheet(Find(Shade.NAVY, true)) } }
+    @Test fun findLarge() = shots(listOf("text-find-wall", "text-find-home", "text-find-sheet"), 1.5f) { when (it) { 0 -> Wall(Find(Shade.NAVY)); 1 -> Home(blue); else -> Sheet(Find(Shade.NAVY, true)) } }
 
     /** A tap on a colour shows its faces at once, a second tap takes it off, and the two filters work together. */
     @Test fun touchOnThePalette() {
@@ -485,14 +485,14 @@ class ScreensTest {
         rule.onNodeWithContentDescription("Blue, ", substring = true).performClick()
         rule.waitForIdle()
         assertEquals(blue, find)
-        rule.onNodeWithText("Full of facts").performClick()
+        rule.onNodeWithText("Only free").performClick()
         rule.waitForIdle()
         assertEquals(Find(Shade.BLUE, true), find)
         rule.onNodeWithText("Show ${find.title}").performClick()
         assertEquals(1, closed)
         rule.onNodeWithContentDescription("Blue, ", substring = true).performClick()
         rule.waitForIdle()
-        assertEquals(full, find)
+        assertEquals(free, find)
         rule.onNodeWithText("Clear").performClick()
         rule.waitForIdle()
         assertEquals(Find(), find)
@@ -508,12 +508,12 @@ class ScreensTest {
         }
         rule.waitForIdle()
         rule.onNodeWithContentDescription("Find a face", substring = true).performClick()
-        rule.onNodeWithText("Show all", substring = true).performClick()
+        rule.onNodeWithText("All ${faces.size} faces").performClick()
         assertEquals(1 to 1, opened to cleared)
         rule.runOnIdle { wall = false }
         rule.waitForIdle()
         rule.onNodeWithContentDescription("Find a face", substring = true).performClick()
-        rule.onNodeWithText("Show all", substring = true).performClick()
+        rule.onNodeWithText("All ${faces.size} faces").performClick()
         assertEquals(2 to 2, opened to cleared)
     }
 

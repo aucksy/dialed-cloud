@@ -211,19 +211,19 @@ fun WallScreen(
         val top = if (wide) Brush.verticalGradient(0f to Room.Black.copy(alpha = 0.9f), 0.45f to Room.Black.copy(alpha = 0.45f), 1f to Color.Transparent)
         else Brush.verticalGradient(0f to Room.Black, 0.55f to Room.Black.copy(alpha = 0.95f), 0.74f to Room.Black.copy(alpha = 0.86f), 1f to Color.Transparent)
         val title: @Composable (Modifier) -> Unit = { m ->
-            Column(m.comes(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(m.comes().heightIn(min = 48.dp), Arrangement.Center, Alignment.CenterHorizontally) {
                 Text(if (find.on) find.title else "All ${all.size} faces", Modifier.semantics { heading() }, style = Voice.Title, color = Room.Ink, textAlign = TextAlign.Center)
-                if (find.on) TextLink("Show all faces", onClear, color = Room.Gold)
+                if (find.on) TextLink("All ${FaceCatalog.faces.size} faces", onClear, color = Room.Gold)
                 else if (wide && need != null) need() else Text(if (worn == 0) "Push the wall" else "You have worn $worn", style = Voice.Small, color = if (worn == 0) Room.Soft else Room.Gold)
             }
         }
         Column(Modifier.fillMaxWidth().drawBehind { drawRect(top) }.safeDrawingPadding().padding(bottom = 40.dp)) {
             Top(wrist, null, onMore, onSetup)
             // The button stands where the other view has its own: one place to go to and fro.
-            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), Arrangement.spacedBy(8.dp), Alignment.Top) { // a longer title grows down, the buttons stay
                 RoundButton(Icons.Groups, "Show the collections", onGroups, filled = true)
                 if (!wide) title(Modifier.weight(1f))
-                RoundButton(Icons.Looks, "Find a face by colour or facts", onFind, filled = true, on = find.on)
+                RoundButton(Icons.Filter, "Find a face by colour or price", onFind, filled = true, on = find.on)
             }
             if (!wide && need != null) need()
         }
