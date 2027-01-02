@@ -2,5 +2,8 @@ facet | Lucent-Facet
 swirl | Lucent-Swirl
 pebbles | Lucent-Pebbles
 colourfan | Lucent-ColourFan
-metro | Lucent-Metro
-pulse | Lucent-Pulse
+frontdesk | Lucent-FrontDesk
+betta | Lucent-Betta
+flannel | Lucent-Flannel
+bloc | Lucent-Bloc
+tunnel | Lucent-Tunnel

@@ -57,15 +57,25 @@ for i, (name, face, tg) in enumerate(rows):
     print('   pencil', go, x0, y0); sh(f'input tap {x0} {y0}'); time.sleep(5); n = see(f'{name}-2edit0'); last = None
     for p in range(1, 5):
         sh(f'input swipe {int(W * .8)} {M} {int(W * .2)} {M} 250'); time.sleep(2.2); n = see(f'{name}-2edit{p}')
+        if any(re.search('complication|^Battery|^Step count|^Day |^Date|Unread|World clock|Heart', w, re.I) and b[2] - b[0] < W * .95 for w, b in n): break      # the page with the number fields
         now = open(f'shots/{name}-2edit{p}.png', 'rb').read()
         if now == last: break
         last = now
     print('   ', sh('logcat -d | grep -iE "ComplicationSlot|editor" | tail -5')[:900])
-    for m in re.finditer(r'<ComplicationSlot\b.*?</ComplicationSlot>', x, re.S):  # a finger on the middle of each field: which one opens?
+    for m in re.finditer(r'<ComplicationSlot\b.*?</ComplicationSlot>', x, re.S):  # a finger on the middle of each field
         s = ET.fromstring(m.group(0)); b = next(c for c in s if c.tag.startswith('Bounding')); ox, oy = float(s.get('x')), float(s.get('y'))
         if b.tag == 'BoundingArc': a, q, c_, e = arc(b)
         else: a, q = float(b.get('x')), float(b.get('y')); c_, e = a + float(b.get('width')), q + float(b.get('height'))
-        cx, cy = int((ox + (a + c_) / 2) * Z), int((oy + (q + e) / 2) * Z); here = top(); print(f'   field {s.get("slotId")}: finger at {cx},{cy}'); sh(f'input tap {cx} {cy}'); time.sleep(3.5); see(f'{name}-3field{s.get("slotId")}')
-        if top() != here: sh('input keyevent KEYCODE_BACK'); time.sleep(2.5)
-        if s.get('slotId') == '1': see(f'{name}-4back')
+        cx, cy = int((ox + (a + c_) / 2) * Z), int((oy + (q + e) / 2) * Z); k = s.get('slotId'); print(f'   field {k}: finger at {cx},{cy}'); sh(f'input tap {cx} {cy}'); time.sleep(4)
+        for _ in range(4):      # the list of apps comes: choose Alarm, and the picture after it shows which field changed
+            n = see(f'{name}-3list{k}'); a_ = [b for w, b in n if w.startswith('Alarm')]
+            if a_: break
+            time.sleep(2)
+        if a_: sh(f'input tap {(a_[0][0] + a_[0][2]) // 2} {(a_[0][1] + a_[0][3]) // 2}')
+        else: print(f'::error::{name} field {k}: no list'); sh('input keyevent KEYCODE_BACK')
+        for _ in range(5):
+            time.sleep(2)
+            if 'FaceEditor' in top(): break
+        else: sh('input keyevent KEYCODE_BACK'); time.sleep(2)
+        see(f'{name}-4set{k}')
     leave()
