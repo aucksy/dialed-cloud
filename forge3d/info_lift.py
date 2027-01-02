@@ -7,16 +7,16 @@ SHIFT = 1
 
 
 def trees(k, N=14000): leaf, bark = leafmat('leaf', .25), mat('bark', '#2a1e16', .9); return tree(f't{k}', leaf, bark, 'round', N, (.014, .038, .014), (.10, .18, .045), k)
-def lawn(k, x, y, y1, h=(3, 7), c=(.075, .15, .032)): g = np.random.default_rng(5); X, Y = g.uniform(-x, x, k), y + (y1 - y) * g.random(k) ** 1.5; mesh('lawn', [(-4 * x, y - 40, -.5), (4 * x, y - 40, -.5), (4 * x, 4000, -.5), (-4 * x, 4000, -.5)], [(0, 1, 2, 3)], matte('lawn', '#3f5f24', .9), 0); blades('grass', X, Y, 0 * X, g.uniform(*h, k), 1., np.array([c]) * g.uniform(.6, 1.45, (k, 1)), leafmat('grass', .35))
+def lawn(k, x, y, y1, h=(3, 7), c=(.075, .15, .032), end=4000): g = np.random.default_rng(5); X, Y = g.uniform(-x, x, k), y + (y1 - y) * g.random(k) ** 1.5; mesh('lawn', [(-4 * x, y - 40, -.5), (4 * x, y - 40, -.5), (4 * x, end, -.5), (-4 * x, end, -.5)], [(0, 1, 2, 3)], matte('lawn', '#3f5f24', .9), 0); blades('grass', X, Y, 0 * X, g.uniform(*h, k), 1., np.array([c]) * g.uniform(.6, 1.45, (k, 1)), leafmat('grass', .35))
 
 
 def dog():
     """a good dog with a straw hat looks at the evening sea"""
-    lawn(26000, 260, 130, 520); g = np.random.default_rng(2); mesh('sea', [(-6000, 560, -14), (6000, 560, -14), (6000, 30000, -14), (-6000, 30000, -14)], [(0, 1, 2, 3)], (lambda m: (noise(m, 1.6, 3., (.35, 2.4, 1), .03, .5), m)[1])(mat('sea', '#0c3a55', .10)), 0)
-    f = mat('coat', '#2a1a12', .48, 0., Sheen_Weight=.5); b = lambda p, r, s, m=f: ball('d', p, r, m, s, None, 64); y = 260
+    lawn(26000, 260, 130, 520, end=540); g = np.random.default_rng(2); mesh('sea', [(-6000, 560, -14), (6000, 560, -14), (6000, 30000, -14), (-6000, 30000, -14)], [(0, 1, 2, 3)], (lambda m: (noise(m, 1.6, 3., (.35, 2.4, 1), .03, .5), m)[1])(mat('sea', '#0c3a55', .10)), 0)
+    f = mat('coat', '#8a4a22', .6, 0., Sheen_Weight=.6); b = lambda p, r, s, m=f: ball('d', p, r, m, s, None, 64); y = 260
     V = [(0, -2), (22, -1), (32, 6), (35, 18), (33, 32), (27, 48), (21, 62), (17.5, 74), (16, 84), (15, 92), (0, 98)]; a = np.linspace(0, 2 * np.pi, 96, endpoint=False); q = np.interp(np.linspace(0, 10, 70), range(11), [v[0] for v in V]); h = np.interp(np.linspace(0, 10, 70), range(11), [v[1] for v in V]); k = np.ones(7) / 7; q, h = [np.concatenate([e[:3], np.convolve(e, k, 'valid'), e[-3:]]) for e in (q, h)]
     P = np.stack([np.outer(q, np.cos(a)), y + .86 * np.outer(q, np.sin(a)) + .10 * h[:, None], np.repeat(h[:, None], 96, 1)], -1).reshape(-1, 3); i, j = np.meshgrid(np.arange(69), np.arange(96), indexing='ij'); j2 = (j + 1) % 96; mesh('body', P, np.stack([i * 96 + j, i * 96 + j2, (i + 1) * 96 + j2, (i + 1) * 96 + j], -1).reshape(-1, 4), f, 0)
-    for s in (-1, 1): b((s * 25, y - 4, 13), 15, (.82, 1.1, .95)); b((s * 31, y + 8, 2), 7, (1, 1.8, .6)); b((s * 20.5, y + 6, 104), 12, (.40, .62, 1.12))
+    for s in (-1, 1): b((s * 26, y - 7, 15), 20, (.86, 1.05, 1.)); b((s * 31, y + 8, 2), 7, (1, 1.8, .6)); b((s * 21.5, y + 5, 102), 13, (.42, .62, 1.25))
     b((0, y + 9, 110), 21, (1., 1.05, .92)); b((0, y + 29, 103), 11, (.8, 1.3, .75)); tube('tail', [(6 + 30 * q, y - 26 - 6 * math.sin(3 * q), 4 + 20 * q ** 2.2) for q in np.linspace(0, 1, 24)], [6 * (1 - .75 * q) for q in np.linspace(0, 1, 24)], f, 16); tube('collar', [(18.4 * math.cos(t), y + 9 + 16 * math.sin(t), 85 + 1.6 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 60, endpoint=False)], 2.4, gloss('collar', '#c8321f'), 10, True)
     st = mat('straw', '#e3bf72', .6); noise(st, 60, 3., (1, 1, 5), .006, .5); T = Matrix.Translation(Vector((0, y + 7, 124)) * U) @ Matrix.Rotation(math.radians(-9), 4, 'Y') @ Matrix.Rotation(math.radians(8), 4, 'X')
     for n, p, m in (('hat', [(0, 21), (12, 20.4), (16, 18.5), (17.6, 14), (18.6, 3), (20, 1.2), (30, .2), (37, 1.2), (37.4, .4), (36, -.6), (20, -.8), (0, -.8)], st), ('band', [(18.8, 2), (19.5, 2.2), (19., 7.6), (18.3, 7.8)], matte('band', '#c8321f', .6))): o = lathe(n, p, m, 120); o.matrix_world = T @ o.matrix_world
@@ -80,7 +80,7 @@ def door(s):
 
 def figure(t, x):
     """a raised figure: a brass body, a dark enamel face"""
-    for c, dx in zip(t, (-29, 29)): text(c, x + dx * (1 if x > 0 else 1) + (3 if x > 0 else -3), -28, -18.5, 156, W['br'], 'bebas_400', 2.6, .6, .9); text(c, x + dx + (3 if x > 0 else -3), -28, -15.2, 156, W['dk'], 'bebas_400', .9, .3, -.9)
+    for c, dx in zip(t, (-29, 29)): text(c, x + dx * (1 if x > 0 else 1) + (3 if x > 0 else -3), -28, -18.5, 156, W['br'], 'bebas_400', 2.6, .8, 0.); text(c, x + dx + (3 if x > 0 else -3), -28, -15.2, 156, W['dk'], 'bebas_400', .9, .3, -1.5)
 
 
 def build():
@@ -100,7 +100,7 @@ def build():
     plate('dplate', [half(127)], 0, 7, bb, 1.4, 4); plate('dface', [half(121.5, None, 2)], 6, 2, iv, .6); plate('ring', [half(95, 93.4)], 7.6, 1.2, br, .4); plate('fanb', [half(56, None, 2)], 7.6, 1.2, br, .5)
     for i in range(12): a0, a1 = -90 + i * 15 + 1.1, -90 + (i + 1) * 15 - 1.1; plate('ray', [[(r * math.sin(math.radians(a)), cy + r * math.cos(math.radians(a))) for a, r in ((a0, 16), (a0, 53.5), ((a0 + a1) / 2, 54), (a1, 53.5), (a1, 16))]], 8.4, 2.4, iv, 1., 4)
     W['bulb'] = []
-    for i in range(12): a = -82.5 + 15 * i; x, y, _ = at(a, 76); text(str(i + 1), x, cy + y, 8, 25, ink, 'jost_600', .5, .1); x, y, _ = at(a, 108); lathe('sock', [(0, 9), (5.6, 9), (6, 10.4), (5, 11), (0, 11)], br, 40, xy=(x, cy + y)); b = gloss(f'bulb{i}', '#f4e2bd', .05); psh(b).inputs['Emission Color'].default_value = hexc('#ff9a3c'); W['bulb'].append(b); ball('bulb', (x, cy + y, 11), 3.9, b, seg=24)
+    for i in range(12): a = -82.5 + 15 * i; x, y, _ = at(a, 76); text(str(i + 1), x, cy + y, 8, 25, ink, 'jost_600', .5, .1); x, y, _ = at(a, 108); lathe('sock', [(0, 9), (5.6, 9), (6, 10.4), (5, 11), (0, 11)], br, 40, xy=(x, cy + y)); b = gloss(f'bulb{i}', '#f4e2bd', .05); psh(b).inputs['Emission Color'].default_value = hexc('#ff8410'); W['bulb'].append(b); ball('bulb', (x, cy + y, 11), 3.9, b, seg=24)
     part('arrow'); rd = gloss('red', '#c5301f', .06); plate('arrow', [[(-1.7, cy - 16), (1.7, cy - 16), (1.2, cy + 50), (5.6, cy + 50), (0, cy + 64), (-5.6, cy + 50), (-1.2, cy + 50)]], 14, 2., rd, .7, 4); part(''); lathe('hub', [(0, 21), (4, 20.6), (7, 18.5), (8.5, 15), (11, 13), (11.6, 11), (11.6, 8)], br, 96, xy=(cx, cy))
     # the buttons
     F_ = 'barlowsemicondensed_700'; W['btn'] = {}
@@ -113,10 +113,10 @@ def build():
 
 def pose(n):
     w, new = n.w, n.new; near = ((n.t + 30) % 60) - 30                                           # seconds from the nearest full minute
-    o = ease((near + 2.3) / .9) * (1 - ease((near - 1.0) / .9)); gap = 127 * o + (1 - o) * (15 * max(0, abs(w)) ** 1.4 + .0); move('L', x=-gap); ok = near >= 0 if abs(near) < 5 else False; nw = n.t >= 60; move('Rold', x=gap, show=not nw); move('Rnew', x=gap, show=nw); move('R', x=gap)
+    o = ease((near + 2.3) / .9) * (1 - ease((near - 1.0) / .9)); gap = 127 * o + (1 - o) * (10 * max(0, abs(w)) ** 1.4 + .0); move('L', x=-gap); ok = near >= 0 if abs(near) < 5 else False; nw = n.t >= 60; move('Rold', x=gap, show=not nw); move('Rnew', x=gap, show=nw); move('R', x=gap)
     i0 = (which(n.t) + SHIFT) % 5
     for i, e in W['cards'].items(): move(f'open{i}', show=i == i0); e.inputs[1].default_value = 1.
     move('dark', show=False); h = n.h % 12; move('arrow', a=-82.5 + 15 * (h - 1) + .5 * math.sin(n.t * 19) * (.35 + math.exp(-6 * n.f)) + 9 * spring(near + 2.4, 2.4, 2.) * (near > -2.4), about=(0, 90)); k = (n.s / 5) % 12
-    for i, b in enumerate(W['bulb']): d = (i - k + 6) % 12 - 6; psh(b).inputs['Emission Strength'].default_value = .05 + 5.5 * max(math.exp(-(d + .0) ** 2 / .35) , o * (.5 + .5 * math.sin(n.t * 12 + i)) * .8)
+    for i, b in enumerate(W['bulb']): d = (i - k + 6) % 12 - 6; psh(b).inputs['Emission Strength'].default_value = .03 + 1.5 * max(math.exp(-(d + .0) ** 2 / .35) , o * (.5 + .5 * math.sin(n.t * 12 + i)) * .8)
     for q, b in W['btn'].items(): psh(b).inputs['Emission Strength'].default_value = (.10 + .40 * n.pulse) if q == 'heart' else .75 * o * (q == 'steps')
     for q in W['btn']: move('b_' + q, z=-2.6 * o if q == 'steps' else -.9 * n.pulse * (q == 'heart'))

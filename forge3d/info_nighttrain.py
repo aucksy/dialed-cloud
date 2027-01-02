@@ -23,13 +23,13 @@ def house(x, y, z, s, a, wall, roof, lit, chim=True):
 
 
 def mid():
-    d = np.load(os.path.join(prep, 'nt_mid.npz')); g = np.random.default_rng(6); X, Y, Z = d['X'], d['Y'], d['Z']; t = np.array(DAWN['near']); n = g.normal(size=Z.shape)[..., None]; hz = hazed(painted('mid'), DAWN['haze'], 1100, 4600, .55); land('mid', X, Y, np.where(Z < -1, -30, Z), np.array([.050, .085, .035]) * (1 + .15 * n), hz); leaf = hazed(leafmat('leaf', .2), DAWN['haze'], 1100, 4600, .55); bark = mat('bark', '#1b1411', .9); T = [tree(f'p{i}', leaf, bark, 'pine', 1500, (.008, .022, .016), (.040, .080, .045), i) for i in range(3)]
+    d = np.load(os.path.join(prep, 'nt_mid.npz')); g = np.random.default_rng(6); X, Y, Z = d['X'], d['Y'], d['Z']; t = np.array(DAWN['near']); n = g.normal(size=Z.shape)[..., None]; hz = hazed(painted('mid'), DAWN['haze'], 1000, 3900, .72); land('mid', X, Y, np.where(Z < -1, -30, Z), np.array([.050, .085, .035]) * (1 + .15 * n), hz); leaf = hazed(leafmat('leaf', .2), DAWN['haze'], 1000, 3900, .72); bark = mat('bark', '#1b1411', .9); T = [tree(f'p{i}', leaf, bark, 'pine', 1500, (.008, .022, .016), (.040, .080, .045), i) for i in range(3)]
     x, y = g.uniform(-1950, 1950, 5200), g.uniform(1300, 2450, 5200); z = height(d, x, y); ok = (z > 1) & (g.random(5200) < .25 + .75 * (np.sin(x / 140) + np.sin(y / 90 + x / 300) > -.3)); x, y, z = x[ok], y[ok], z[ok]
     for i in range(3): plant(T[i], [(x[k], y[k], z[k], g.uniform(.28, .5), g.uniform(0, 6)) for k in range(i, len(x), 3)])
     lit = light('lit', '#ffb25a', DAWN['win']) if DAWN['win'] else mat('lit', '#26323c', .2); w, r = mat('w', '#8d8478', .9), mat('r', '#4b2a22', .8); k = 0
     for q in np.argsort(y):                                                     # five houses on the shore
         if 1 < z[q] < 9 and abs(x[q]) < 1500 and k < 7 and g.random() < .2: house(x[q], y[q] - 30, z[q] + 2, g.uniform(.5, .7), g.uniform(-.5, .5), w, r, lit); k += 1
-    heaven(*DAWN['sky'], DAWN['k'] * 1.15, (0., .09, .32)); sun(DAWN['sun'][0], DAWN['sun'][1], DAWN['sun'][2] * (.12 if L == 0 else .9), DAWN['sun'][3], 2.)
+    heaven(*DAWN['sky'], DAWN['k'] * 2.1, (0., .09, .32)); sun(DAWN['sun'][0], DAWN['sun'][1], DAWN['sun'][2] * (.12 if L == 0 else .9), DAWN['sun'][3], 2.)
 
 
 def near():
@@ -40,7 +40,7 @@ def near():
     f = mat('fence', '#6a5b4c', .9); xs = np.arange(-1150, 1151, 46.); ys = 905 + 22 * np.sin(xs / 210); zs = height(d, xs, ys)
     for a, b, c in zip(xs, ys, zs): tube('post', [(a, b, c - 4), (a + g.normal(0, 1), b, c + 30)], 1.9, f, 6)
     for h in (14, 25): tube('rail', [(a, b, c + h) for a, b, c in zip(xs, ys, zs)], 1.1, f, 5)
-    heaven(*DAWN['sky'], DAWN['k'] * 1.7, (0., .09, .32)); sun(DAWN['sun'][0], max(12, DAWN['sun'][1]), DAWN['sun'][2] * (.16 if L == 0 else .9), DAWN['sun'][3], 2.)
+    heaven(*DAWN['sky'], DAWN['k'] * 3., (0., .09, .32)); sun(DAWN['sun'][0], max(12, DAWN['sun'][1]), DAWN['sun'][2] * (.16 if L == 0 else .9), DAWN['sun'][3], 2.)
 
 
 def build():
@@ -79,7 +79,7 @@ def inside():
 
 
 def tea(x, y, z):
-    gl = mat('glass', '#ffffff', .0, 0., Transmission_Weight=1., IOR=1.12); te = mat('tea', '#f08a34', .0, 0., Transmission_Weight=1., IOR=1.08, Emission_Color=hexc('#d2601c'), Emission_Strength=.22); si = metal('silver', (.93, .88, .80), .16); R = 29.; part('teaglass'); spun('glass', [(0, y + 5), (23, y + 5), (26, y + 9), (R, y + 92), (R - .3, y + 93.5), (R - 1.4, y + 93.2), (R - 2., y + 91), (24.2, y + 11.5), (21, y + 8), (0, y + 8)], gl, x, 0, z + 30, 96, 60)
+    gl = mat('glass', '#ffffff', .0, 0., Transmission_Weight=1., IOR=1.28); te = mat('tea', '#f08a34', .0, 0., Transmission_Weight=1., IOR=1.16, Emission_Color=hexc('#d2601c'), Emission_Strength=.06); si = metal('silver', (.93, .88, .80), .16); R = 29.; part('teaglass'); spun('glass', [(0, y + 5), (23, y + 5), (26, y + 9), (R, y + 92), (R - .3, y + 93.5), (R - 1.4, y + 93.2), (R - 2., y + 91), (24.2, y + 11.5), (21, y + 8), (0, y + 8)], gl, x, 0, z + 30, 96, 60)
     k = [(0, y + 8.6), (20.6, y + 8.6), (23.8, y + 12)] + [(23.9 + (h - 12) * .0365, y + h) for h in np.linspace(14, 70, 9)]; W['tea'] = o = spun('tea', k + [(r, y + 70) for r in np.linspace(25.9, .01, 7)], te, x, 0, z + 30, 96, 60); n = 96; W['rest'] = np.array([v.co[:] for v in o.data.vertices], np.float32); W['top'] = np.arange(len(W['rest'])) >= n * 10; W['tx'] = x
     part('holder'); r = lambda h: 24.5 + (h - 5) * .0365 + 2.2; spun('foot', [(0, y), (29, y), (30, y + 1.4), (29, y + 3.4), (r(5), y + 5.5), (r(5) + .8, y + 10), (r(5) - .6, y + 10.5), (0, y + 6)], si, x, 0, z + 30, 96); spun('ring', [(r(46) - .6, y + 45), (r(46) + 1.4, y + 45.6), (r(46) + 1.6, y + 49.5), (r(46) - .6, y + 50)], si, x, 0, z + 30, 96); spun('ring2', [(r(28) - .4, y + 27), (r(28) + .7, y + 27.4), (r(28) + .7, y + 29), (r(28) - .4, y + 29.4)], si, x, 0, z + 30, 96)
     for i in range(14):
@@ -98,4 +98,4 @@ def pose(n):
     w, t, new = n.w, n.t - 36., n.new; move('far', x=1.1 * t); move('mist', x=3. * t); move('mid', x=6. * t + 40); move('near', x=-60 + 62 * (t if n.i is None else t - 24)); p = ((n.t * 330 + 600) % 900) - 450; move('pole', x=p); move('wire', x=p - 450)
     k = min(1, max(0, (new + .42) / .86)); dark = ease((new + .30) / .12) * (1 - ease((new - .20) / .12)); move('tunnel', x=-1100 + 2200 * k if 0 < k < 1 else 3000, show=0 < k < 1); W['m'].inputs[1].default_value = 1.; move('mirror', x=6 * w, show=dark > .5)
     move('old', show=new < 0); move('new', show=new >= 0); shine(W['t'], 1.25 + .5 * math.exp(-max(0, new) * 3) * (new > 0)); lag = late(n, .10); tilt = math.radians(-15 * lag + 2.5 * spring(new + .3) + .7 * math.sin(n.t * 5.1)); o = W['tea'].data; V = W['rest'].copy(); q = W['top']; V[q, 1] += (V[q, 0] - W['tx'] * U) * math.tan(tilt); o.vertices.foreach_set('co', V.ravel()); o.update()
-    o, V, s = W['cur']; V = V.copy(); V[:, 0] += s * U * (15 * late(n, .18) + 1.6 * math.sin(n.t * 2.4) + 7 * spring(new + .3, 1.1)); o.data.vertices.foreach_set('co', V.astype(np.float32).ravel()); o.data.update(); W['steam'].inputs['Location'].default_value = (.3 * lag, -.3 * n.t, .1 * n.t)
+    o, V, s = W['cur']; V = V.copy(); V[:, 0] += s * U * (15 * late(n, .18) + 1.6 * math.sin(n.t * 2.4) + 7 * spring(new + .3, 1.1)); o.data.vertices.foreach_set('co', V.astype(np.float32).ravel()); o.data.update(); W['steam'].id_data.nodes['E'].inputs[1].default_value = 1 - .8 * dark; W['steam'].inputs['Location'].default_value = (.3 * lag, -.3 * n.t, .1 * n.t)
