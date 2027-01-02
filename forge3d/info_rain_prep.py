@@ -80,7 +80,7 @@ for w, x, y, s, al in FACTS['words']:
 for s, x, y, h in FACTS['signs']: stroke(M, T, GL[s], x - h * .5, y - h * .5, 4.9, h)
 TR = []                                                                       # the ways of three running drops
 ways = []
-for i, (x, y, L) in enumerate(((-148, 196, 330), (57, 226, 372), (186, 130, 250))):
+for i, (x, y, L) in enumerate(((-148, 196, 330), (49, 226, 372), (186, 130, 250))):
     Mi, Ti = blank(); g = np.random.default_rng(20 + i); n = 26; w = np.cumsum(g.normal(0, 2.1, n)); w -= np.linspace(0, w[-1] * .6, n); P = [(x + w[j], y - L * j / (n - 1)) for j in range(n)]; stroke(Mi, Ti, [P], 0, 0, 5.6, 1.); TR.append((Mi, Ti)); ways.append(curve(P, 12).tolist())
 
 

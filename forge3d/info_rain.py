@@ -45,7 +45,7 @@ def build():
     part('')                                                                # the sill of painted wood, a warm cup
     p = gloss('paint', '#efe4d2', .22); psh(p).inputs['Coat Weight'].default_value = .35; grain(p, 30, .05); plate('sill', [rr(620, 20, 5, 0, -188)], 2, 44, p, 4.5, 5); plate('front', [rr(620, 70, 1, 0, -230)], 2, 30, p, 1.); plate('bead', [rr(620, 6, 3, 0, -204)], 30, 5, p, 2.4, 4)
     e = gloss('cup', '#d8492f', .08); inn = gloss('inn', '#f6ead8', .1); z = 24; spun('cup', [(0, -169.5), (15, -169.5), (17, -168.5), (18, -166), (21.5, -160), (25.5, -150), (28, -138), (29, -126), (29.6, -117), (29.9, -115.2), (29.4, -114.4), (28.6, -115), (28, -118), (26, -140), (0, -160)], e, 0, -8, z, 160, 40, .62); a = np.linspace(-1.35, 1.35, 30); tube('ear', [(27 + 15 * math.cos(t) - (2 if abs(t) > 1.2 else 0), -147 + 13.5 * math.sin(t), z + 2) for t in a], [3.1 - .7 * math.cos(t) for t in a], e, 14)
-    part('steam'); W['steam'] = steam('steam', 46, 46, 0, -103, 30, 2.6)
+    part('steam'); W['steam'] = steam('steam', 44, 24, 0, -116, 30, 4.)
     part(''); sky('#2a1c12', '#31425c', .55); lamp(232, 40, (4, 3), 12., (1, .74, .46)); lamp(150, 50, (5, 2), 4., (1, .80, .58)); lamp(20, 30, (6, 2), 1.3, (.55, .74, 1)); lamp(318, 60, (1.2, 1.2), 9., (1, .86, .66), see='shine')
 
 
