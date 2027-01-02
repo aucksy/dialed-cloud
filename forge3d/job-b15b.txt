@@ -1,0 +1,5 @@
+# max 5
+parts lidop 0 1440 90
+parts lidop 1 1440 90 base0 pool
+parts lidop 2 1440 90 base0 pool
+parts lidop 3 1440 90 base0 pool

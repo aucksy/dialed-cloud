@@ -1,0 +1,2 @@
+# max 5
+info 600 40 monobloc2.0 s w1
