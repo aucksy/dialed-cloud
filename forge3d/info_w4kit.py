@@ -29,6 +29,11 @@ def within(P, outlines):
     return k
 
 
+def blur(A, s, px):
+    """soft edges: s = how soft, px = size of one point"""
+    f = [np.fft.fftfreq(k, px) for k in A.shape]; return np.fft.ifft2(np.fft.fft2(A) * np.exp(-2 * (np.pi * s) ** 2 * (f[0][:, None] ** 2 + f[1][None] ** 2))).real
+
+
 # ---------- CARAVAN: the sand ----------
 def sand(n=600, span=500.):
     """the heights, and how much each place is open sand (1) or the steep side (0)"""
@@ -40,7 +45,7 @@ def sand(n=600, span=500.):
 
 
 # ---------- TERRACES: a hill of water ----------
-STEP, CUT = 9., (0., 41., 82., 126., 172., 222.)
+STEP, CUT = 9., (0., 66., 128., 200.)
 def hill(n=640, span=500.):
     """heights of the land, heights of the water, the warped distance from the middle pool, number of the ring"""
     X, Y = net(n, span); big = fog(n, 14, 2, 5, 2.6); mid = fog(n, 40, 3, 9, 2.8); d = box(X, Y + 7 * np.sin(X / 62 + .5), 189, 78, 70) + 3.2 * mid; k = soft(d, -4, 70); e = d + k * (15 * big + 4 * mid) + 7 * k * np.sin(3 * np.arctan2(X, Y) + .6); ring = np.zeros_like(e, int)
@@ -48,7 +53,7 @@ def hill(n=640, span=500.):
     top = -STEP * ring; Z = top - 1.6; W = top.astype(float); shore = np.full_like(e, 99.)
     for i, t in enumerate(CUT): q = e - t; u = -STEP * i; b = (q > -10) & (q < 3.4); Z = np.where(b, np.interp(q, [-10, -6.6, -5, -1.6, -.4, 3.4], [u - 1.6, u + 2., u + 2.7, u + 2.7, u + 1.9, u - STEP - 1.6]), Z); W = np.where((q > -3) & (q < 30), u - STEP, W); shore = np.minimum(shore, np.minimum(np.abs(q + 10), np.abs(q - 3.4)))
     A, R = np.degrees(np.arctan2(X, Y)) % 360, np.hypot(X, Y)                            # small banks across: each ring falls into pools
-    for i, deg in ((1, 38), (1, 146), (1, 203), (1, 327), (2, 12), (2, 62), (2, 168), (2, 232), (2, 300), (3, 40), (3, 128), (3, 190), (3, 338), (4, 20), (4, 160), (4, 212)):
+    for i, deg in ((1, 318), (1, 231), (2, 338), (2, 118)):
         s = np.abs(np.angle(np.exp(1j * np.radians(A - deg - 5 * mid * .6))) * R) ; u = -STEP * i; b = (ring == i) & (s < 5.2); Z = np.where(b, np.maximum(Z, np.interp(s, [0, 2., 5.2], [u + 2.1, u + 1.9, u - 1.6])), Z)
     return Z + .22 * fog(n, 9, 40, None, .6), W, e, ring
 
@@ -87,7 +92,7 @@ def put(p, x=0., y=0., z=0., a=0., pre=None, k=1., show=True):
     """the part p stands at x y z and looks toward a; pre = something done to it before"""
     M = Matrix.Translation(Vector((x, y, z)) * U) @ Matrix.Rotation(math.radians(-a), 4, 'Z') @ Matrix.Scale(max(k, 1e-3), 4)
     if pre is not None: M = M @ pre
-    for o in of(p): o.matrix_world = M; o.hide_render = not show
+    for o in of(p): o.matrix_world = M @ _first.setdefault(o.name, o.matrix_world.copy()); o.hide_render = not show
 
 
 def swing(x, y, z, deg, axis='X'): v = Vector((x, y, z)) * U; return Matrix.Translation(v) @ Matrix.Rotation(math.radians(deg), 4, axis) @ Matrix.Translation(-v)
@@ -122,3 +127,7 @@ def fact(s, t, x, y, z, m, size=27., sig=18., font='barlowsemicondensed_700', ga
 def blades(name, P, z, g, length, m, n=3, lean=.45, wide=.9):
     """grass: n small blades at each point"""
     k = len(P); a = g.uniform(0, 2 * np.pi, (k, n)); L = length * g.uniform(.6, 1.15, (k, n)); u = np.stack([np.cos(a), np.sin(a)], -1); s = np.stack([-np.sin(a), np.cos(a)], -1) * wide / 2; b = np.asarray(P)[:, None]; zz = np.broadcast_to(np.asarray(z, float).reshape(-1, 1), (k, n)); t = b + u * (L * lean)[..., None]; V = np.stack([np.concatenate([b - s, zz[..., None] - .5], -1), np.concatenate([b + s, zz[..., None] - .5], -1), np.concatenate([t + s * .15, (zz + L)[..., None]], -1)], 2).reshape(-1, 3); c = m if isinstance(m, (list, tuple)) else [m]; return mesh(name, V, np.arange(k * n * 3).reshape(-1, 3), c, 0, np.repeat(g.integers(0, len(c), k), n))
+
+
+# ---------- LAMPS: x, y, the way its flame looks, sign, words, where the words stand from the lamp
+LAMPS = [(-112, 141, 40, 'steps', '6,432', -4, -43), (8, 181, 200, None, 'WED 17', -2, -43), (126, 130, 300, 'heart', '68', 2, -43), (-151, -80, 75, 'battery', '78%', 6, -43), (-54, -121, 150, 'drop', '10%', -4, -43), (50, -131, 20, 'event', '12:30', 4, -43), (147, -84, 255, 'sun', '21°', -2, -43)]
