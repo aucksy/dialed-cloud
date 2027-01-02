@@ -60,7 +60,7 @@ math_sin = np.sin; blank = lambda: (np.zeros((N, N)), np.ones((N, N)))
 H, W_, GAP, BY = 124., 17., 19., -34.; word = '10:0'; wid = {g: max(p[0] for s in GL[g] for p in s) * H for g in GL}; total = sum(wid[c] for c in '10:09') + 4 * GAP; x = -total / 2; M, T = blank(); ends = []
 for c in word:
     stroke(M, T, GL[c], x, BY, W_, H); ends.append((x, c)); x += wid[c] + GAP
-M8, T8 = blank(); stroke(M8, T8, GL['8'], x, BY, W_, H); M9, T9 = blank(); stroke(M9, T9, GL['9'], x, BY, W_, H); X0 = x
+M8, T8 = blank(); stroke(M8, T8, GL['8'], x, BY, W_, H); M9, T9 = blank(); stroke(M9, T9, GL['9'], x, BY, W_, H, 0., .74); X0 = x
 
 
 def track(M, T, x, y, L, w=4.6, seed=0, t0=.0, t1=1.):
@@ -69,11 +69,11 @@ def track(M, T, x, y, L, w=4.6, seed=0, t0=.0, t1=1.):
 
 
 drops = []                                                                     # x, y, r of the drops that hang at the end of a track
-def run(x, y, L, r, seed, M=M, T=T): a = track(M, T, x, y, L, r * .95, seed); drops.append((a[0], a[1], r))
+def run(x, y, L, r, seed, M=M, T=T, t0=0.): a = track(M, T, x, y, L, r * .95, seed, t0); drops.append((a[0], a[1], r))
 
 
 o = [e[0] for e in ends]
-run(o[0] + .30 * H, BY + 2, 26, 4.2, 1); run(o[1] + .22 * H, BY + 0, 15, 3.4, 2); run(o[3] + .40 * H, BY + 4, 40, 4.6, 3); drops8 = len(drops); run(X0 + .20 * H, BY + 2, 20, 4., 4, M8, T8); run(X0 + .30 * H, BY - 2, 27, 4., 5, M9, T9)
+run(o[0] + .30 * H, BY + 2, 26, 4.2, 1); run(o[1] + .22 * H, BY + 0, 15, 3.4, 2); run(o[3] + .40 * H, BY + 4, 27, 4.6, 3); drops8 = len(drops); run(X0 + .20 * H, BY + 2, 20, 4., 4, M8, T8); run(X0 + .30 * H, BY - 2, 27, 4., 5, M9, T9, .78)
 small = ImageFont.truetype(os.path.join(HERE, 'fonts', 'handwriting_700.ttf'), int(41 * k)); FACTS = json.load(open(os.path.join(HERE, 'info_rain_facts.json'), encoding='utf8'))
 for w, x, y, s, al in FACTS['words']:
     f = small.font_variant(size=int(s * k)); I = Image.new('L', (N, N), 0); ImageDraw.Draw(I).text(((x + 240) * k, (240 - y) * k), w, font=f, fill=255, anchor={'c': 'mm', 'l': 'lm'}[al], stroke_width=3, stroke_fill=255); M = np.maximum(M, nd.gaussian_filter(np.asarray(I, float) / 255, .8))

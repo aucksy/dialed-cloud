@@ -1,2 +1,6 @@
 # max 3
-info 480 30 rain.0 s w1 w-1 f0 f4 f8 f40 f46 f50 f54 f57 f60 f62 f65 f68 f72 f78 f84 f92 f100
+info 640 40 rain.0 f0-29
+info 640 40 rain.0 f30-59
+info 640 40 rain.0 f60-89
+info 640 40 rain.0 f90-119
+info 1200 110 rain.0 s

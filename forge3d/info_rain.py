@@ -45,14 +45,14 @@ def build():
     part('')                                                                # the sill of painted wood, a warm cup
     p = gloss('paint', '#efe4d2', .22); psh(p).inputs['Coat Weight'].default_value = .35; grain(p, 30, .05); plate('sill', [rr(620, 20, 5, 0, -188)], 2, 44, p, 4.5, 5); plate('front', [rr(620, 70, 1, 0, -230)], 2, 30, p, 1.); plate('bead', [rr(620, 6, 3, 0, -204)], 30, 5, p, 2.4, 4)
     e = gloss('cup', '#d8492f', .08); inn = gloss('inn', '#f6ead8', .1); z = 24; spun('cup', [(0, -169.5), (15, -169.5), (17, -168.5), (18, -166), (21.5, -160), (25.5, -150), (28, -138), (29, -126), (29.6, -117), (29.9, -115.2), (29.4, -114.4), (28.6, -115), (28, -118), (26, -140), (0, -160)], e, 0, -8, z, 160, 40, .62); a = np.linspace(-1.35, 1.35, 30); tube('ear', [(27 + 15 * math.cos(t) - (2 if abs(t) > 1.2 else 0), -147 + 13.5 * math.sin(t), z + 2) for t in a], [3.1 - .7 * math.cos(t) for t in a], e, 14)
-    part('steam'); W['steam'] = steam('steam', 62, 80, 0, -84, 30, 1.9)
+    part('steam'); W['steam'] = steam('steam', 46, 46, 0, -103, 30, 2.6)
     part(''); sky('#2a1c12', '#31425c', .55); lamp(232, 40, (4, 3), 12., (1, .74, .46)); lamp(150, 50, (5, 2), 4., (1, .80, .58)); lamp(20, 30, (6, 2), 1.3, (.55, .74, 1)); lamp(318, 60, (1.2, 1.2), 9., (1, .86, .66), see='shine')
 
 
 def pose(n):
     w = n.w; t = n.t; new = n.new
     for q in W['slide']: q.inputs['Location'].default_value[0] = .5 - .035 * w
-    W['fade8'].outputs[0].default_value = 1 - ease((new + .75) / .6); W['write9'].outputs[0].default_value = ease((new + .12) / .85) * 1.06 if new > -.12 else 0.; move('b8', show=new < -.35); move('b9', show=new > .8)
+    W['fade8'].outputs[0].default_value = 1 - ease((new + .75) / .6); W['write9'].outputs[0].default_value = .77 * ease((new + .12) / .95) + .27 * ease((new - .8) / .9) if new > -.12 else 0.; move('b8', show=new < -.35); move('b9', show=new > 1.6)
     for i, (per, at0) in enumerate(((7.5, 2.9), (9., 6.2), (6.2, 1.1))):                                # three drops run: they wait, then they go on
         u = ((t + at0) / per) % 1.; v = u * 1.25; v = min(1.02, v - .022 * math.sin(2 * math.pi * v * 7)); P = W['ways'][i]; j = min(len(P) - 1, max(0, v) * (len(P) - 1)); a, b = P[int(j)], P[min(len(P) - 1, int(j) + 1)]; x, y = a + (b - a) * (j - int(j)); move(f'run{i}', x=x + 0, y=y, show=0 < v < 1.); W['r'][i].outputs[0].default_value = v; W['rf'][i].outputs[0].default_value = 1 - ease((u - .80) / .18)
     lag = late(n, .12)
