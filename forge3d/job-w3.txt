@@ -1,0 +1,5 @@
+# max 3
+info 600 40 cricket.0 s w1
+info 600 40 clay.0 s w1
+info 600 40 ice.0 s w1
+info 600 40 slot.0 s w1
