@@ -5,7 +5,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-import cat as A, cloth as K
+import cat as A, cloth as K, apart
 argv = sys.argv[sys.argv.index('--') + 1:]; DIALS, OUT = map(os.path.abspath, argv[:2]); SPP, PCT = int(argv[2]), int(argv[3]); PART, PARTS = map(int, (argv[4] if len(argv) > 4 else '0/1').split('/'))
 os.makedirs(OUT, exist_ok=True); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 src = open(os.path.join(HERE, 'watch_src.py'), encoding='utf-8').read(); cut = lambda a, b: src[src.index(a):src.index(b)]
@@ -139,9 +139,9 @@ def capsules(fr, s, x, h, side, long_, r):
 
 
 def strap(w, t0, t1, mip):
-    name = w.look((t0 + t1) / 2); f0, f1 = w.frame(t0), w.frame(t1); bulge_ = dict(Silk=.050, Camel=.045, Corduroy=.03).get(name, .038)
+    name = w.look((t0 + t1) / 2); f0, f1 = w.frame(t0), w.frame(t1); LG = [apart.legs(w, t0, f0), apart.legs(w, t1, f1)]; bulge_ = dict(Silk=.050, Camel=.045, Corduroy=.03).get(name, .038)
     for i in (0, 1):
-        L = A.LENGTH[i]; s0 = np.linspace(0, L, A.ROWS[i]); sg = (1, -1)[i]; FR = [(*w.leg(i, t, f), s0, sg) for t, f in ((t0, f0), (t1, f1))]; end = L if i == 0 else L - .17; s = np.r_[np.linspace(0, end - .32, A.ROWS[i]), end - .32 * (1 - np.linspace(0, 1, 26)[1:]) ** 1.6] if i == 0 else np.linspace(0, end, A.ROWS[i])
+        L = A.LENGTH[i]; s0 = np.linspace(0, L, A.ROWS[i]); sg = (1, -1)[i]; FR = [(*q[i], s0, sg) for q in LG]; end = L if i == 0 else L - .17; s = np.r_[np.linspace(0, end - .32, A.ROWS[i]), end - .32 * (1 - np.linspace(0, 1, 26)[1:]) ** 1.6] if i == 0 else np.linspace(0, end, A.ROWS[i])
         hw = A.half(i, s); p = L - A.LEGLEN[i]; fade = np.clip(s / .25, 0, 1) * (1 - K.smooth(s, L * .30, L * .62)); X, Y, lining, UU = section(hw, bulge_ * fade, name); V = []
         for fr in FR: q, d, x, n = along(fr, s); V.append((q[:, None] + x[:, None] * X[..., None] + n[:, None] * Y[..., None]).reshape(-1, 3))
         m = X.shape[1]; F = quads(len(s), m); which = np.tile(lining, len(s) - 1); uv = np.stack([UU / K.WIDE + .5, np.broadcast_to((s[:, None] + (.0 if i else .31)) / K.LONG, UU.shape)], -1).reshape(-1, 2); F = F[:, ::-1] if i == 0 else F
