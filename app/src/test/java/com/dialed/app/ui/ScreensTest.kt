@@ -64,6 +64,9 @@ import com.dialed.app.ui.live.LocalNow
 import com.dialed.app.ui.live.LocalShelf
 import com.dialed.app.ui.live.LocalStill
 import com.dialed.app.ui.live.Shelf
+import com.dialed.app.catalog.Find
+import com.dialed.app.catalog.Shade
+import com.dialed.app.ui.home.FindSheet
 import com.dialed.app.ui.home.HomeScreen
 import com.dialed.app.ui.home.WallScreen
 import com.dialed.app.ui.home.Tiles
@@ -457,6 +460,62 @@ class ScreensTest {
     @Test fun newestLarge() = shots(newest.take(3 * young.size + 1).map { "text-newest-$it" }, 1.5f) { Newest(it) }
 
     @Test fun wall() = shots(listOf("wall-soleil", "wall-new", "wall-fresh", "wall-setup", "wall-old", "wall-edge")) { when (it) { 0 -> Wall("soleil"); 1 -> Wall("zip", Wrist()); 2 -> Wall("pleat"); 3 -> Wall("soleil", Wrist(WatchStatus(WatchConnection.APP_MISSING, "Pixel Watch 4")), unfinished = true); 4 -> Wall("soleil", behind); else -> Wall(faces.last().id.substringAfter('_')) } }
+
+    /** Find a face: the palette, and the wall, the collections and the stage with only what fits, in the colour that was asked for. */
+    @Composable private fun Wall(find: Find) = WallScreen(find.faces, looks + find.looks, pixel, shut, null, find.faces[0], {}, {}, {}, kotlin.random.Random(7), find = find)
+    @Composable private fun Home(find: Find) = HomeScreen(looks + find.looks, pixel, shut, null, {}, {}, {}, {}, {}, find = find)
+    @Composable private fun Stage(find: Find, at: Int) = StageScreen(find.faces, rememberPagerState(at) { find.faces.size }, looks + find.looks, pixel, all, null, { _, _ -> }, {}, {}, {}, {}, {})
+    @Composable private fun Sheet(find: Find) = Box { Wall(find); FindSheet(find, {}, {}) }
+    private val blue = Find(Shade.BLUE); private val full = Find(full = true)
+    @Test fun find() = shots(Shade.entries.map { "find-wall-${it.name.lowercase()}" } + listOf("find-wall-full", "find-wall-few", "find-home-blue", "find-home-full", "find-home-red-full", "find-sheet", "find-sheet-blue", "find-sheet-full", "find-stage-blue", "find-stage-pink")) {
+        when (it - Shade.entries.size) {
+            0 -> Wall(full); 1 -> Wall(Find(Shade.CREAM, true)); 2 -> Home(blue); 3 -> Home(full); 4 -> Home(Find(Shade.RED, true)); 5 -> Sheet(Find()); 6 -> Sheet(blue); 7 -> Sheet(full); 8 -> Stage(blue, 3); 9 -> Stage(Find(Shade.PINK), 1)
+            else -> Wall(Find(Shade.entries[it]))
+        }
+    }
+    @Test @Config(qualifiers = SMALL) fun findSmall() = shots(listOf("small-find-wall", "small-find-home", "small-find-sheet")) { when (it) { 0 -> Wall(Find(Shade.NAVY, true)); 1 -> Home(blue); else -> Sheet(blue) } }
+    @Test @Config(qualifiers = LAND) fun findWide() = shots(listOf("land-find-wall", "land-find-home", "land-find-sheet")) { when (it) { 0 -> Wall(blue); 1 -> Home(blue); else -> Sheet(blue) } }
+    @Test fun findLarge() = shots(listOf("text-find-wall", "text-find-home", "text-find-sheet"), 1.5f) { when (it) { 0 -> Wall(Find(Shade.NAVY, true)); 1 -> Home(blue); else -> Sheet(Find(Shade.NAVY, true)) } }
+
+    /** A tap on a colour shows its faces at once, a second tap takes it off, and the two filters work together. */
+    @Test fun touchOnThePalette() {
+        var find by mutableStateOf(Find()); var closed = 0
+        alone { FindSheet(find, { find = it }, { closed++ }) }
+        rule.onNodeWithText("Show all ${faces.size} faces").assertExists()
+        rule.onNodeWithContentDescription("Blue, ", substring = true).performClick()
+        rule.waitForIdle()
+        assertEquals(blue, find)
+        rule.onNodeWithText("Full of facts").performClick()
+        rule.waitForIdle()
+        assertEquals(Find(Shade.BLUE, true), find)
+        rule.onNodeWithText("Show ${find.title}").performClick()
+        assertEquals(1, closed)
+        rule.onNodeWithContentDescription("Blue, ", substring = true).performClick()
+        rule.waitForIdle()
+        assertEquals(full, find)
+        rule.onNodeWithText("Clear").performClick()
+        rule.waitForIdle()
+        assertEquals(Find(), find)
+    }
+
+    /** From both first pages one tap opens the palette, and one tap goes back to all faces. */
+    @Test fun touchOnTheFilter() {
+        faces.take(1).forEach(shelf::put)
+        var opened = 0; var cleared = 0; var wall by mutableStateOf(true)
+        alone {
+            if (wall) WallScreen(blue.faces, looks + blue.looks, pixel, shut, null, blue.faces[0], {}, {}, {}, kotlin.random.Random(7), find = blue, onFind = { opened++ }, onClear = { cleared++ })
+            else HomeScreen(looks + blue.looks, pixel, shut, null, {}, {}, {}, {}, {}, find = blue, onFind = { opened++ }, onClear = { cleared++ })
+        }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("Find a face", substring = true).performClick()
+        rule.onNodeWithText("Show all", substring = true).performClick()
+        assertEquals(1 to 1, opened to cleared)
+        rule.runOnIdle { wall = false }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("Find a face", substring = true).performClick()
+        rule.onNodeWithText("Show all", substring = true).performClick()
+        assertEquals(2 to 2, opened to cleared)
+    }
 
     /** The wall is a first page: from it one tap goes to the collections, and one to the setup that has not ended. */
     @Test fun theWallLeadsOn() {

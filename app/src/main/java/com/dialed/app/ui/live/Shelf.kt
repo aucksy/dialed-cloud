@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import com.dialed.app.catalog.Face
+import com.dialed.app.catalog.Find
 import com.dialed.app.wardrobe.FacePack
 import com.dialed.player.FacePlayer
 import com.dialed.player.FaceSetting
@@ -118,10 +119,14 @@ class Shelf(
 
     private val stills = HashMap<String, ImageBitmap>()
 
-    /** The small still picture of a face, for a page that shows many faces at one time. */
-    suspend fun still(face: Face, from: Resources): ImageBitmap = stills[face.id] ?: withContext(work) {
-        BitmapFactory.decodeResource(from, face.previewRes, BitmapFactory.Options().apply { inScaled = false; inSampleSize = 2 }).asImageBitmap()
-    }.also { stills[face.id] = it }
+    /** The small still picture of a face, for a page that shows many faces at one time: in the look of [choices] when there is a picture of it, else as the face starts. */
+    suspend fun still(face: Face, from: Resources, choices: Map<String, String> = emptyMap()): ImageBitmap = Find.picture(face, choices).let { own ->
+        val key = own ?: face.id
+        stills[key] ?: withContext(work) {
+            if (own != null) from.assets.open(own).use { BitmapFactory.decodeStream(it) }.asImageBitmap()
+            else BitmapFactory.decodeResource(from, face.previewRes, BitmapFactory.Options().apply { inScaled = false; inSampleSize = 2 }).asImageBitmap()
+        }.also { stills[key] = it }
+    }
 
     /** For tests: open it here and now, and keep it. */
     fun put(face: Face) { ready[face.id] = open(face); asked.add(face.id); shown.merge(face.id, 1, Int::plus) }
