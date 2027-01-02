@@ -103,7 +103,8 @@ def boxes(k=1., warm=(1, 1, 1)): return [softbox((-9, 8, 7), (5, 8), 620 * k, wa
 def quad(name, c, u, v, mat, n=(1, 1)):
     c, u, v = map(np.array, (c, u, v)); a, b = n; V = [tuple(c + u * (2 * i / a - 1) + v * (2 * j / b - 1)) for j in range(b + 1) for i in range(a + 1)]; return obj(name, V, [(j * (a + 1) + i, j * (a + 1) + i + 1, (j + 1) * (a + 1) + i + 1, (j + 1) * (a + 1) + i) for j in range(b) for i in range(a)], mat, uvs=[(i / a, j / b) for j in range(b + 1) for i in range(a + 1)])
 def block(x0, x1, y0, y1, z0, z1, mat, r=.05, name='block'):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)); o = bpy.context.object; o.scale = (x1 - x0, y1 - y0, z1 - z0); bpy.ops.object.transform_apply(location=True, scale=True); b = o.modifiers.new('b', 'BEVEL'); b.width = r; b.segments = 4; o.data.materials.append(mat); o.data.shade_smooth(); o.data.set_sharp_from_angle(angle=math.radians(50)); o.name = name; return o
+    me = bpy.data.meshes.new(name); me.from_pydata([(x, y, z) for z in (z0, z1) for y in (y0, y1) for x in (x0, x1)], [], [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)]); o = bpy.data.objects.new(name, me); sc.collection.objects.link(o)
+    b = o.modifiers.new('b', 'BEVEL'); b.width = min(r, .49 * min(x1 - x0, y1 - y0, z1 - z0)); b.segments = 2 if min(x1 - x0, y1 - y0, z1 - z0) < .05 else 4; me.materials.append(mat); me.shade_smooth(); me.set_sharp_from_angle(angle=math.radians(50)); return o
 def put(o, at=(0, 0, 0), rot=(0, 0, 0), s=1.): o.location = at; o.rotation_euler = [math.radians(q) for q in rot]; o.scale = (s,) * 3 if np.isscalar(s) else s; return o
 
 
@@ -156,7 +157,7 @@ def sea(pl):
     # a branch with pink flowers hangs in from above
     r = random.Random(4); pink = principled('pink', Roughness=.55, Sheen_Weight=.3); n = Net(pink); inf = n('ObjectInfo').outputs['Random']; col = n.ramp(inf, (0., '#c2185b'), (.55, '#e8367f'), (1., '#ff7fb0')); p = n.N['Principled BSDF']; n.to(col, p, 'Base Color'); tr = n('BsdfTranslucent', col); n.L.new(n('MixShader', .45, p.outputs[0], tr.outputs[0]).outputs[0], n.N['Material Output'].inputs[0]); gr = leafmat('bougain', '#2c6a2a', '#6fa63a')
     def petal(w, L, mat, name): q = [(x, y) for y in np.linspace(0, 1, 8) for x in (-1, 0, 1)]; return obj(name, [(w * x * math.sin(math.pi * (.06 + .9 * y)) ** .8, L * y, .16 * L * (abs(x) * .8 + y * y * 1.1)) for x, y in q], [(3 * j + a, 3 * j + a + 1, 3 * j + a + 4, 3 * j + a + 3) for j in range(7) for a in (0, 1)], mat, 80).data
-    P, G = petal(.15, .34, pink, 'petal'), petal(.11, .36, gr, 'leaf'); pl.sway = bpy.data.objects.new('branch', None); sc.collection.objects.link(pl.sway); pl.sway.location = (-2.1, 4.3, -1.2)
+    P, G = petal(.15, .34, pink, 'petal'), petal(.11, .36, gr, 'leaf'); [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.data in (P, G)]; pl.sway = bpy.data.objects.new('branch', None); sc.collection.objects.link(pl.sway); pl.sway.location = (-2.1, 4.3, -1.2)
     def bit(me, c, e, s): o = bpy.data.objects.new('bit', me); sc.collection.objects.link(o); o.parent = pl.sway; o.location = c; o.rotation_euler = e; o.scale = (s,) * 3
     for i in range(74):
         u = r.random(); c = np.array([.15 + 1.5 * u + r.gauss(0, .16), -.35 - 1.05 * (1 - u) ** 1.2 * 1.3 - .35 * u + r.gauss(0, .20), r.gauss(0, .22)]); yaw = r.uniform(0, TAU); el = r.uniform(.3, 1.3)
@@ -173,15 +174,15 @@ def court(pl):
     grain = n.ramp(n.noise(co, 9, 9, .7), (.3, '#eba78f'), (.7, '#f6c6b2')); chips = n('TexVoronoi', co); chips.inputs['Scale'].default_value = 16; ch = n.m('LESS_THAN', chips.outputs[0], .20); grain = n.mix(n.m('MULTIPLY', ch, .5), grain, n.ramp(n('SeparateXYZ', chips.outputs[1]).outputs[0], (0., '#fff1e4'), (.5, '#c9735b'), (1., '#fbdac8')))
     wob = lambda x, e, c: n.m('SUBTRACT', 1., n('MapRange', n.m('ABSOLUTE', n.m('SUBTRACT', x, c)), e, e + .012, 0., 1.).outputs[0]); joints = None
     ja = n.m('MULTIPLY', n.m('ABSOLUTE', n.m('SUBTRACT', n.m('FRACT', a), .5)), n.m('MULTIPLY', r, TAU / 12)); ja = n.m('LESS_THAN', ja, .016)
-    for c in (2.0, 4.55, 6.2, 7.8, 9.4): q = wob(r, .014, c); joints = q if joints is None else n.m('MAXIMUM', joints, q)
-    band_ = n.m('MAXIMUM', wob(r, .10, 2.58), wob(r, .10, 3.92)); col = n.mix(n.m('MAXIMUM', joints, ja), grain, '#8a4a3a'); col = n.mix(band_, col, n.mix(.25, '#fff4e6', grain)); n.to(col, p, 'Base Color'); n.bump(n.m('MULTIPLY', n.m('MAXIMUM', joints, ja), -1.), .02, p, .8)
+    for c in (1.3, 4.55, 6.2, 7.8, 9.4): q = wob(r, .014, c); joints = q if joints is None else n.m('MAXIMUM', joints, q)
+    band_ = n.m('MAXIMUM', wob(r, .10, 1.93), wob(r, .10, 3.74)); col = n.mix(n.m('MAXIMUM', joints, ja), grain, '#8a4a3a'); col = n.mix(band_, col, n.mix(.25, '#fff4e6', grain)); n.to(col, p, 'Base Color'); n.bump(n.m('MULTIPLY', n.m('MAXIMUM', joints, ja), -1.), .02, p, .8)
     quad('court', (0, 0, G), (30, 0, 0), (0, 30, 0), stone)
-    water = principled('mirror', Base_Color=C4('#2b86c4'), Roughness=.03, IOR=1.6, Specular_IOR_Level=1.); n = Net(water); p = n.N['Principled BSDF']; co = n('TexCoord').outputs['Object']; n.bump(n.noise(co, 2.2, 3, .5, w=second(n)), .03, p, .35); f = n.noise(n('VectorMath', co, n('CombineXYZ', n.m('MULTIPLY', second(n), .05)).outputs[0], operation='ADD').outputs[0], .55, 7, .58); n.to(n.ramp(f, (.46, '#2f8fd6'), (.62, '#e8f3fb')), p, 'Base Color')
-    lathe('ring', [(3.82, 0), (2.68, 0)], water).location = (0, 0, G + .012)
+    water = principled('mirror', Base_Color=C4('#2b86c4'), Roughness=.03, IOR=1.6, Specular_IOR_Level=1.); n = Net(water); p = n.N['Principled BSDF']; co = n('TexCoord').outputs['Object']; n.bump(n.noise(co, 2.2, 3, .5, w=second(n)), .03, p, .35); f = n.noise(n('VectorMath', co, n('CombineXYZ', n.m('MULTIPLY', second(n), .05)).outputs[0], operation='ADD').outputs[0], .55, 7, .58); n.to(n.ramp(f, (.46, '#2486d0'), (.66, '#b5d8f0')), p, 'Base Color')
+    lathe('ring', [(3.60, 0), (2.06, 0)], water).location = (0, 0, G + .012)
     marble = principled('curb', Base_Color=C4('#fdf3e6'), Roughness=.4)
-    for c in (2.60, 3.90): lathe('curb', rounded([(c + .085, -.02), (c + .085, .09), (c - .085, .09), (c - .085, -.02)], .03), marble).location = (0, 0, G)
+    for c in (1.98, 3.68): lathe('curb', rounded([(c + .085, -.02), (c + .085, .09), (c - .085, .09), (c - .085, -.02)], .03), marble).location = (0, 0, G)
     boat = principled('boat', Base_Color=C4('#d8452c'), Roughness=.4); sail = principled('sail', Base_Color=(.95, .93, .88, 1), Roughness=.7); pl.boat = bpy.data.objects.new('boat', None); sc.collection.objects.link(pl.boat); h = obj('hull', [(x * .30, y * .11 * math.cos(x * 1.35) ** .8, z) for z in (0, .09) for x, y in [(math.cos(i / 24 * TAU), math.sin(i / 24 * TAU)) for i in range(24)]], [(i, (i + 1) % 24, 24 + (i + 1) % 24, 24 + i) for i in range(24)] + [tuple(range(24, 48))], boat); h.parent = pl.boat; q = obj('sail', [(-.16, 0, .12), (.20, 0, .12), (.02, 0, .62)], [(0, 1, 2)], sail); q.parent = pl.boat
-    def go(t): w = math.pi / 2 - TAU * (15 + t - .6) / 60; pl.boat.location = (3.25 * math.cos(w), 3.25 * math.sin(w), G + .03); pl.boat.rotation_euler = (0, 0, w - math.pi / 2)
+    def go(t): w = math.pi / 2 - TAU * (15 + t - .6) / 60; pl.boat.location = (2.72 * math.cos(w), 2.72 * math.sin(w), G + .03); pl.boat.rotation_euler = (0, 0, w - math.pi / 2)
     pl.tick.append(go); lamp('sun', 'SUN', (-7.5, 5.2, 6.2), (0, 0, 0), 4.3, (1., .90, .74), angle=math.radians(.8)); boxes(.8, (1., .93, .85))
     m = leafmat('palm1'); pl.palm = bpy.data.objects.new('palm', None); sc.collection.objects.link(pl.palm); pl.palm.location = (-7.2, 7.6, 3.2)         # only its shade is in the picture
     for i in range(8): o = frond(5.2, 30, .35, 1.5, m, i); o.parent = pl.palm; o.rotation_euler = (math.pi / 2, 0, TAU * i / 8 + .3); o.visible_camera = False; o.visible_glossy = False
@@ -217,14 +218,14 @@ def pool(pl):
 
 # ---------- 3: between palms under white iron and glass ----------
 def garden(pl):
-    sky(pl, ((0., '#dcecf4'), (.5, '#9fcdec'), (1., '#5da6de')), ('#ffffff', '#dfe8ef'), air=.95, scale=7., cover=(.46, .66))
+    sky(pl, ((0., '#a9d2e8'), (.35, '#5fa9dc'), (1., '#2f7fc4')), ('#ffffff', '#dfe8ef'), air=.95, scale=7., cover=(.46, .66))
     lamp('sun', 'SUN', (6.5, 9.5, 5.5), (0, 0, 0), 3.6, (1., .96, .86), angle=math.radians(1.)); boxes(.75)
     iron = principled('white iron', Base_Color=(.86, .87, .84, 1), Roughness=.4); Z = -34.
     bar = lambda P, r: sweep3(P, r, iron)
     for x in np.arange(-15, 15.1, 2.5): bar([(x, -14, Z), (x, 30, Z)], .13 if round(x / 2.5) % 3 else .30)
     for y in np.arange(-13, 30, 3.4): bar([(-16, y, Z), (16, y, Z)], .12)
     for R_ in (5.2, 7.5, 12.6): bar([(R_ * math.cos(q), 5.5 + R_ * math.sin(q), Z + .3) for q in np.linspace(0, math.pi, 40)], .24)
-    marble = principled('marble', Roughness=.16, Coat_Weight=.3); n = Net(marble); p = n.N['Principled BSDF']; co = n('TexCoord').outputs['Object']; w = n('TexWave', n('VectorMath', co, n.scaled(n('TexNoise', co).outputs[1], 2.2, 2.2, 2.2), operation='ADD').outputs[0]); w.inputs['Scale'].default_value = .32; n.to(n.ramp(w.outputs[1], (0., '#9aa39c'), (.10, '#e6e7e0'), (1., '#f5f4ee')), p, 'Base Color')
+    marble = principled('marble', Roughness=.16, Coat_Weight=.3); n = Net(marble); p = n.N['Principled BSDF']; co = n('TexCoord').outputs['Object']; w = n('TexWave', n('VectorMath', co, n.scaled(n('TexNoise', co).outputs[1], 2.2, 2.2, 2.2), operation='ADD').outputs[0]); w.inputs['Scale'].default_value = .32; n.to(n.ramp(w.outputs[1], (0., '#cfd3cd'), (.10, '#ecece6'), (1., '#f5f4ee')), p, 'Base Color')
     o = lathe('table', rounded([(1e-3, 0), (4.3, 0), (4.3, -.34), (1e-3, -.34)], .08), marble); put(o, (0, BASE, -1.6), (-90, 0, 0)); block(-.5, .5, -16, BASE - .3, -2.1, -1.1, iron, .2)
     dark = leafmat('leaf a', '#0f4a22', '#3f8a35'); light_ = leafmat('leaf b', '#2a7a30', '#9cc84a', .45); pl.f = []
     def hang(x, y, z, L, rz, ry, mat, seed, rx=0., droop=.5): o = frond(L, 34, droop, L * .30, mat, seed); M = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(ry), 4, 'Y') @ Matrix.Rotation(math.radians(rz), 4, 'Z') @ Matrix.Rotation(math.radians(rx), 4, 'X'); o.matrix_world = M; pl.f.append((o, M, seed)); return o
@@ -275,7 +276,7 @@ def stars(n, d, scale, thr, power=1.):
 def space(pl):
     n = Net(pl.world); d = n('TexCoord').outputs['Generated']; lp = n('LightPath'); s = n.m('ADD', stars(n, d, 55., .055, 2.2), stars(n, d, 120., .075, .7)); sh = n.mix(lp.outputs['Is Camera Ray'], (.030, .045, .085, 1), n('CombineXYZ', s, s, n.m('MULTIPLY', s, 1.12)).outputs[0]); n.to(sh, n.N['Background'], 0); n.N['Background'].inputs[1].default_value = 1.
     img_ = lambda f: bpy.data.images.load(os.path.join(HERE, '..', 'maps', f)); ER, EC = 64., (0, 11.5 - 64., -96.)
-    m, N, Lk = new('earth'); N.remove(N['Principled BSDF']); n = Net(m); uv = n('UVMap').outputs[0]; col = n('TexImage', uv, image=img_('earth.jpg'), extension='EXTEND').outputs[0]; cl = n('TexImage', n('VectorMath', uv, n('CombineXYZ', n.m('MULTIPLY', second(n), .0006)).outputs[0], operation='ADD').outputs[0], image=img_('clouds.jpg'), extension='EXTEND').outputs[0]; col = n.mix(cl, col, (.93, .95, 1., 1)); lw = n('LayerWeight', .5).outputs[1]; col = n.mix(n.m('MULTIPLY', n.m('POWER', lw, 4.), .75), col, (.35, .62, 1., 1)); Lk.new(n('Emission', col, 1.05).outputs[0], N['Material Output'].inputs[0])
+    m, N, Lk = new('earth'); N.remove(N['Principled BSDF']); n = Net(m); uv = n('UVMap').outputs[0]; col = n('TexImage', uv, image=img_('earth.jpg'), extension='EXTEND').outputs[0]; cl = n('TexImage', n('VectorMath', uv, n('CombineXYZ', n.m('MULTIPLY', second(n), .0006)).outputs[0], operation='ADD').outputs[0], image=img_('clouds.jpg'), extension='EXTEND').outputs[0]; col = n('Gamma', col, 1.25).outputs[0]; col = n.mix(n.m('MULTIPLY', n.m('POWER', n('RGBToBW', cl).outputs[0], 1.7), .92), col, (.93, .95, 1., 1)); lw = n('LayerWeight', .5).outputs[1]; col = n.mix(n.m('MULTIPLY', n.m('POWER', lw, 9.), .6), col, (.35, .62, 1., 1)); Lk.new(n('Emission', col, 1.05).outputs[0], N['Material Output'].inputs[0])
     f_ = np.array([0, 0, 12.]) - np.array(EC); f_ /= np.linalg.norm(f_); u_ = np.array([0, f_[2], -f_[1]]); A_, B_ = np.meshgrid(np.linspace(-.35, .35, 97), np.linspace(-.28, 1.12, 161)); A_, B_ = A_.ravel(), B_.ravel()
     V = np.array(EC) + ER * (np.sin(A_)[:, None] * np.array([1., 0, 0]) + (np.cos(A_) * np.cos(B_))[:, None] * f_ + (np.cos(A_) * np.sin(B_))[:, None] * u_); obj('earth', [tuple(v) for v in V], [(97 * j + i, 97 * j + i + 1, 97 * j + 98 + i, 97 * j + 97 + i) for j in range(160) for i in range(96)], m, 180, uvs=[((80 + math.degrees(a) * 1.6 - 46) / 68, (min(57., 1 + math.degrees(b) * 1.05) + 24) / 82) for a, b in zip(A_, B_)])
     m, N, Lk = new('air'); N.remove(N['Principled BSDF']); n = Net(m); g = n('NewGeometry'); c = n.m('ABSOLUTE', n('VectorMath', g.outputs['Normal'], g.outputs['Incoming'], operation='DOT_PRODUCT').outputs['Value']); e = n.m('MULTIPLY', n.m('POWER', n('MapRange', c, 0., .20, 0., 1.).outputs[0], 2.2), 1.1); Lk.new(n('AddShader', n('BsdfTransparent').outputs[0], n('Emission', (.22, .52, 1., 1), e).outputs[0]).outputs[0], N['Material Output'].inputs[0])
@@ -286,7 +287,7 @@ def space(pl):
 # ---------- 6: between stars ... which are a screen on a desk ----------
 def desk(pl):
     n = Net(pl.world); pl.air = n.N['Background']; pl.air.inputs[0].default_value = (.80, .88, 1., 1); DY = -6.0; ZS = -13.; pl.lamps = []
-    m, N, Lk = new('screen'); N.remove(N['Principled BSDF']); n = Net(m); co = n('TexCoord').outputs['Object']; v = n('VectorMath', co, n('CombineXYZ', n.m('MULTIPLY', second(n), .02)).outputs[0], operation='ADD').outputs[0]; s = n.m('ADD', stars(n, v, 1.55, .070, 3.0), stars(n, v, 3.6, .085, 1.0)); f = n.noise(n.scaled(v, .8, 1.5, 1), .22, 7, .6); neb = n.ramp(f, (.42, (.0012, .0015, .004, 1)), (.62, (.014, .012, .030, 1)), (.80, (.060, .034, .034, 1))); col = n('VectorMath', neb, n('CombineXYZ', s, n.m('MULTIPLY', s, .96), n.m('MULTIPLY', s, .88)).outputs[0], operation='ADD').outputs[0]
+    m, N, Lk = new('screen'); N.remove(N['Principled BSDF']); n = Net(m); co = n('TexCoord').outputs['Object']; col = n('TexImage', n('VectorMath', co, (1 / 28, 1 / 28, 0), (.5, .5, 0), operation='MULTIPLY_ADD').outputs[0], image=bpy.data.images.load(os.path.join(HERE, '..', 'maps', 'saturn.jpg')), interpolation='Cubic', extension='EXTEND').outputs[0]
     gl = n('BsdfGlossy', (.03, .03, .03, 1)); gl.inputs['Roughness'].default_value = .22; Lk.new(n('AddShader', n('Emission', col, 1.25).outputs[0], gl.outputs[0]).outputs[0], N['Material Output'].inputs[0]); X0, X1, Y0, Y1 = -11.6, 9.4, -4.6, 7.2; pl.screen = quad('screen', ((X0 + X1) / 2, (Y0 + Y1) / 2, ZS), ((X1 - X0) / 2, 0, 0), (0, (Y1 - Y0) / 2, 0), m); pl.wide = quad('wide', (0, 0, ZS), (14, 0, 0), (0, 14, 0), m)
     bez = principled('monitor', Base_Color=(.022, .023, .026, 1), Roughness=.42)
     for b in ((X0 - .35, X0, Y0 - .75, Y1 + .35), (X1, X1 + .35, Y0 - .75, Y1 + .35), (X0, X1, Y1, Y1 + .35), (X0, X1, Y0 - .75, Y0)): block(*b, ZS - .5, ZS + .12, bez, .05)
@@ -312,9 +313,9 @@ def desk(pl):
         for b_ in range(5): block(-10.3 + .53 * a, -9.86 + .53 * a, DY + .35, DY + .60, -7.4 + .82 * b_, -6.7 + .82 * b_, keyc, .05)
     pot = lathe('pens', rounded([(1e-3, 0), (.8, 0), (.8, 2.2), (.72, 2.2), (.72, .2), (1e-3, .2)], .04), principled('pot', Base_Color=C4('#3a3d42'), Roughness=.5), 96); put(pot, (-5.6, DY, -9.5), (-90, 0, 0))
     for i, c in enumerate(('#d33a2c', '#2a62b8', '#e6b422', '#222222')): a = i * 1.7; q = sweep3([(0, 0, 0), (0, 4.0 - .3 * i, 0)], .13, principled('pen' + c, Base_Color=C4(c), Roughness=.3)); put(q, (-5.6 + .3 * math.cos(a), DY + .2, -9.5 + .3 * math.sin(a)), (10 * math.sin(a), 0, -12 * math.cos(a)))
-    pl.lamps = [(lamp('tube', 'AREA', (-3, 17, 4), (0, -2, -5), 1., (.90, .96, 1.), False, shape='RECTANGLE', size=16, size_y=5), 2500), (lamp('window', 'AREA', (16, 8, 6), (0, -2, -6), 1., (.80, .88, 1.), False, shape='RECTANGLE', size=7, size_y=9), 750)] + [(o, o.data.energy) for o in boxes(.55)[1:]]; pl.dim = [lamp('starlight', 'AREA', (-8, 7, 7), (0, 0, 0), 190, (1., .84, .62), True, shape='RECTANGLE', size=3, size_y=7), lamp('starlight2', 'AREA', (8, -2, 2), (0, 0, 0), 110, (.55, .68, 1.), True, shape='RECTANGLE', size=1.2, size_y=8)]
+    pl.lamps = [(lamp('tube', 'AREA', (-3, 17, 4), (0, -2, -5), 1., (.90, .96, 1.), False, shape='RECTANGLE', size=16, size_y=5), 2500), (lamp('window', 'AREA', (16, 8, 6), (0, -2, -6), 1., (.80, .88, 1.), False, shape='RECTANGLE', size=7, size_y=9), 750)] + [(o, o.data.energy) for o in boxes(.55)[1:]]; pl.dim = [lamp('starlight', 'AREA', (-8, 7, 7), (0, 0, 0), 620, (1., .86, .66), True, shape='RECTANGLE', size=3, size_y=7), lamp('starlight2', 'AREA', (8, -2, 2), (0, 0, 0), 330, (.55, .68, 1.), True, shape='RECTANGLE', size=1.2, size_y=8)]
     def go(t):
-        k = A.light(t); pl.air.inputs[1].default_value = .0025 + .40 * k; near = A.back(t) < .02; pl.wide.hide_render = not near; pl.screen.hide_render = near
+        k = A.light(t); pl.air.inputs[1].default_value = .02 + .40 * k; near = A.back(t) < .02; pl.wide.hide_render = not near; pl.screen.hide_render = near
         for o, e in pl.lamps: o.data.energy = e * k; o.hide_render = k == 0
     pl.tick.append(go); pl.open = .05
 
@@ -349,7 +350,7 @@ def keys(o, M0, M1):
         for k in cu.keyframe_points: k.interpolation = 'LINEAR'
 
 
-def eye(k, t): e, a, f = A.eye(k, t); return Matrix.Translation(e) @ (Vector(e) - Vector(a)).to_track_quat('Z', 'Y').to_matrix().to_4x4()
+def eye(k, t): e, a, f = A.eye(k, t); z = (Vector(e) - Vector(a)).normalized(); x = Vector((0, 1, 0)).cross(z).normalized(); y = z.cross(x); return Matrix.Translation(e) @ Matrix((x, y, z)).transposed().to_4x4()
 def body(k, t):
     """how the watch stands: still on its strap; in water and in space it floats"""
     a, b = A.turn(k, t); M = Matrix.Identity(4)

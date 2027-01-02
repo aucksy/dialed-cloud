@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 H_ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H_)
 import where as A
 Z = float(os.environ.get('SCALE', 1)); W, H = int(round(A.W * Z)), int(round(A.H * Z)); FONTS = os.path.join(H_, '..', 'fonts'); T = A.T
-WHITE, INK = np.float32((255, 253, 248)), np.float32((0x3a, 0x1c, 0x18)); COLOR = (WHITE, INK, WHITE, WHITE, WHITE, WHITE, WHITE)
+WHITE, INK = np.float32((255, 253, 248)), np.float32((0x3a, 0x1c, 0x18)); COLOR = (WHITE, WHITE, WHITE, WHITE, WHITE, WHITE, WHITE)
 WORDS = [(*T['ask'], 'Where are\nyou today?', 300, 122, 0)] + [(*T['places'][k], s, 372, 122, k) for k, s in enumerate(A.PLACE)] + [(*T['work'], 'At work.', 300, 122, 7), (*T['sort'], 'Sort of.', 426, 122, 7)]      # from, to, line, base line, size, place
 DARK = np.float32((0x22, 0x26, 0x2b))
 
@@ -30,7 +30,7 @@ def words(img, t):
         return q * (1 - m[..., None]) + color * m[..., None]
     for a, b, s, y, size, k in WORDS:
         u = A.ease((t - a) / .28) * A.ease((b - t) / .20)
-        if u > 0: img = lay([(q, y + 128 * i, font(size), u, 0) for i, q in enumerate(s.split('\n'))], DARK if k == 7 else COLOR[k], 0 if k in (1, 7) else .22)
+        if u > 0: img = lay([(q, y + 128 * i, font(size), u, 0) for i, q in enumerate(s.split('\n'))], DARK if k == 7 else COLOR[k], 0 if k == 7 else .30)
     g = t - T['name']
     if g > 0: e = [A.ease((g - q) / .35) for q in (0, .08, .16)]; img = lay([('DIALED', 300, font(112, True), e[0], .16 * 112 * Z), ('Living watch faces', 364, font(54), e[1], 0), ('For watches with Wear OS 6 or later.', 416, font(38), e[2], 0), ('Free to start, with in-app purchases.', 462, font(38), e[2], 0)], DARK, 0)
     return img
