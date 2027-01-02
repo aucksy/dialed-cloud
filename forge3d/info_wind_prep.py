@@ -33,7 +33,11 @@ def sail(name, time, day, flip=False):
     ink = Image.new('L', (W, H), 0)
     def put(m, z, y): ink.paste(255, (int(at_(z) * K - m.width / 2), int((Y1 - y) * K - m.height / 2)), m)
     put(word(time, 'bigshouldersdisplay_800', 404 * K, 94 * K), 262, -14)
-    put(word('10%', 'barlowsemicondensed_700', 46 * WIDE * K, 20 * K), 152, -87); put(sign('drop', 24 * K, WIDE), 88 if not flip else 216, -87); put(word('2', 'barlowsemicondensed_700', 11 * WIDE * K, 20 * K), 292, -84); put(sign('mail', 27 * K, WIDE), 246 if not flip else 338, -84)
+    row = [(sign('steps', 21 * K, WIDE), 21), (word('6,432', 'barlowsemicondensed_700', 47 * WIDE * K, 18.5 * K), 47), None, (sign('heart', 19 * K, WIDE), 19), (word('68', 'barlowsemicondensed_700', 20 * WIDE * K, 18.5 * K), 20), None, (sign('sun', 22 * K, WIDE), 22), (word('21°', 'barlowsemicondensed_700', 25 * WIDE * K, 18.5 * K), 25)]; wide = sum(12 if r is None else r[1] + 3 for r in row) - 3; c0 = 60 * .574 if not flip else (Z1 - 60) * .574 - wide; x = c0
+    for r in row:
+        if r: m, w_ = r; ink.paste(255, (int(x * WIDE * K), int((Y1 + 86) * K - m.height / 2)), m); x += w_ + 3
+        else: x += 12
+    print('row', wide)
     put(word(day, 'barlowsemicondensed_700', 88 * WIDE * K, 21 * K), 140, 88)
     k = (np.asarray(ink).astype(float) / 255 * (.95 + .03 * n))[..., None]; a = np.asarray(i).astype(float) / 255; a = a[:, ::-1] if flip else a; z = at_(np.arange(W) / K); band = ((z > 462) & (z < 474)).astype(float)[None, :, None] * ((np.arange(H)[:, None, None] / K) > Y1 - 46); a = a * (1 - band) + rgb(RED) * band; a = a * (1 - k) + rgb(INK) * k; Image.fromarray((np.clip(a, 0, 1) * 255).astype('uint8')).save(os.path.join(out, name + '.png'))
 

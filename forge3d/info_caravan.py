@@ -39,9 +39,10 @@ def build():
         a = i * 30
         for k in ((-3.6, 3.6) if i == 0 else (0,)): x, y, _ = at(a, 117); o = plate('bar', [shift(rr(3.2, 9 if i % 3 else 14, 1.4, k * 1.1, 0), x, y, a)], float(look_up(Z, SPAN, x, y)) - 1, 3.2, peb, .7)
     black = brushed('black', (.045, .032, .026), .38, k=.1); brass = metal('brass', (.95, .70, .34), .2); noise(brass, 60., 3., (1, 1, 1), .002, .2)
-    for p, L, w0, w1, z in (('hour', 72, 5., 3., 7.5), ('minute', 108, 4., 2.2, 10.5)):
-        part(p); O = lambda d: [(-w0 * .7 - d, -24 - d), (w0 * .7 + d, -24 - d), (w0 + d, 0), (w1 + d, L - 9), (0, L + 2.2 * d), (-w1 - d, L - 9), (-w0 - d, 0)]; plate(p + ' edge', [O(.9)], z, 1.5, brass, .5); plate(p, [O(0)], z + 1., 1.7, black, .7)
-    part('hub'); z = float(look_up(Z, SPAN, 0, 0)); lathe('hub', [(0, 15.6), (2.6, 15.5), (3.6, 14.6), (3.8, 13)], brass, 96); lathe('pin', [(3.8, 13.4), (6.6, 13.2), (6.8, 7), (3, 6), (2.6, z - 2)], black, 96)
+    edge = metal('edge', (1., .86, .58), .22); psh(edge).inputs['Emission Color'].default_value = hexc('#ffe2a8'); psh(edge).inputs['Emission Strength'].default_value = .35
+    for p, L, w0, w1, z in (('hour', 72, 3.3, 1.9, 7.5), ('minute', 109, 2.6, 1.2, 10.5)):
+        part(p); O = lambda d: [(-w0 * .7 - d, -24 - d), (w0 * .7 + d, -24 - d), (w0 + d, 0), (w1 + d, L - 9), (0, L + 2.2 * d), (-w1 - d, L - 9), (-w0 - d, 0)]; plate(p + ' edge', [O(1.35)], z, 1.9, edge, .5); plate(p, [O(0)], z + 1., 1.7, black, .7)
+    part('hub'); z = float(look_up(Z, SPAN, 0, 0)); lathe('hub', [(0, 15.2), (1.9, 15.1), (2.7, 14.4), (2.8, 13)], edge, 96); lathe('pin', [(2.8, 13.4), (4.6, 13.2), (4.8, 7), (3, 6), (2.6, z - 2)], black, 96)
     # the wind: a veil of sand from the ridge
     X, Y = net(700, 480); s_ = np.hypot(X - 30, Y - 42) - 222 + 9 * np.sin(2 * np.arctan2(X - 30, Y - 42) + 2.2); d = np.angle(np.exp(1j * (np.arctan2(X - 30, Y - 42) - math.radians(222)))); VEILS = []
     for k in range(2):
@@ -60,4 +61,4 @@ def pose(n):
     tail = L - FIRST - STEP_ * (CAMELS - 1) - 5
     for j, (x, y, z, a) in enumerate(TRACK): age = (tail - a) % 360; q = 1 - age / 175; put(f'pit{j}', x, y, z, a + 90, None, min(1, q * 1.5), q > .03)
     g = math.exp(-((n.new - .55) / .55) ** 2) if n.new > -1.6 else 0.
-    for i, m in enumerate(VEILS): h = .10 + .62 * g; fade(m, h); u = (n.new + .6) * 20 * (1 + .5 * i) if n.i is not None else 0; move(f'wind{i}', x=-u * .5, y=-u * .5)
+    for i, m in enumerate(VEILS): h = .06 + .94 * g; fade(m, h); u = (n.new + .6) * 20 * (1 + .5 * i) if n.i is not None else 0; move(f'wind{i}', x=-u * .5, y=-u * .5)

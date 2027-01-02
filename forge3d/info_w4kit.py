@@ -45,15 +45,15 @@ def sand(n=600, span=500.):
 
 
 # ---------- TERRACES: a hill of water ----------
-STEP, CUT = 9., (0., 66., 128., 200.)
+STEP, CUT = 12., (0., 43., 84., 128., 174., 222.)
 def hill(n=640, span=500.):
     """heights of the land, heights of the water, the warped distance from the middle pool, number of the ring"""
     X, Y = net(n, span); big = fog(n, 14, 2, 5, 2.6); mid = fog(n, 40, 3, 9, 2.8); d = box(X, Y + 7 * np.sin(X / 62 + .5), 189, 78, 70) + 3.2 * mid; k = soft(d, -4, 70); e = d + k * (15 * big + 4 * mid) + 7 * k * np.sin(3 * np.arctan2(X, Y) + .6); ring = np.zeros_like(e, int)
     for t in CUT: ring += e > t
     top = -STEP * ring; Z = top - 1.6; W = top.astype(float); shore = np.full_like(e, 99.)
-    for i, t in enumerate(CUT): q = e - t; u = -STEP * i; b = (q > -10) & (q < 3.4); Z = np.where(b, np.interp(q, [-10, -6.6, -5, -1.6, -.4, 3.4], [u - 1.6, u + 2., u + 2.7, u + 2.7, u + 1.9, u - STEP - 1.6]), Z); W = np.where((q > -3) & (q < 30), u - STEP, W); shore = np.minimum(shore, np.minimum(np.abs(q + 10), np.abs(q - 3.4)))
+    for i, t in enumerate(CUT): q = e - t; u = -STEP * i; b = (q > -10) & (q < 5.5); Z = np.where(b, np.interp(q, [-10, -6.6, -5, -1.8, -.6, 5.5], [u - 1.6, u + 2., u + 2.7, u + 2.7, u + 1.9, u - STEP - 1.6]), Z); W = np.where((q > -3) & (q < 30), u - STEP, W); shore = np.minimum(shore, np.minimum(np.abs(q + 10), np.abs(q - 5.5)))
     A, R = np.degrees(np.arctan2(X, Y)) % 360, np.hypot(X, Y)                            # small banks across: each ring falls into pools
-    for i, deg in ((1, 318), (1, 231), (2, 338), (2, 118)):
+    for i, deg in ((1, 40), (1, 150), (1, 208), (1, 326), (2, 64), (2, 172), (2, 236), (2, 302), (3, 128), (3, 190), (3, 344), (4, 20), (4, 212)):
         s = np.abs(np.angle(np.exp(1j * np.radians(A - deg - 5 * mid * .6))) * R) ; u = -STEP * i; b = (ring == i) & (s < 5.2); Z = np.where(b, np.maximum(Z, np.interp(s, [0, 2., 5.2], [u + 2.1, u + 1.9, u - 1.6])), Z)
     return Z + .22 * fog(n, 9, 40, None, .6), W, e, ring
 
@@ -65,7 +65,7 @@ def clouds(look, n=900):
     elif look == 1: S = ramp(far, [(-1.1, '#4f9fe0'), (.9, '#8ccaf3')]); hi, lo = '#ffffff', '#b9cde0'
     elif look == 2: S = ramp(far + .1 * a, [(-1.1, '#4d3f78'), (-.5, '#a04a72'), (0, '#ea6a45'), (.5, '#ffa040'), (1., '#ffd477')]); hi, lo = '#ffc98a', '#8d3f5e'
     else: S = ramp(far, [(-1.1, '#0b1230'), (.9, '#23366b')]); hi, lo = '#6f83b8', '#16214a'
-    m = soft(c, .05, 1.25)[..., None] * (.80, .95, .8, .5)[look]; sh = soft(np.roll(c, (9, 7), (0, 1)) - c, -.35, .45)[..., None]; S = S * (1 - m) + m * (rgb(hi) * (1 - sh) + rgb(lo) * sh); sx, sy, sr = ((188, 62, 9), (170, 120, 10), (-178, 66, 11), (150, 128, 17))[look]; r = np.hypot(X - sx, Y - sy); g = np.exp(-(r / 42) ** 1.2)[..., None]; c0 = rgb(('#fff0c8', '#ffffff', '#ffe08a', '#dfe7ff')[look]); S = 1 - (1 - S) * (1 - (.75, .6, .8, .35)[look] * g * c0); S = S + (1.02 * c0 - S) * (1 - soft(r, sr - 1.5, sr + 1.5))[..., None]; return np.clip(S, 0, 1)
+    m = soft(c, .05, 1.25)[..., None] * (.80, .95, .8, .5)[look] * (1 - .72 * soft(-box(X, Y, 200, 90, 70), -20, 20))[..., None]; sh = soft(np.roll(c, (9, 7), (0, 1)) - c, -.35, .45)[..., None]; S = S * (1 - m) + m * (rgb(hi) * (1 - sh) + rgb(lo) * sh); sx, sy, sr = ((188, 62, 9), (170, 120, 10), (-178, 66, 11), (150, 128, 17))[look]; r = np.hypot(X - sx, Y - sy); g = np.exp(-(r / 42) ** 1.2)[..., None]; c0 = rgb(('#fff0c8', '#ffffff', '#ffe08a', '#dfe7ff')[look]); S = 1 - (1 - S) * (1 - (.75, .6, .8, .35)[look] * g * c0); S = S + (1.02 * c0 - S) * (1 - soft(r, sr - 1.5, sr + 1.5))[..., None]; return np.clip(S, 0, 1)
 
 
 # ---------- from here on inside Blender ----------
@@ -130,4 +130,4 @@ def blades(name, P, z, g, length, m, n=3, lean=.45, wide=.9):
 
 
 # ---------- LAMPS: x, y, the way its flame looks, sign, words, where the words stand from the lamp
-LAMPS = [(-112, 141, 320, 'steps', '6,432', -4, -43), (8, 181, 35, None, 'WED 17', -2, -43), (126, 130, 300, 'heart', '68', 2, -43), (-151, -80, 60, 'battery', '78%', 6, -43), (-54, -121, 330, 'drop', '10%', -4, -43), (50, -131, 20, 'event', '12:30', 4, -43), (147, -84, 255, 'sun', '21°', -2, -43)]
+LAMPS = [(-116, 138, 320, 'steps', '6,432', 0, -50), (6, 178, 30, None, 'WED 17', 0, -50), (122, 133, 300, 'heart', '68', -2, -50), (-98, -93, 60, 'battery', '78%', 0, -51), (92, -97, 330, 'sun', '21°', 0, -51)]

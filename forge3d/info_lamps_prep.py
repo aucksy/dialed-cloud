@@ -19,10 +19,10 @@ def sign(d, n, x, y, s):
 
 
 new = lambda: Image.new('L', (S, S), 0); T = [new(), new()]; F = [new(), new()]
-for i, t in zip(T, ('10:08', '10:09')): print('time wide', words(ImageDraw.Draw(i), t, 0, 2, 'outfit_600', 92))
+for i, t in zip(T, ('10:08', '10:09')): print('time wide', words(ImageDraw.Draw(i), t, 0, 2, 'manrope_600', 92))
 for k, (x, y, turn, sg, t, dx, dy) in enumerate(LAMPS):
-    d = ImageDraw.Draw(F[k == len(LAMPS) - 1]); w = font('outfit_600', 100).getlength(t) / 100 * 29
-    if sg: words(d, t, x + dx + 13, y + dy, 'outfit_600', 21); sign(d, sg, x + dx - w / 2 - 2, y + dy, 24)
-    else: words(d, t, x + dx, y + dy, 'outfit_600', 21)
+    d = ImageDraw.Draw(F[k == len(LAMPS) - 1]); w = font('manrope_600', 100).getlength(t) / 100 * 29
+    if sg: words(d, t, x + dx + 13, y + dy, 'manrope_600', 21); sign(d, sg, x + dx - w / 2 - 2, y + dy, 24)
+    else: words(d, t, x + dx, y + dy, 'manrope_600', 21)
 for n, P in (('time', T), ('facts', F)):
     Image.merge('RGB', (P[0], P[1], new())).filter(ImageFilter.GaussianBlur(2)).save(os.path.join(out, n + '.png')); Image.merge('RGB', [p.filter(ImageFilter.GaussianBlur(9 * K)) for p in P] + [new()]).resize((480, 480)).save(os.path.join(out, n + '-halo.png'))

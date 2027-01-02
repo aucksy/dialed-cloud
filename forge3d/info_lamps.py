@@ -1,6 +1,6 @@
-"""SEVEN LAMPS: still dark water from above, in the evening. Seven small clay oil lamps float on leaves, each with its own warm light on the water and one fact beside it. The time lies in the middle as light on the water. Each second one flame bends; at the new minute one lamp drifts in and lights, its rings run through the time and the figure changes. The wrist makes all flames lean and the water roll."""
+"""FIVE LAMPS: still dark water from above, in the evening. Five small clay oil lamps float on leaves, each with its own warm light on the water and one fact beside it. The time lies in the middle as light on the water. Each second one flame bends; at the new minute one lamp drifts in and lights, its rings run through the time and the figure changes. The wrist makes all flames lean and the water roll."""
 exec(open(os.path.join(HERE, 'info_w4kit.py'), encoding='utf8').read(), globals())
-LEAN, SWING, GLOW, EXP = 5., 0., .35, .1
+LEAN, SWING, GLOW, EXP = 5., 0., .16, .1
 WATER, AIR, LEAF, WARM, PETAL = [('#2b3a58', ('#16264e', '#4a6cae'), '#3f6a35', '#ffd591', '#d6265a'), ('#2a2a5c', ('#2a2050', '#8a78b8'), '#4a6a4a', '#ffe0b8', '#f0a0b8'), ('#123c34', ('#123038', '#5a9a8c'), '#5a7a30', '#ffdf9a', '#ffffff'), ('#43233c', ('#3a1e3c', '#a06a8c'), '#4f6a3a', '#ffcf9a', '#f6a31c')][look]
 SPAN, N, POWER = 500., 480, 330.
 
@@ -21,8 +21,8 @@ def leaf(k, g, m, vein):
 def build():
     global LIT, WV, WO, WARP, SW; g = np.random.default_rng(12)
     w = mat('water', WATER, .05, 0., IOR=1.33); noise(w, 11., 3., (1, 1, 1), .004, .10); t = w.node_tree; c = node(w, 'TexCoord'); WARP = node(w, 'Mapping'); WARP.inputs['Scale'].default_value = (.8, 1.9, 1.); link(w, c.outputs['Object'], WARP.inputs[0]); nz = node(w, 'TexNoise'); nz.inputs['Scale'].default_value, nz.inputs['Detail'].default_value = 7., 1.5; link(w, WARP.outputs[0], nz.inputs['Vector'])
-    a = node(w, 'VectorMath', operation='SUBTRACT'); a.inputs[1].default_value = (.5, .5, .5); link(w, nz.outputs['Color'], a.inputs[0]); b = node(w, 'VectorMath', operation='SCALE'); b.inputs['Scale'].default_value = .028; link(w, a.outputs[0], b.inputs[0]); d = node(w, 'VectorMath', operation='ADD'); link(w, c.outputs['Object'], d.inputs[0]); link(w, b.outputs[0], d.inputs[1]); q = node(w, 'Mapping'); q.inputs['Scale'].default_value, q.inputs['Location'].default_value = (1 / 4.8, 1 / 4.8, 1), (.5, .5, 0); link(w, d.outputs[0], q.inputs[0]); total = None; SW = []
-    for f, ks in (('time.png', (1.15, 1.15)), ('facts.png', (1.15, 1.15)), ('time-halo.png', (.20, .20)), ('facts-halo.png', (.13, .13))):
+    a = node(w, 'VectorMath', operation='SUBTRACT'); a.inputs[1].default_value = (.5, .5, .5); link(w, nz.outputs['Color'], a.inputs[0]); b = node(w, 'VectorMath', operation='SCALE'); b.inputs['Scale'].default_value = .017; link(w, a.outputs[0], b.inputs[0]); d = node(w, 'VectorMath', operation='ADD'); link(w, c.outputs['Object'], d.inputs[0]); link(w, b.outputs[0], d.inputs[1]); q = node(w, 'Mapping'); q.inputs['Scale'].default_value, q.inputs['Location'].default_value = (1 / 4.8, 1 / 4.8, 1), (.5, .5, 0); link(w, d.outputs[0], q.inputs[0]); total = None; SW = []
+    for f, ks in (('time.png', (1.15, 1.15)), ('facts.png', (1.15, 1.15)), ('time-halo.png', (.05, .05)), ('facts-halo.png', (.03, .03))):
         i = node(w, 'TexImage', extension='CLIP', interpolation='Cubic'); i.image = bpy.data.images.load(os.path.abspath(os.path.join(prep, f))); i.image.colorspace_settings.name = 'Non-Color'; link(w, q.outputs[0], i.inputs[0]); s = node(w, 'SeparateColor'); link(w, i.outputs[0], s.inputs[0])
         for j in (0, 1):
             m = node(w, 'Math', operation='MULTIPLY_ADD'); m.inputs[1].default_value = ks[j]; m.inputs[2].default_value = 0; link(w, s.outputs[j], m.inputs[0]); SW.append((m, ks[j]))
@@ -43,9 +43,9 @@ def pose(n):
     for k, (x, y, turn, *_) in enumerate(LAMPS):
         last = k == len(LAMPS) - 1; bx, by = 1.3 * math.sin(T * .8 + k * 1.9) + 3.5 * w, 1.1 * math.cos(T * .7 + k * 2.7); x, y = x + bx, y + by; a = turn + 3 * math.sin(T * .5 + k)
         if last: x += 88 * (1 - come); y -= 38 * (1 - come); a += 50 * (1 - come)
-        put(f'lamp{k}', x, y, .2, a, swing(0, 0, 0, 2.2 * math.sin(T * 1.3 + k) + 5 * w, 'Y')); r = np.hypot(X - x, Y - y); wave += .55 * np.exp(-np.maximum(r - 27, 0) / 30) * np.cos(r / 2.6 - T * 2.2 + k)
-        d0, d1, _ = at(a, 21.4); f = .5 * math.sin(T * 11 + k * 2.3) + .3 * math.sin(T * 17.3 + k * 1.1) + .2 * math.sin(T * 6.1 + k); gust = math.exp(-((q - .35) / .2) ** 2) * (k == n.tick % 6); u = np.array(at(a, .62 + .05 * f)[:2]); v = np.array(at(a + 90, .10 * f + .8 * gust)[:2]); d = u + v + np.array([1.0 * w, .1 * abs(w)]); L = math.hypot(*d); tip = math.degrees(math.atan(L * 1.25)); to = math.degrees(math.atan2(d[0], d[1])); on = lit * (1 + .5 * math.exp(-((T - 60.25) / .25) ** 2)) if last else 1.; size = (1 + .07 * f - .16 * gust) * max(on, .02)
-        for p in ('flame', 'ball'): move(f'{p}{k}', x=x + d0, y=y + d1, z=15, k=(min(1, on + .1), min(1, on + .1), size) if p == 'flame' else 1., tip=tip, toward=to, show=on > .03)
+        put(f'lamp{k}', x, y, .2, a, swing(0, 0, 0, 2.2 * math.sin(T * 1.3 + k) + 5 * w, 'Y'), 1.28); r = np.hypot(X - x, Y - y); wave += .55 * np.exp(-np.maximum(r - 34, 0) / 32) * np.cos(r / 2.6 - T * 2.2 + k)
+        d0, d1, _ = at(a, 21.4 * 1.28); f = .5 * math.sin(T * 11 + k * 2.3) + .3 * math.sin(T * 17.3 + k * 1.1) + .2 * math.sin(T * 6.1 + k); gust = math.exp(-((q - .35) / .2) ** 2) * (k == n.tick % 4); u = np.array(at(a, .62 + .05 * f)[:2]); v = np.array(at(a + 90, .10 * f + .8 * gust)[:2]); d = u + v + np.array([1.0 * w, .1 * abs(w)]); L = math.hypot(*d); tip = math.degrees(math.atan(L * 1.25)); to = math.degrees(math.atan2(d[0], d[1])); on = lit * (1 + .5 * math.exp(-((T - 60.25) / .25) ** 2)) if last else 1.; size = (1 + .07 * f - .16 * gust) * max(on, .02)
+        for p in ('flame', 'ball'): move(f'{p}{k}', x=x + d0, y=y + d1, z=19, k=(1.2 * min(1, on + .1), 1.2 * min(1, on + .1), 1.2 * size) if p == 'flame' else 1., tip=tip, toward=to, show=on > .03)
         m1, m2, m3 = LIT[k]; shine(m3, POWER * on * (1 + .09 * f - .25 * gust)); shine(m2, 9 * (1 + .06 * f))
     if film_:
         x0, y0 = LAMPS[-1][:2]; r = np.hypot(X - x0, Y - y0)
