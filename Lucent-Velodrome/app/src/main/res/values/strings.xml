@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lucent · Velodrome</string>
+    <string name="cfg_look">Colours</string>
+    <string name="look_0">Pine</string>
+    <string name="look_1">Walnut</string>
+    <string name="look_2">Birch</string>
+    <string name="look_3">Blue boards</string>
+    <string name="slot_1">Date</string>
+    <string name="slot_2">Steps</string>
+    <string name="slot_3">Battery</string>
+    <string name="slot_4">Heart</string>
+</resources>

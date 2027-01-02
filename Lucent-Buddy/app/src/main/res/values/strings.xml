@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lucent · Buddy</string>
+    <string name="cfg_look">Colours</string>
+    <string name="look_0">Ginger</string>
+    <string name="look_1">Night</string>
+    <string name="look_2">Blossom</string>
+    <string name="look_3">Sunset</string>
+    <string name="slot_1">Battery</string>
+    <string name="slot_2">Steps</string>
+</resources>

@@ -1,0 +1,3 @@
+facet | Lucent-Facet
+swirl | Lucent-Swirl
+overprint | Lucent-Overprint
