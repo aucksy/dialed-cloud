@@ -72,15 +72,15 @@ def door(s):
     x0, x1 = (-DW, -.5) if s < 0 else (.5, DW); iv, br = W['iv'], W['br']; plate('door', [rr(x1 - x0, Y1 - Y0 + 8, 1.5, (x0 + x1) / 2, (Y0 + Y1) / 2)], -34, 14, iv, 1.1, 4); z = -19.8; mx = s * (DW / 2)
     def wire(P, r=.95, close=False): tube('wire', [(*p, z) for p in P], r, br, 8, close)
     def frame(d, k, r=.95): w, a, b = DW / 2 - d, Y0 + d + 2, Y1 - d - 1; c = [(-w, a + k), (-w + k, a + k), (-w + k, a), (w - k, a), (w - k, a + k), (w, a + k), (w, b - k), (w - k, b - k), (w - k, b), (-w + k, b), (-w + k, b - k), (-w, b - k)]; Q = [(mx + p[0], p[1]) for p in c]; [wire([Q[i], Q[(i + 1) % 12]], r) for i in range(12)]; [ball('k', (*q, z), r, br, seg=10) for q in Q]
-    frame(8, 9); frame(13, 9, .6)
-    for a in (8, 24, 40, 56, 72): q = math.radians(a) * s; wire([(r * math.sin(q) + s * .5, -124 + r * math.cos(q)) for r in (13, 47 if (a // 16) % 2 == 0 else 40)], 1.)
-    wire([(s * .8 + 13 * math.sin(s * t), -124 + 13 * math.cos(t)) for t in np.linspace(0.02, math.pi / 2, 20)], 1.1)
-    for y in (16, -20): plate('dot', [[(s * .6 + s * 7.6 * math.sin(t), y + 7.6 * math.cos(t)) for t in np.linspace(0, math.pi, 30)][::s]], -20, 3.4, br, .9, 4); plate('doti', [[(s * .6 + s * 5.4 * math.sin(t), y + 5.4 * math.cos(t)) for t in np.linspace(0, math.pi, 30)][::s]], -17.4, 1.2, W['dk'], .4)
+    frame(4.5, 9)
+    for a in (8, 24, 40, 56, 72): q = math.radians(a) * s; wire([(r * math.sin(q) + s * .5, -124 + r * math.cos(q)) for r in (10, 32 if (a // 16) % 2 == 0 else 26)], 1.)
+    wire([(s * .8 + 10 * math.sin(s * t), -124 + 10 * math.cos(t)) for t in np.linspace(0.02, math.pi / 2, 20)], 1.1)
+    for y in (-4, -52): plate('dot', [[(s * .6 + s * 7.6 * math.sin(t), y + 7.6 * math.cos(t)) for t in np.linspace(0, math.pi, 30)][::s]], -20, 3.4, br, .9, 4); plate('doti', [[(s * .6 + s * 5.4 * math.sin(t), y + 5.4 * math.cos(t)) for t in np.linspace(0, math.pi, 30)][::s]], -17.4, 1.2, W['dk'], .4)
 
 
 def figure(t, x):
     """a raised figure: a brass body, a dark enamel face"""
-    for c, dx in zip(t, (-28, 28) if t != '10' else (-31, 23)): text(c, x + dx, -2, -18.5, 134, W['br'], 'jost_600', 2.6, .9, 1.5); text(c, x + dx, -2, -15.2, 134, W['dk'], 'jost_600', .9, .4, -.6)
+    for c, dx in zip(t, (-29, 29)): text(c, x + dx * (1 if x > 0 else 1) + (3 if x > 0 else -3), -28, -18.5, 156, W['br'], 'bebas_400', 2.6, .6, .9); text(c, x + dx + (3 if x > 0 else -3), -28, -15.2, 156, W['dk'], 'bebas_400', .9, .3, -.9)
 
 
 def build():
@@ -104,11 +104,11 @@ def build():
     part('arrow'); rd = gloss('red', '#c5301f', .06); plate('arrow', [[(-1.7, cy - 16), (1.7, cy - 16), (1.2, cy + 50), (5.6, cy + 50), (0, cy + 64), (-5.6, cy + 50), (-1.2, cy + 50)]], 14, 2., rd, .7, 4); part(''); lathe('hub', [(0, 21), (4, 20.6), (7, 18.5), (8.5, 15), (11, 13), (11.6, 11), (11.6, 8)], br, 96, xy=(cx, cy))
     # the buttons
     F_ = 'barlowsemicondensed_700'; W['btn'] = {}
-    for k, (s, t, x, y) in dict(steps=('steps', '6,432', -188, 52), heart=('heart', '68', -188, -19), battery=('battery', '78%', -188, -90), temp=('sun', '21°', 188, 52), rain=('drop', '10%', 188, -19), mail=('mail', '2', 188, -90)).items(): lathe('bz', [(25.8, 1), (26.4, 7), (28, 8.4), (30.4, 8), (32.4, 5), (33, 0)], br, 128, xy=(x, y)); part('b_' + k); b = gloss(f'btn_{k}', '#f8efdc', .06); psh(b).inputs['Emission Color'].default_value = hexc('#ffb04a'); psh(b).inputs['Emission Strength'].default_value = 0.; W['btn'][k] = b; lathe('cap', [(0, 9.4), (14, 9.2), (22, 8.4), (24.6, 6.8), (25.2, 4), (25.2, 0)], b, 128, 0, (x, y)); sign(s, x, y + 10.5, 9.1, 20, ink if s != 'heart' else rd, .5, .1); text(t, x, y - 9.5, 9.3, 26 if k == 'steps' else 29, ink, F_, .4, .05); part('')
+    for k, (s, t, x, y) in dict(steps=('steps', '6432', -188, 52), heart=('heart', '68', -188, -19), battery=('battery', '78%', -188, -90), temp=('sun', '21°', 188, 52), rain=('drop', '10%', 188, -19), mail=('mail', '2', 188, -90)).items(): lathe('bz', [(25.8, 1), (26.4, 7), (28, 8.4), (30.4, 8), (32.4, 5), (33, 0)], br, 128, xy=(x, y)); part('b_' + k); b = gloss(f'btn_{k}', '#f8efdc', .06); psh(b).inputs['Emission Color'].default_value = hexc('#ffb04a'); psh(b).inputs['Emission Strength'].default_value = 0.; W['btn'][k] = b; lathe('cap', [(0, 9.4), (14, 9.2), (22, 8.4), (24.6, 6.8), (25.2, 4), (25.2, 0)], b, 128, 0, (x, y)); sign(s, x, y + 12, 9.1, 19, ink if s != 'heart' else rd, .5, .1); text(t, x, y - 6.5, 9.3, 25.5 if k == 'steps' else 29, ink, F_, .4, .05); part('')
     # the foot: threshold, marble, two plates
     board = lambda w, h, y, z, t, m, r=2., b=1.: plate('bd', [rr(w, h, r, 0, y)], z, t, m, b, 4); board(310, 9, Y0 - 5, 0, 12, bb, 1.5, 1.2); [board(300, .8, Y0 - 5 + q, 11.6, .8, ink, .3, .1) for q in (-2, 0, 2)]; board(520, 120, Y0 - 71, 0, 5, mar, 1, 1.); board(520, 1.6, Y0 - 13.5, 4.6, 1.4, br, .5, .5)
-    board(188, 35, -174, 5, 3.4, br, 7, 1.2); board(181, 28, -174, 7.4, 1.6, W['dk'], 5, .5); text('WED 17 JUN', 0, -174.5, 9, 29, metal('let', (1, .84, .55), .25), F_, .5, .1); board(146, 30, -210, 5, 3., br, 6, 1.1); board(140, 24, -210, 7., 1.5, iv, 4, .5); text('Lunch 12:30', 0, -210.5, 8.5, 25, ink, F_, .4, .05)
-    studio(.84, 12.5, (1, .95, .87), 46)
+    board(188, 35, -174, 5, 3.4, br, 7, 1.2); board(181, 28, -174, 7.4, 1.6, W['dk'], 5, .5); text('WED 17 JUN', 0, -174.5, 9, 29, matte('let', '#ffe9b8', .5), F_, .5, .1); board(146, 30, -210, 5, 3., br, 6, 1.1); board(140, 24, -210, 7., 1.5, iv, 4, .5); text('Lunch 12:30', 0, -210.5, 8.5, 25, ink, F_, .4, .05)
+    studio(1.08, 17., (1, .95, .87), 46)
 
 
 def pose(n):

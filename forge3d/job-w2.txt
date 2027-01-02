@@ -1,5 +1,3 @@
 # max 3
-info 600 40 nighttrain.0 s w1 t60.0
-info 600 40 viewfinder.0 s w1 w-1
-info 600 40 lift.0 s w1 t60.05 t120.05 t180.05 t240.05 t300.05
-info 600 40 rain.0 s
+info 600 40 nighttrain.0 s w1 t63.
+info 600 40 lift.0 s w1 t60.05
