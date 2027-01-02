@@ -1,6 +1,13 @@
 # max 3
-info 300 16 cafe.0 f0 f10 f19 f30 f44 f52 f58 f60 f64 f70 f78 f87 f96 f108
-info 300 16 sushi.0 f0 f10 f19 f30 f44 f52 f58 f60 f64 f70 f78 f87 f96 f108
-info 300 16 bonsai.0 f0 f10 f19 f30 f44 f52 f58 f60 f64 f70 f78 f87 f96 f108
-info 600 40 herbarium.0 s w.7
-info 600 40 cafe.0 s
+info 640 40 cafe.0 f0-29
+info 640 40 cafe.0 f30-59
+info 640 40 cafe.0 f60-89
+info 640 40 cafe.0 f90-119
+info 1200 110 cafe.0 s
+info 640 40 sushi.0 f0-29
+info 640 40 sushi.0 f30-59
+info 640 40 sushi.0 f60-89
+info 640 40 sushi.0 f90-119
+info 1200 110 sushi.0 s
+info 600 40 bonsai.0 s t61 t61.6
+info 300 16 herbarium.0 f0 f19 f58 f60 f62 f66 f72 f78 f84 f87 f96 f108

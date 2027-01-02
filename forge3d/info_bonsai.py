@@ -47,28 +47,29 @@ def build():
     plate('wall', [rr(900, 900, 2)], -6, 6, wall, .1)
     tab = wood('table', '#c39a6b', '#e3c397', 0, .8, .25); o = plate('table', [rr(900, 560, 4, 0, -262)], -12, 12, tab, 1.5); lean(o, 0, -105, 0)
     stone = mat('stone', '#7f8481', .5, 0., Coat_Weight=.25, Coat_Roughness=.35); grain(stone, 46, .5, .012); bx, by, bz = 78, -139, ground(-139)
-    o = lathe('bowl', [(0, 6), (70, 6), (76, 8), (84, 20), (89, 36), (93, 38), (94, 41), (92.5, 43), (87, 43), (84.5, 40), (82, 34), (0, 34)], stone, 200, 50); o.scale = (1, .5, 1); bpy.context.view_layer.update(); lean(o, bx, by, bz)
+    o = lathe('bowl', [(0, 6), (70, 6), (76, 8), (84, 20), (89, 36), (93, 38), (94, 41), (92.5, 43), (87, 43), (84.5, 40), (82, 34), (0, 34)], stone, 200, 50); o.scale = (.92, .5, 1); bpy.context.view_layer.update(); lean(o, bx, by, bz)
     for sx in (-50, 50): o = plate('foot', [rr(26, 30, 4, sx, 0)], 0, 8, stone, 1.); lean(o, bx, by, bz)
-    g = np.random.default_rng(9); N = 15000; r = np.sqrt(g.random(N)); a = g.uniform(0, 6.283, N); wv = wave(4, 6, 1, 4); hz = 35 + 13 * (1 - r ** 2) + 2.6 * wv(r * np.cos(a) * 3) + 2. * wv(r * np.sin(a) * 4 + 2); P = np.column_stack([84 * r * np.cos(a), 84 * .5 * r * np.sin(a), hz]); ct, st = math.cos(math.radians(90 - T)), math.sin(math.radians(90 - T)); M = np.array([[1, 0, 0], [0, ct, st], [0, -st, ct]]); nm = np.column_stack([r * np.cos(a) * .35, r * np.sin(a) * .5, np.ones(N)]); W = lambda q: q @ M.T
+    g = np.random.default_rng(9); N = 15000; r = np.sqrt(g.random(N)); a = g.uniform(0, 6.283, N); wv = wave(4, 6, 1, 4); hz = 35 + 13 * (1 - r ** 2) + 2.6 * wv(r * np.cos(a) * 3) + 2. * wv(r * np.sin(a) * 4 + 2); P = np.column_stack([77.3 * r * np.cos(a), 84 * .5 * r * np.sin(a), hz]); ct, st = math.cos(math.radians(90 - T)), math.sin(math.radians(90 - T)); M = np.array([[1, 0, 0], [0, ct, st], [0, -st, ct]]); nm = np.column_stack([r * np.cos(a) * .35, r * np.sin(a) * .5, np.ones(N)]); W = lambda q: q @ M.T
     mossc = np.array([rgb(q) for q in (['#4c6b22', '#67852c', '#809c3a', '#3a5520'] if look != 3 else ['#eef3f9', '#f7fafd', '#e3eaf3', '#dfe8f2'])]); moss = painted('moss', .8, .2); patch = .8 + .35 * wv(P[:, 0] * .06) * wv(P[:, 1] * .1 + 3); leaves('moss', W(P) + (bx, by, bz), W(nm + g.normal(size=(N, 3)) * .5), W(g.normal(size=(N, 3)) + (0, 0, .7)), g.uniform(2.4, 4., N), mossc[g.integers(0, 4, N)] * patch[:, None].clip(.55, 1.25), moss, ((0, 1., .33),))
-    q = [84 * np.sin(np.radians(0)), 0]; o = lathe('soil', [(0, 46), (30, 44), (60, 39), (84, 33)], matte('soil', '#39451f' if look != 3 else '#e8eef5', .9), 90); o.scale = (1, .5, 1); bpy.context.view_layer.update(); lean(o, bx, by, bz)
+    q = [84 * np.sin(np.radians(0)), 0]; o = lathe('soil', [(0, 46), (30, 44), (60, 39), (84, 33)], matte('soil', '#39451f' if look != 3 else '#e8eef5', .9), 90); o.scale = (.92, .5, 1); bpy.context.view_layer.update(); lean(o, bx, by, bz)
     leaf = tree()
     # the time: thin dark metal before the wall
     dark = mat('dark', '#2a2622', .42, .85); F = 'marcellus_400'; zt = 7
-    for s, x, y in (('1', -166, 90), ('0', -104, 90), ('0', -161, -30)): put(s, x, y, 102, zt, dark, F, 1.6, .5, grow=1.2, wide=.76)
-    for v in '89': part('t' + v); put(v, -79, -30, 102, zt, dark, F, 1.6, .5, grow=1.2, wide=.80)
+    def bold(t, x, y, w): [put(t, x + dx, y + dy, 102, zt, dark, F, 1.6, .35, wide=w) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]      # four times a hair beside itself = a stronger figure (a grown outline breaks the 9)
+    for s, x, y in (('1', -166, 90), ('0', -104, 90), ('0', -161, -30)): bold(s, x, y, .76)
+    for v in '89': part('t' + v); bold(v, -79, -30, .80)
     part('')
     # clay tags on the table
     clay = mat('clay', '#3c3f3e', .62); grain(clay, 60, .35, .008); cream = matte('cream', '#f4ead6', .6)
-    for s, t, x, y, w, a in (('sun', '21°', -137, -131, 70, -3), ('heart', '68', -62, -132, 68, 2), ('steps', '6,432', -34, -181, 96, 1.5), ('battery', '78%', 61, -182, 82, -1.5)):
-        z = ground(y - 16) + 8; plate('tag', [shift(rr(w, 31, 7), x, y, a)], z, 7, clay, 2.); i = 19; r = math.radians(-a); wd = wide_of(t, 17); u0 = -(i + 4 + wd) / 2; X = lambda u: (x + u * math.cos(r), y + u * math.sin(r)); p = X(u0 + i / 2); sign(s, p[0], p[1], z + 6.7, i, cream, .7, .1, a); p = X(u0 + i + 4 + wd / 2); put(t, p[0], p[1], 17, z + 6.8, cream, 'jost_600', .25, .08, a)
+    for s, t, x, y, w, a in (('sun', '21°', -99, -128, 66, 0), ('heart', '68', -30, -128, 62, 0), ('steps', '6,432', -86, -167, 92, 0), ('battery', '78%', 2, -167, 74, 0)):
+        z = ground(y - 16) + 8; plate('tag', [shift(rr(w, 31, 7), x, y, a)], z, 7, clay, 2.); i = 19; r = math.radians(-a); wd = wide_of(t, 16); u0 = -(i + 4 + wd) / 2; X = lambda u: (x + u * math.cos(r), y + u * math.sin(r)); p = X(u0 + i / 2); sign(s, p[0], p[1], z + 6.7, i, cream, .7, .1, a); p = X(u0 + i + 4 + wd / 2); put(t, p[0], p[1], 16, z + 6.8, cream, 'jost_600', .25, .08, a)
     # the paper strip that hangs from the low branch
     part('strip'); paper = matte('paper', '#fbf4e4', .8); grain(paper, 90, .2); plate('strip', [rr(58, 52, 1.5, 176, -50)], 96, .9, paper, .3); ink = matte('ink', '#2b2420', .7); put('WED', 176, -39, 13.5, 97, ink, 'jost_600', .1, .03); put('17', 176, -59.5, 20, 97, ink, 'jost_600', .1, .03); tube('thread', [(176, -27, 97), (176, -18, 97), (174, -4, 95)], .6, matte('thread', '#b0402c', .8), 6); tube('knot', [(173, -31, 97.4), (176, -27, 97.6), (179, -31, 97.4)], .8, matte('thread2', '#b0402c', .8), 6)
     # the leaf of the last minute, and the one that falls now
     def one(p, P, N, D, s, dark_=1.): part(p); leaves('leaf', [P], [N], [D], s, [rgb(GREEN[2]) * dark_ if look != 3 else rgb('#f4f8fd')], leaf, LOBES)
     nt = (0, math.cos(math.radians(T)), math.sin(math.radians(T)))
-    for x, y, a, s in ((-20, -152, 20, 13), (182, -138, 140, 12)): one('', (x, y, ground(y) + 1.5), nt, (math.cos(a), -.3, math.sin(a)), s)
-    one('fall', (0, 0, 0), (.2, .5, 1), (.3, -1, 0), 13.5); one('tremble', (-20, -20, 124), (0, .5, 1), (-.5, -1, .1), 11.5)
+    for x, y, a, s in ((66, -182, 20, 13), (182, -138, 140, 12)): one('', (x, y, ground(y) + 1.5), nt, (math.cos(a), -.3, math.sin(a)), s)
+    one('fall', (0, 0, 0), (.2, .5, 1), (.3, -1, 0), 17); one('tremble', (-20, -20, 124), (0, .5, 1), (-.5, -1, .1), 11.5)
     part('')
     # morning sun, a soft bright room
     sun(az, el, (3.6, 3.5, 3.7, 2.9)[look], ((1, .92, .78), (1, .94, .86), (1, .87, .68), (.93, .96, 1))[look], 2.2); sky(('#8f8a80', '#94888a', '#8c7f6c', '#7f8894')[look], '#eef1f4', .55); lamp(300, 50, (8, 8), .5, (.9, .95, 1), see='matt')

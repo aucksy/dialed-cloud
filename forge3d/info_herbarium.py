@@ -111,4 +111,4 @@ def build():
 def pose(n):
     w = n.w; move('window', SWING * w, x=2.5 * math.sin(n.t * .8), y=1.5 * math.sin(n.t * .55))
     k = ease((n.new + .35) / .8); fade(STUFF['8'], 1 - k); fade(STUFF['9'], k)
-    if look == 0: q = n.new; flip = ease((q - .1) / 1.3); move('turn', 2.2 * late(n, .12) + .5 * spring(n.f, 3, 4) , z=34 * math.sin(math.pi * flip), about=(2, 131, 4), tip=-38 * math.sin(math.pi * flip), toward=180)
+    if look == 0: q = n.new; flip = ease((q - .1) / 1.3); move('turn', 2.2 * late(n, .12) + 2. * spring(n.f, 3, 4) , z=34 * math.sin(math.pi * flip), about=(2, 131, 4), tip=-38 * math.sin(math.pi * flip), toward=180)

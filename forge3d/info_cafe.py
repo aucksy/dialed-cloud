@@ -68,7 +68,7 @@ def pose(n):
     v = sunway(AZ, EL); r = math.radians(-SWING * w); c, s = math.cos(r), math.sin(r)
     for i in range(6): hx, hy = high(*((-250, 190), (40, 262), (262, 130), (262, -60), (-250, -120), (120, -262))[i], 520., AZ, EL); move(f'twig{i}', SWING * w, x=3 * math.sin(n.t * .8 + i) + 14 * late(n, .05 + .04 * i), y=2.5 * math.sin(n.t * 1.1 + 2 * i))
     # the bird comes in hops, its shadow covers the last figure at the new minute, and off it goes
-    q = n.new; zb = 130.; T_ = [(-1.5, 300, 120), (-1.15, 175, 84), (-.75, 175, 84), (-.45, 62, 62), (.35, 62, 62), (.75, -70, 120), (1.15, -300, 260)]; show = T_[0][0] < q < T_[-1][0]; X, Y, J = 400, 400, 0
+    q = n.new; zb = 130.; T_ = [(-1.5, 300, 120), (-1.15, 120, -10), (-.75, 120, -10), (-.45, 20, 54), (.35, 20, 54), (.75, -100, 130), (1.15, -320, 260)]; show = T_[0][0] < q < T_[-1][0]; X, Y, J = 400, 400, 0
     if show:
         for (t0_, x0, y0), (t1, x1, y1) in zip(T_, T_[1:]):
             if t0_ <= q <= t1: u = (q - t0_) / (t1 - t0_); u = u if x1 == x0 else ease(u); X, Y = mix(x0, x1, u), mix(y0, y1, u); J = math.sin(math.pi * u) * (x0 != x1)
