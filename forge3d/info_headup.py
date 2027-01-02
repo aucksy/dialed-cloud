@@ -25,19 +25,19 @@ def build():
     part('jet'); plate('jet', [[(0, .9), (0, -.9), (-150, -2.1), (-150, 2.1)]], -8.5, .2, warm, .02); part('')
     0 and rods('hor', [[(s * 116, HOR), (s * 168, HOR)] for s in (1, -1)] + [[(s * 116, HOR), (s * 116, HOR - 7)] for s in (1, -1)], 0, m, 1.9); part('')
     rods('wing', [[(-50, HOR), (-16, HOR)], [(16, HOR), (50, HOR)], [(-16, HOR), (-16, HOR - 6)], [(16, HOR), (16, HOR - 6)]], 1, m, 2.3); plate('dot', [disc(4.6, 0, HOR, 40), disc(2.5, 0, HOR, 40)], 1, .3, m, .05)
-    part('told'); T('10:08', 0, CY, 2, 92, m, F_, gap=.94, grow=.5); part('tnew'); T('10:09', 0, CY, 2, 92, new, F_, gap=.94, grow=.5); part('')
+    part('told'); T('10:08', 0, CY, 2, 92, m, F_, gap=.92, grow=.5); part('tnew'); T('10:09', 0, CY, 2, 92, new, F_, gap=.92, grow=.5); part('')
     # the day, as the heading
     T('WED 17 JUN', 0, 169, 2, 20.5, m, F_); plate('caret', [[(0, 137), (-5.5, 128), (5.5, 128)]], 2, .3, m, .05)
     for i in range(-9, 10): part(f'h{i}'); plate('tick', [rr(1.7, 10 if i % 3 == 0 else 6, .6, i * 11, 145 if i % 3 == 0 else 143)], 2, .3, soft_, .05)
     # two tapes
     part('')
     for s, name, val in ((-1, 'steps', '6,432'), (1, 'sun', '21°')):
-        x0, x1 = s * 151, s * 217; part(''); sign(name, s * 176, CY + 92, 2, 25, m, .3, .05); w = 1.8
-        plate('box', [[(s * 146, CY), (s * 155, CY + 15.5), (x1, CY + 15.5), (x1, CY - 15.5), (s * 155, CY - 15.5)], [(s * 148.4, CY), (s * 155.8, CY + 13.7), (x1 - s * w, CY + 13.7), (x1 - s * w, CY - 13.7), (s * 155.8, CY - 13.7)]], 2, .3, m, .05)
-        part('val' + name); T(val, s * 186, CY, 2, 16.6 if s < 0 else 18.5, m, F_)
+        x0, x1 = s * 151, s * 220; part(''); sign(name, s * 176, CY + 92, 2, 25, m, .3, .05); w = 1.8
+        plate('box', [[(s * 142, CY), (s * 149, CY + 17), (x1, CY + 17), (x1, CY - 17), (s * 149, CY - 17)], [(s * 144.3, CY), (s * 149.8, CY + 15.2), (x1 - s * w, CY + 15.2), (x1 - s * w, CY - 15.2), (s * 149.8, CY - 15.2)]], 2, .3, m, .05)
+        part('val' + name); T(val, s * 184, CY, 2, 18.6 if s < 0 else 21.5, m, F_)
         for i in range(-7, 8):
             part(f'{name}{i}'); big = i % 2 == 0; plate('tick', [rr(11 if big else 6, 1.7, .6, s * (151 + (5.5 if big else 3)), 0)], 2, .3, soft_, .05)
-            if big: t = f'{6400 + 50 * i:,}' if s < 0 else f'{21 + i // 2}°'; T(t, s * 168, 0, 2, 13, soft_, F_, 'RIGHT' if s < 0 else 'LEFT')
+            if big: t = f'{6400 + 50 * i:,}' if s < 0 else f'{21 + i // 2}°'; T(t, s * 168, 0, 2, 15, soft_, F_, 'RIGHT' if s < 0 else 'LEFT')
     part(''); fact('heart', '68', -112, -122, 2, 19.5, m, F_); fact('battery', '78%', 0, -122, 2, 19.5, m, F_); fact('drop', '10%', 112, -122, 2, 19.5, m, F_); fact('event', 'Lunch 12:30', 0, -164, 2, 19.5, m, F_)
 
 
@@ -53,6 +53,6 @@ def pose(n):
         for i in range(-7, 8):
             y = (i - v) * 21
             if name == 'sun': y = i * 21
-            move(f'{name}{i}', y=CY + y, show=26 < abs(y) < 79 if i % 2 == 0 else 19 < abs(y) < 80)
+            move(f'{name}{i}', y=CY + y, show=27 < abs(y) < 69 if i % 2 == 0 else 19 < abs(y) < 80)
     say('valsteps', f'{n.steps:,}'); q = (new + 2.6) / 5.; move('jet', 72, -190 + 420 * q, 88 + 136 * q, k=(.3 + .7 * ease(q * 2), 1, 1), show=n.i is not None and 0 < q < 1)
     for o in of('jet'): o.matrix_world = Matrix.Translation(Vector((-190 + 400 * q, 96 + 90 * q, 0)) * U) @ Matrix.Rotation(math.atan2(90, 400), 4, 'Z') @ Matrix.Scale(.25 + .75 * ease(q * 1.6), 4, Vector((1, 0, 0))) @ _first[o.name]

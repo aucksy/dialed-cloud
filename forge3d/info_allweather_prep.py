@@ -20,7 +20,7 @@ if look == 1:
         t = i / 38 * 2 * math.pi + R.normal(0, .05); low = .5 - .5 * math.sin(t + .5); side = abs(math.cos(t)) ** 2; L = R.uniform(18, 34) + R.uniform(.2, 1) * (70 * side + 22 * low); a = t + math.pi + R.normal(0, .42); fern(221 * math.cos(t), 221 * math.sin(t), a, L, 1.5, 3 if L > 40 else 2)
     y, x = np.mgrid[0:N, 0:N] / K - 240; r = np.hypot(x, y); a = np.asarray(im.resize((N, N), Image.LANCZOS), np.float32) / 255; soft = np.asarray(Image.fromarray((a * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(5 * K)), np.float32) / 255; g = np.asarray(Image.fromarray((R.random((N // 2, N // 2)) * 255).astype(np.uint8)).resize((N, N), Image.BICUBIC), np.float32) / 255
     a = np.clip(a * .95 + soft * .55 + np.clip((r - 188) / 34, 0, 1) ** 1.5 * .55 * (.6 + .6 * g), 0, .96); Image.fromarray((a * 255).astype(np.uint8)).save(f'{out}/frost.png')
-if look == 2:
+if look in (0, 2):
     n = 960; y, x = np.mgrid[0:n, 0:n] / 2 - 240.; y = -y; c = np.zeros((n, n, 3)); sx, sy = -150, 168; r = np.hypot(x - sx, y - sy); t = np.arctan2(y - sy, x - sx)
     c += np.array([1, .78, .46]) * (np.exp(-r / 15) * 1. + np.exp(-r / 62) * .34)[..., None]; c += np.array([1, .7, .38]) * (np.exp(-r / 80) * .28 * np.abs(np.cos(t * 6 + .4)) ** 40)[..., None]
     for k, rr, v, col in ((.62, 15, .05, (1, .6, .25)), (1.25, 26, .05, (1, .75, .4)), (1.5, 9, .09, (.6, .9, .8)), (1.85, 38, .045, (1, .55, .3))):

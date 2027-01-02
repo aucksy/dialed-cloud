@@ -1,15 +1,15 @@
 """SIX CYLINDERS: a clean racing engine, cut open for a museum. Six pistons stand in their polished bores; HOW HIGH A PISTON STANDS IS THE FACT. Under them the crank turns; red leads run round the plate with the time."""
 exec(open(os.path.join(HERE, 'info_w1kit.py'), encoding='utf8').read(), globals())
-LEAN, SWING, GLOW, EXP = 8., 40., 0., .62
+LEAN, SWING, GLOW, EXP = 8., 40., 0., .42
 LEAD = ['#e0201b', '#1f6fe0', '#f2a516', '#17a673'][look]; F_ = 'barlowsemicondensed_700'; N_ = 'barlow_condensed_semibold'
 X = [(i - 2.5) * 67 for i in range(6)]; PH = [0, 120, 240, 240, 120, 0]; CR, ZC, TH = -146., -33., 9.      # the crank: height, depth, throw
 FACTS = [('steps', '6,432', .64), ('heart', '68', .28), ('battery', '78%', .80), ('drop', '10%', .10), ('sun', '21°', .58), ('mail', '2', .20)]
-CROWN = lambda v: -36 + 54 * v
+CROWN = lambda v: -33 + 56 * v
 
 
 def build():
-    alu, alu2, cut = brushed('alu', (.80, .81, .83), .30, False, .22), brushed('alu2', (.88, .885, .90), .24, False, .2), grain(metal('cut', (.70, .71, .73), .42), 180, .16); pol, dark, ink, lead = metal('pol', (.90, .90, .92), .12), metal('dark', (.42, .43, .46), .4), matte('ink', '#0c0d10', .7), gloss('lead', LEAD, .12); steel, brass, cer, blk = metal('steel', (.74, .75, .78), .2), metal('brass', (.93, .70, .36), .2), gloss('cer', '#f7f5ef', .08), matte('blk', '#141518', .45)
-    bore = brushed('bore', (.66, .67, .70), .28, False, .3, .7)
+    alu, alu2, cut = gloss('alu', ['#f0e5cf', '#e4ebee', '#2b2f38', '#e9ebe4'][look], .1), brushed('alu2', (.93, .90, .85), .26, False, .2), grain(metal('cut', (.84, .80, .74), .40), 180, .14); pol, dark, ink, lead = metal('pol', (.90, .90, .92), .12), metal('dark', (.52, .49, .46), .4), matte('ink', '#0c0d10', .7), gloss('lead', LEAD, .12); steel, brass, cer, blk = metal('steel', (.74, .75, .78), .2), metal('brass', (.93, .70, .36), .2), gloss('cer', '#f7f5ef', .08), matte('blk', '#141518', .45)
+    bore = brushed('bore', (.80, .77, .73), .30, False, .3, .7)
     plate('back', [disc(246)], -74, 4, dark, .3)
     # the block with its comb: six bores that open into the crank room
     h, yb, yt = 28.4, -106., 33.; P = [(-math.sqrt(227 ** 2 - 186 ** 2), -186)] + [at(a, 227)[:2] for a in np.linspace(180 + 36, 180 + 61.5, 14)[1:]] + [(X[0] - h, yb)]
@@ -28,8 +28,8 @@ def build():
         turny('plug', [(0, 32), (2.4, 32), (2.4, 36), (4.6, 36.5), (4.6, 42), (7.4, 42.5), (7.4, 48), (5, 48.5), (4.2, 50), (4.2, 56)], steel, x, -13, 0, 6, 20); turny('cer', [(3.9, 47), (3.9, 53), (4.4, 54)], cer, x, -13, 0, 32); turny('boot', [(5.4, 52), (6.6, 53), (6.6, 58), (6, 60), (6.6, 62), (6, 64), (6, 72)], lead, x, -13, 0, 40)
     # pistons
     for i, (x, (s, t, v)) in enumerate(zip(X, FACTS)):
-        part(f'p{i}'); r = 26.6; prof = [(0, 0), (r - 2.4, 0), (r - .6, -1), (r - .3, -2.4), (r - .3, -4.2), (r - 2.2, -4.4), (r - 2.2, -6.4), (r - .3, -6.6), (r - .3, -8.8), (r - 2.2, -9), (r - 2.2, -11), (r - .3, -11.2), (r - .1, -13), (r, -20), (r, -56), (r - 1.2, -58), (r - 5, -58), (r - 5, -50)]; turny('piston', prof, alu2, x, -32, 0, 140, 30)
-        plate('pad', [rr(46, 41, 4, x, -35.5)], -14, 9.5, cer, .7); sign(s, x, -25.5, -4.6, 18.5, ink if s != 'heart' else lead, .5, .08); T(t, x, -45.5, -4.6, 17.2, ink, N_, bevel=.03)
+        part(f'p{i}'); r = 26.6; prof = [(0, 0), (r - 2.4, 0), (r - .6, -1), (r - .3, -2.4), (r - .3, -4.2), (r - 2.2, -4.4), (r - 2.2, -6.4), (r - .3, -6.6), (r - .3, -8.8), (r - 2.2, -9), (r - 2.2, -11), (r - .3, -11.2), (r - .1, -13), (r, -20), (r, -63), (r - 1.2, -65), (r - 5, -65), (r - 5, -58)]; turny('piston', prof, alu2, x, -32, 0, 140, 30)
+        plate('pad', [rr(55, 50, 5, x, -39)], -14, 9.5, cer, .7); sign(s, x, -26.5, -4.6, 22, ink if s != 'heart' else lead, .5, .08); T(t, x, -51, -4.6, 18.8, ink, N_, bevel=.03)
         part(f'r{i}'); turny('rod', [(6.4, 0), (6.4, -60)], pol, x, -32, 0, 48)
         part(f's{i}'); turny('sleeve', [(6.6, 40), (8.4, 40), (9.2, 39), (9.2, 34), (8, 33), (8, 12), (11, 4)], steel, x, 0, 0, 48); turnx('bigend', [(9, -7.5), (12.6, -7.5), (13.4, -6.7), (13.4, 6.7), (12.6, 7.5), (9, 7.5)], steel, x, 0, 0, 72)
         for q in (-1, 1): turny('bolt', [(0, 5), (2.2, 5), (2.2, -6), (0, -6)], brass, x + q * 4, 12.4, 0, 6, 20)
@@ -55,12 +55,12 @@ def build():
         for u in (34, 58): plate('comb', [shift(rr(37, 8, 3), *at(s * u, 223)[:2], s * u + 90)], 1, 13.5, blk, 1.4, 3)
     plate('comb', [rr(9, 37, 3, 0, 223)], 1, 13.5, blk, 1.4, 3)
     plate('tag', [rr(150, 27, 6, 0, -204)], 0, 4, cer, .8); fact('event', 'Lunch 12:30', 0, -204, 4, 15.5, ink, F_)
-    studio(.62, 13.5, (1, .98, .95), 47); sun(322, 48, 1.5, (1, .96, .88), 2.)
+    studio(.52, 13.5, (1, .93, .84), 46); sun(304, 42, 2.3, (1, .84, .62), 1.8)
 
 
 def pose(n):
     i = n.i; t = 36. if i is None else n.t; turn_ = t * 60 + 20
-    if i is not None: turn_ += 720 * ease((n.new + .1) / 1.5) + 300 * n.w
+    if i is not None: turn_ += 720 * ease((n.new + .1) / 1.5) + 420 * n.w
     move('crank', x=0, y=CR, z=ZC); rx = Matrix.Translation(Vector((0, CR, ZC)) * U) @ Matrix.Rotation(math.radians(turn_), 4, 'X')
     for o in of('crank'): o.matrix_world = rx @ _first[o.name]
     for v in ('old', 'new'): move('t' + v, show=(n.new >= 0) == (v == 'new'))
@@ -68,6 +68,6 @@ def pose(n):
         f = math.radians(turn_ + PH[k]); b = TH * math.cos(f); z = TH * math.sin(f); y = CROWN(v) + .55 * b
         w = (n.new + .15 - k * .11) / .9
         if i is not None and 0 < w < 1: y = mix(y, 20, math.sin(math.pi * w) ** 2)
-        if i is not None: y += 4 * math.sin(f * 2) * abs(n.w)
-        move(f'p{k}', y=y); move(f's{k}', y=CR + b, z=ZC + z); foot = y - 57; L = foot - (CR + b + 30); move(f'r{k}', y=foot, k=(1, max(.05, L / 60), 1)); g = [max(0, math.cos(f / 2 + q)) ** 6 for q in (.4, 2.2)]
+        if i is not None: y += 11 * math.cos(f) * min(1, 1.3 * abs(n.w))
+        move(f'p{k}', y=y); move(f's{k}', y=CR + b, z=ZC + z); foot = y - 64; L = foot - (CR + b + 30); move(f'r{k}', y=foot, k=(1, max(.05, L / 60), 1)); g = [max(0, math.cos(f / 2 + q)) ** 6 for q in (.4, 2.2)]
         for s, q in zip((-1, 1), g): move(f'v{k}{s}', y=-4.5 * q)

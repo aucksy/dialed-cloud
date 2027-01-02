@@ -56,10 +56,13 @@ def build():
     part('colon'); plate('colon', [rr(13, 13, 3, 0, 42), rr(13, 13, 3, 0, 2)], ZF, .7, ink, .15); part('')
     for y, w in ((93, 182), (-50, 200)): plate('line', [rr(2 * w, 1.5, .7, 0, y)], -14, .2, pr, .05)
     for x, y0, y1 in ((-50, 103, 130), (50, 103, 130), (0, -92, -62), (0, -134, -106)): plate('line', [rr(1.5, y1 - y0, .7, x, (y0 + y1) / 2)], -14, .2, pr, .05)
-    T('WED 17 JUN', 0, 160, ZS, 21, ink, F_); fact('heart', '68', -100, 116, ZS, 21, ink); fact('drop', WX[3], 0, 116, ZS, 21, ink); fact('mail', '2', 98, 116, ZS, 21, ink)
-    fact('steps', '6,432', -88, -77, ZS, 24, ink); fact('battery', '78%', 88, -77, ZS, 24, ink); fact(WX[1], WX[2], -70, -120, ZS, 24, ink)
-    hi, lo = WX[4].split('  ')
-    for t, x, u in ((hi, 50, 1), (lo, 118, -1)): plate('tri', [[(x - 24, -120 + 6 * u), (x - 31, -120 - 5 * u), (x - 17, -120 - 5 * u)]], ZS, .5, ink, .1); T(t, x - 12, -120, ZS, 20, ink, F_, 'LEFT')
+    T('WED 17 JUN', 0, 160, ZS, 21, ink, F_); fact('heart', '68', -100, 116, ZS, 21, ink); fact('mail', '2', 98, 116, ZS, 21, ink)
+    fact('steps', '6,432', -88, -77, ZS, 24, ink); fact('battery', '78%', 88, -77, ZS, 24, ink); 
+    for p, W_ in (('wa', WX), ('wb', ('', 'sun', '21°', '10%', '24°  14°'))):
+        if p == 'wb' and look: continue
+        part(p); fact('drop', W_[3], 0, 116, ZS, 21, ink); fact(W_[1], W_[2], -70, -120, ZS, 24, ink); hi, lo = W_[4].split('  ')
+        for t, x, u in ((hi, 50, 1), (lo, 118, -1)): plate('tri', [[(x - 24, -120 + 6 * u), (x - 31, -120 - 5 * u), (x - 17, -120 - 5 * u)]], ZS, .5, ink, .1); T(t, x - 12, -120, ZS, 20, ink, F_, 'LEFT')
+    part('')
     fact('event', 'Lunch 12:30', 0, -163, ZS, 21, ink)
     # the frame
     hole = [(214 * math.cos(c) + 11.5 * math.cos(t), 214 * math.sin(c) + 11.5 * math.sin(t)) for c in [0] for t in [0]]; plate('frame', [disc(246, n=360), shift(W, k=1.028), *[disc(13.2, 217 * sx * .7071, 217 * sy * .7071, 64) for sx in (1, -1) for sy in (1, -1)]], -16, 26, ti, 1.6, 4)
@@ -75,7 +78,9 @@ def build():
     part('bead'); plate('bead', [rr(5.4, 11, 2.6, 0, 229.5)], 9.6, 2.4, orange, .9); part('')
     plate('pane', [shift(W, k=1.01)], ZG - .6, .6, pane('pane', '#ffffff', .55), .1).visible_shadow = False
     if look == 0:
-        w = water('water', '#ffffff', 1.5, .62); drops('wet', wet(), ZG, w)
+        w = water('water', '#ffffff', 1.5, .62); WET = wet()
+        for k in range(NG): part(f'g{k}'); drops('wet', WET[k::NG], ZG, w, seed=k)
+        part('flare'); flat('flare', 480, 480, 0, 0, 14, film_('flare', 'flare.png', None, 480, k=0., add=True)); part('')
         for i, (x, y0, y1, r) in enumerate(RUN):
             part(f'run{i}'); drops('run', [(0, 0, r, .74, 1.75)], ZG, w, 48, 3 + i); R = np.random.default_rng(40 + i); y = y0
             j = 0
@@ -88,16 +93,29 @@ def build():
     else: studio(.50 if look != 2 else .3, 13.5, (1, .97, .93) if look != 1 else (.93, .97, 1), 46); sun(316, 50 if look != 2 else 40, 1.5 if look != 2 else 4.2, (1, .93, .82) if look != 1 else (.95, .98, 1), 1.6 if look != 2 else .6)
 
 
-BEADS = []
+BEADS, NG, ENERGY = [], 30, {}
+
+
+def air(k):
+    """0 = rain, 1 = the sun is here: light, ground, flare and the small numbers"""
+    for o in col.objects:
+        if o.type == 'LIGHT': e = ENERGY.setdefault(o.name, o.data.energy); o.data.energy = e * (mix(1, 2.6, k) if o.data.type == 'SUN' else mix(1, .62, k))
+    a, b = hexc(GROUND), hexc('#e2d9ba'); psh(bpy.data.materials['ground']).inputs['Base Color'].default_value = [mix(p, q, k) for p, q in zip(a, b)]
+    for q in bpy.data.materials['flare'].node_tree.nodes:
+        if q.bl_idname == 'ShaderNodeEmission': q.inputs[1].default_value = .9 * k
+    move('wa', show=k < .5); move('wb', show=k >= .5)
 
 
 def pose(n):
     move('bead', (n.tick + ease(n.f / .14)) * 6); i = n.i
     for v in ('old', 'new'): move('d3' + v, show=(n.new >= 0) == (v == 'new'))
     if look: return
-    Y = []
+    Y = []; dry = 0. if i is None else max(1 - ease((i - 1) / 12), ease((i - 84) / 16)); air(dry); move('flare', SWING * n.w * .5)
+    for k in range(NG):                                                                # drops land one after the other; when the wrist turns they run off the glass
+        if i is None: move(f'g{k}'); continue
+        land = ease((i - 2 - 16 * ((k * 7) % NG) / NG) / 2.5); g = ((k * 11) % NG) / NG; go = max(0., (i - 62 - 13 * g) / 17); z = land * (1 - ease((i - 80 - 8 * g) / 7)); s = go * go * (150 + 190 * g); move(f'g{k}', x=s * .55, y=-s, about=(0, 0, ZG), k=(1, 1, max(z, .02)), show=z > .03)
     for k, (x, y0, y1, r) in enumerate(RUN):
         if i is None: y = y1
-        else: t = i / 20; go = [(1.1, 34), (2.9, 46), (4.2, 60)][k]; y = y1 - go[1] * ease((t - go[0]) / 1.1) - 92 * ease((t - 3.6 - k * .25) / 1.5); y = max(y, y1 - 175)
-        Y.append(y); move(f'run{k}', x=way(k, y) + 5 * late(n, .1 * k), y=y)
-    for k, j, y in BEADS: move(f'bead{k}_{j}', show=y > Y[k] + RUN[k][3] * 1.6)
+        else: t = i / 20; go = [(1.1, 34), (1.9, 46), (2.5, 60)][k]; y = y1 - go[1] * ease((t - go[0]) / 1.1) - 320 * ease((t - 3.05 - k * .12) / 1.) ** 1.6
+        Y.append(y); on = i is None or (4 + 3 * k < i and y > -225); move(f'run{k}', x=way(k, y) + 5 * late(n, .1 * k), y=y, show=on)
+    for k, j, y in BEADS: move(f'bead{k}_{j}', show=y > Y[k] + RUN[k][3] * 1.6 and (i is None or 4 + 3 * k < i < 84 + j % 9))
