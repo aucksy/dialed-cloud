@@ -80,6 +80,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
@@ -109,6 +110,7 @@ import com.dialed.app.catalog.Find
 import com.dialed.app.catalog.Group
 import com.dialed.app.model.WatchConnection
 import com.dialed.app.ui.live.Lean
+import com.dialed.app.ui.live.LocalNow
 import com.dialed.app.ui.live.LocalStill
 import com.dialed.app.ui.parts.BigButton
 import com.dialed.app.ui.parts.Dial
@@ -119,6 +121,7 @@ import com.dialed.app.ui.parts.LiveWatch
 import com.dialed.app.ui.parts.Motion
 import com.dialed.app.ui.parts.Roll
 import com.dialed.app.ui.parts.RoundButton
+import com.dialed.app.ui.parts.TextLink
 import com.dialed.app.ui.parts.clicks
 import com.dialed.app.ui.parts.flies
 import com.dialed.app.ui.parts.gives
@@ -136,7 +139,10 @@ import com.dialed.app.ui.theme.Room
 import com.dialed.app.ui.theme.Voice
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
 
 /** The id of the tray with the faces that have a heart. It is no group of the shop. */
 private const val LOVED = "loved"
@@ -169,7 +175,7 @@ fun HomeScreen(
     hearts: Hearts = Hearts(), /** A face was opened from the tray of favourites. */ onHeartFace: (Face) -> Unit = onFace,
     knock: Knock = Knock.NONE, onUpdate: () -> Unit = {},
     /** The card with the offer was not closed yet. */ offer: Boolean = true, onOfferClosed: () -> Unit = {},
-    /** What the person looks for: only these faces are here. */ find: Find = Find(), onFind: () -> Unit = {}, onClear: () -> Unit = {},
+    /** What the person looks for: only these faces are here. */ find: Find = Find(), onFind: (Find) -> Unit = {}, onColour: () -> Unit = {},
 ) {
     val safe = WindowInsets.safeDrawing.asPaddingValues()
     val way = LocalLayoutDirection.current
@@ -203,7 +209,7 @@ fun HomeScreen(
     LaunchedEffect(list, groups, lead) { snapshotFlow { at }.drop(1).collect { if (list.isScrollInProgress) hand.step() } }
     val top: @Composable (Modifier) -> Unit = { m -> Box(m) { Top(wrist, null, onMore, onSetup) } }
     val rail: @Composable (Modifier) -> Unit = { m ->
-        Rail(groups.map { it.group.name }, at, onWall, onFind, find.on, m) { i ->
+        Rail(groups.map { it.group.name }, at, onWall, m) { i ->
             hand.step()
             scope.launch { if (still) list.scrollToItem(i + lead) else list.animateScrollToItem(i + lead) }
         }
@@ -211,35 +217,39 @@ fun HomeScreen(
     Column(Modifier.fillMaxSize().background(Room.Black).padding(top = safe.calculateTopPadding())) {
         if (LocalWide.current) Row(Modifier.padding(start = left, end = right), verticalAlignment = Alignment.CenterVertically) { rail(Modifier.weight(1f)); top(Modifier.width(280.dp)) }
         else { top(Modifier.padding(start = left, end = right)); rail(Modifier.padding(start = left, end = right)) }
-        if (find.on) Found(find, onClear, Modifier.padding(start = left, end = right))
+        if (find.on) Found(find, { onFind(Find()) }, Modifier.padding(start = left, end = right))
         Box(Modifier.weight(1f)) {
-            LazyColumn(Modifier.fillMaxSize().clicks(), list, contentPadding = PaddingValues(top = 6.dp, bottom = foot + 28.dp)) {
+            LazyColumn(Modifier.fillMaxSize().clicks(), list, contentPadding = PaddingValues(top = 6.dp, bottom = foot + 104.dp)) {
                 if (unfinished) item("setup") { Unfinished(wrist, since, onSetup, Modifier.padding(start = start - 8.dp, end = end - 8.dp, top = 8.dp, bottom = 8.dp)) }
                 else if (wrist.status.old) item("update") { Older(wrist, knock, onUpdate, Modifier.padding(start = start - 8.dp, end = end - 8.dp, top = 8.dp, bottom = 8.dp)) }
                 items(groups, key = { it.group.id }) { tray ->
                     val it = tray.group
                     // The card is a part of the first group and no item of its own: so the names of the groups still count the items.
                     Column {
-                        key(find) { Tray(it, tray.faces, looks, wrist, locks, priced, lean, start, end, spots, if (it.id == LOVED) onHeartFace else onFace, onGroup, hearts, loved) }
+                        key(find) { Tray(it, tray.faces, looks, wrist, locks, priced, lean, start, end, spots, if (it.id == LOVED) onHeartFace else onFace, onGroup, hearts, loved, find) }
                         if (it.id == FaceCatalog.groups[0].id) AnimatedVisibility(offered, exit = shrinkVertically(tween(if (still) 0 else 320, easing = Motion.Out)) + fadeOut(tween(if (still) 0 else 200))) {
                             OfferCard(tried, locks, onEverything, onOfferClosed, Modifier.padding(start = start - 8.dp, end = end - 8.dp, top = 6.dp, bottom = 14.dp))
                         }
                     }
                 }
-                if (locks.rights.full) item("all") { AllOpen(Modifier.padding(start = start - 8.dp, end = end - 8.dp, top = 20.dp)) }
+                if (locks.rights.full && !find.on) item("all") { End(wrist, onFace, Modifier.padding(start = start, end = end, top = 36.dp)) }
             }
             // What scrolls goes softly under the names of the groups.
             Box(Modifier.fillMaxWidth().height(16.dp).drawBehind { drawRect(Brush.verticalGradient(listOf(Room.Black, Color.Transparent))) })
+            // The bar stands where the wall has it. On a wide page it keeps to the side, so the watches stay free.
+            val wide = LocalWide.current
+            Box((if (wide) Modifier.align(Alignment.BottomStart).width(340.dp + left) else Modifier.align(Alignment.BottomCenter).fillMaxWidth().drawBehind {
+                drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.5f to Room.Black.copy(alpha = 0.82f), 1f to Room.Black))
+            }).padding(start = start, end = if (wide) 0.dp else end, top = 36.dp, bottom = foot + 16.dp)) { FindBar(find, onFind, onColour) }
         }
     }
 }
 
 /** The names of the groups. The gold follows the page; a tap goes there. The first button opens the wall of all watches. */
 @Composable
-private fun Rail(names: List<String>, at: Int, onWall: () -> Unit, onFind: () -> Unit, finds: Boolean, modifier: Modifier, onPick: (Int) -> Unit) {
+private fun Rail(names: List<String>, at: Int, onWall: () -> Unit, modifier: Modifier, onPick: (Int) -> Unit) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        RoundButton(Icons.Wall, "All faces at once", onWall, Modifier.padding(start = 14.dp), filled = true)
-        RoundButton(Icons.Looks, "Find a face by colour or facts", onFind, Modifier.padding(start = 8.dp, end = 6.dp), filled = true, on = finds)
+        RoundButton(Icons.Wall, "All faces at once", onWall, Modifier.padding(start = 14.dp, end = 12.dp), filled = true)
         val scroll = rememberScrollState()
         val places = remember(names) { mutableStateListOf<Rect>().apply { repeat(names.size) { add(Rect.Zero) } } }
         val here = places.getOrElse(at) { Rect.Zero }
@@ -277,7 +287,7 @@ private fun Rail(names: List<String>, at: Int, onWall: () -> Unit, onFind: () ->
 @Composable
 private fun Tray(
     group: Group, faces: List<Face>, looks: Map<String, Map<String, String>>, wrist: Wrist, locks: Locks, priced: Boolean, lean: Lean?, start: Dp, end: Dp,
-    spots: MutableMap<String, Int>, onFace: (Face) -> Unit, onGroup: (Group) -> Unit, hearts: Hearts, loved: MutableState<String?>,
+    spots: MutableMap<String, Int>, onFace: (Face) -> Unit, onGroup: (Group) -> Unit, hearts: Hearts, loved: MutableState<String?>, find: Find,
 ) {
     val pager = rememberPagerState((spots[group.id] ?: 0).coerceIn(faces.indices)) { faces.size }
     val hand = rememberTouch()
@@ -317,7 +327,7 @@ private fun Tray(
             }
             if (group.id != LOVED) {
                 if (priced || locks.rights.has(group)) Price(locks.rights.has(group), locks.counter[group.id], group) { onGroup(group) }
-                else OneFree(group) { onFace(group.free) }
+                else if (group.free in faces) OneFree(group) { onFace(group.free) }
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -330,7 +340,8 @@ private fun Tray(
         val worn = faces.count { it.id in wrist.ever }
         Row(Modifier.padding(top = 10.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
             Canvas(Modifier.size((faces.size * 11).dp, 16.dp)) { marks(faces.size, page + pager.currentPageOffsetFraction) { faces[it].id in wrist.ever } }
-            if (worn > 0) Roll("$worn of ${faces.size} worn", Voice.Small, Room.Soft)
+            if (find.on && group.id != LOVED) Text(find.part(faces.size, group.faces.size), style = Voice.Small, color = Room.Soft)
+            else if (worn > 0 && !find.on) Roll("$worn of ${faces.size} worn", Voice.Small, Room.Soft)
         }
     }
 }
@@ -515,11 +526,37 @@ private fun OfferCard(tried: Int, locks: Locks, onAll: () -> Unit, onClosed: () 
     RoundButton(Icons.Close, "Close the offer", onClosed, Modifier.align(Alignment.TopEnd).padding(4.dp))
 }
 
+/**
+ * The end of the collections, for a person who has all of them: a dial with one mark for each face. Gold are the ones that
+ * were on the wrist. In the middle waits one that was not; each day it is another one.
+ */
 @Composable
-private fun AllOpen(modifier: Modifier) = Column(
-    modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Room.Fill).border(1.dp, Room.Line, RoundedCornerShape(28.dp)).padding(20.dp),
-    horizontalAlignment = Alignment.CenterHorizontally,
-) {
-    Text("All ${FaceCatalog.faces.size} faces are unlocked", Modifier.semantics { heading() }, style = Voice.Group, color = Room.Ink)
-    Text("Thank you. Wear a new one each day.", Modifier.padding(top = 6.dp), style = Voice.Say, color = Room.Soft)
+private fun End(wrist: Wrist, onFace: (Face) -> Unit, modifier: Modifier) {
+    val faces = FaceCatalog.faces
+    val now = LocalNow.current
+    val rest = faces.filter { it.id !in wrist.ever }
+    val day = remember { (now() / 86_400_000L).toInt() }
+    val next = rest.ifEmpty { faces }.let { it[(day * 37) % it.size] } // 37: the next day brings another group
+    val hand = rememberTouch()
+    val touch = remember { MutableInteractionSource() }
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            Modifier.gives(touch).size(232.dp).drawBehind {
+                val far = size.minDimension / 2 - 8.dp.toPx()
+                faces.forEachIndexed { i, f ->
+                    val was = f.id in wrist.ever
+                    val a = (i + 0.5f) / faces.size * 2 * PI.toFloat()
+                    val long = (if (was) 7f else 4f).dp.toPx()
+                    drawLine(
+                        if (was) Room.Gold else Room.Ink.copy(alpha = 0.34f), Offset(center.x + (far - long) * sin(a), center.y - (far - long) * cos(a)), Offset(center.x + (far + long) * sin(a), center.y - (far + long) * cos(a)),
+                        (if (was) 2.6f else 1.5f).dp.toPx(), StrokeCap.Round,
+                    )
+                }
+            }.clip(CircleShape).clickable(touch, null, role = Role.Button) { hand.press(); onFace(next) }.semantics { contentDescription = "${next.name}, ${next.kind}" },
+            contentAlignment = Alignment.Center,
+        ) { Dial(next, Modifier.size(176.dp)) }
+        Text(if (rest.isEmpty()) "You have worn all ${faces.size} faces" else "${faces.size - rest.size} of ${faces.size} worn", Modifier.padding(top = 20.dp).semantics { heading() }, style = Voice.Group, color = Room.Ink, textAlign = TextAlign.Center)
+        Text(if (rest.isEmpty()) "How about ${next.name} again?" else "You have not worn ${next.name} yet.", Modifier.padding(top = 4.dp), style = Voice.Say, color = Room.Soft, textAlign = TextAlign.Center)
+        TextLink("Look at ${next.name}", { onFace(next) }, Modifier.padding(top = 2.dp), color = Room.Gold)
+    }
 }

@@ -66,6 +66,18 @@ must tap 'Surprise me'; sleep 1; shot p03_wall_flies; must see 'Look at .*' 10; 
 must tap 'Look at .*'; must see 'Face [0-9]+ of [0-9]+, .*'; must tap 'Back'; must see 'All [0-9]+ faces'
 must tap 'Show the collections'; must see 'Connect your watch'; sleep 2; shot p03_home  # the page stands at the group of the face where the wall came to rest
 must tap 'All faces at once'; must see 'All [0-9]+ faces'
+# Find a face: a colour on the wall, one of its faces on the stage, the same colour in the collections, both filters together, and back to all.
+C='Choose a colour.*'; W='Push the wall, tap a watch'
+must tap "$C"; must see 'Show all [0-9]+ faces'; sleep 1; shot p03_find
+must tap 'Blue, .*'; must tap 'Show [0-9]+ blue faces'; must see '[0-9]+ blue faces'; sleep 2; shot p03_find_blue
+must tap 'Look at Linen'; must see 'Face 1 of [0-9]+, .*'; sleep 1; shot p03_find_stage; drag 83 38 19 38 800; must see 'Face 2 of [0-9]+, .*'; alive "the blue faces"
+must tap 'Back'; must see '[0-9]+ blue faces'; must tap 'Show the collections'; must see '[0-9]+ of [0-9]+ (is|are) blue'; sleep 2; shot p03_find_home
+must tap 'Free'; must see '[0-9]+ free blue faces'; sleep 1; shot p03_find_both
+must tap 'All [0-9]+ faces'; must tap 'All faces at once'; must see "$W"; must see 'All [0-9]+ faces'
+# A search with two or three faces makes no wall: the collections show them, and all faces bring the wall back.
+must tap "$C"; must tap 'Blue, .*'; must tap 'Show [0-9]+ blue faces'; must tap 'Free'; must see 'All faces at once'; sleep 1; shot p03_find_few
+must tap 'All [0-9]+ faces'; must see "$W"
+must tap 'Free'; must see '[0-9]+ free faces'; sleep 2; shot p03_find_free; must tap 'All'; must see "$W"
 adb shell am force-stop $P; sleep 1; adb shell am start -W -n $P/com.dialed.app.MainActivity > /dev/null  # the app remembers the wall
 must see 'All [0-9]+ faces' 20; sleep 2; shot p03_wall_again; must tap 'Show the collections'; must see 'Connect your watch'
 must top; must first

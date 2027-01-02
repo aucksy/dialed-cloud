@@ -25,32 +25,33 @@ enum class Shade(val title: String, val light: Long, val tone: Long, val deep: L
     }
 }
 
-/** What the person looks for: a [shade], faces [full] of facts, or both. Empty: all faces. */
+/** What the person looks for: a [shade], only the [free] faces, or both. Empty: all faces. */
 @Immutable
-data class Find(val shade: Shade? = null, val full: Boolean = false) {
-    val on: Boolean get() = shade != null || full
+data class Find(val shade: Shade? = null, val free: Boolean = false) {
+    val on: Boolean get() = shade != null || free
 
     /** The faces that fit. With a colour the strongest come first, so that they hang in the middle of the wall. */
     val faces: List<Face> by lazy {
         val some = shade?.wearers?.keys?.mapNotNull { id -> FaceCatalog.faces.firstOrNull { it.id == id } } ?: FaceCatalog.faces
-        if (full) some.filter { facts(it) >= MANY } else some
+        if (free) some.filter { it.free } else some
     }
 
     /** Each of these faces in the colour that was asked for. */
     val looks: Map<String, Map<String, String>> by lazy { shade?.let { s -> faces.associate { it.id to s.wearers.getValue(it.id) } }.orEmpty() }
 
-    /** "24 blue faces", "57 faces full of facts". */
-    val title: String get() = faces.size.let { n -> "$n ${shade?.let { it.word + " " }.orEmpty()}${if (n == 1) "face" else "faces"}${if (full) " full of facts" else ""}" }
+    /** "24 blue faces", "16 free faces", "4 free blue faces". */
+    val title: String get() = faces.size.let { n -> "$n ${if (free) "free " else ""}${shade?.let { it.word + " " }.orEmpty()}${if (n == 1) "face" else "faces"}" }
 
-    fun save(): String = "${shade?.name.orEmpty()};$full"
+    /** What a group says when only [n] of its [all] faces fit: "2 of 7 are blue". The price beside it is still that of the whole group. */
+    fun part(n: Int, all: Int): String = "$n of $all ${if (n == 1) "is" else "are"} ${listOfNotNull(shade?.word, "free".takeIf { free }).joinToString(" and ")}"
+
+    /** Enough of them for a wall. Fewer would hang there again and again, so the collections show them. */
+    val wall: Boolean get() = faces.size >= 7
+
+    fun save(): String = "${shade?.name.orEmpty()};$free"
 
     companion object {
-        /** So many facts make a face full of facts. */
-        const val MANY = 4
-
         fun read(text: String) = Find(Shade.entries.firstOrNull { it.name == text.substringBefore(';') }, text.endsWith("true"))
-
-        fun facts(face: Face): Int = Shades.FACTS[face.id] ?: 0
 
         /** The small still picture of a look that is not the one the face starts with; null when the app has none. */
         fun picture(face: Face, choices: Map<String, String>): String? =
