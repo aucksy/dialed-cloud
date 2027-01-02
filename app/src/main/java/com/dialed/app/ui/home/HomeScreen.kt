@@ -325,7 +325,7 @@ private fun Tray(
                 }
                 Text(group.line, style = Voice.Small, color = Room.Soft)
             }
-            if (group.id != LOVED) {
+            if (group.id != LOVED && !find.free) { // a price beside a free face reads as the price of that face
                 if (priced || locks.rights.has(group)) Price(locks.rights.has(group), locks.counter[group.id], group) { onGroup(group) }
                 else if (group.free in faces) OneFree(group) { onFace(group.free) }
             }

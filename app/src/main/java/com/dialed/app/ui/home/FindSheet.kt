@@ -101,7 +101,7 @@ fun FindSheet(find: Find, onFind: (Find) -> Unit, onClose: () -> Unit) {
                             }
                         }
                     }
-                    if (find.free) Text("Colours without a free face are dim.", Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp), style = Voice.Small, color = Room.Soft)
+                    if (Shade.entries.any { Find(it, find.free).faces.isEmpty() }) Text("Colours without a free face are dim.", Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp), style = Voice.Small, color = Room.Soft)
                 }
                 Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 24.dp, top = 8.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (find.shade != null) TextLink("Clear", { onFind(find.copy(shade = null)) })
