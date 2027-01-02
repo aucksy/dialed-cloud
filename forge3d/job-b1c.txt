@@ -1,0 +1,4 @@
+# max 3
+parts barograph 1 1440 90 base0 figure0 figure1 figure2 figure3 figure4 figure5 figure6 figure7 figure8 figure9 arm tag steps battery colon
+parts barograph 2 1440 90 base0 figure0 figure1 figure2 figure3 figure4 figure5 figure6 figure7 figure8 figure9 tag colon
+parts barograph 3 1440 90 base0 figure0 figure1 figure2 figure3 figure4 figure5 figure6 figure7 figure8 figure9 tag colon
