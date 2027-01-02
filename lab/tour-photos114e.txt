@@ -1,0 +1,15 @@
+# 1.14.0: one day and one night photo of each new face, for the player test. name | FaceDir | overrides | options
+warm-a | Zz-Probe | | aod=0
+warm-b | Zz-Probe | | aod=0
+warm-c | Zz-Probe | | aod=0
+warm-d | Zz-Probe | | aod=0
+warm-e | Zz-Probe | | aod=0
+warm-f | Zz-Probe | | aod=0
+saturn-f1 | Lucent-Saturn | slots=ABC | wait=9
+saturn-f2 | Lucent-Saturn | slots=ABC | wait=12
+saturn-f3 | Lucent-Saturn | slots=ABC | wait=9
+wintergarden-full | Lucent-WinterGarden | slots=ABC | wait=9
+lido-full | Lucent-Lido | slots=ABC | wait=9
+saturn-f4 | Lucent-Saturn | slots=ABC look=1 | wait=9
+saturn-f5 | Lucent-Saturn | slots=CAB look=2 | wait=9
+saturn-f6 | Lucent-Saturn | | wait=9

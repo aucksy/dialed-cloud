@@ -1,0 +1,11 @@
+facet | Lucent-Facet | 0
+facet-t | Lucent-Facet | 1
+paintbox | Lucent-Paintbox | 0
+paintbox-t | Lucent-Paintbox | 1
+metro | Lucent-Metro | 0
+loop | Lucent-Loop | 0
+pulse | Lucent-Pulse | 0
+loop-t | Lucent-Loop | 1
+pulse-t | Lucent-Pulse | 1
+soleil | Lucent-Soleil | 0
+goldenseam | Lucent-GoldenSeam | 0

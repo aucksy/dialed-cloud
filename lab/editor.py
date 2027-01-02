@@ -1,0 +1,59 @@
+"""The watch's own editor: hold the dial, press the pencil, go to the number fields, and touch each one.   editor.py <list> <shard> <shards>
+list: name | Face | tight (1: first lab/tight.py)      pictures shots/<name>-<step>.png, the words on the screen shots/<name>-<step>.xml"""
+import os, re, shutil, subprocess, sys, time
+import xml.etree.ElementTree as ET
+sys.path.insert(0, 'lab'); import tight
+src, shard, shards = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); os.makedirs('shots', exist_ok=True)
+
+
+def adb(*a, t=40, out=False):
+    try: r = subprocess.run(['adb', *a], timeout=t, capture_output=True); return r.stdout if out else r.stdout.decode(errors='replace').strip()
+    except subprocess.TimeoutExpired: print('timeout', a); return b'' if out else ''
+sh = lambda c, **k: adb('shell', c, **k)
+top = lambda: sh('dumpsys activity activities | grep -m1 topResumedActivity')[-110:]
+
+
+def see(name):
+    open(f'shots/{name}.png', 'wb').write(adb('exec-out', 'screencap', '-p', out=True))
+    sh('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml'); x = sh('cat /sdcard/u.xml'); open(f'shots/{name}.xml', 'w', encoding='utf-8').write(x)
+    n = [(re.findall(r' (?:text|content-desc)="([^"]+)"', k), [int(v) for v in re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', k).groups()]) for k in re.findall(r'<node[^>]*>', x)]
+    n = [(' / '.join(w), b) for w, b in n if w]; print('  ', name, top(), '|', n[:14]); return n
+
+
+def home():
+    for _ in range(10):
+        t = top()
+        if t and not re.search('charging|setup|oobe|hello|welcome|provision|retail|editor|picker|customiz', t, re.I): return
+        sh('input keyevent KEYCODE_HOME'); time.sleep(1.5)
+
+
+for c in ('settings put global device_provisioned 1', 'settings put secure user_setup_complete 1', 'dumpsys battery unplug', 'dumpsys battery set status 3', 'dumpsys battery set level 78', 'settings put global auto_time 0', 'cmd alarm set-timezone UTC', 'settings put system screen_off_timeout 1800000', 'settings put global heads_up_notifications_enabled 0'): sh(c)
+time.sleep(4); home(); W = int(re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1][0]); Z = W / 480; M = W // 2
+for k in ('SLEEP', 'WAKEUP'): sh(f'input keyevent KEYCODE_{k}'); time.sleep(2)
+rows = [[p.strip() for p in (l + '||').split('|')[:3]] for l in open(src) if l.strip()][shard::shards]
+for i, (name, face, tg) in enumerate(rows):
+    d = 'x_' + name; shutil.copytree(face, d); wf = f'{d}/app/src/main/res/raw/watchface.xml'; x = open(wf, encoding='utf-8').read()
+    if tg == '1': x = tight.tight(x); open(wf, 'w', encoding='utf-8').write(x)
+    pkg = f'lab.e{shard}n{i}'; r = subprocess.run([sys.executable, 'lab/pack.py', d, 'f.apk', pkg], capture_output=True, text=True)
+    if r.returncode: print('::error::pack', name, r.stdout, r.stderr[-900:]); continue
+    print('==', name, face, tg, adb('install', '-r', '--no-incremental', 'f.apk', t=90).splitlines()[-1:])
+    print(sh(f'am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation set-watchface --es watchFaceId {pkg}')[-70:]); time.sleep(7); home(); see(f'{name}-0')
+    def hold():
+        sh(f'input swipe {M} {M} {M} {M} 1800'); time.sleep(3.5); return see(f'{name}-1hold')
+    n = hold()
+    go = [b for w, b in n if re.search('edit|customi|pencil', w, re.I)]; x0, y0 = ((go[0][0] + go[0][2]) // 2, (go[0][1] + go[0][3]) // 2) if go else (M, int(W * .9))
+    print('   pencil', go, x0, y0); sh(f'input tap {x0} {y0}'); time.sleep(5); n = see(f'{name}-2edit0'); last = None
+    for p in range(1, 5):
+        sh(f'input swipe {int(W * .8)} {M} {int(W * .2)} {M} 250'); time.sleep(2.2); n = see(f'{name}-2edit{p}')
+        now = open(f'shots/{name}-2edit{p}.png', 'rb').read()
+        if now == last: break
+        last = now
+    print('   ', sh('logcat -d | grep -iE "ComplicationSlot|editor" | tail -5')[:900])
+    for m in re.finditer(r'<ComplicationSlot\b.*?</ComplicationSlot>', x, re.S):  # a finger on the middle of each field: which one opens?
+        s = ET.fromstring(m.group(0)); b = next(c for c in s if c.tag.startswith('Bounding')); ox, oy = float(s.get('x')), float(s.get('y'))
+        if b.tag == 'BoundingArc': a, q, c_, e = tight.arc(b)
+        else: a, q = float(b.get('x')), float(b.get('y')); c_, e = a + float(b.get('width')), q + float(b.get('height'))
+        cx, cy = int((ox + (a + c_) / 2) * Z), int((oy + (q + e) / 2) * Z); here = top(); print(f'   field {s.get("slotId")}: finger at {cx},{cy}'); sh(f'input tap {cx} {cy}'); time.sleep(3.5); see(f'{name}-3field{s.get("slotId")}')
+        if top() != here: sh('input keyevent KEYCODE_BACK'); time.sleep(2.5)
+        if s.get('slotId') == '1': see(f'{name}-4back')
+    sh('input keyevent KEYCODE_HOME'); time.sleep(1); sh('input keyevent KEYCODE_HOME'); time.sleep(1); home()
