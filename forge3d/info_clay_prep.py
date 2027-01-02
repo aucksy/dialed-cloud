@@ -1,6 +1,6 @@
 """the red clay court: brushed in round lines, white tape lines under a little dust, slides and ball marks. 1440 px + the height of the brush lines"""
 from info_w3_prepkit import *
-look, out = arg(); C = [('#c9653a', '#a84a28', '#e39a6c'), ('#3f7f63', '#2c6650', '#7fb39a'), ('#4b78a8', '#345f8e', '#8fb0d0'), ('#b9826a', '#9a6550', '#dcb49c')][look]; a, b, c = map(hexa, C)
+look, out = arg(); C = [('#c05a34', '#9f4325', '#e39a6c'), ('#3f7f63', '#2c6650', '#7fb39a'), ('#4b78a8', '#345f8e', '#8fb0d0'), ('#b9826a', '#9a6550', '#dcb49c')][look]; a, b, c = map(hexa, C)
 wob = 3.2 * nz(46) + 1.2 * nz(14); q = 8.; el = lambda cx, cy, kx: np.hypot((X - cx) * kx, Y - cy); d1, d2 = el(0, 262, 1.35), el(0, -262, 1.35); d = np.minimum(d1, d2) + wob; ph = d / 2.35 * 2 * np.pi; fine = np.sin(ph) * (.55 + .45 * nz((9, 9))) + .5 * nz(.9) + .35 * nz(.5); broad = np.sin(d / 23 * np.pi)
 h = .5 + .11 * fine; g = mixc(b, a, .62 + .10 * broad + .10 * fb(80) + .085 * fine); g = mixc(g, c, .16 * st(.5, 1.6, fb(26)) + .05 * np.clip(nz(.45), 0, 3))
 T = np.zeros_like(X); r = np.random.default_rng(5)

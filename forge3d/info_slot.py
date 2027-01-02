@@ -35,18 +35,18 @@ def build():
     x, y, a, _ = on(.118); redm, white, steel2 = gloss('red', Q['red'], .12), gloss('white', Q['tin'], .15), metal('steel', STEEL, .2); c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); plate('deck', [shift(rr(62, 15, 2), x, y, a)], 27, 2.6, redm, .8); [plate('railing', [shift(rr(62, 1.6, .5), x + q * 6.9 * s, y + q * 6.9 * c, a)], 29.4, 3.4, white, .5) for q in (-1, 1)]
     for q in (-1, 1):
         for p_ in (-1, 1): X, Y = x + q * 28.5 * c + p_ * 6 * s, y - q * 28.5 * s + p_ * 6 * c; tube('leg', [(X, Y, 0), (X, Y, 28)], 1.2, steel2, 10)
-    fm, tin, ink = gloss('enamel', Q['fig'], .06), gloss('tin', Q['tin'], .12), gloss('ink', Q['ink'], .2); kw = dict(font='oswald_700', thick=6.4, bevel=1.3)                              # the time: thick enamel
-    for t, X in (('1', -119), ('0', -60), ('0', 53)): word(t, X, 19, 7.8, 104, fm, **kw)
-    [lathe('dot', [(0, 15.5), (6.5, 15.5), (7.8, 14.2), (7.8, 0)], fm, 48, xy=(-3, 19 + q)) for q in (-21, 21)]; part('old'); word('8', 120, 19, 7.8, 104, fm, **kw); part('new'); word('9', 120, 19, 7.8, 104, fm, **kw); part('')
+    fm, tin, ink = gloss('enamel', Q['fig'], .06), gloss('tin', Q['tin'], .12), gloss('ink', Q['ink'], .2); kw = dict(font='oswald_700', thick=5., bevel=1.3); kc = {**kw, 'thick': 3.2, 'bevel': .8, 'grow': 2.0}; cream = gloss('side', Q['tin'], .1)                              # the time: thick enamel
+    for t, X in (('1', -116), ('0', -59), ('0', 50)): word(t, X, 18, 10.5, 96, fm, **kw); word(t, X, 18, 4., 96, cream, **kc)
+    [lathe('dot', [(0, 15.5), (6.5, 15.5), (7.8, 14.2), (7.8, 0)], fm, 48, xy=(-4, 18 + q)) for q in (-21, 21)]; part('old'); word('8', 116, 18, 10.5, 96, fm, **kw); word('8', 116, 18, 4., 96, cream, **kc); part('new'); word('9', 116, 18, 10.5, 96, fm, **kw); word('9', 116, 18, 4., 96, cream, **kc); part('')
     RED, BLU, SUNY = gloss('r2', Q['red'], .15), gloss('b2', '#2f6f9e', .15), gloss('y2', '#eba51c', .15)
-    def sgn(P, P2, rim, z=5.): plate('rim', [P], 0, z, rim, 1.); plate('tin', [P2], .8, z + .4, tin, .6)
-    W = lambda t, x, y, cap=20, al='C', z=5.9, wide=None: word(t, x, y, z, cap, ink, 'barlowsemicondensed_700', .25, .1, align=al, wide=wide)
-    def round_(x, y, s, t, col_): sgn(disc(27.5, x, y), disc(24.5, x, y), col_); sign(s, x, y + 9.5, 5.6, 21, col_, .6, .15); W(t, x + (2 if '°' in t else 0), y - 9.5, 19, wide=42)
-    round_(-92, 101, 'sun', '21°', SUNY); round_(92, 101, 'drop', '10%', BLU); round_(-119, -66, 'heart', '68', RED); round_(119, -66, 'battery', '78', gloss('g2', '#3b7d54', .15)); sgn(rr(116, 32, 6, 0, 104), rr(110.5, 26.5, 4, 0, 104), fm); W('WED 17 JUN', 0, 104, 18, wide=98)
-    chrome = metal('chrome', STEEL, .12); plate('counter', [rr(150, 38, 7, 0, -62)], 0, 11, redm, 2.2); plate('well', [rr(92, 27, 3, 21, -62)], 10.6, 1.2, chrome, .5); plate('dark', [rr(88, 23.5, 2, 21, -62)], 11.2, .9, dark, .2); sign('steps', -47, -62, 11, 27, white, .8, .2); drum = matte('drum', '#f9f4e6', .4)                 # LAPS = steps: a counter with drums
-    for i, d in enumerate('6432'):
-        X = -12 + 22 * i; part(f'drum{i}'); lathe_x('drum', X, -62, 5., 9.4, 20.2, drum); word(d, X, -62, 14.5, 19, ink, 'barlowsemicondensed_700', .1, .05); part('')
-    ball('knob', (79, -62, 7), 5, chrome, (1, 1, 1)); sgn(rr(122, 25, 5, 0, -101), rr(117, 20, 3.5, 0, -101), fm); sign('event', -45, -101, 5.6, 19, RED, .6, .15); W('Lunch 12:30', -31, -101, 15.5, 'L')
+    rim, ground = gloss('rim', Q['fig'], .12), tin
+    def fact(s, t, x, y, w, part_=''):
+        """all facts are small tin signs of one family: navy rim, cream field, navy sign and figures"""
+        plate('rim', [rr(w, 31, 6, x, y)], 0, 5.4, rim, 1.1); plate('tin', [rr(w - 5.5, 25.5, 4, x, y)], .8, 5.4, ground, .5); part(part_); o = word(t, 0, y, 6.3, 18, ink, 'barlowsemicondensed_700', .25, .1, align='L'); bpy.context.view_layer.update(); W = o.dimensions[0] / U; g = 24 if s else 0; X = x - (W + g) / 2; o.location.x += (X + g) * U
+        if s: sign(s, X + 9, y, 6.25, 20, ink, .6, .15)
+        part('')
+        for q in (-1, 1): ball('rivet', (x + q * (w / 2 - 5.5), y + 8.5, 6.2), 1., ink, (1, 1, .5), seg=10)
+    fact('sun', '21°', -80, 97, 70); fact(None, 'WED 17', 0, 97, 82); fact('drop', '10%', 82, 97, 74); fact('steps', '6432', -69, -60, 94, 'steps'); fact('heart', '68', 16, -60, 68); fact('battery', '78', 89, -60, 68); fact('event', 'Lunch 12:30', 0, -97, 146)
     cars(); stand()
     sun(318, 36, 4.7, (1, .91, .76), 1.3); sky('#a9b4c4', '#dfe3e8', .62); lamp(330, 60, (7, 1.), 3.2, (1, .96, .9), see='shine'); part('shade')
     for a, w in ((18, 24), (108, 20)):                                                                                                             # the bars of the window, high up: only their shadow is seen
@@ -98,5 +98,4 @@ def pose(n):
     q = ease((n.new + .5) / .3) * (1 - ease((n.new - 2.2) / .4)) if n.i is not None else 0.; wv = math.sin(n.new * 12) * q + .12 * math.sin(n.t * 2.2); fx, fy, fa, _ = on(.118); fa += 180; hd = (.26 + .07 * wv, .20, .70 + .22 * q); A = math.radians(fa); F['m'].put(body(fx, fy, fa, 30, dict(rh=hd, lh=(-.18, .04, .48), chest=(0, .02, .80)), 'cap', z=29.6))
     move('flag', a=fa + 38 * wv, x=fx + 30 * (hd[0] * math.cos(A) + hd[1] * math.sin(A)), y=fy + 30 * (-hd[0] * math.sin(A) + hd[1] * math.cos(A)), z=29.6 + 30 * hd[2], tip=-20 * q, toward=fa)
     k = ease((n.new + .05) / .22); dz = 30 * (1 - ease((n.new - .18) / .30)); move('old', z=-22 * k, show=n.new < .17); move('new', z=dz, show=n.new >= .17)
-    for i in range(4): move(f'drum{i}', about=(0, -62, 5), tip=6 * spring(n.new - .05 * i, 3, 4), toward=0)
     move('shade', x=6 * math.sin(n.t * .3))

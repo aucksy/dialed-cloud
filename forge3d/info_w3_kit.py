@@ -2,13 +2,13 @@
 _zero = {}
 
 
-def word(t, x, y, z, cap, m, font='barlowsemicondensed_700', thick=.6, bevel=.12, align='C', wide=None, a=0., gap=1.):
+def word(t, x, y, z, cap, m, font='barlowsemicondensed_700', thick=.6, bevel=.12, align='C', wide=None, a=0., gap=1., grow=0.):
     """words whose capitals are `cap` high, the middle of them exactly at x,y (align L or R: x is that edge)"""
     def box(o): bpy.context.view_layer.update(); b = np.array([v[:] for v in o.bound_box]); return b.min(0), b.max(0)
     if font not in _zero:
         c = bpy.data.curves.new('z', 'FONT'); c.body, c.size = '0', 1.; c.font = bpy.data.fonts.load(os.path.join(HERE, 'fonts', font + '.ttf'), check_existing=True); o = bpy.data.objects.new('z', c); col.objects.link(o); lo, hi = box(o); _zero[font] = (lo[1], hi[1]); bpy.data.objects.remove(o)
     lo, hi = _zero[font]; c = bpy.data.curves.new(t, 'FONT'); c.body, c.size, c.space_character = t, cap * U / (hi - lo), gap; c.font = bpy.data.fonts.load(os.path.join(HERE, 'fonts', font + '.ttf'), check_existing=True); c.resolution_u = 16; o = bpy.data.objects.new(f'{TAG}|{t}' if TAG else t, c); col.objects.link(o); p, q = box(o)
-    k = min(1., wide * U / (q[0] - p[0])) if wide else 1.; s = c.size; X = {'C': (p[0] + q[0]) / 2, 'L': p[0], 'R': q[0]}[align] * k; Y = (lo + hi) / 2 * s; c.extrude, c.bevel_depth, c.bevel_resolution = thick * U, bevel * U, 3; c.materials.append(m)
+    k = min(1., wide * U / (q[0] - p[0])) if wide else 1.; s = c.size; X = {'C': (p[0] + q[0]) / 2, 'L': p[0], 'R': q[0]}[align] * k; Y = (lo + hi) / 2 * s; c.extrude, c.bevel_depth, c.bevel_resolution, c.offset = thick * U, bevel * U, 3, grow * U; c.materials.append(m)
     A = math.radians(-a); o.scale, o.rotation_euler = (k, 1, 1), (0, 0, A); o.location = (x * U - X * math.cos(A) + Y * math.sin(A), y * U - X * math.sin(A) - Y * math.cos(A), z * U); return o
 
 
@@ -84,7 +84,7 @@ def body(x, y, a, H, P={}, hat='brim', skirt=None, tool=None, z=0., long_hair=Fa
     for s, hd, S in ((-1, q['lh'], sh[0]), (1, q['rh'], sh[1])): e = _mid(S, hd, .165, .155, q['elbow'] + _V(.5 * s, 0, 0)); add(S, e, .050 * f, .042 * f, 1); add(e, hd, .038 * f, .030 * f, 1 if skirt else 0); add(hd, hd + _unit(hd - e) * .03, .034, .030, 0)
     add(q['chest'] + up * .03, q['head'] - up * .04, .038, .038, 0); hd, tilt = q['head'], _unit(q['head'] - q['chest']); add(hd - tilt * .01, hd + tilt * .015, .066, .068, 0); fw = _unit(_V(math.sin(math.radians(T * .4)), math.cos(math.radians(T * .4)), 0)); rt = np.cross(fw, tilt); rt = _unit(rt); fw2 = np.cross(tilt, rt)
     E = lambda c, u, v, w, s: L.append(_ell(W(c), D(u) * H, D(v) * H, D(w) * H, s))
-    if hat == 'brim': E(hd + tilt * .030, rt * .135, fw2 * .145, tilt * .010, 3); E(hd + tilt * .045, rt * .074, fw2 * .080, tilt * .055, 3)
+    if hat == 'brim': E(hd + tilt * .030, rt * .112, fw2 * .122, tilt * .010, 3); E(hd + tilt * .045, rt * .074, fw2 * .080, tilt * .055, 3)
     elif hat == 'cap': E(hd + tilt * .022, rt * .074, fw2 * .077, tilt * .062, 3); E(hd + tilt * .030 + fw2 * .065, rt * .055, fw2 * .068, tilt * .009, 3)
     elif hat == 'knit': E(hd + tilt * .018, rt * .080, fw2 * .082, tilt * .075, 3); E(hd + tilt * .100, rt * .030, fw2 * .030, tilt * .030, 3)
     else: E(hd + tilt * .018 - fw2 * .012, rt * .074, fw2 * .074, tilt * .066, 5); E(hd + tilt * .03 - fw2 * .09, rt * .035, fw2 * .05, tilt * .035, 5)

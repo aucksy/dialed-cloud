@@ -1,7 +1,7 @@
 """ON ICE: the deep light of the lake, frost and old blade lines on top, cracks (also as lines for real sheets in the ice), the soft figures. 1440 px"""
 from info_w3_prepkit import *
 import json
-look, out = arg(); C = [('#a9cfe0', '#4f86a8', '#d9ecf2', '#0b2a4c'), ('#b9d8d2', '#4f8f8c', '#e4f3ee', '#0c3a3c'), ('#e9cfd6', '#9a86ae', '#f8eaec', '#2c2150'), ('#2d5f8a', '#123253', '#7fb2d0', '#eaf6ff')][look]; lo, dk, hi, ink = map(hexa, C)
+look, out = arg(); C = [('#a6d6e2', '#3f8fb0', '#e2f3f4', '#082647'), ('#b9d8d2', '#4f8f8c', '#e4f3ee', '#0c3a3c'), ('#e9cfd6', '#9a86ae', '#f8eaec', '#2c2150'), ('#2d5f8a', '#123253', '#7fb2d0', '#eaf6ff')][look]; lo, dk, hi, ink = map(hexa, C)
 def rgba(f, c, a): save(f, np.dstack([np.broadcast_to(c, (N, N, 3)) if np.ndim(c) == 1 else c, np.clip(a, 0, 1)]))
 k = .50 + .34 * (X + Y) / 340 + .20 * fb(95, 4, 21) + .05 * fb(22, 3, 5); g = mixc(dk, lo, st(0, .8, k)); g = mixc(g, hi, .8 * st(.62, 1.25, k)); save(f'{out}/deep.png', g)
 # cracks: long lines that wander and split
@@ -28,5 +28,5 @@ def figs(f, t, cap, x, y, blur, font='barlowsemicondensed_700', gap=0., c=ink, b
     F = ImageFont.truetype(f'{HERE}/fonts/{font}.ttf', 1000); b = F.getbbox('0'); F = ImageFont.truetype(f'{HERE}/fonts/{font}.ttf', int(1000 * cap * 3 / (b[3] - b[1]))); im = Image.new('L', (N, N)); d = ImageDraw.Draw(im); b0 = F.getbbox('0')
     for q, X0 in zip(t, x): b = F.getbbox(q); d.text(((X0 + 240) * 3 - (b[0] + b[2]) / 2, (240 - y) * 3 - (b0[1] + b0[3]) / 2), q, fill=255, font=F)
     a = np.asarray(im, np.float32) / 255; a = st(.30, .70, G(a, blur * 3 * 1.5)); a = G(a, blur * 3 * .55); edge = np.clip(G(a, 9) - .75, 0, .25) * 4; rgba(f, mixc(c * 1.45 + .06, c, edge + .12 * nz(7, 2)), a * (.95 + .03 * nz(16, 1)))
-cap = 104; XX = (-123, -61, 47, 115); figs(f'{out}/fix.png', '10:0', cap, (XX[0], XX[1], -7, XX[2]), 0, 1.15); figs(f'{out}/eight.png', '8', cap, (XX[3],), 0, 1.15); figs(f'{out}/nine.png', '9', cap, (XX[3],), 0, 1.15)
+cap = 112; XX = (-131, -65, 50, 124); figs(f'{out}/fix.png', '10:0', cap, (XX[0], XX[1], -7, XX[2]), 0, 1.15); figs(f'{out}/eight.png', '8', cap, (XX[3],), 0, 1.15); figs(f'{out}/nine.png', '9', cap, (XX[3],), 0, 1.15)
 rgba(f'{out}/glow.png', hexa('#fff3df'), np.exp(-(Rr / 95) ** 2)); rgba(f'{out}/milk.png', hexa('#e6f4f8'), .05 + .16 * st(-.2, 1.4, fb(60, 4, 77)))
