@@ -1,0 +1,5 @@
+# max 3
+info 600 40 caravan.0 s w1
+info 600 40 terraces.0 s w1
+info 600 40 wind.0 s w1
+info 600 40 lamps.0 s w1
