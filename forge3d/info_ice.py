@@ -43,9 +43,9 @@ def build():
     for k, q in enumerate(json.load(open(os.path.join(prep, 'cracks.json')))):                                                                  # real sheets that go down into the ice
         P = np.array(q['p']); n = len(P)
         if n < 4: continue
-        T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True) + 1e-9; Nn = np.column_stack([-T[:, 1], T[:, 0]]); dep = q['deep'] * np.linspace(1, .25, n) * (.7 + .5 * np.abs(np.sin(np.arange(n) * .37 + k))); V = []
-        for j in range(5): u = j / 4; off = Nn * (q['tilt'] * 9 * u + 1.6 * np.sin(np.arange(n) * .5 + u * 2) * u)[:, None]; V.append(np.column_stack([P + off, -.4 - dep * u]))
-        m = clear(f'sheet{k}', '#f4fcff', .36 * min(1, q['w'] + .2), .5, .55); i_, j_ = np.meshgrid(np.arange(4), np.arange(n - 1), indexing='ij'); mesh('sheet', np.concatenate(V), np.stack([i_ * n + j_, i_ * n + j_ + 1, (i_ + 1) * n + j_ + 1, (i_ + 1) * n + j_], -1).reshape(-1, 4), m, 0)
+        T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True) + 1e-9; Nn = np.column_stack([-T[:, 1], T[:, 0]]); dep = q['deep'] * np.linspace(1, .25, n) * (.7 + .5 * np.abs(np.sin(np.arange(n) * .37 + k))) * np.clip((np.hypot(P[:, 0], P[:, 1]) - 150) / 35, .01, 1); V = []
+        for j in range(5): u = j / 4; off = Nn * (q['tilt'] * 4 * u + 1. * np.sin(np.arange(n) * .5 + u * 2) * u)[:, None]; V.append(np.column_stack([P + off, -.4 - dep * u]))
+        m = clear(f'sheet{k}', '#f4fcff', .20 * min(1, q['w'] + .2), .5, .55); i_, j_ = np.meshgrid(np.arange(4), np.arange(n - 1), indexing='ij'); mesh('sheet', np.concatenate(V), np.stack([i_ * n + j_, i_ * n + j_ + 1, (i_ + 1) * n + j_ + 1, (i_ + 1) * n + j_], -1).reshape(-1, 4), m, 0)
     card('top', 'top.png', mat('top', '#ffffff', .75, 0.), 480, z=-.25); plate('ice', [disc(262)], -.2, .2, glassice('ice'), .01)
     for k in range(20): LV.append(clear(f'line{k}', '#ffffff', mix(.13, .98, (k / 19) ** 1.2), .6, mix(.05, .55, k / 19)))
     for k in range(360):                                                                                                                         # her line: a piece each sixth of a second
@@ -84,10 +84,10 @@ OPEN = dict(pel=(0, 0, .50), chest=(0, .05, .79), head=(0, .08, .92), lf=(-.10, 
 
 
 def pose(n):
-    s = n.t % 60; x, y, a = way(n.t); j = n.new; H = 84.; fly = min(1., max(0., (j + .12) / .84)) if n.i is not None else 0.; up = 4 * fly * (1 - fly); turn = 720 * ease(fly) if 0 < fly < 1 else 0.; sw = .5 + .5 * math.sin(math.radians(6 * n.t * 12 + 40)); P = blend(GLIDE, PUSH, .85 * ease((sw - .72) / .28)); k = ease((j + .5) / .3) * (1 - ease((j - 1.25) / .5)) if n.i is not None else 0.
+    s = n.t % 60; x, y, a = way(n.t); j = n.new; H = 84.; fly = min(1., max(0., (j + .12) / .84)) if n.i is not None else 0.; up = 4 * fly * (1 - fly); turn = 720 * ease(fly) if 0 < fly < 1 else 0.; sw = .5 + .5 * math.sin(math.radians(6 * n.t * 12 - 140)); P = blend(GLIDE, PUSH, .85 * ease((sw - .72) / .28)); k = ease((j + .5) / .3) * (1 - ease((j - 1.25) / .5)) if n.i is not None else 0.
     P = blend(P, OPEN, k); P = blend(P, SPIN, ease(fly / .2) * (1 - ease((fly - .78) / .2)) if 0 < fly < 1 else 0.); P = {**P, 'chest': (P['chest'][0] + .05, *P['chest'][1:])}
     def extra(h, W, D):
-        q = {**REST, **P}; c, hd = np.array(q['chest'], float), np.array(q['head'], float); m = (c + hd) / 2 - .01; fl = .07 * math.sin(n.t * 7); return [_limb(W(m + _V(-.05, -.02, 0)), W(m + _V(.05, -.02, 0)), .050 * H, .050 * H, 6), _limb(W(m + _V(.03, -.06, 0)), W(m + _V(.10 + fl, -.30, -.02)), .030 * H, .034 * H, 6, wide=D((1, 0, 0)), k=1.5)] + [_limb(W(np.array(q[f], float) + _V(0, -.07, -.04)), W(np.array(q[f], float) + _V(0, .11, -.04)), .009 * H, .009 * H, 7) for f in ('lf', 'rf')]
+        q = {**REST, **P}; c, hd = np.array(q['chest'], float), np.array(q['head'], float); m = (c + hd) / 2 - .01; fl = .07 * math.sin(n.t * 7); return [_limb(W(m + _V(-.05, -.02, 0)), W(m + _V(.05, -.02, 0)), .040 * H, .040 * H, 6), _limb(W(m + _V(.03, -.06, 0)), W(m + _V(.09 + fl, -.22, -.02)), .016 * H, .020 * H, 6, wide=D((1, 0, 0)), k=1.5)] + [_limb(W(np.array(q[f], float) + _V(0, -.07, -.04)), W(np.array(q[f], float) + _V(0, .11, -.04)), .009 * H, .009 * H, 7) for f in ('lf', 'rf')]
     c, p = np.array(P['chest'], float), np.array(P['pel'], float); d = _unit(p - c); F['s'].put(body(x, y, a + turn, H, P, 'knit', skirt=(d * .17 + _V(0, 0, -.05), .185), tool=extra, z=24 * up, long_hair=True))
     for k, o in enumerate(TR): age = (s - k / 6) % 60; o.material_slots[0].link = 'OBJECT'; o.material_slots[0].material = LV[int(19.99 * max(0., 1 - age / 60) ** .85)]
     q = ease((j - .05) / .5); al = bpy.data.materials; al['eight'].node_tree.nodes['alpha'].inputs[1].default_value = 1 - q; al['nine'].node_tree.nodes['alpha'].inputs[1].default_value = q; move('old', z=-26 * q, show=q < 1); move('new', z=-26 * (1 - q), show=q > 0)

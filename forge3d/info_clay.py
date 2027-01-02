@@ -36,7 +36,7 @@ def build():
     Fc = [(0, 1 + j, 1 + (j + 1) % (2 * k), 0) for j in range(2 * k)]; slot = [(j // 4) % 2 for j in range(2 * k)]
     for q in (0, 1): Fc += [(1 + q * 2 * k + j, 1 + (q + 1) * 2 * k + j, 1 + (q + 1) * 2 * k + (j + 1) % (2 * k), 1 + q * 2 * k + (j + 1) % (2 * k)) for j in range(2 * k)]; slot += [(j // 4) % 2 for j in range(2 * k)]
     Fc = Fc[2 * k:]; slot = slot[2 * k:]; mesh('parasol', V, Fc, [green, matte('cream', '#f7ecd2', .6, .2)], 12, slot); lathe('cap', [(0, 36), (2, 35.6), (9.6, 32.6), (9.6, 32)], green, 32, xy=(174, 12)); ball('knob', (174, 12, 36.5), 1.7, fr); part('')
-    part('ball'); ball('ball', (0, 0, 0), 3.4, matte('felt', '#e4f23c', .6, .3)); part(''); sun(290, 32, 5.1, (1, .90, .74), 1.1); sky('#9aa9c0', '#c4d0e2', .60)
+    part('ball'); ball('ball', (0, 0, 0), 4.2, matte('felt', '#e4f23c', .6, .3)); part(''); sun(290, 32, 5.1, (1, .90, .74), 1.1); sky('#9aa9c0', '#c4d0e2', .60)
 
 
 def racket(d, nrm):

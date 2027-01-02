@@ -22,7 +22,7 @@ cr = np.asarray(im, np.float32) / 255; cr = np.maximum(G(cr, .8), .5 * G(cr, 5))
 calm = 1 - .62 * st(165, 120, Rr); frost = .13 + .30 * st(.3, 1.5, fb(34, 4, 31) + .25 * nz(1.1, 4)) * st(-.5, .8, fb(90, 2, 8)) + .10 * np.clip(nz(.6, 6), 0, 2)
 im = Image.new('L', (N, N)); d = ImageDraw.Draw(im)                                                                                              # old blade lines: long flat bows
 for i in range(95): a, R, t, L = r.uniform(0, 360), r.uniform(90, 420), r.uniform(0, 360), r.uniform(8, 40); cx, cy = 240 * np.sin(a) * r.uniform(.5, 1.6), 240 * np.cos(a) * r.uniform(.5, 1.6); d.arc([(cx - R + 240) * 3, (240 - cy - R) * 3, (cx + R + 240) * 3, (240 - cy + R) * 3], t, t + L, fill=int(r.uniform(40, 150)), width=2)
-old = G(np.asarray(im, np.float32) / 255, .7) * (.4 + .6 * st(-.5, .7, nz(5, 15))); rgba(f'{out}/top.png', hexa('#ffffff'), (frost * .55 + .42 * old) * calm + .9 * cr * calm)
+old = G(np.asarray(im, np.float32) / 255, .7) * (.4 + .6 * st(-.5, .7, nz(5, 15))); frost = frost + .62 * st(142, 190, Rr + 9 * nz(18, 41)) * (.72 + .28 * st(-.8, .8, nz(6, 42)) + .12 * nz(.7, 43)); rgba(f'{out}/top.png', hexa('#ffffff'), (frost * .55 + .42 * old) * calm + .9 * cr * calm)
 def figs(f, t, cap, x, y, blur, font='barlowsemicondensed_700', gap=0., c=ink, box=None):
     """figures with melted edges; each at its own place (x = list of middles)"""
     F = ImageFont.truetype(f'{HERE}/fonts/{font}.ttf', 1000); b = F.getbbox('0'); F = ImageFont.truetype(f'{HERE}/fonts/{font}.ttf', int(1000 * cap * 3 / (b[3] - b[1]))); im = Image.new('L', (N, N)); d = ImageDraw.Draw(im); b0 = F.getbbox('0')

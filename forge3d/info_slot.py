@@ -93,7 +93,7 @@ def gas(n):
 def pose(n):
     g = gas(n); sr = (n.t - 36.6) / 15. + .935 + g; sb = (n.t - 36.6) / 15.35 + .800 + g * .92
     for c, s, d in (('red', sr, LANE), ('blue', sb, -LANE)):
-        x, y, a, k = on(s, d); _, _, _, k2 = on(s - .012, d); v = 1 + 3.5 * abs(n.w) * (n.i is not None); sl = (k2 * 640 + 1.2 * math.sin(n.t * 9 + d)) * min(1.7, .8 + .3 * v); move(c, a=a + max(-15, min(15, sl)), x=x, y=y, z=.25 * abs(math.sin(n.t * 23 + d)))
+        x, y, a, k = on(s, d); _, _, _, k2 = on(s - .012, d); v = 1 + 3.5 * abs(n.w) * (n.i is not None); sl = (k2 * 640 + 1.2 * math.sin(n.t * 9 + d)) * min(1.7, .8 + .3 * v); move(c, a=a + max(-15, min(15, sl)), x=x, y=y, k=1.2, z=.25 * abs(math.sin(n.t * 23 + d)))
     for i in range(6): move(f'fan{i}', z=5 * max(0, math.sin(math.pi * min(1, max(0, (n.new - .1 * i) / .45)))) + .3 * math.sin(n.t * 3 + i * 1.7))
     q = ease((n.new + .5) / .3) * (1 - ease((n.new - 2.2) / .4)) if n.i is not None else 0.; wv = math.sin(n.new * 12) * q + .12 * math.sin(n.t * 2.2); fx, fy, fa, _ = on(.118); fa += 180; hd = (.26 + .07 * wv, .20, .70 + .22 * q); A = math.radians(fa); F['m'].put(body(fx, fy, fa, 30, dict(rh=hd, lh=(-.18, .04, .48), chest=(0, .02, .80)), 'cap', z=29.6))
     move('flag', a=fa + 38 * wv, x=fx + 30 * (hd[0] * math.cos(A) + hd[1] * math.sin(A)), y=fy + 30 * (-hd[0] * math.sin(A) + hd[1] * math.cos(A)), z=29.6 + 30 * hd[2], tip=-20 * q, toward=fa)

@@ -39,9 +39,10 @@ def build():
     pale = matte('pale', '#f6efdd', .5); sg = lambda n, x, y: sign(n, x, y, 19.9, 23, pale, .7, .15)
     def fact(s, t, x, y, p=None): sg(s, x + 12, y); hang(t, x + 27, y, 21.5, 20., p)
     hang('WED 17 JUN', -93, 184, 21.5, 20.); fact('sun', '21°', -97, 147); fact('drop', '10%', 16, 147); fact('steps', '6432', -97, -147, 'steps'); fact('heart', '68', 22, -147); fact('battery', '78', -97, -184); fact('mail', '2', 22, -184)
-    skin, shoe = matte('skin', '#a8704a', .5), matte('shoe', '#ffffff', .5); wh, wh2, cap = matte('white', '#fffdf6', .6, .2), matte('white2', '#f3efe2', .6, .2), matte('cap', '#fffdf2', .6); bat1, pad = matte('blue', '#2d5f97', .55), matte('pad', '#fffdf6', .5); wd = mat('willow', '#e6c48c', .45)
+    skin, shoe = matte('skin', '#a8704a', .5), matte('shoe', '#ffffff', .5); wh, wh2, cap = matte('white', '#fffdf6', .6, .2), matte('white2', '#f3efe2', .6, .2), matte('cap', '#ecd9a8', .6); bat1, pad = matte('blue', '#2d5f97', .55), matte('pad', '#fffdf6', .5); wd = mat('willow', '#e6c48c', .45)
     team = [skin, wh, wh2, cap, shoe, shoe, wd, wd]; bats = [skin, bat1, pad, matte('helm', '#1f4673', .35), shoe, shoe, wd, mat('grip', '#22262c', .5)]; ump = [skin, matte('coat', '#26313d', .6), matte('trou', '#2a2c30', .6), cap, matte('bl', '#222222', .5), shoe, wd, wd]
-    for k in range(len(FIELD)): F[k] = Fig(f'f{k}', team)
+    blue = team[:3] + [matte('navycap', '#27456b', .5)] + team[4:]
+    for k in range(len(FIELD)): F[k] = Fig(f'f{k}', team if k % 3 else blue)
     F['run'], F['bowl'], F['bat'], F['non'], F['ump'] = Fig('run', team), Fig('bowl', team), Fig('bat', bats), Fig('non', bats), Fig('umpire', ump)
     for s in (1, -1):
         for x in (-3, 0, 3): tube('stump', [(x, 65 * s, 0), (x, 65 * s, 13)], .8, wd, 8)
