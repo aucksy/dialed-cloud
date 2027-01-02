@@ -115,6 +115,10 @@ class WatchFacePushRepository(private val context: Context) {
         false
     }
 
+    /** "<package>.v012": the name that the phone knows. */
+    private fun WatchFacePushManager.WatchFaceDetails.look(): String =
+        Labels.name(packageName, runCatching { getMetaData(Labels.LOOK)().firstOrNull() }.getOrNull())
+
     suspend fun hasActiveWatchFace(): Boolean = try {
         withTimeoutOrNull(QUERY_TIMEOUT_MS) {
             val wfp = manager()
@@ -138,7 +142,7 @@ class WatchFacePushRepository(private val context: Context) {
         withTimeoutOrNull(QUERY_TIMEOUT_MS) {
             val wfp = manager()
             val details = wfp.listWatchFaces().installedWatchFaceDetails
-            InstalledState(details.map { it.packageName }, details.firstOrNull { wfp.isWatchFaceActive(it.packageName) }?.packageName)
+            InstalledState(details.map { it.look() }, details.firstOrNull { wfp.isWatchFaceActive(it.packageName) }?.look())
         }
     } catch (e: CancellationException) {
         throw e
@@ -162,7 +166,7 @@ class WatchFacePushRepository(private val context: Context) {
     /**
      * Replace the slot's face with the bundled Dialed default (Google's documented default-face
      * chain). Returns false if the default isn't bundled or the update fails, so the uninstall caller
-     * can fall back to a real remove. `updateWatchFace` to a DIFFERENT package is a full replace, and
+     * can fall back to a real remove. `updateWatchFace` to another face is a full replace, and
      * it keeps the slot active if it was — so if the removed face was the live one, the default
      * becomes active and ownership survives.
      */
@@ -214,7 +218,7 @@ class WatchFacePushRepository(private val context: Context) {
     suspend fun removeByPackage(packageName: String): WatchFaceUninstallResult {
         return try {
             val details = manager().listWatchFaces().installedWatchFaceDetails
-            val slot = details.firstOrNull { it.packageName == packageName }
+            val slot = details.firstOrNull { it.look() == packageName }
                 ?: return WatchFaceUninstallResult.NOT_FOUND
             if (updateSlotToDefault(slot.slotId) || removeWatchFace(slot.slotId)) {
                 WatchFaceUninstallResult.REMOVED

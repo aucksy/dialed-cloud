@@ -136,7 +136,7 @@ else echo 'this phone has no motor' | tee -a shots/numbers.txt; fi
 # At a new minute the numbers of Paper fold flat. On Android 8 that once asked for a giant picture, and the app stopped (27 Dec 2026).
 if [ -n "${SHORT:-}" ]; then
   for i in $(seq 45); do see 'Poise, .*' 1 > /dev/null && break; drag 50 78 50 32 600; sleep 1; done
-  drag 50 70 50 52 700; sleep 1  # away from the edge of the page
+  for i in $(seq 8); do see 'Poise, .*' 1 > /dev/null && [ $((Y * 100 / HIGH)) -le 60 ] && break; drag 50 70 50 52 700; sleep 1; done  # away from the edge of the page: under the bar at the bottom a pull does nothing (2 Jan 2027)
   for i in $(seq 14); do  # Paper is the fourth in its tray. A slow, short pull turns the tray by one face; too far means back
     see 'Paper, .*' 1 > /dev/null && break
     if see '(Poise|Bloc|Crane), .*' 1; then y=$((Y * 100 / HIGH)); drag 66 $y 34 $y 1100; sleep 1.5
