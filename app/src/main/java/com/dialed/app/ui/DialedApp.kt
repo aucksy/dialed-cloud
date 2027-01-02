@@ -188,7 +188,7 @@ private fun Rooms(model: MainViewModel, start: Start) {
     val open = { f: Face -> pager.requestScrollToPage(shown.indexOf(f)); fromHearts = false; place = Place.STAGE }
     val show = { all: Boolean -> if (!all) turnHome(face); wall = all; model.setWall(all); place = if (all) Place.WALL else Place.HOME }
 
-    val search = { f: Find -> if (f != find) { find = f; list.requestScrollToItem(0) } }
+    val search = { f: Find -> if (f != find) { if (f.on) last[0] = f.faces[0].id /* a new colour begins with its star */; find = f; list.requestScrollToItem(0) } }
     BackHandler(find.on && !finding && place == first) { search(Find()) }
 
     val wear = { f: Face ->

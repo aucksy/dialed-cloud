@@ -82,7 +82,7 @@ fun FindSheet(find: Find, onFind: (Find) -> Unit, onClose: () -> Unit) {
         val shape = if (wide) RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp) else RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = if (wide) Alignment.CenterEnd else Alignment.BottomCenter) {
             Column(
-                (if (wide) Modifier.width(420.dp).fillMaxHeight() else Modifier.fillMaxWidth().heightIn(max = maxHeight * 0.86f)).clip(shape).background(Room.Sheet).border(1.dp, Room.Line, shape)
+                (if (wide) Modifier.width(500.dp).fillMaxHeight() else Modifier.fillMaxWidth().heightIn(max = maxHeight * 0.86f)).clip(shape).background(Room.Sheet).border(1.dp, Room.Line, shape)
                     .pointerInput(Unit) { detectTapGestures { } } // a tap on the sheet stays on the sheet
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(if (wide) WindowInsetsSides.Vertical + WindowInsetsSides.End else WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)),
             ) {
@@ -92,7 +92,7 @@ fun FindSheet(find: Find, onFind: (Find) -> Unit, onClose: () -> Unit) {
                 }
                 Column(Modifier.weight(1f, fill = false).clicks().verticalScroll(rememberScrollState()).padding(bottom = 8.dp)) {
                     Text("Colour", Modifier.padding(start = 24.dp, top = 8.dp, bottom = 6.dp).semantics { heading() }, style = Voice.Label, color = Room.Soft)
-                    val across = if (LocalDensity.current.fontScale > 1.3f) 4 else 5
+                    val across = (if (wide) 7 else 5) - if (LocalDensity.current.fontScale > 1.3f) 1 else 0
                     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp).selectableGroup()) {
                         Shade.entries.chunked(across).forEach { row ->
                             Row(Modifier.fillMaxWidth()) {

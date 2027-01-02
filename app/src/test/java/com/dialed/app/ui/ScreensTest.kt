@@ -467,9 +467,9 @@ class ScreensTest {
     @Composable private fun Stage(find: Find, at: Int) = StageScreen(find.faces, rememberPagerState(at) { find.faces.size }, looks + find.looks, pixel, all, null, { _, _ -> }, {}, {}, {}, {}, {})
     @Composable private fun Sheet(find: Find) = Box { Wall(find); FindSheet(find, {}, {}) }
     private val blue = Find(Shade.BLUE); private val full = Find(full = true)
-    @Test fun find() = shots(Shade.entries.map { "find-wall-${it.name.lowercase()}" } + listOf("find-wall-full", "find-wall-few", "find-home-blue", "find-home-full", "find-home-red-full", "find-sheet", "find-sheet-blue", "find-sheet-full", "find-stage-blue", "find-stage-pink")) {
+    @Test fun find() = shots(Shade.entries.map { "find-wall-${it.name.lowercase()}" } + listOf("find-wall-full", "find-wall-few", "find-home-blue", "find-home-full", "find-home-red-full", "find-sheet", "find-sheet-blue", "find-sheet-full", "find-stage-blue", "find-stage-pink", "find-stage-few")) {
         when (it - Shade.entries.size) {
-            0 -> Wall(full); 1 -> Wall(Find(Shade.CREAM, true)); 2 -> Home(blue); 3 -> Home(full); 4 -> Home(Find(Shade.RED, true)); 5 -> Sheet(Find()); 6 -> Sheet(blue); 7 -> Sheet(full); 8 -> Stage(blue, 3); 9 -> Stage(Find(Shade.PINK), 1)
+            0 -> Wall(full); 1 -> Wall(Find(Shade.CREAM, true)); 2 -> Home(blue); 3 -> Home(full); 4 -> Home(Find(Shade.RED, true)); 5 -> Sheet(Find()); 6 -> Sheet(blue); 7 -> Sheet(full); 8 -> Stage(blue, 3); 9 -> Stage(Find(Shade.PINK), 27); 10 -> Stage(Find(Shade.CREAM, true), 1)
             else -> Wall(Find(Shade.entries[it]))
         }
     }
