@@ -6,10 +6,9 @@ permissions: { contents: read, actions: read }
 concurrency: { group: '${{ github.ref }}', cancel-in-progress: true }
 jobs:
   draw:
-    if: false      # only cut again: all pictures come from the two runs below
     runs-on: ubuntu-latest
-    strategy: { fail-fast: false, max-parallel: 10, matrix: { part: "${{ fromJSON(endsWith(github.ref, '-look') && '[0,1,2,3,4,5,6,7,8,9]' || '[0,1,2,3,4,5,6,7]') }}" } }
-    env: { PART: '${{ matrix.part }}', PARTS: "${{ endsWith(github.ref, '-look') && '10' || '8' }}" }
+    strategy: { fail-fast: false, max-parallel: 16, matrix: { part: "${{ fromJSON(endsWith(github.ref, '-look') && '[0,1,2,3,4,5,6,7,8,9]' || '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63]') }}" } }
+    env: { PART: '${{ matrix.part }}', PARTS: "${{ endsWith(github.ref, '-look') && '10' || '64' }}" }
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
@@ -24,15 +23,13 @@ jobs:
           for n in 1 2 3 4 5 6; do [ -x ~/blender/blender ] && break; mkdir -p ~/blender; curl -fsSL https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz -o /tmp/b.tar.xz && tar xJf /tmp/b.tar.xz -C ~/blender --strip-components=1 || sleep $((RANDOM % 40 + 15)); done; ~/blender/blender --version | head -1
       - name: Draw
         run: |
-          case "$GITHUB_REF_NAME" in *-look) export LOOK=$(cat ads/look.txt) SPP=64 PCT=100;; esac
-          case "$GITHUB_REF_NAME" in *-look) ;; *) export LOOK=$(python3 -c "print(','.join(f'{f/30:.5f}' for f in range(576, 625)))");; esac
+          case "$GITHUB_REF_NAME" in *-look) export LOOK=$(cat ads/look.txt) SPP=64 PCT=100;; *) export SPP=60 PCT=100;; esac
           bash ads/run.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'out-${{ matrix.part }}', path: out, compression-level: 0, retention-days: 14 }
   cut:
     needs: draw
-    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -41,11 +38,9 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install -q 'numpy<2.3' pillow opencv-python-headless; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null
       - uses: actions/download-artifact@v4
-        with: { pattern: 'out-*', path: in, merge-multiple: true, run-id: '53259583139', github-token: '${{ github.token }}' }
-      - uses: actions/download-artifact@v4
-        with: { pattern: 'out-*', path: in, merge-multiple: true, run-id: '53269600614', github-token: '${{ github.token }}' }
+        with: { pattern: 'out-*', path: in, merge-multiple: true }
       - run: |
-          case "$GITHUB_REF_NAME" in *-look) export LOOK=$(cat ads/look.txt);; *) python ads/cut_cat.py check in/pictures; export SCALE=.66667;; esac
+          case "$GITHUB_REF_NAME" in *-look) export LOOK=$(cat ads/look.txt);; *) python ads/cut_cat.py check in/pictures;; esac
           SCALE=${SCALE:-1} python ads/cut_cat.py in/pictures film
       - uses: actions/upload-artifact@v4
         with: { name: film, path: film, compression-level: 0, retention-days: 14 }
