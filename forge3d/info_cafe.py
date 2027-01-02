@@ -18,13 +18,13 @@ def croissant(x, y):
     """layered dough, rolled: seven bands, high in the middle, on a bow"""
     def f(u, v):
         s = v * 2 - 1; th = u * math.pi; band = (v * 7) % 1.; i = np.floor(v * 7); env = np.clip(1 - np.abs(s) ** 1.7, 0, 1) ** .8; lip = .80 + .26 * (1 - band) ** .55 * np.where(s < 0, 1, 1); lip = np.where(s < 0, .80 + .26 * band ** .55, .80 + .26 * (1 - band) ** .55)
-        R = 2. + 20.5 * env * lip * (1 + .02 * np.sin(th * 9 + i)); a = np.radians(-118 + 236 * v); rad = 29 - 3 * env; c = np.stack([rad * np.sin(a), rad * np.cos(a), 11 + 4 * env], -1); e = np.stack([np.sin(a), np.cos(a), 0 * a], -1); P = c + (e * np.cos(th)[:, None] * 1.12 + np.array([0, 0, 1.]) * np.sin(th)[:, None] * .92) * R[:, None]
-        k = np.where(s < 0, band, 1 - band); up = np.clip(np.sin(th), 0, 1); fine = .5 + .5 * np.sin(th * 23 + 3 * np.sin(v * 40) + i * 2); dark, gold, pale = rgb('#7c3a10'), rgb('#c87a2c'), rgb('#eab868'); m = np.clip(.15 + .95 * k ** .8 * (.45 + .55 * up) - .18 * fine * (1 - k), 0, 1)[:, None]; C = np.where(m < .5, pale + (gold - pale) * m * 2, gold + (dark - gold) * (m * 2 - 1)); return P, C
+        R = 2. + 16.5 * env * lip * (1 + .02 * np.sin(th * 9 + i)); a = np.radians(-98 + 196 * v); rad = 33 - 1.5 * env; c = np.stack([rad * np.sin(a), rad * np.cos(a), 11 + 4 * env], -1); e = np.stack([np.sin(a), np.cos(a), 0 * a], -1); c = c - np.array([0, 9., 0]); P = c + (e * np.cos(th)[:, None] * 1.12 + np.array([0, 0, 1.]) * np.sin(th)[:, None] * .92) * R[:, None]
+        k = np.where(s < 0, band, 1 - band); up = np.clip(np.sin(th), 0, 1); fine = .5 + .5 * np.sin(th * 23 + 3 * np.sin(v * 40) + i * 2); dark, gold, pale = rgb('#5e2a0c'), rgb('#b3691f'), rgb('#e3b063'); m = np.clip(.15 + .95 * k ** .8 * (.45 + .55 * up) - .18 * fine * (1 - k), 0, 1)[:, None]; C = np.where(m < .5, pale + (gold - pale) * m * 2, gold + (dark - gold) * (m * 2 - 1)); return P, C
     o = sheet('croissant', f, 140, 360, painted('crust', .38, 0, 0, .35, grain_=30)); return o
 
 
 def build():
-    top = mat('marble', '#ffffff', .16, 0., Coat_Weight=.5, Coat_Roughness=.05); photo_ = picture(top, 'marble.png', 480); plate('table', [disc(229, n=360)], -14, 14, top, 1.); brass = brushed('brass', (.98, .72, .34), .14, True, .07); lathe('rim', [(228.6, -14), (228.6, 1.2), (229.6, 2.4), (238, 2.4), (241, 0), (242, -14)], brass, 360); lathe('dark', [(228, .1), (229, .1)], matte('gap', '#3a2a18'), 360)
+    top = mat('marble', '#ffffff', .16, 0., Coat_Weight=.5, Coat_Roughness=.05); photo_ = picture(top, 'marble.png', 480); plate('table', [disc(229, n=360)], -14, 14, top, 1.); brass = brushed('brass', (.98, .72, .34), .14, True, .07); lathe('rim', [(228.6, -14), (228.6, .6)] + [(234.6 - 6. * math.cos(t), .6 + 4.6 * math.sin(t)) for t in np.linspace(.15, 2.99, 14)] + [(242, -14)], brass, 360); lathe('dark', [(228, .1), (229, .1)], matte('gap', '#3a2a18'), 360)
     plate('street', [rr(900, 900, 2)], -400, 2, matte('street', '#8d8880', .9), .1)
     # the bill
     part('bill'); W, top_, low = 226, 186, -186; wv = wave(8, 5, 1, 4)
@@ -42,8 +42,8 @@ def build():
     china = gloss('china', '#f7f4ee', .04); line_ = gloss('line', '#7a4a2a', .1); x, y = CUP; lathe('saucer', [(0, 2), (30, 2), (33, 3.4), (50, 6.5), (63, 11), (65.5, 12), (66, 12.8), (65, 13.4), (62, 13), (48, 8.6), (31, 5.4), (27, 5), (0, 5)], china, 240, 50, CUP); lathe('ring', [(60.5, 12.5), (62.3, 13.15)], line_, 240, 0, CUP)
     lathe('cup', [(20, 5), (21, 8), (30, 15), (38, 27), (42.5, 42), (43.4, 45), (42.8, 46.2), (41.4, 46), (40.4, 44), (38.6, 38), (33, 22), (0, 14)], china, 240, 50, CUP); H = line([(x + 32, y - 20, 40, 4.5), (x + 48, y - 30, 42, 4.2), (x + 60, y - 42, 36, 4.2), (x + 52, y - 46, 26, 4.2), (x + 32, y - 24, 20, 4.5)], 40); tube('handle', H[:, :3], H[:, 3], china, 20)
     part('coffee'); cof = mat('coffee', '#a0622c', .16, 0., Coat_Weight=.6, Coat_Roughness=.03); picture(cof, 'crema.png', 80, None, x, y); lathe('coffee', [(0, 37.2), (38.8, 37.2), (39.6, 37.7)], cof, 160, 0, CUP); part('')
-    steel = metal('silver', (.93, .90, .84), .13); q = line([(x - 54, y + 30, 15, 2.1), (x - 40, y - 6, 15, 1.9), (x - 24, y - 50, 15.5, 2.6)], 40); q = np.array(q); o = tube('spoon', q[:, :3], 1.9, steel, 14)
-    def bowl(u, v): a = u * math.pi; r = v; c = np.array([x - 20, y - 58.]); d = unit(np.array([16., -44.])); s = np.array([d[1], -d[0]]); X = r * np.cos(a) * 12.5; Y = r * np.sin(a) * 8.2; return np.column_stack([c + X[:, None] * d + Y[:, None] * s, 16.5 - 4.5 * (1 - r ** 2)]), np.ones((len(u), 3))
+    steel = metal('silver', (.88, .62, .30), .16); q = line([(x - 54, y + 30, 15, 2.1), (x - 40, y - 6, 15, 1.9), (x - 24, y - 50, 15.5, 2.6)], 40); q = np.array(q); o = tube('spoon', q[:, :3], 1.9, steel, 14)
+    def bowl(u, v): a = u * math.pi; r = v; c = np.array([x - 19, y - 61.]); d = unit(np.array([16., -44.])); s = np.array([d[1], -d[0]]); X = r * np.cos(a) * 15; Y = r * np.sin(a) * 9.6; return np.column_stack([c + X[:, None] * d + Y[:, None] * s, 17.5 - 5.5 * (1 - r ** 2)]), np.ones((len(u), 3))
     o = sheet('spoonbowl', bowl, 60, 14, steel)
     for o in set(col.objects) - had: bpy.context.view_layer.update(); o.matrix_world = Matrix.Translation(Vector((*CUP, 0)) * U) @ Matrix.Scale(1.14, 4) @ Matrix.Translation(-Vector((*CUP, 0)) * U) @ o.matrix_world
     # the croissant on its plate

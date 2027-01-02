@@ -1,6 +1,6 @@
 """HERBARIUM: wild flowers pressed under glass on old paper, in a thin brass frame, in window light. The flower of the month stands in the middle and its stem parts the hour from the minutes (look 0 = June, a poppy; 1 = April, a tulip; 2 = October, a maple leaf; 3 = January, a snowdrop). Facts are written beside small plants in the hand of a collector."""
 exec(open(os.path.join(HERE, 'info_w5kit.py'), encoding='utf8').read(), globals())
-LEAN, SWING, GLOW, EXP = 9., 12., 0., .1
+LEAN, SWING, GLOW, EXP = 9., 12., 0., .22
 AZ, EL = 300., 44.
 V3 = lambda a: np.asarray(a, float)
 STUFF = {}
@@ -29,11 +29,11 @@ def stem(P, r, color, z=1.4, hairs=0, seed=3, n=70):
 
 
 green = lambda a, b, vein='#b9bd85': lambda u, v, mid, saw: np.where(mid[:, None], rgb(vein), rgb(a) + (rgb(b) - rgb(a)) * (.35 * np.abs(u) + .3 * np.sin(v * 40 + np.abs(u) * 9) ** 2 * .5 + .35 * v)[:, None])
-def strip(x, y, a, w=26): plate('strip', [shift(rr(w, 7, .4), x, y, a)], 4.4, .5, STUFF['strip'], .15)
+def strip(x, y, a, w=26): plate('strip', [shift(rr(w, 9, .4), x, y, a)], 5.2, .5, STUFF['strip'], .15)
 
 
 def poppy():
-    def red(u, v, fine, slow): k = np.clip(.5 + .35 * slow + .45 * (v - .5), 0, 1)[:, None]; C = rgb('#c22a12') * (1 - k) + rgb('#f0562a') * k; C = C * (1 - .42 * np.clip(fine, 0, 2) * np.clip(1.15 - v, .25, 1))[:, None]; b = np.clip((.30 + .05 * np.cos(u * 5) - v) / .06, 0, 1)[:, None] * np.clip((.8 - np.abs(u)) / .2, 0, 1)[:, None]; e = np.clip((v - .93) / .07, 0, 1)[:, None] * .55; return (C * (1 - e) + rgb('#8a2414') * e) * (1 - b * .93) + rgb('#1a0d18') * b * .93
+    def red(u, v, fine, slow): k = np.clip(.5 + .35 * slow + .45 * (v - .5), 0, 1)[:, None]; C = rgb('#b81808') * (1 - k) + rgb('#ee4318') * k; C = C * (1 - .42 * np.clip(fine, 0, 2) * np.clip(1.15 - v, .25, 1))[:, None]; b = np.clip((.30 + .05 * np.cos(u * 5) - v) / .06, 0, 1)[:, None] * np.clip((.8 - np.abs(u)) / .2, 0, 1)[:, None]; e = np.clip((v - .93) / .07, 0, 1)[:, None] * .55; return (C * (1 - e) + rgb('#8a2414') * e) * (1 - b * .93) + rgb('#1a0d18') * b * .93
     c = (2, 130); m = painted('poppy', .55, .22, .30, 0, .2)
     for i, (a, R, h) in enumerate(((-88, 75, 74), (94, 77, 72), (4, 68, 78), (184, 69, 80))): (part('turn') if i == 2 else part('')); petal('petal', c, a, R, h, red, m, 1.6 + 2.2 * i, 11 + 7 * i, 2.1, .06)
     part(''); g = np.random.default_rng(6); N = 96; a = g.uniform(0, 6.283, N); r = g.uniform(11, 21, N); dark = matte('anther', '#1c1420', .7); V = [np.array([[c[0] + 6 * math.sin(t), c[1] + 6 * math.cos(t), 12.5], [c[0] + q * math.sin(t + .1), c[1] + q * math.cos(t + .1), 13.3]]) for t, q in zip(a, r)]; [tube('fil', p, .32, dark, 5) for p in V]; [ball('anther', p[1], 1.25, dark, (1.3, .8, .6), None, 10) for p in V]
@@ -93,19 +93,19 @@ pol_add = lambda c, a, r: (c[0] + r * math.sin(math.radians(a)), c[1] + r * math
 
 
 def build():
-    global WIN; STUFF.update(stem=matte('stem', '#5f6b35', .7), leaf=painted('leafs', .65, .22, .10), strip=grain(matte('strip', '#f8f1de', .8), 80, .2)); sheet_ = mat('sheet', '#f1e7d0', .85); picture(sheet_, 'sheet.png', 480); grain(sheet_, 70, .22, .006); plate('sheet', [disc(240)], -4, 4, sheet_, .1)
-    brass = brushed('brass', (.86, .64, .33), .22, True, .12); lathe('frame', [(229, 0), (229, 13), (230, 15), (233, 17), (237, 17), (240, 14), (242, 0)], brass, 360)
+    global WIN; STUFF.update(stem=matte('stem', '#4f5f28', .7), leaf=painted('leafs', .65, .22, .10), strip=grain(matte('strip', '#f8f1de', .8), 80, .2)); sheet_ = mat('sheet', '#f1e7d0', .85); picture(sheet_, 'sheet.png', 480); grain(sheet_, 70, .22, .006); plate('sheet', [disc(240)], -4, 4, sheet_, .1)
+    brass = brushed('brass', (.86, .64, .33), .22, True, .12); lathe('frame', [(229, 0), (229, 6), (230, 8), (233, 10), (237, 10), (240, 7), (242, 0)], brass, 360)
     (poppy, tulip, maple, snowdrop)[look](); part('')
     F, H, Z = 'oldstandard_700', 112, .05; ink = matte('print', '#1c2a22', .7)
     for s, x in (('1', -160), ('0', -84), ('0', 84)): put(s, x, 1, H, Z, ink, F, .12, .03)
-    for v in '89': STUFF[v] = matte('ink' + v, '#1c2a22', .7); part('t' + v); put(v, 166, 1, H, Z, STUFF[v], F, .12, .03)
-    part(''); pen = matte('pen', '#15120f', .7); W = lambda t, x, y, h, a=0.: put(t, x, y, h, .05, pen, 'handwriting_700', .1, .03, a, grow=.35)
+    for v in '89': STUFF[v] = matte('ink' + v, '#1c2a22', .7); part('t' + v); put(v, 166, 1, H, Z + .2 * (v == '9'), STUFF[v], F, .12, .03)
+    part(''); pen = matte('pen', '#15120f', .7); W = lambda t, x, y, h, a=0.: put(t, x, y, h, .35, pen, 'handwriting_700', .25, .05, a)
     for a, b, x, y in (('Heart', '68', -124, 124), ('Sun', '21°', 126, 124), ('Steps', '6,432', -124, -86), ('Battery', '78%', 122, -86)): W(a, x, y, 17, -2); W(b, x + 1, y - 32, 28, -2)
     plate('card', [rr(118, 32, 1.2, 0, -192)], .6, .8, STUFF['strip'], .2); W('Wed 17 June', 0, -192, 16)
     for o in list(col.objects)[-1:]: o.location.z += 1.5 * U
-    part('glass'); plate('glass', [disc(229.5, n=240)], 13, .8, pane('glass', '#ffffff', 1.6), .1).visible_shadow = False; part('')
+    part('glass'); plate('glass', [disc(229.5, n=240)], 24, .8, pane('glass', '#ffffff', .45), .1).visible_shadow = False; part('')
     v = sunway(AZ, EL); z = 620.; cx, cy = high(-6, 14, z, AZ, EL); part('window'); q = shift([(0, 0)], 0, 0)[0]; holes = [shift(rr(176, 214, 2, sx * 97, sy * 116), cx, cy, 14) for sx in (-1, 1) for sy in (-1, 1)]; unseen(plate('window', [rr(4200, 4200, 2, cx, cy)] + holes, z, 3, matte('shade', '#000000'), .1)); part('')
-    sun(AZ, EL, 3.3, (1, .94, .82), 2.6); sky('#b7b2a6', '#eef2f6', 1.25); panes(312, 70.5, .8, 1.05, .14, 1.5)
+    sun(AZ, EL, 3.3, (1, .94, .82), 2.6); sky('#b7b2a6', '#eef2f6', 1.25); panes(312, 70.5, .8, 1.05, .14, 4.)
 
 
 def pose(n):
