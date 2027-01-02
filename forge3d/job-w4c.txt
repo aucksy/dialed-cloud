@@ -1,0 +1,2 @@
+# max 1
+info 600 40 lamps.0 s w1 f020 f061 f068
