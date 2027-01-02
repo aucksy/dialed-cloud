@@ -10,6 +10,7 @@ import android.graphics.DashPathEffect
 import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.graphics.RadialGradient
@@ -43,6 +44,16 @@ internal class Pen(val env: Env, val pics: Pics) {
         return c.saveLayer(room.left.toFloat(), room.top.toFloat(), room.right.toFloat(), room.bottom.toFloat(), paint)
     }
 
+    /**
+     * The sheet of a mask. Android 8 puts a sheet down only where something was drawn on it, so what lies beside the mask would stay
+     * (Top Plate showed its whole number wheels, 1 January 2027). One clear stroke over all of it makes the sheet count everywhere.
+     */
+    fun maskSheet(c: Canvas, w: Float, h: Float): Int {
+        val n = sheet(c, w, h, maskPaint)
+        if (OLD) c.drawColor(0, PorterDuff.Mode.CLEAR)
+        return n
+    }
+
     private companion object {
         /** Until Android 8.1 a layer has the size of what is in it; later it has the size that it takes on the screen. */
         val OLD = Build.VERSION.SDK_INT < 28
@@ -53,9 +64,33 @@ internal class Pen(val env: Env, val pics: Pics) {
 /** One picture, decoded once, near the size it is drawn at. */
 internal class Pic(val name: String) {
     var bitmap: Bitmap? = null
-        set(b) { field = b; knife = null }
+        set(b) { field = b; knife = null; solid = null; white = null }
     /** The same picture for [PicPainter.cut]. */
     var knife: BitmapShader? = null
+    private var solid: Boolean? = null
+
+    /** True when no point of the picture is clear, not even by half. Looked at once. */
+    fun solid(): Boolean = solid ?: runCatching {
+        val b = bitmap!!
+        val row = IntArray(b.width)
+        !b.hasAlpha() || (0 until b.height).all { y -> b.getPixels(row, 0, b.width, 0, y, b.width, 1); row.all { it ushr 24 == 255 } }
+    }.getOrDefault(false).also { solid = it }
+
+    private var white: Bitmap? = null
+    private var whiteTint = 0
+
+    /** The picture with [tint] on white paper: where it was clear it is white, and white changes nothing when it multiplies. Only for old phones. */
+    fun onWhite(tint: Int, filter: ColorFilter?): Bitmap? {
+        val b = bitmap ?: return null
+        white?.let { if (whiteTint == tint) return it }
+        val n = white ?: Bitmap.createBitmap(b.width, b.height, Bitmap.Config.ARGB_8888)
+        n.eraseColor(-1)
+        Canvas(n).drawBitmap(b, 0f, 0f, Paint().apply { colorFilter = filter })
+        white = n
+        whiteTint = tint
+        return n
+    }
+
     var asked = 0
     var whole = false
 }
@@ -203,7 +238,7 @@ internal class Group(f: Frame, all: List<Node>) : Framed(f) {
         } else if (masks.isNotEmpty()) {
             layered(c, p, a, null) {
                 for (k in kids) k.draw(c, p, 1f, t)
-                val n = p.sheet(c, f.w.get(p.env), f.h.get(p.env), p.maskPaint)
+                val n = p.maskSheet(c, f.w.get(p.env), f.h.get(p.env))
                 for (k in masks) k.draw(c, p, 1f, -1)
                 c.restoreToCount(n)
             }
@@ -237,7 +272,7 @@ internal class Condition(private val tests: Array<Ex>, private val branches: Arr
     }
 }
 
-internal class Slot(f: Frame, private val id: String, private val provider: String, private val type: String, private val blocks: Map<String, Array<Node>>, private val edge: RectF?) : Framed(f) {
+internal class Slot(f: Frame, private val id: String, private val provider: String, private val type: String, private val blocks: Map<String, Array<Node>>, private val edge: Path?) : Framed(f) {
     override val leaves = blocks.values.maxOfOrNull { b -> b.sumOf { it.leaves } } ?: 0
     private val sheet = blocks.values.any { b -> b.any { it.blends } }
     override fun paint(c: Canvas, p: Pen, a: Float, t: Int) {
@@ -245,7 +280,7 @@ internal class Slot(f: Frame, private val id: String, private val provider: Stri
         val d = e.state.slots[id] ?: e.samples.get(provider, e)
         val b = blocks[d.type ?: type] ?: (if (d.type == "EMPTY") null else FALLBACK.firstNotNullOfOrNull { blocks[it] }) ?: return
         e.comp = d
-        if (edge != null) c.clipRect(edge) // the watch cuts a slot off at the box round its bounding shape
+        if (edge != null) c.clipPath(edge) // the watch cuts a slot off at the box round its bounding shape, or at the arc
         if (sheet || a < 0.997f && leaves > 1) layered(c, p, a, null) { for (k in b) k.draw(c, p, 1f, t) }
         else for (k in b) k.draw(c, p, a, t)
         e.comp = null
@@ -263,7 +298,25 @@ internal class PicPainter {
     fun draw(c: Canvas, p: Pen, pic: Pic, x: Float, y: Float, w: Float, h: Float, a: Float, t: Int, blend: Blend?, filter: ColorFilter? = null) {
         if (w <= 0f || h <= 0f) return
         val b = p.pics.get(pic, max(w, h) * p.scale) ?: return
-        draw(c, b, x, y, w, h, a, t, blend, filter)
+        if (blend != null && blend.hard && filter == null) times(c, pic, b, x, y, w, h, a, t) else draw(c, b, x, y, w, h, a, t, blend, filter)
+    }
+
+    /**
+     * MULTIPLY on Android 8 and 9, exact: the picture stands on white paper, and it fades towards white, never towards clear
+     * (a clear point would make a hole in the dial).
+     */
+    private fun times(c: Canvas, pic: Pic, b: Bitmap, x: Float, y: Float, w: Float, h: Float, a: Float, t: Int) {
+        val full = pic.solid()
+        val src = (if (full) b else pic.onWhite(t, tinter.get(t))) ?: return
+        val k = fade(a, t) / 255f
+        val up = 255f * (1f - k)
+        fun s(sh: Int) = if (full) k * (t ushr sh and 255) / 255f else k
+        val r = s(16); val g = s(8); val u = s(0)
+        paint.alpha = 255
+        paint.colorFilter = if (k == 1f && r == 1f && g == 1f && u == 1f) null else ColorMatrixColorFilter(floatArrayOf(r, 0f, 0f, 0f, up, 0f, g, 0f, 0f, up, 0f, 0f, u, 0f, up, 0f, 0f, 0f, 1f, 0f))
+        paint.mix(Blend.TIMES)
+        box.set(x, y, x + w, y + h)
+        c.drawBitmap(src, null, box, paint)
     }
 
     private val way = Matrix()

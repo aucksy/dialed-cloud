@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -64,6 +65,9 @@ import com.dialed.app.ui.live.LocalNow
 import com.dialed.app.ui.live.LocalShelf
 import com.dialed.app.ui.live.LocalStill
 import com.dialed.app.ui.live.Shelf
+import com.dialed.app.catalog.Find
+import com.dialed.app.catalog.Shade
+import com.dialed.app.ui.home.FindSheet
 import com.dialed.app.ui.home.HomeScreen
 import com.dialed.app.ui.home.WallScreen
 import com.dialed.app.ui.home.Tiles
@@ -126,6 +130,9 @@ class ScreensTest {
     private val all = Locks(Rights(setOf(EVERYTHING)), prices)
     private fun the(key: String) = faces.first { it.id == "lucent_$key" }
 
+    /** [key], or [instead] when the app hides the faces that wait (HIDE_WAITING). */
+    private fun or(key: String, instead: String) = if (faces.any { it.id == "lucent_$key" }) key else instead
+
     private object Folders : FaceBox {
         private val root = File(System.getProperty("faces.root")!!)
         private val line = File(System.getProperty("line.json")!!).readText()
@@ -171,11 +178,11 @@ class ScreensTest {
     @Composable private fun Studio(key: String, locks: Locks = all) = StudioScreen(the(key), looks[the(key).id].orEmpty(), pixel, locks, null, {}, {}, {})
 
     @Test fun stage() = shots(faces.map { "stage-${it.id.substringAfter('_')}" }) { Stage(it) }
-    @Test fun studio() = shots(listOf("soleil", "overprint", "gt", "pulse", "garden", "theatre", "cablecar", "zip", "swirl").map { "studio-$it" }) { Studio(listOf("soleil", "overprint", "gt", "pulse", "garden", "theatre", "cablecar", "zip", "swirl")[it], if (it == 1) shut else all) }
+    @Test fun studio() = listOf("soleil", or("overprint", "paper"), "gt", or("pulse", "pebbles"), "garden", "theatre", "cablecar", "zip", "swirl").let { l -> shots(l.map { "studio-$it" }) { Studio(l[it], if (it == 1) shut else all) } }
     /** For the pictures of the store page (docs/store): the first page with only the faces that the owner loves or likes (docs/VERDICTS.md), and one face with its colours. Sharper than the other pictures. */
     @Test @Config(qualifiers = "w412dp-h892dp-480dpi") fun store() {
         val away = "sextant sector dome openwork holo fluff duck bubble eclipse iris giant plasma medusa marble disco sequin columns loop firstsnow beach city planets dominoes wheels hourglass radio mixer pulse pace meter orbit cockpit kintsugi shutter water overprint".split(' ').map { "lucent_$it" }
-        val shown = faces.filter { it.id !in away }; check(shown.size == faces.size - away.size) { "a name in the list is wrong" }
+        val shown = faces.filter { it.id !in away }; check(FaceCatalog.every.count { it.id in away } == away.size) { "a name in the list is wrong" } // some of them may be hidden already
         val inTheMiddle = listOf("aperture" to 7, "aperture" to 11, "aperture" to 23, "soleil" to 7, "soleil" to 11, "tourbillon" to 7)
         shots(inTheMiddle.map { "store-wall-${it.first}-${it.second}" } + "store-studio-gt-3") {
             if (it < inTheMiddle.size) WallScreen(shown, looks, pixel, all, null, the(inTheMiddle[it].first), {}, {}, {}, kotlin.random.Random(inTheMiddle[it].second)) else StudioScreen(the("gt"), mapOf("tone" to "3"), pixel, all, null, {}, {}, {})
@@ -207,7 +214,7 @@ class ScreensTest {
     @Test fun home() = shots(listOf("home-1", "home-2", "home-3", "home-closed", "home-yours", "home-yours-end", "home-4", "home-5", "home-turned", "home-hearts", "home-hearts-india", "home-hearts-yours", "home-old-watch", "home-update", "home-update-opened", "home-update-no", "more-update", "home-early", "home-early-india", "home-offer-closed")) {  // [down] is a place on the page, the groups follow the news
         when (it) {
             0 -> Home(shut); 1 -> Home(shut, down = 2); 2 -> Home(shut, down = 4); 3 -> Home(Locks(), Wrist())
-            4 -> Home(Locks(Rights(setOf("group_flowers")), prices)); 5 -> Home(all, down = 10); 6 -> Home(shut, down = 6); 7 -> Home(shut, down = 9)
+            4 -> Home(Locks(Rights(setOf("group_flowers")), prices)); 5 -> Home(all, down = 14); 6 -> Home(shut, down = 6); 7 -> Home(shut, down = 9)
             9 -> Home(shut, hearts = given); 10 -> Home(Locks(Rights(), india), down = 1, hearts = given); 11 -> Home(all, hearts = Hearts(listOf("lucent_abyss")))
             12 -> Home(shut, Wrist(WatchStatus(WatchConnection.UNSUPPORTED, "Pixel Watch")))
             13, 14, 15 -> HomeScreen(looks, behind, shut, null, {}, {}, {}, {}, {}, knock = listOf(Knock.NONE, Knock.OPENED, Knock.NO_ANSWER)[it - 13])
@@ -247,14 +254,14 @@ class ScreensTest {
         val sent = mutableListOf<String>()
         alone { SetupScreen(faces[0], WatchSetup(WatchSetupState.READY, "Pixel Watch 4"), false, null, {}, {}, {}, onNext = { sent += it.name }, guide = true, choice = free) }
         rule.onNodeWithText("Put Night Watch on my watch").assertExists()
-        rule.onNodeWithText("All\u00A0twelve\u00A0are\u00A0free", substring = true).assertExists()
+        rule.onNodeWithText("All\u00A0sixteen\u00A0are\u00A0free", substring = true).assertExists()
         rule.onNodeWithText("Look at all faces first").assertExists()
-        rule.onNodeWithText("1 of 12").assertDoesNotExist() // it is one word for a voice, not a row of letters
-        rule.onNodeWithContentDescription("1 of 12").assertExists()
-        rule.onNodeWithContentDescription("Birdseye, ", substring = true).performClick() // the one at the side comes to the middle
+        rule.onNodeWithText("1 of 16").assertDoesNotExist() // it is one word for a voice, not a row of letters
+        rule.onNodeWithContentDescription("1 of 16").assertExists()
+        rule.onNodeWithContentDescription("${free[1].name}, ", substring = true).performClick() // the one at the side comes to the middle
         rule.waitForIdle()
-        rule.onNodeWithText("Put Birdseye on my watch").assertExists()
-        repeat(11) { rule.onRoot().performTouchInput { swipe(Offset(right * 0.7f, bottom * 0.45f), Offset(right * 0.3f, bottom * 0.45f), 200) }; rule.waitForIdle() }
+        rule.onNodeWithText("Put ${free[1].name} on my watch").assertExists()
+        repeat(15) { rule.onRoot().performTouchInput { swipe(Offset(right * 0.7f, bottom * 0.45f), Offset(right * 0.3f, bottom * 0.45f), 200) }; rule.waitForIdle() }
         rule.onNodeWithText("Put Soleil on my watch").performClick() // on the watch already since the setup, so it comes last
         assertEquals(listOf("Soleil"), sent)
     }
@@ -264,10 +271,10 @@ class ScreensTest {
     /** The page with the free faces. */
     @Composable private fun Pick(at: Int, declined: Boolean = false) = Choose(free, "Pixel Watch 4", declined, 4, null, {}, {}, {}, start = at)
 
-    @Test fun choose() = shots(listOf("choose-first", "choose-middle", "choose-last", "choose-declined")) { Pick(listOf(0, 5, 11, 2)[it], it == 3) }
-    @Test @Config(qualifiers = SMALL) fun chooseSmall() = shots(listOf("small-choose", "small-choose-last", "small-choose-declined")) { Pick(listOf(1, 11, 2)[it], it == 2) }
-    @Test @Config(qualifiers = LAND) fun chooseWide() = shots(listOf("land-choose", "land-choose-last", "land-choose-declined")) { Pick(listOf(1, 11, 2)[it], it == 2) }
-    @Test fun chooseLarge() = shots(listOf("text-choose", "text-choose-last", "text-choose-declined"), 1.5f) { Pick(listOf(1, 11, 2)[it], it == 2) }
+    @Test fun choose() = shots(listOf("choose-first", "choose-middle", "choose-last", "choose-declined")) { Pick(listOf(0, 5, 15, 2)[it], it == 3) }
+    @Test @Config(qualifiers = SMALL) fun chooseSmall() = shots(listOf("small-choose", "small-choose-last", "small-choose-declined")) { Pick(listOf(1, 15, 2)[it], it == 2) }
+    @Test @Config(qualifiers = LAND) fun chooseWide() = shots(listOf("land-choose", "land-choose-last", "land-choose-declined")) { Pick(listOf(1, 15, 2)[it], it == 2) }
+    @Test fun chooseLarge() = shots(listOf("text-choose", "text-choose-last", "text-choose-declined"), 1.5f) { Pick(listOf(1, 15, 2)[it], it == 2) }
     @Test @Config(qualifiers = SMALL) fun chooseSmallLarge() = shots(listOf("small-text-choose", "small-text-wait", "small-text-ask"), 1.5f) { when (it) { 0 -> Pick(5); 1 -> Waits(); else -> Ask() } }
 
     @Composable private fun Waits(state: WatchSetupState = WatchSetupState.WATCH_APP_MISSING, knock: Knock = Knock.OPENED, name: String = "Pixel Watch 4") =
@@ -434,24 +441,124 @@ class ScreensTest {
         WallScreen(faces, looks, wrist, shut, null, the(key), onRest, onFace, onGroups, random, onSetup = onSetup, unfinished = unfinished)
 
     /** The newest faces where people meet them: on the wall, in their groups, on the stage, and in all their colours. */
-    private val young = listOf("palace", "fluff", "eclipse")
-    @Composable private fun Newest(it: Int) = when (it) {
-        0, 1, 2 -> Wall(young[it])
-        3, 4, 5 -> the(young[it - 3]).let { f -> FaceCatalog.groupOf(f).let { g -> HomeScreen(looks, pixel, shut, null, {}, {}, {}, {}, {}, rememberLazyListState(groups.indexOf(g)), spots = hashMapOf(g.id to g.faces.indexOf(f))) } }
-        6, 7, 8 -> Stage(faces.indexOf(the(young[it - 6])))
-        else -> StudioScreen(the(young[(it - 9) / 4]), mapOf("look" to "${(it - 9) % 4}"), pixel, all, null, {}, {}, {})
-    }
+    private val young = listOf("topplate", "seawindow", "silk", "library")
+    @Composable private fun Newest(it: Int) = young.size.let { n -> the(young[if (it < 3 * n) it % n else it / 4 - 3 * n / 4]).let { f ->
+        when (it / n) {
+            0 -> Wall(f.id.substringAfter('_'))
+            1 -> FaceCatalog.groupOf(f).let { g -> HomeScreen(looks, pixel, shut, null, {}, {}, {}, {}, {}, rememberLazyListState(groups.indexOf(g)), spots = hashMapOf(g.id to g.faces.indexOf(f))) }
+            2 -> Stage(faces.indexOf(f))
+            else -> StudioScreen(f, mapOf("look" to "${it % 4}"), pixel, all, null, {}, {}, {})
+        }
+    } }
     private val newest = young.map { "wall-$it" } + young.map { "group-$it" } + young.map { "stage-$it" } + young.flatMap { k -> List(4) { "studio-$k-$it" } }
 
-    /** The whole first page with all twelve groups, and the shop page of each group. */
-    @Test @Config(qualifiers = "w412dp-h5400dp-port-hdpi") fun homeWhole() = shots(listOf("whole-home", "whole-home-mine")) { Home(if (it == 0) shut else all) }
+    /** The whole first page with all sixteen groups, and the shop page of each group. */
+    @Test @Config(qualifiers = "w412dp-h7200dp-port-hdpi") fun homeWhole() = shots(listOf("whole-home", "whole-home-mine")) { Home(if (it == 0) shut else all) }
     @Test fun everyShop() = shots(groups.map { "shop-of-${it.id.substringAfter('_')}" }) { Shop(Wish(groups[it])) }
     @Test fun newest() = shots(newest.map { "newest-$it" }) { Newest(it) }
     @Test @Config(qualifiers = SMALL) fun newestSmall() = shots(newest.map { "small-newest-$it" }) { Newest(it) }
     @Test @Config(qualifiers = LAND) fun newestWide() = shots(newest.map { "land-newest-$it" }) { Newest(it) }
-    @Test fun newestLarge() = shots(newest.take(10).map { "text-newest-$it" }, 1.5f) { Newest(it) }
+    @Test fun newestLarge() = shots(newest.take(3 * young.size + 1).map { "text-newest-$it" }, 1.5f) { Newest(it) }
 
     @Test fun wall() = shots(listOf("wall-soleil", "wall-new", "wall-fresh", "wall-setup", "wall-old", "wall-edge")) { when (it) { 0 -> Wall("soleil"); 1 -> Wall("zip", Wrist()); 2 -> Wall("pleat"); 3 -> Wall("soleil", Wrist(WatchStatus(WatchConnection.APP_MISSING, "Pixel Watch 4")), unfinished = true); 4 -> Wall("soleil", behind); else -> Wall(faces.last().id.substringAfter('_')) } }
+
+    /** Find a face: the palette, and the wall, the collections and the stage with only what fits, in the colour that was asked for. */
+    @Composable private fun Wall(find: Find) = WallScreen(find.faces, looks + find.looks, pixel, shut, null, find.faces[0], {}, {}, {}, kotlin.random.Random(7), find = find)
+    @Composable private fun Home(find: Find) = HomeScreen(looks + find.looks, pixel, shut, null, {}, {}, {}, {}, {}, find = find)
+    @Composable private fun Stage(find: Find, at: Int) = StageScreen(find.faces, rememberPagerState(at) { find.faces.size }, looks + find.looks, pixel, all, null, { _, _ -> }, {}, {}, {}, {}, {})
+    @Composable private fun Sheet(find: Find) = Box { Wall(find); FindSheet(find, {}, {}) }
+    private val blue = Find(Shade.BLUE); private val gratis = Find(free = true)
+    @Test fun find() = shots(Shade.entries.map { "find-wall-${it.name.lowercase()}" } + listOf("find-wall-free", "find-home-few", "find-home-blue", "find-home-free", "find-home-red-free", "find-sheet", "find-sheet-blue", "find-sheet-free", "find-stage-blue", "find-stage-pink", "find-stage-few")) {
+        when (it - Shade.entries.size) {
+            0 -> Wall(gratis); 1 -> Home(Find(Shade.BLUE, true)); 2 -> Home(blue); 3 -> Home(gratis); 4 -> Home(Find(Shade.RED, true)); 5 -> Sheet(Find()); 6 -> Sheet(blue); 7 -> Sheet(gratis); 8 -> Stage(blue, 3); 9 -> Stage(Find(Shade.PINK), Find(Shade.PINK).faces.lastIndex); 10 -> Stage(Find(Shade.BLUE, true), Find(Shade.BLUE, true).faces.lastIndex)
+            else -> Wall(Find(Shade.entries[it]))
+        }
+    }
+    @Test @Config(qualifiers = "w360dp-h800dp-xhdpi") fun bar() = shots(listOf("bar-wall", "bar-wall-free", "bar-wall-navy", "bar-home", "bar-home-free", "bar-home-free-2", "bar-home-navy", "bar-end", "bar-end-all", "bar-sheet", "bar-sheet-free")) {
+        when (it) {
+            0 -> Wall("soleil"); 1 -> Wall(gratis); 2 -> Wall(Find(Shade.NAVY)); 3 -> Home(shut); 4 -> Home(gratis); 5 -> HomeScreen(looks, pixel, shut, null, {}, {}, {}, {}, {}, rememberLazyListState(3), find = gratis)
+            6 -> Home(Find(Shade.NAVY)); 7 -> Home(all, down = groups.size); 8 -> Home(all, pixel.copy(ever = faces.map { f -> f.id }.toSet()), down = groups.size); 9 -> Sheet(Find()); else -> Sheet(gratis)
+        }
+    }
+    @Test @Config(qualifiers = LAND) fun barWide() = shots(listOf("land-bar-wall", "land-bar-home", "land-bar-end")) { when (it) { 0 -> Wall(gratis); 1 -> Home(gratis); else -> Home(all, down = groups.size) } }
+    @Test fun barLarge() = shots(listOf("text-bar-wall", "text-bar-home", "text-bar-end"), 1.5f) { when (it) { 0 -> Wall(gratis); 1 -> Home(gratis); else -> Home(all, down = groups.size) } }
+    @Test @Config(qualifiers = SMALL) fun findSmall() = shots(listOf("small-find-wall", "small-find-home", "small-find-sheet")) { when (it) { 0 -> Wall(Find(Shade.NAVY)); 1 -> Home(blue); else -> Sheet(blue) } }
+    @Test @Config(qualifiers = LAND) fun findWide() = shots(listOf("land-find-wall", "land-find-home", "land-find-sheet")) { when (it) { 0 -> Wall(blue); 1 -> Home(blue); else -> Sheet(blue) } }
+    @Test fun findLarge() = shots(listOf("text-find-wall", "text-find-home", "text-find-sheet"), 1.5f) { when (it) { 0 -> Wall(Find(Shade.NAVY)); 1 -> Home(blue); else -> Sheet(Find(Shade.NAVY, true)) } }
+
+    /** A tap on a colour shows its faces at once, a second tap takes it off, and the two filters work together. */
+    @Test fun touchOnThePalette() {
+        var find by mutableStateOf(Find()); var closed = 0
+        alone { FindSheet(find, { find = it }, { closed++ }) }
+        rule.onNodeWithText("Show all ${faces.size} faces").assertExists()
+        rule.onNodeWithContentDescription("Blue, ", substring = true).performClick()
+        rule.waitForIdle()
+        assertEquals(blue, find)
+        rule.onNodeWithText("Show ${blue.title}").performClick()
+        assertEquals(1, closed)
+        rule.onNodeWithText("Clear").performClick()
+        rule.waitForIdle()
+        assertEquals(Find(), find)
+        // With only the free faces on, a colour comes to them and goes again, and they stay.
+        rule.runOnIdle { find = gratis }
+        rule.onNodeWithContentDescription("Blue, ", substring = true).performClick()
+        rule.waitForIdle()
+        assertEquals(Find(Shade.BLUE, true), find)
+        rule.onNodeWithText("Show ${find.title}").assertExists()
+        rule.onNodeWithContentDescription("Blue, ", substring = true).performClick()
+        rule.waitForIdle()
+        assertEquals(gratis, find)
+    }
+
+    /** The bar is the same on both first pages: one tap shows only the free faces, one all of them, and one opens the palette. */
+    @Test fun touchOnTheBar() {
+        faces.take(1).forEach(shelf::put)
+        var opened = 0; var find by mutableStateOf(Find()); var wall by mutableStateOf(true)
+        alone {
+            if (wall) key(find) { WallScreen(find.faces, looks + find.looks, pixel, shut, null, find.faces[0], {}, {}, {}, kotlin.random.Random(7), find = find, onFind = { find = it }, onColour = { opened++ }) }
+            else HomeScreen(looks + find.looks, pixel, shut, null, {}, {}, {}, {}, {}, find = find, onFind = { find = it }, onColour = { opened++ })
+        }
+        for (w in listOf(true, false)) {
+            rule.runOnIdle { wall = w; find = Find() }
+            rule.waitForIdle()
+            rule.onNodeWithText("Free").performClick()
+            rule.waitForIdle()
+            assertEquals(gratis, find)
+            rule.onNodeWithText("16 free faces").assertExists()
+            rule.onNodeWithText("All").performClick()
+            rule.waitForIdle()
+            assertEquals(Find(), find)
+            rule.onNodeWithContentDescription("Choose a colour").performClick()
+            rule.runOnIdle { find = blue }
+            rule.waitForIdle()
+            rule.onNodeWithContentDescription("Choose a colour, now blue").performClick()
+            rule.onNodeWithText("All ${faces.size} faces").performClick()
+            rule.waitForIdle()
+            assertEquals(Find(), find)
+        }
+        assertEquals(4, opened)
+    }
+
+    /** A colour that no free face wears: "Free" is dim and does nothing. */
+    @Test fun noFreeFaceInThisColour() {
+        val none = Shade.entries.map { Find(it) }.firstOrNull { it.copy(free = true).faces.isEmpty() } ?: return
+        faces.take(1).forEach(shelf::put)
+        var find by mutableStateOf(none)
+        alone { HomeScreen(looks + none.looks, pixel, shut, null, {}, {}, {}, {}, {}, find = find, onFind = { find = it }) }
+        rule.waitForIdle()
+        rule.onNodeWithText("Free").assertIsNotEnabled()
+    }
+
+    /** The end of the collections leads to a face that was not worn yet. */
+    @Test fun touchOnTheEnd() {
+        faces.take(1).forEach(shelf::put)
+        val opened = mutableListOf<Face>()
+        alone { HomeScreen(looks, pixel, all, null, { opened += it }, {}, {}, {}, {}, rememberLazyListState(groups.size)) }
+        rule.waitForIdle()
+        rule.onNodeWithText("5 of ${faces.size} worn").assertExists()
+        rule.onNodeWithText("Look at ", substring = true).performClick()
+        assertTrue(opened.single().id !in pixel.ever)
+    }
 
     /** The wall is a first page: from it one tap goes to the collections, and one to the setup that has not ended. */
     @Test fun theWallLeadsOn() {
@@ -475,7 +582,7 @@ class ScreensTest {
         rule.onNodeWithContentDescription("${faces[1].name}, ", substring = true).performClick()
         rule.waitForIdle()
         assertEquals(listOf("Soleil", faces[1].name), rests)
-        rule.onNodeWithText("Look at ${faces[1].name}").performClick()
+        rule.onNodeWithContentDescription("Look at ${faces[1].name}").performClick()
         assertEquals(listOf(faces[1].name), opened)
         rule.onNodeWithContentDescription("Surprise me").performClick()
         rule.waitForIdle()
@@ -510,7 +617,7 @@ class ScreensTest {
     /** Every watch has its own place, and all of them lie close together. */
     @Test fun theWallHasNoHoles() {
         // Upright, sideways and almost square; all faces, and some fewer.
-        for (shape in listOf(0.55f, 0.65f, 1.2f, 1.9f)) for (n in setOf(faces.size, 120, 118, 87)) {
+        for (shape in listOf(0.55f, 0.65f, 1.2f, 1.9f)) for (n in setOf(faces.size, 173, 141, 120, 118, 87)) {
             val tiles = Tiles(n, shape)
             val spots = tiles.spots
             assertEquals(n, spots.toSet().size)
@@ -731,10 +838,10 @@ class ScreensTest {
         var opened: Face? = null
         var offers = 0
         alone { HomeScreen(looks, wrist, locks, null, { opened = it }, {}, { offers++ }, {}, {}, offer = offer, onOfferClosed = { offer = false }) }
-        val price = "Unlock The Classics, 7 faces, $2.49"
+        val price = "Unlock The Classics, ${groups[0].paid.size} faces, $2.49"
         fun there(price: Int, card: Int) {
             rule.waitForIdle()
-            rule.onAllNodesWithContentDescription("Unlock The Classics, 7 faces, $2.49").assertCountEquals(price)
+            rule.onAllNodesWithContentDescription("Unlock The Classics, ${groups[0].paid.size} faces, $2.49").assertCountEquals(price)
             rule.onAllNodesWithText("See the offer").assertCountEquals(card)
             rule.onAllNodesWithText("$", substring = true).assertCountEquals(0)
         }
@@ -780,7 +887,7 @@ class ScreensTest {
         val root = rule.onRoot()
         root.performTouchInput { swipeUp(bottom * 0.7f, bottom * 0.35f, 400) }; rule.waitForIdle()
         lately().let { assertTrue("$it", it.count { f -> f == Feel.GRAIN } >= 3 && Feel.STEP in it) }
-        repeat(14) { root.performTouchInput { swipeUp(bottom * 0.8f, bottom * 0.2f, 120) } }; rule.waitForIdle()
+        repeat(20) { root.performTouchInput { swipeUp(bottom * 0.8f, bottom * 0.2f, 120) } }; rule.waitForIdle()
         lately().let { assertEquals("one bump at the end, not one for each push: $it", 1, it.count { f -> f == Feel.END }) }
         root.performTouchInput { swipe(Offset(right * 0.7f, bottom * 0.66f), Offset(right * 0.3f, bottom * 0.66f), 300) }; rule.waitForIdle()
         lately().let { assertTrue("a watch that passes ticks and comes to rest: $it", Feel.TICK in it && it.last() == Feel.STEP) }
@@ -849,7 +956,7 @@ class ScreensTest {
 
     @Test @Config(qualifiers = LAND) fun landscape() = shots(listOf("land-stage", "land-studio", "land-hand", "land-home", "land-shop", "land-wall", "land-wait", "land-wall-setup")) {
         when (it) { 5 -> Wall("soleil"); 7 -> Wall("aperture", unfinished = true); 6 -> SetupScreen(faces[0], WatchSetup(WatchSetupState.WATCH_APP_MISSING, "Pixel Watch 4"), false, null, {}, {}, {}, Knock.OPENED, since = SystemClock.elapsedRealtime() - 12_000)
-            0 -> Stage(faces.indexOf(the("aloft"))); 1 -> Studio("overprint"); 3 -> Home(shut); 4 -> Shop(Wish(groups[1], the("gt"))); else -> HandOver(the("aloft"), emptyMap(), PushStatus.Done(false), "Pixel Watch 4", false, null, {}, {}, {}) }
+            0 -> Stage(faces.indexOf(the("aloft"))); 1 -> Studio(or("overprint", "paper")); 3 -> Home(shut); 4 -> Shop(Wish(groups[1], the("gt"))); else -> HandOver(the("aloft"), emptyMap(), PushStatus.Done(false), "Pixel Watch 4", false, null, {}, {}, {}) }
     }
 }
 

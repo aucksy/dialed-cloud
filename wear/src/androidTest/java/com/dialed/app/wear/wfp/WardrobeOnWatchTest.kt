@@ -70,6 +70,8 @@ class WardrobeOnWatchTest {
 
     @Test fun s4_sameLookAgain() = swapTo("b")
 
+    @Test fun s4_firstLookAgain() = swapTo("a")
+
     @Test fun s4a_newPalace() = swapTo("d")
 
     @Test fun s4b_newPrism() = swapTo("e")

@@ -6,6 +6,7 @@ import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
@@ -13,6 +14,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -24,8 +27,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -41,6 +46,7 @@ import com.dialed.app.MainViewModel
 import com.dialed.app.Wish
 import com.dialed.app.catalog.Face
 import com.dialed.app.catalog.FaceCatalog
+import com.dialed.app.catalog.Find
 import com.dialed.app.model.WatchConnection
 import com.dialed.app.shop.Payment
 import com.dialed.app.shop.TestMode
@@ -52,6 +58,7 @@ import com.dialed.app.ui.live.LocalStill
 import com.dialed.app.ui.live.rememberLean
 import com.dialed.app.ui.parts.Flight
 import com.dialed.app.ui.parts.LocalFlight
+import com.dialed.app.ui.home.FindSheet
 import com.dialed.app.ui.home.HomeScreen
 import com.dialed.app.data.Start
 import com.dialed.app.ui.home.WallScreen
@@ -126,17 +133,28 @@ private fun Rooms(model: MainViewModel, start: Start) {
 
     // The first page has two views: the wall of all faces, and the collections. The app keeps the one that was used last.
     var wall by rememberSaveable { mutableStateOf(start.wall) }
-    val first = if (wall) Place.WALL else Place.HOME
-    var place by rememberSaveable { mutableStateOf(if (start.welcomed) first else Place.WELCOME) }
-    val pager = rememberPagerState(faces.indexOfFirst { it.id == start.faceId }.coerceAtLeast(0)) { faces.size }
-    val face = faces[pager.currentPage]
-    val lookOf = { f: Face -> looks[f.id].orEmpty() }
+    var place by rememberSaveable { mutableStateOf(if (!start.welcomed) Place.WELCOME else if (start.wall) Place.WALL else Place.HOME) }
+    // What the person looks for: a colour, or only the free faces. Both views show only what fits, and the stage goes through it too.
+    var find by rememberSaveable(stateSaver = Saver<Find, String>({ it.save() }, { Find.read(it) })) { mutableStateOf(Find()) }
+    var finding by rememberSaveable { mutableStateOf(false) }
+    val shown = find.faces
+    val first = if (wall && (!find.on || find.wall)) Place.WALL else Place.HOME
+    val last = remember { arrayOf(start.faceId) }
+    // For each search its own pager: the same number is another face then. It begins at the face they saw last, when that one fits.
+    val pager = key(find) { rememberPagerState(shown.indexOfFirst { it.id == last[0] }.coerceAtLeast(0)) { shown.size } }
+    val face = shown[pager.currentPage.coerceIn(shown.indices)]
+    SideEffect { last[0] = face.id }
+    // A colour that the person looks for dresses the faces in it, until they pick another look themselves.
+    var picked by remember(find) { mutableStateOf(emptyMap<String, Map<String, String>>()) }
+    val dressed = remember(looks, find, picked) { looks + find.looks + picked }
+    val lookOf = { f: Face -> dressed[f.id].orEmpty() }
+    val setLook = { f: Face, l: Map<String, String> -> if (find.on) picked = picked + (f.id to l); model.setLook(f, l); Unit }
 
     // The person may have changed the face, or the watch itself, while the app was away.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.refreshWatchSetup(); model.backInShop(); model.tell() }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { model.tell() }
     LaunchedEffect(activity) { activity?.let(model::checkAge) }
-    LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.collect { if (place != Place.WELCOME) model.remember(faces[it]) } }
+    LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.collect { if (place != Place.WELCOME) shown.getOrNull(it)?.let(model::remember) } }
 
     // Setup and "More" are reached from more than one page, and go back to where the person was.
     var behind by rememberSaveable { mutableStateOf(first) }
@@ -147,14 +165,14 @@ private fun Rooms(model: MainViewModel, start: Start) {
     var guide by rememberSaveable { mutableStateOf(false) }
     val list = rememberLazyListState()
     // Which watch each tray of the first page shows.
-    val spots = remember { HashMap<String, Int>() }
+    val spots = remember(find) { HashMap<String, Int>() }
     var fromHearts by rememberSaveable { mutableStateOf(false) }
     // The first page turns to the face they come back from, so that the watch can fly home.
     val turnHome = { f: Face ->
-        val trays = traysOf(hearts)
-        val g = trays[0].takeIf { fromHearts && f in it.faces } ?: FaceCatalog.groupOf(f)
-        spots[g.id] = g.faces.indexOf(f)
-        val seen = list.layoutInfo.run { visibleItemsInfo.any { it.key == g.id && it.offset >= viewportStartOffset && it.offset + it.size <= viewportEndOffset } }
+        val trays = traysOf(hearts, find)
+        val g = trays[0].takeIf { fromHearts && f in it.faces } ?: trays.first { it.group.id == FaceCatalog.groupOf(f).id }
+        spots[g.group.id] = g.faces.indexOf(f)
+        val seen = list.layoutInfo.run { visibleItemsInfo.any { it.key == g.group.id && it.offset >= viewportStartOffset && it.offset + it.size <= viewportEndOffset } }
         if (!seen) list.requestScrollToItem(trays.indexOf(g) + if (unfinished || status.old) 1 else 0)
     }
     val back = {
@@ -162,13 +180,19 @@ private fun Rooms(model: MainViewModel, start: Start) {
         place = when (place) {
             Place.STUDIO -> Place.STAGE
             Place.SETUP, Place.MORE -> behind
-            Place.STAGE -> { if (!wall) turnHome(face); first }
+            Place.STAGE -> { if (first == Place.HOME) turnHome(face); first }
             else -> first
         }
     }
     BackHandler(place != first && place != Place.WELCOME) { back() }
-    val open = { f: Face -> pager.requestScrollToPage(faces.indexOf(f)); fromHearts = false; place = Place.STAGE }
-    val show = { all: Boolean -> if (!all) turnHome(face); wall = all; model.setWall(all); place = if (all) Place.WALL else Place.HOME }
+    val open = { f: Face -> pager.requestScrollToPage(shown.indexOf(f)); fromHearts = false; place = Place.STAGE }
+    val show = { all: Boolean -> if (!all) turnHome(face) else if (find.on && !find.wall) find = Find() /* too few for a wall: then really all */; wall = all; model.setWall(all); place = if (all) Place.WALL else Place.HOME }
+
+    val search = { f: Find -> if (f != find) { if (f.on) last[0] = f.faces[0].id /* a new colour begins with its star */
+        find = f; list.requestScrollToItem(0)
+        if (place == Place.WALL || place == Place.HOME) place = if (wall && (!f.on || f.wall)) Place.WALL else Place.HOME // two faces are no wall
+    } }
+    BackHandler(find.on && !finding && place == first) { search(Find()) }
 
     val wear = { f: Face ->
         when {
@@ -193,7 +217,7 @@ private fun Rooms(model: MainViewModel, start: Start) {
     val going by model.pushingFace.collectAsStateWithLifecycle()
     val asking by model.asking.collectAsStateWithLifecycle()
     // While a face goes to the watch, a screen reader must not find the rooms behind that page.
-    SharedTransitionLayout(Modifier.background(Room.Black).onlyRealTaps().then(if (going != null || wish != null || asking != null) Modifier.clearAndSetSemantics { } else Modifier)) {
+    SharedTransitionLayout(Modifier.background(Room.Black).onlyRealTaps().then(if (going != null || wish != null || asking != null || finding) Modifier.clearAndSetSemantics { } else Modifier)) {
         AnimatedContent(place, transitionSpec = {
             val on = targetState.depth > initialState.depth
             (fadeIn(tween(380)) + scaleIn(tween(520, easing = Motion.Out), if (on) 0.94f else 1.05f)) togetherWith (fadeOut(tween(220)) + scaleOut(tween(320, easing = Motion.Out), if (on) 1.05f else 0.95f))
@@ -203,8 +227,8 @@ private fun Rooms(model: MainViewModel, start: Start) {
                 when (here) {
                     Place.WELCOME -> WelcomeScreen(FaceCatalog.first, lean) { model.forgetKnock(); guide = true; behind = first; place = Place.SETUP }
                     Place.STAGE -> StageScreen(
-                        faces, pager, looks, wrist, locks, lean,
-                        onLook = model::setLook,
+                        shown, pager, dressed, wrist, locks, lean,
+                        onLook = setLook,
                         onWear = wear,
                         onStudio = { place = Place.STUDIO },
                         onBack = back,
@@ -213,7 +237,7 @@ private fun Rooms(model: MainViewModel, start: Start) {
                         hearts = hearts,
                     )
                     Place.HOME -> HomeScreen(
-                        looks, wrist, locks, lean, list = list,
+                        dressed, wrist, locks, lean, list = list,
                         onFace = open,
                         onGroup = { model.openShop(Wish(it)) },
                         onEverything = { model.openShop(Wish(null)) },
@@ -222,17 +246,19 @@ private fun Rooms(model: MainViewModel, start: Start) {
                         spots = spots, onWall = { show(true) }, hearts = hearts, onHeartFace = { open(it); fromHearts = true },
                         knock = knock, onUpdate = { model.updateWatch() },
                         offer = !model.offerClosed.collectAsStateWithLifecycle().value, onOfferClosed = model::closeOffer,
+                        find = find, onFind = search, onColour = { finding = true },
                     )
                     // It opens on the face they looked at last, and rests on the one they come back from.
                     Place.WALL -> WallScreen(
-                        faces, looks, wrist, locks, lean, start = face,
-                        onRest = { if (place == Place.WALL) { pager.requestScrollToPage(faces.indexOf(it)); model.remember(it) } },
+                        shown, dressed, wrist, locks, lean, start = face,
+                        onRest = { if (place == Place.WALL) { pager.requestScrollToPage(shown.indexOf(it)); model.remember(it) } },
                         onFace = open,
                         onGroups = { show(false) },
                         onMore = { visit(Place.MORE) },
                         onSetup = { visit(Place.SETUP) }, unfinished = unfinished, since = since, knock = knock, onUpdate = { model.updateWatch() },
+                        find = find, onFind = search, onColour = { finding = true },
                     )
-                    Place.STUDIO -> StudioScreen(face, lookOf(face), wrist, locks, lean, { model.setLook(face, it) }, { wear(face) }, back)
+                    Place.STUDIO -> StudioScreen(face, lookOf(face), wrist, locks, lean, { setLook(face, it) }, { wear(face) }, back)
                     Place.SETUP -> {
                         val setup by model.watchSetup.collectAsStateWithLifecycle()
                         // What was opened on the watch belongs to the step before.
@@ -268,6 +294,10 @@ private fun Rooms(model: MainViewModel, start: Start) {
                 }
             }
         }
+    }
+
+    AnimatedVisibility(finding, enter = fadeIn(tween(220)) + slideInVertically(tween(380, easing = Motion.Out)) { it / 6 }, exit = fadeOut(tween(200)) + slideOutVertically(tween(240)) { it / 8 }) {
+        FindSheet(find, search) { finding = false }
     }
 
     AnimatedContent(wish, transitionSpec = { (fadeIn(tween(320)) + scaleIn(tween(420), 0.96f)) togetherWith fadeOut(tween(240)) using null }, label = "shop") { w ->

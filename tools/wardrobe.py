@@ -3,7 +3,12 @@
 
   wardrobe.py <validator-push-cli.jar>
 
-Watch Face Push cannot send settings, so each look is its own APK: own package, own defaults, own token.
+Watch Face Push cannot send settings, so each look is its own APK: own defaults, own token.
+All looks of a face have ONE package (since 1.17.0). Then the watch keeps what the wearer chose in the small fields when a new colour
+comes. With a package for each look it forgot them (his watch, 2 Jan 2027). Two things follow:
+- The watch also keeps the colour that it knows. So the settings that make a look have another name in each look (own_ids): a name
+  that the watch does not know starts with its default, and that is the colour that was sent.
+- The package does not say which look it is. A label in the manifest does (LABEL); the watch app reads it and reports "<package>.v012", as before.
 The looks of a face differ only in the manifest, resources.arsc and watchface.xml. Those go last in the zip,
 so all looks share one head and we ship one whole APK (<key>.apk) plus a packed tail per look (<key>.var):
 
@@ -25,9 +30,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = f'{ROOT}/app/src/main/assets/faces'
 WATCH = f'{ROOT}/wear/src/main/assets'
 sys.path.insert(0, f'{ROOT}/faces/forge')
-from letters import own_weights  # noqa: E402
+from letters import lane, own_weights  # noqa: E402
 
 KEYSTORE = f'{ROOT}/dialed-faces.keystore'      # never the app key: Watch Face Push refuses that
+LABEL = f'{APP}.look'                           # Labels.LOOK in the watch app
 LAST = ['AndroidManifest.xml', 'resources.arsc', 'res/raw/watchface.xml']
 DOS = (0, (1 << 5) | 1)                         # time, date: 1980-01-01 00:00
 
@@ -62,6 +68,17 @@ def set_default(xml, key, value):
     xml, n = re.subn(rf'<(?:Color|List|Boolean)Configuration\b(?=[^>]*\bid="{key}")(?=[^>]*\bdefaultValue=)[^>]*>',
                      lambda m: re.sub(r'\bdefaultValue="[^"]*"', f'defaultValue="{value}"', m[0]), xml)
     assert n == 1, (key, n)
+    return xml
+
+
+def own_ids(xml, keys, v):
+    """look -> lookv012, in each place. The first look keeps the plain names: the phone draws from that file."""
+    if v == 'v000':
+        return xml
+    for k in keys:
+        xml, n = re.subn(rf'(<(?:Color|List|Boolean)Configuration\b[^>]*?\bid="){k}"', rf'\g<1>{k}{v}"', xml)
+        assert n, k
+        xml = re.sub(rf'(\[CONFIGURATION\.){k}(?=[.\]])', rf'\g<1>{k}{v}', xml)
     return xml
 
 
@@ -131,8 +148,13 @@ class Face:
         self.looks = [(f'v{i:03d}', dict(zip(keys, c))) for i, c in enumerate(looks)]
         self.head = None
 
+    @property
+    def family(self):
+        return f'{APP}.watchfacepush.lucent.{self.name}'
+
     def pkg(self, v):
-        return f'{APP}.watchfacepush.lucent.{self.name}.{v}'
+        """The name of a look, between phone and watch. The package itself is the family."""
+        return f'{self.family}.{v}'
 
     def compile(self):
         # The two pictures that only a list of faces shows (preview, icon) are large as PNG: 22 MB in 120 faces. In the pack they are WebP.
@@ -143,20 +165,24 @@ class Face:
                 assert im.convert('RGBA').getchannel('A').getextrema()[0] == 255, f'{p}: see-through, and Google\'s checker cannot read each WebP of that kind'
                 im.convert('RGB').save(p[:-3] + 'webp', quality=90, method=6)
             os.remove(p)
+        lane(f'{res}/font')
         run(f'{BT}/aapt2', 'compile', '--dir', res, '-o', f'{self.dir}/r.zip')
 
     def link(self, v, look):
         base = f'{self.dir}/{v}'
         with open(f'{self.main}/AndroidManifest.xml', encoding='utf-8') as f:
             m = f.read()
-        m = re.sub(r'<manifest\b', f'<manifest package="{self.pkg(v)}"', re.sub(r'\spackage="[^"]*"', '', m), count=1)
+        m = re.sub(r'<manifest\b', f'<manifest package="{self.family}"', re.sub(r'\spackage="[^"]*"', '', m), count=1)
+        m, n = re.subn(r'(?=</application>)', f'<meta-data android:name="{LABEL}" android:value="{v}" />', m)
+        assert n == 1, self.name
         with open(f'{base}.xml', 'w', encoding='utf-8') as f:
-            f.write(m.replace('${applicationId}', self.pkg(v)))
+            f.write(m.replace('${applicationId}', self.family))
         run(f'{BT}/aapt2', 'link', '-I', JAR, '--manifest', f'{base}.xml', '--min-sdk-version', '36',
             '--target-sdk-version', '36', '--version-code', FACE_CODE, '--version-name', f'1.{FACE_CODE}', '-o', f'{base}.raw', f'{self.dir}/r.zip')
         xml = self.xml
         for k, val in look.items():
             xml = set_default(xml, k, val)
+        xml = own_ids(xml, look, v)
         with zipfile.ZipFile(f'{base}.raw') as z:
             infos = {i.filename: i for i in z.infolist()}
             names = sorted(set(infos) - set(LAST))
@@ -206,7 +232,7 @@ class Face:
             o.write(base[:head] + tail)
         run(f'{BT}/apksigner', 'verify', '--min-sdk-version', '36', f'{self.dir}/rebuilt.apk')
         seen = run(f'{BT}/aapt2', 'dump', 'packagename', f'{self.dir}/rebuilt.apk').strip()
-        assert seen == self.pkg(v), seen
+        assert seen == self.family, seen
 
 
 def main(validator):
