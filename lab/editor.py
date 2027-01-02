@@ -67,7 +67,7 @@ for i, (name, face, tg) in enumerate(rows):
         s = ET.fromstring(m.group(0)); b = next(c for c in s if c.tag.startswith('Bounding')); ox, oy = float(s.get('x')), float(s.get('y'))
         if b.tag == 'BoundingArc': a, q, c_, e = arc(b)
         else: a, q = float(b.get('x')), float(b.get('y')); c_, e = a + float(b.get('width')), q + float(b.get('height'))
-        k = s.get('slotId'); w_ = [v for v in SPOT.get(name, {}).get(k, [])]; cx, cy = (int(w_[0] * Z), int(w_[1] * Z)) if w_ else (int((ox + (a + c_) / 2) * Z), int((oy + (q + e) / 2) * Z));      # a finger goes to the number, not to the middle of the field print(f'   field {k}: finger at {cx},{cy}'); sh(f'input tap {cx} {cy}'); time.sleep(4)
+        k = s.get('slotId'); w_ = [v for v in SPOT.get(name, {}).get(k, [])]; cx, cy = (int(w_[0] * Z), int(w_[1] * Z)) if w_ else (int((ox + (a + c_) / 2) * Z), int((oy + (q + e) / 2) * Z)); print(f'   field {k}: finger at {cx},{cy}'); sh(f'input tap {cx} {cy}'); time.sleep(4)
         for _ in range(4):      # the list of apps comes: choose Alarm, and the picture after it shows which field changed
             n = see(f'{name}-3list{k}'); a_ = [b for w, b in n if w.startswith('Alarm')]
             if a_: break
