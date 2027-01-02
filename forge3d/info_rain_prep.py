@@ -33,9 +33,9 @@ for side, x0 in ((-1, -205.), (1, 198.)):                                       
 
 A = lin(np.asarray(im, float) / 255); L = lin(np.asarray(gi, float) / 255); iy = np.arange(S); line = int((320 + 88) * u)
 mir = np.clip(2 * line - iy - (rng.normal(0, 1, S) * 0).astype(int), 0, S - 1); R = nd.gaussian_filter(A[mir] + 1.6 * L[mir], (34, 5, 0)); wob = nd.gaussian_filter(rng.normal(size=(S, S)), (3, 60)); wob /= wob.std(); rm = np.asarray(Image.new('L', (S, S), 0)); rm = Image.new('L', (S, S), 0); ImageDraw.Draw(rm).polygon(road, fill=255); rm = nd.gaussian_filter(np.asarray(rm, float) / 255, 2)[..., None]; A = A * (1 - rm) + rm * (A * .5 + R * (.75 + .22 * wob[..., None]))
-A = A + .9 * L + 1.0 * nd.gaussian_filter(L, (14, 14, 0)) + 1.1 * nd.gaussian_filter(L, (50, 50, 0)); sharp = nd.gaussian_filter(A, (2.2, 2.2, 0)); bright = sharp.max(-1, keepdims=True); save(srgb(sharp * (.42 + .5 * step(.35, 1.1, bright))), 'rain_out.png')
+A = A + .9 * L + 1.0 * nd.gaussian_filter(L, (14, 14, 0)) + 1.1 * nd.gaussian_filter(L, (50, 50, 0)); sharp = nd.gaussian_filter(A, (2.2, 2.2, 0)); bright = sharp.max(-1, keepdims=True); low_ = (.34 + .66 * step(-118, -40, Y))[..., None]; save(srgb(sharp * (.42 + .5 * step(.35, 1.1, bright)) * low_), 'rain_out.png')
 hot = disc_blur((A * (A.max(-1, keepdims=True) > .55))[::2, ::2] * 2.2, 21); soft = nd.gaussian_filter(A[::2, ::2], (26, 26, 0)); B = soft * .9 + nd.gaussian_filter(hot, (1.5, 1.5, 0)) * .75
-fog = lin(rgb(C['fog'])); B = B / (1 + .35 * B.max(-1, keepdims=True)); save(srgb(B * .66 + fog * .50), 'rain_fog.png')
+fog = lin(rgb(C['fog'])); B = B / (1 + .35 * B.max(-1, keepdims=True)); g_ = B.mean(-1, keepdims=True); B = np.clip(g_ + (B - g_) * 1.45, 0, None); save(srgb(B * .66 + fog * .46), 'rain_fog.png')
 
 # ---------- the writing ----------
 N, k = 1440, 3.; GL = json.load(open(os.path.join(HERE, 'info_rain.json'), encoding='utf8'))
@@ -77,7 +77,7 @@ run(o[0] + .30 * H, BY + 2, 26, 4.2, 1); run(o[1] + .22 * H, BY + 0, 15, 3.4, 2)
 small = ImageFont.truetype(os.path.join(HERE, 'fonts', 'handwriting_700.ttf'), int(41 * k)); FACTS = json.load(open(os.path.join(HERE, 'info_rain_facts.json'), encoding='utf8'))
 for w, x, y, s, al in FACTS['words']:
     f = small.font_variant(size=int(s * k)); I = Image.new('L', (N, N), 0); ImageDraw.Draw(I).text(((x + 240) * k, (240 - y) * k), w, font=f, fill=255, anchor={'c': 'mm', 'l': 'lm'}[al], stroke_width=3, stroke_fill=255); M = np.maximum(M, nd.gaussian_filter(np.asarray(I, float) / 255, .8))
-for s, x, y, h in FACTS['signs']: stroke(M, T, GL[s], x - h * .5, y - h * .5, 4.3, h)
+for s, x, y, h in FACTS['signs']: stroke(M, T, GL[s], x - h * .5, y - h * .5, 4.9, h)
 TR = []                                                                       # the ways of three running drops
 ways = []
 for i, (x, y, L) in enumerate(((-148, 196, 330), (57, 226, 372), (186, 130, 250))):

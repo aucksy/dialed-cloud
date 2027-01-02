@@ -68,7 +68,7 @@ def plant(T, places):
 
 def blades(n, X, Y, Z, H, W, rgb_, m, lean=.35, tip=(1.5, 1.45, 1.2)):
     """grass: thin bent blades with a point"""
-    k = len(X); a, b = RNG.uniform(0, 2 * np.pi, k), RNG.uniform(0, 2 * np.pi, k); l = RNG.uniform(.1, 1, k) * lean; V = []; C = []
+    k = len(X); H, W = (np.broadcast_to(np.asarray(q, float), (k,)) for q in (H, W)); a, b = RNG.uniform(0, 2 * np.pi, k), RNG.uniform(0, 2 * np.pi, k); l = RNG.uniform(.1, 1, k) * lean; V = []; C = []
     for q in (0, .35, .7, 1.):
         c = np.column_stack([X + np.cos(a) * l * H * q ** 2, Y + np.sin(a) * l * H * q ** 2, Z + H * q * (1 - .3 * l * q)]); w = (W * (1 - q ** 1.6) * .5 + .02)[:, None] * np.column_stack([np.cos(b), np.sin(b), 0 * b]); V += [c - w, c + w]; C += [rgb_ * (1 + (np.array(tip) - 1) * q) * (.45 + .55 * q)] * 2
     V = np.stack(V, 1).reshape(-1, 3); C = np.stack(C, 1).reshape(-1, 3); i = np.arange(k)[:, None] * 8; F = np.concatenate([i + np.array([[2 * r, 2 * r + 1, 2 * r + 3, 2 * r + 2]]) for r in range(3)]); return paint(mesh(n, V, F, m, 0), C)
