@@ -13,6 +13,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -20,12 +21,14 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import com.dialed.app.catalog.Face
+import com.dialed.app.catalog.Find
 import com.dialed.player.FaceState
 import kotlinx.coroutines.delay
 
@@ -90,7 +93,11 @@ fun LiveFace(
     LaunchedEffect(living != null) { if (living != null) shown.animateTo(1f, tween(400)) }
 
     Box(modifier) {
-        if (shown.value < 1f) Image(painterResource(face.previewRes), null, Modifier.fillMaxSize().clip(CircleShape))
+        if (shown.value < 1f) {
+            // Until it lives: a picture of it, in its own colour when the app has one.
+            if (Find.picture(face, choices) == null) Image(painterResource(face.previewRes), null, Modifier.fillMaxSize().clip(CircleShape))
+            else produceState<ImageBitmap?>(null, face.id, choices) { value = shelf.still(face, context.resources, choices) }.value?.let { Image(it, null, Modifier.fillMaxSize().clip(CircleShape)) }
+        }
         if (living != null) Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = shown.value }) {
             beat // drawn again at each beat
             drawIntoCanvas { living.player.draw(it.nativeCanvas, size.minDimension, state(now())) }

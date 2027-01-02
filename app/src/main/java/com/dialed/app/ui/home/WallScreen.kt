@@ -70,12 +70,14 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import com.dialed.app.Knock
 import com.dialed.app.catalog.Face
+import com.dialed.app.catalog.Find
 import com.dialed.app.model.WatchConnection
 import com.dialed.app.ui.live.Lean
 import com.dialed.app.ui.live.LocalShelf
@@ -86,6 +88,7 @@ import com.dialed.app.ui.parts.Icons
 import com.dialed.app.ui.parts.LiveWatch
 import com.dialed.app.ui.parts.Motion
 import com.dialed.app.ui.parts.RoundButton
+import com.dialed.app.ui.parts.TextLink
 import com.dialed.app.ui.parts.Touch
 import com.dialed.app.ui.parts.comes
 import com.dialed.app.ui.parts.flies
@@ -121,11 +124,14 @@ private const val EYE = 0.42f
  */
 @Composable
 fun WallScreen(
-    faces: List<Face>, looks: Map<String, Map<String, String>>, wrist: Wrist, locks: Locks, lean: Lean?, start: Face,
+    all: List<Face>, looks: Map<String, Map<String, String>>, wrist: Wrist, locks: Locks, lean: Lean?, start: Face,
     onRest: (Face) -> Unit, onFace: (Face) -> Unit, onGroups: () -> Unit, random: Random = Random.Default,
     onMore: () -> Unit = {}, onSetup: () -> Unit = {}, unfinished: Boolean = false, since: Long? = null, knock: Knock = Knock.NONE, onUpdate: () -> Unit = {},
+    /** What the person looks for; then [all] are the faces that fit. */ find: Find = Find(), onFind: () -> Unit = {}, onClear: () -> Unit = {},
 ) {
     val still = LocalStill.current
+    // A few faces do not fill a wall: they hang there more than once, so that no side of it is empty.
+    val faces = remember(all) { if (all.size >= FULL_WALL) all else List((FULL_WALL + all.size - 1) / all.size * all.size) { all[it % all.size] } }
     val scope = rememberCoroutineScope()
     val hand = rememberTouch()
     val wide = LocalWide.current
@@ -141,8 +147,8 @@ fun WallScreen(
     val light by lightOf(face, looks[face.id].orEmpty())
     val awake = animateFloatAsState(if (wall.moving) 0f else 1f, tween(if (wall.moving) 90 else 260), label = "awake")
     // The wall opens from the watch in the middle outwards.
-    val bloom = remember { Animatable(if (still) 1f else 0f) }
-    LaunchedEffect(Unit) { bloom.animateTo(1f, tween(900, easing = LinearEasing)) }
+    val bloom = remember(faces) { Animatable(if (still) 1f else 0f) }
+    LaunchedEffect(bloom) { bloom.animateTo(1f, tween(900, easing = LinearEasing)) }
     val land = remember { Animatable(1f) }
     val toss: () -> Unit = {
         wall.go(scope) {
@@ -172,7 +178,7 @@ fun WallScreen(
                 ) { change, by -> change.consume(); speed.addPointerInputChange(change); wall.push(Offset(-by.x / cell, -by.y / cell)) }
             },
         ) {
-            Beads(faces, wall, lens, bead, cell, eye, edge, wrist, locks, { bloom.value }, { hand.press(); onFace(it) }) { i -> wall.go(scope) { glide(i) } }
+            Beads(faces, if (find.on) looks else emptyMap(), wall, lens, bead, cell, eye, edge, wrist, locks, { bloom.value }, { hand.press(); onFace(it) }) { i -> wall.go(scope) { glide(i) } }
             // The one in the middle is a whole watch and alive. While the wall moves it is a still picture like the others.
             val whole = bead * (1f + POP)
             key(face.id) {
@@ -193,7 +199,7 @@ fun WallScreen(
         val shade = Modifier.drawBehind { drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.42f to Room.Black.copy(alpha = 0.86f), 1f to Room.Black)) }
         // On a wide page the words stand at the right side, so the wall goes dark there.
         if (wide) Box(Modifier.align(Alignment.CenterEnd).fillMaxHeight().width((words + SIDE + 56f).dp).drawBehind { drawRect(Brush.horizontalGradient(0f to Color.Transparent, 56f / (words + SIDE + 56f) to Room.Black.copy(alpha = 0.9f), 1f to Room.Black)) })
-        val worn = faces.count { it.id in wrist.ever }
+        val worn = all.count { it.id in wrist.ever }
         // What the watch still needs. The collections have a card for it; here it is one line, so the wall stays free.
         val loads = since != null && wrist.status.connection == WatchConnection.APP_MISSING
         val need: (@Composable ColumnScope.() -> Unit)? = when {
@@ -206,16 +212,18 @@ fun WallScreen(
         else Brush.verticalGradient(0f to Room.Black, 0.55f to Room.Black.copy(alpha = 0.95f), 0.74f to Room.Black.copy(alpha = 0.86f), 1f to Color.Transparent)
         val title: @Composable (Modifier) -> Unit = { m ->
             Column(m.comes(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("All ${faces.size} faces", Modifier.semantics { heading() }, style = Voice.Title, color = Room.Ink)
-                if (wide && need != null) need() else Text(if (worn == 0) "Push the wall" else "You have worn $worn", style = Voice.Small, color = if (worn == 0) Room.Soft else Room.Gold)
+                Text(if (find.on) find.title else "All ${all.size} faces", Modifier.semantics { heading() }, style = Voice.Title, color = Room.Ink, textAlign = TextAlign.Center)
+                if (find.on) TextLink("Show all faces", onClear, color = Room.Gold)
+                else if (wide && need != null) need() else Text(if (worn == 0) "Push the wall" else "You have worn $worn", style = Voice.Small, color = if (worn == 0) Room.Soft else Room.Gold)
             }
         }
         Column(Modifier.fillMaxWidth().drawBehind { drawRect(top) }.safeDrawingPadding().padding(bottom = 40.dp)) {
             Top(wrist, null, onMore, onSetup)
             // The button stands where the other view has its own: one place to go to and fro.
-            Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 62.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
                 RoundButton(Icons.Groups, "Show the collections", onGroups, filled = true)
                 if (!wide) title(Modifier.weight(1f))
+                RoundButton(Icons.Looks, "Find a face by colour or facts", onFind, filled = true, on = find.on)
             }
             if (!wide && need != null) need()
         }
@@ -253,12 +261,12 @@ private fun ColumnScope.Need(words: String, onTap: () -> Unit) {
 /** All the still watches. They are made one time; after that only their places change, so a moving wall costs almost nothing. */
 @Composable
 private fun Beads(
-    faces: List<Face>, wall: Wall, lens: Lens, bead: Dp, cell: Float, eye: Offset, edge: Float, wrist: Wrist, locks: Locks, bloom: () -> Float, onFace: (Face) -> Unit, onGlide: (Int) -> Unit,
+    faces: List<Face>, looks: Map<String, Map<String, String>>, wall: Wall, lens: Lens, bead: Dp, cell: Float, eye: Offset, edge: Float, wrist: Wrist, locks: Locks, bloom: () -> Float, onFace: (Face) -> Unit, onGlide: (Int) -> Unit,
 ) = faces.forEachIndexed { i, f ->
-    key(f.id) {
+    key(i, f.id) {
         val news = when { f.id == wrist.worn?.faceId -> ", on your wrist"; f.free -> ", free"; locks.on(f) -> ", locked"; else -> "" } + if (f.fresh) ", new" else ""
         Bead(
-            f, f.id in wrist.ever,
+            f, looks[f.id].orEmpty(), f.id in wrist.ever,
             Modifier.offset { IntOffset((eye.x - bead.toPx() / 2).toInt(), (eye.y - bead.toPx() / 2).toInt()) }.size(bead)
                 .graphicsLayer {
                     val d = wall.away(i)
@@ -278,10 +286,10 @@ private fun Beads(
 
 /** A small still watch. One that was on the wrist has a gold edge. */
 @Composable
-private fun Bead(face: Face, worn: Boolean, modifier: Modifier) {
+private fun Bead(face: Face, look: Map<String, String>, worn: Boolean, modifier: Modifier) {
     val shelf = LocalShelf.current
     val from = LocalContext.current.resources
-    val picture by produceState<ImageBitmap?>(null, face.id) { value = shelf.still(face, from) }
+    val picture by produceState<ImageBitmap?>(null, face.id, look) { value = shelf.still(face, from, look) }
     Box(modifier.drawWithContent {
         val r = size.minDimension / 2
         drawCircle(BODY, r * 0.985f)
@@ -292,6 +300,9 @@ private fun Bead(face: Face, worn: Boolean, modifier: Modifier) {
         Box(Modifier.fillMaxSize(GLASS).clip(CircleShape).background(Color.Black)) { picture?.let { Image(it, null, Modifier.fillMaxSize(), filterQuality = FilterQuality.Medium) } }
     }
 }
+
+/** With fewer faces than this, each of them hangs on the wall more than once. */
+private const val FULL_WALL = 90
 
 /** What a wide page keeps free at its right side, in dp. */
 private const val SIDE = 24f

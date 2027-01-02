@@ -61,6 +61,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -104,6 +105,7 @@ import androidx.compose.ui.zIndex
 import com.dialed.app.Knock
 import com.dialed.app.catalog.Face
 import com.dialed.app.catalog.FaceCatalog
+import com.dialed.app.catalog.Find
 import com.dialed.app.catalog.Group
 import com.dialed.app.model.WatchConnection
 import com.dialed.app.ui.live.Lean
@@ -142,10 +144,15 @@ private const val LOVED = "loved"
 /** So many faces a person puts on the wrist before the first page shows a price. Soleil does not count: the setup puts it there. */
 private const val TRY = 3
 
-/** The trays of the first page: the faces with a heart come first, then the groups. */
-internal fun traysOf(hearts: Hearts): List<Group> {
+/** A group on the first page, and those of its [faces] that fit what the person looks for. */
+internal class Drawer(val group: Group, val faces: List<Face>)
+
+/** The trays of the first page: the faces with a heart come first, then the groups. A group without a fitting face is not there. */
+internal fun traysOf(hearts: Hearts, find: Find = Find()): List<Drawer> {
     val loved = hearts.ids.mapNotNull { id -> FaceCatalog.faces.firstOrNull { it.id == id } }
-    return if (loved.isEmpty()) FaceCatalog.groups else listOf(Group(LOVED, "Favourites", "The faces with your heart", loved)) + FaceCatalog.groups
+    val groups = if (loved.isEmpty()) FaceCatalog.groups else listOf(Group(LOVED, "Favourites", "The faces with your heart", loved)) + FaceCatalog.groups
+    val fit = find.faces.toSet()
+    return groups.map { g -> Drawer(g, if (find.on) g.faces.filter { it in fit } else g.faces) }.filter { it.faces.isNotEmpty() }
 }
 
 /**
@@ -162,6 +169,7 @@ fun HomeScreen(
     hearts: Hearts = Hearts(), /** A face was opened from the tray of favourites. */ onHeartFace: (Face) -> Unit = onFace,
     knock: Knock = Knock.NONE, onUpdate: () -> Unit = {},
     /** The card with the offer was not closed yet. */ offer: Boolean = true, onOfferClosed: () -> Unit = {},
+    /** What the person looks for: only these faces are here. */ find: Find = Find(), onFind: () -> Unit = {}, onClear: () -> Unit = {},
 ) {
     val safe = WindowInsets.safeDrawing.asPaddingValues()
     val way = LocalLayoutDirection.current
@@ -169,7 +177,7 @@ fun HomeScreen(
     val right = safe.calculateEndPadding(way)
     val start = 24.dp + left
     val end = 24.dp + right
-    val groups = remember(hearts) { traysOf(hearts) }
+    val groups = remember(hearts, find) { traysOf(hearts, find) }
     // The favourite in the middle. The same watch can also be in the middle of its group: only one of the two may fly.
     val loved = remember { mutableStateOf<String?>(null) }
     // First try, then buy: until some faces were on the wrist, a group says "1 free" and not what it costs. A tap on a locked face still
@@ -177,7 +185,7 @@ fun HomeScreen(
     val tried = (wrist.ever - FaceCatalog.first.id).size
     val priced = tried >= TRY || locks.rights.owned.isNotEmpty()
     // Not for a watch that cannot wear them.
-    val offered = offer && tried >= TRY && !locks.rights.full && !wrist.status.isUnsupported
+    val offered = offer && !find.on && tried >= TRY && !locks.rights.full && !wrist.status.isUnsupported
     val foot = safe.calculateBottomPadding()
     val lead = if (unfinished || wrist.status.old) 1 else 0
     val scope = rememberCoroutineScope()
@@ -195,7 +203,7 @@ fun HomeScreen(
     LaunchedEffect(list, groups, lead) { snapshotFlow { at }.drop(1).collect { if (list.isScrollInProgress) hand.step() } }
     val top: @Composable (Modifier) -> Unit = { m -> Box(m) { Top(wrist, null, onMore, onSetup) } }
     val rail: @Composable (Modifier) -> Unit = { m ->
-        Rail(groups.map { it.name }, at, onWall, m) { i ->
+        Rail(groups.map { it.group.name }, at, onWall, onFind, find.on, m) { i ->
             hand.step()
             scope.launch { if (still) list.scrollToItem(i + lead) else list.animateScrollToItem(i + lead) }
         }
@@ -203,14 +211,16 @@ fun HomeScreen(
     Column(Modifier.fillMaxSize().background(Room.Black).padding(top = safe.calculateTopPadding())) {
         if (LocalWide.current) Row(Modifier.padding(start = left, end = right), verticalAlignment = Alignment.CenterVertically) { rail(Modifier.weight(1f)); top(Modifier.width(280.dp)) }
         else { top(Modifier.padding(start = left, end = right)); rail(Modifier.padding(start = left, end = right)) }
+        if (find.on) Found(find, onClear, Modifier.padding(start = left, end = right))
         Box(Modifier.weight(1f)) {
             LazyColumn(Modifier.fillMaxSize().clicks(), list, contentPadding = PaddingValues(top = 6.dp, bottom = foot + 28.dp)) {
                 if (unfinished) item("setup") { Unfinished(wrist, since, onSetup, Modifier.padding(start = start - 8.dp, end = end - 8.dp, top = 8.dp, bottom = 8.dp)) }
                 else if (wrist.status.old) item("update") { Older(wrist, knock, onUpdate, Modifier.padding(start = start - 8.dp, end = end - 8.dp, top = 8.dp, bottom = 8.dp)) }
-                items(groups, key = { it.id }) {
+                items(groups, key = { it.group.id }) { tray ->
+                    val it = tray.group
                     // The card is a part of the first group and no item of its own: so the names of the groups still count the items.
                     Column {
-                        Tray(it, looks, wrist, locks, priced, lean, start, end, spots, if (it.id == LOVED) onHeartFace else onFace, onGroup, hearts, loved)
+                        key(find) { Tray(it, tray.faces, looks, wrist, locks, priced, lean, start, end, spots, if (it.id == LOVED) onHeartFace else onFace, onGroup, hearts, loved) }
                         if (it.id == FaceCatalog.groups[0].id) AnimatedVisibility(offered, exit = shrinkVertically(tween(if (still) 0 else 320, easing = Motion.Out)) + fadeOut(tween(if (still) 0 else 200))) {
                             OfferCard(tried, locks, onEverything, onOfferClosed, Modifier.padding(start = start - 8.dp, end = end - 8.dp, top = 6.dp, bottom = 14.dp))
                         }
@@ -226,12 +236,13 @@ fun HomeScreen(
 
 /** The names of the groups. The gold follows the page; a tap goes there. The first button opens the wall of all watches. */
 @Composable
-private fun Rail(names: List<String>, at: Int, onWall: () -> Unit, modifier: Modifier, onPick: (Int) -> Unit) {
+private fun Rail(names: List<String>, at: Int, onWall: () -> Unit, onFind: () -> Unit, finds: Boolean, modifier: Modifier, onPick: (Int) -> Unit) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        RoundButton(Icons.Wall, "All faces at once", onWall, Modifier.padding(start = 14.dp, end = 6.dp), filled = true)
+        RoundButton(Icons.Wall, "All faces at once", onWall, Modifier.padding(start = 14.dp), filled = true)
+        RoundButton(Icons.Looks, "Find a face by colour or facts", onFind, Modifier.padding(start = 8.dp, end = 6.dp), filled = true, on = finds)
         val scroll = rememberScrollState()
         val places = remember(names) { mutableStateListOf<Rect>().apply { repeat(names.size) { add(Rect.Zero) } } }
-        val here = places[at]
+        val here = places.getOrElse(at) { Rect.Zero }
         LaunchedEffect(at, here, scroll.viewportSize) {
             if (here != Rect.Zero) scroll.animateScrollTo((here.center.x - scroll.viewportSize / 2f).toInt().coerceIn(0, scroll.maxValue), Motion.settle())
         }
@@ -265,10 +276,9 @@ private fun Rail(names: List<String>, at: Int, onWall: () -> Unit, modifier: Mod
 
 @Composable
 private fun Tray(
-    group: Group, looks: Map<String, Map<String, String>>, wrist: Wrist, locks: Locks, priced: Boolean, lean: Lean?, start: Dp, end: Dp,
+    group: Group, faces: List<Face>, looks: Map<String, Map<String, String>>, wrist: Wrist, locks: Locks, priced: Boolean, lean: Lean?, start: Dp, end: Dp,
     spots: MutableMap<String, Int>, onFace: (Face) -> Unit, onGroup: (Group) -> Unit, hearts: Hearts, loved: MutableState<String?>,
 ) {
-    val faces = group.faces
     val pager = rememberPagerState((spots[group.id] ?: 0).coerceIn(faces.indices)) { faces.size }
     val hand = rememberTouch()
     LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.drop(1).collect { hand.tick() } }

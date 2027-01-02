@@ -262,6 +262,9 @@ private fun Modifier.softSides() = graphicsLayer { compositingStrategy = Composi
     drawRect(Brush.horizontalGradient(0f to Color.Transparent, 0.07f to Color.Black, 0.93f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
 }
 
+/** So many marks stand in the line while only some of the faces are here. */
+private const val SOME = 12
+
 /**
  * Where you are in the group, drawn like the minute marks of a dial; gold are the faces that were on the wrist. A finger can run
  * along it, and the faces run with it. The line itself goes on into the next group.
@@ -269,14 +272,16 @@ private fun Modifier.softSides() = graphicsLayer { compositingStrategy = Composi
 @Composable
 private fun Marks(faces: List<Face>, pager: PagerState, ever: Set<String>, high: Dp) {
     val group = FaceCatalog.groupOf(faces[pager.currentPage])
-    val from = faces.indexOf(group.faces[0])
-    val count = group.faces.size
+    // While a person looks for a colour or for facts only some faces are here, and no group is whole: then the line has twelve of them at a time.
+    val some = faces.size < FaceCatalog.faces.size
+    val from = if (some) pager.currentPage / SOME * SOME else faces.indexOf(group.faces[0])
+    val count = if (some) minOf(SOME, faces.size - from) else group.faces.size
     val scope = rememberCoroutineScope()
     val still = LocalStill.current
     val hand = rememberTouch()
     Box(
         Modifier.size((count * 11 + 40).dp, high).semantics { contentDescription = "Face ${pager.currentPage + 1} of ${faces.size}, ${group.name}" }
-            .pointerInput(group) {
+            .pointerInput(faces, from) {
                 val edge = 20.dp.toPx()
                 fun at(x: Float) = from + ((x - edge) / (size.width - 2 * edge) * count).toInt().coerceIn(0, count - 1)
                 awaitEachGesture {
