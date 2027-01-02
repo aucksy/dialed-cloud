@@ -1,5 +1,6 @@
 # max 3
 info 600 40 cricket.0 s w1
-info 600 40 clay.0 s w1
-info 600 40 ice.0 s w1
 info 600 40 slot.0 s w1
+info 480 30 ice.0 s w1 w-1
+info 240 14 ice.0 f0 f20 f40 f50 f57-64 f67 f70 f74 f78 f83 f87 f96 f105 f119
+info 240 14 clay.0 f0 f4 f8 f12 f16 f19-21 f24 f28 f32 f36 f39-41 f46 f51 f56-63 f66 f70 f74 f78 f83 f87 f96 f100 f105 f110 f119

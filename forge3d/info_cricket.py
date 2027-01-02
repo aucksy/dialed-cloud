@@ -22,7 +22,7 @@ def build():
     word('10', -111, 0, .2, 116, w[0], wide=172, **kw); word('0', 67, 0, .2, 116, w[0], **kw); part('old'); word('8', 157, 0, .2, 116, w[1], **kw); part('new'); word('9', 157, 0, .2, 116, w[2], **kw); part('')
     tube('rope', [(x, y, 2.) for x, y in oval()], 2.3, grain(matte('rope', '#fffaf0', .6), 60, .5, .01), 10, True)
     st_ = [grain(matte(f'step{k}', tuple(hexc(Q['stand'])[i] * b for i in range(3)), .75), 40, .2) for k, b in enumerate((.70, .80, .90))]; big = [(300 * c, 300 * s) for c, s in [(math.cos(t), math.sin(t)) for t in np.linspace(0, 2 * math.pi, 180, endpoint=False)]]
-    for k in range(8): plate(f'tier{k}', [big, oval(13 + 13 * k)], -2, 5 + 3.4 * k, st_[1 + k % 2], .5)
+    for k in range(8): plate(f'tier{k}', [big, oval(13 + 13 * k)], -2, 5 + 1.6 * k, st_[1 + k % 2], .5)
     crowd()
     bm, fr, tin, ink = grain(matte('board', Q['board'], .55), 30, .2), gloss('frame', '#f4ecd8', .2), gloss('tin', Q['tin'], .18), matte('ink', Q['ink'], .5); dark = metal('hook', STEEL, .3)
     for s in (1, -1):
@@ -38,7 +38,7 @@ def build():
         return x
     pale = matte('pale', '#f6efdd', .5); sg = lambda n, x, y: sign(n, x, y, 19.9, 23, pale, .7, .15)
     def fact(s, t, x, y, p=None): sg(s, x + 12, y); hang(t, x + 27, y, 21.5, 20., p)
-    hang('WED 17 JUN', -93, 186, 21.5, 20.); fact('sun', '21°', -97, 147); fact('drop', '10%', 16, 147); fact('steps', '6432', -97, -147, 'steps'); fact('heart', '68', 22, -147); fact('battery', '78', -97, -186); fact('mail', '2', 22, -186)
+    hang('WED 17 JUN', -93, 184, 21.5, 20.); fact('sun', '21°', -97, 147); fact('drop', '10%', 16, 147); fact('steps', '6432', -97, -147, 'steps'); fact('heart', '68', 22, -147); fact('battery', '78', -97, -184); fact('mail', '2', 22, -184)
     skin, shoe = matte('skin', '#a8704a', .5), matte('shoe', '#ffffff', .5); wh, wh2, cap = matte('white', '#fffdf6', .6, .2), matte('white2', '#f3efe2', .6, .2), matte('cap', '#fffdf2', .6); bat1, pad = matte('blue', '#2d5f97', .55), matte('pad', '#fffdf6', .5); wd = mat('willow', '#e6c48c', .45)
     team = [skin, wh, wh2, cap, shoe, shoe, wd, wd]; bats = [skin, bat1, pad, matte('helm', '#1f4673', .35), shoe, shoe, wd, mat('grip', '#22262c', .5)]; ump = [skin, matte('coat', '#26313d', .6), matte('trou', '#2a2c30', .6), cap, matte('bl', '#222222', .5), shoe, wd, wd]
     for k in range(len(FIELD)): F[k] = Fig(f'f{k}', team)
@@ -58,7 +58,7 @@ def crowd():
             if L < 10.5: continue
             L = r.uniform(-2, 1.); x, y = q
             if math.hypot(x, y) > 243 or (112 < abs(y) < 219 and abs(x) < 120) or r.random() < .16: continue
-            z = 3 + 3.4 * k; a = math.degrees(math.atan2(-x * .35, -y)) + r.uniform(-20, 20); part(f'crowd{int((math.degrees(math.atan2(x, y)) % 360) // 12)}'); key = (int(r.choice(6, p=(.40, .12, .14, .09, .15, .10))), int(r.integers(4)), int(r.choice(5, p=(.36, .26, .22, .09, .07))))
+            z = 3 + 1.6 * k; a = math.degrees(math.atan2(-x * .35, -y)) + r.uniform(-20, 20); part(f'crowd{int((math.degrees(math.atan2(x, y)) % 360) // 12)}'); key = (int(r.choice(6, p=(.40, .12, .14, .09, .15, .10))), int(r.integers(4)), int(r.choice(5, p=(.36, .26, .22, .09, .07))))
             if key not in first:
                 H = 23.; m = body(0, 0, 0, H, dict(pel=(0, 0, .22), chest=(0, .0, .52), head=(0, .02, .68), lf=(-.07, .26, .0), rf=(.07, .26, .0), lh=(-.10, .22, .30), rh=(.10, .22, .30)), 'brim' if key[2] > 1 else 'hair'); u = Fig('p', [sk[key[1]], cl[key[0]], cl[(key[0] + 2) % 6], hr[key[2]], hr[0], hr[key[2]], sk[0], sk[0]]); u.put(m); p = u.o; first[key] = p.data
             else: p = bpy.data.objects.new(f'{TAG}|p', first[key]); col.objects.link(p)

@@ -46,7 +46,7 @@ def build():
         if s: sign(s, X + 9, y, 6.25, 20, ink, .6, .15)
         part('')
         for q in (-1, 1): ball('rivet', (x + q * (w / 2 - 5.5), y + 8.5, 6.2), 1., ink, (1, 1, .5), seg=10)
-    fact('sun', '21°', -80, 97, 70); fact(None, 'WED 17', 0, 97, 82); fact('drop', '10%', 82, 97, 74); fact('steps', '6432', -69, -60, 94, 'steps'); fact('heart', '68', 16, -60, 68); fact('battery', '78', 89, -60, 68); fact('event', 'Lunch 12:30', 0, -97, 146)
+    fact('sun', '21°', -80, 97, 70); fact(None, 'WED 17', 0, 97, 82); fact('drop', '10%', 82, 97, 74); fact('steps', '6432', -69, -60, 94, 'steps'); fact('heart', '68', 16, -60, 68); fact('battery', '78', 89, -60, 68); fact('event', 'Lunch 12:30', 0, -97, 166)
     cars(); stand()
     sun(318, 36, 4.7, (1, .91, .76), 1.3); sky('#a9b4c4', '#dfe3e8', .62); lamp(330, 60, (7, 1.), 3.2, (1, .96, .9), see='shine'); part('shade')
     for a, w in ((18, 24), (108, 20)):                                                                                                             # the bars of the window, high up: only their shadow is seen
