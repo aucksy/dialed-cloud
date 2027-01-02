@@ -1,6 +1,6 @@
 """NIGHT TRAIN: the window of a sleeping car. A wide land goes by in depths, with the true light of the hour. On the table a glass of tea that stays level. At the new minute: a tunnel, half a second of dark, the lamp in the glass, and out again with the new time."""
 exec(compile(open(os.path.join(HERE, 'info_w2kit.py'), encoding='utf8').read(), 'info_w2kit.py', 'exec'), globals())
-LEAN, SWING, GLOW, EXP, GLASS = 6., 18., .22, .16, True
+LEAN, SWING, GLOW, EXP, GLASS = 9., 18., .22, .16, True
 L = look; W = {'e': []}
 DAWN = [dict(sky=('#ffc79a', '#e59a94', '#3d5288'), k=.75, sun=(104, 9, 7.5, (1, .46, .27)), haze='#b98fa4', hz=.50, near=(.55, .60, .95), win=6.), dict(sky=('#d5e8f2', '#9cc8e8', '#2c6cb4'), k=.9, sun=(130, 42, 3.6, (1, .95, .86)), haze='#a9c8dd', hz=.45, near=(1, 1, 1), win=0.), dict(sky=('#ffb45e', '#e0765a', '#33376b'), k=.6, sun=(70, 5, 5., (1, .42, .16)), haze='#a8606a', hz=.5, near=(.62, .5, .66), win=8.), dict(sky=('#3a5070', '#22355a', '#0a1228'), k=.55, sun=(140, 35, .35, (.6, .75, 1)), haze='#2a3d5c', hz=.5, near=(.5, .62, 1), win=14.)][L]
 HZ = -10.                                                                       # the horizon on the dial
@@ -49,6 +49,7 @@ def build():
     part('far'); S('far', 'nt_far.png', 580, 200, .47, -120); part('mist'); W['e'].append(screen('mist', 'nt_mist.png', 900, 34, 0, HZ + 5, -112)[1]); part('mid'); S('mid', 'nt_mid.png', 1000, 200, .55, -90); part('near'); S('near', 'nt_near.png', 1600, 284.4, .62, -55)
     part('pole'); m, o = bare('pole'); c, s = node(m, 'TexCoord'), node(m, 'SeparateXYZ'); link(m, c.outputs['Object'], s.inputs[0]); a = calc(m, 'MINIMUM', 1., calc(m, 'MULTIPLY', calc(m, 'MAXIMUM', calc(m, 'SUBTRACT', 1., calc(m, 'DIVIDE', calc(m, 'ABSOLUTE', s.outputs[0]), .085)), 0.), 1.7)); r = node(m, 'RGB'); r.outputs[0].default_value = hexc(('#2a2530', '#4a4038', '#241a20', '#070b14')[L]); W['e'].append(shown(m, o, r.outputs[0], calc(m, 'MULTIPLY', a, .9))); card('pole', 20, 420, 0, 40, -40, m); part('wire'); w = light('wire', ('#3a3648', '#50565c', '#33222c', '#0a101c')[L], 1.); W['w'] = w
     for y0 in (196, 187): tube('wire', [(x, y0 + 26 * (((x % 900) - 450) / 450) ** 2 - 22, -41) for x in np.linspace(-900, 1800, 200)], .42, w, 5)
+    part('sheen'); m, o = bare('sheen'); c, s = node(m, 'TexCoord'), node(m, 'SeparateXYZ'); link(m, c.outputs['Object'], s.inputs[0]); d_ = calc(m, 'ADD', s.outputs[0], calc(m, 'MULTIPLY', s.outputs[1], -.55)); band = lambda x0, wd: calc(m, 'MINIMUM', 1., calc(m, 'MULTIPLY', calc(m, 'MAXIMUM', calc(m, 'SUBTRACT', 1., calc(m, 'DIVIDE', calc(m, 'ABSOLUTE', calc(m, 'SUBTRACT', d_, x0 * U)), wd * U)), 0.), 4.)); r = node(m, 'RGB'); r.outputs[0].default_value = hexc('#fff1e0'); shown(m, o, r.outputs[0], calc(m, 'MULTIPLY', calc(m, 'ADD', band(-30, 42), band(44, 14)), .10)); card('sheen', 1000, 420, 0, 40, -9, m)      # the light of the lamp on the window glass
     part('tunnel'); card('black', 1500, 560, 0, 0, -30, light('tun', '#050506', 1.)); st = mat('stone', '#3a3634', .9)
     part('mirror'); m, o = bare('mirror'); i, _ = image(m, 'nt_lamp.png', 480, 480, 0, 0, -12); W['m'] = shown(m, o, i.outputs[0], None, 1.); card('mirror', 480, 480, 0, 0, -12, m)
     inside()
@@ -64,12 +65,12 @@ def inside():
     board(-260, 260, -113, -91, 0, 46, wt, 'top', 5); tube('edge', [(-250, -114.5, 43), (250, -114.5, 43)], 2.3, pol, 14); board(-260, 260, -260, -115, 0, 38, wd, 'front', 1)
     # plates
     eng, wh = mat('engraved', '#24160a', .5), matte('white', '#fbf5e6', .4); en = gloss('enamel', ('#1f4f49', '#1f4f49', '#1f4f49', '#1f4f49')[L], .06); F_ = 'barlowsemicondensed_700'; cr = gloss('cream', '#f7ead0', .07); hr = gloss('hr', '#b8301f', .1)
-    def brass(x, y, w, s, t, dx=0.): plate('pl', [rr(w, 37, 7, x, y)], 38, 3., pol, 1.4, 4); plate('pe', [rr(w - 5, 32, 5, x, y)], 40, 3., cr, 1.3, 5); sign(s, x - w / 2 + 20 + dx, y, 42.8, 23, eng if s != 'heart' else hr, .5, .1); text(t, x + 12 + dx, y - .5, 43, 30, eng, F_, .3, .05)
-    brass(-112, -140, 80, 'heart', '68'); brass(114, -140, 88, 'battery', '78%', 2); brass(-46, -182, 84, 'sun', '21°', 1); brass(46, -182, 84, 'drop', '10%', 1)
-    plate('rimp', [rr(130, 37, 7, 0, -140)], 38, 3., pol, 1.4, 4); plate('en', [rr(125, 32, 5, 0, -140)], 40, 3., en, 1.3, 5); sign('steps', -42, -140, 42.8, 26, wh, .5, .1); text('6,432', 13, -140.5, 43, 33, wh, F_, .3, .05)
+    def brass(x, y, w, s, t, dx=0.): plate('pl', [rr(w, 42, 7, x, y)], 38, 3., pol, 1.4, 4); plate('pe', [rr(w - 5, 37, 5, x, y)], 40, 3., cr, 1.3, 5); sign(s, x - w / 2 + 20 + dx, y, 42.8, 23, eng if s != 'heart' else hr, .5, .1); text(t, x + 12 + dx, y - .5, 43, 30, eng, F_, .3, .05)
+    brass(-107, -150, 82, 'heart', '68', 1); brass(107, -150, 90, 'battery', '78%', 2)
+    plate('rimp', [rr(120, 42, 7, -3, -150)], 38, 3., pol, 1.4, 4); plate('en', [rr(115, 37, 5, -3, -150)], 40, 3., cr, 1.3, 5); sign('steps', -42, -150, 42.8, 27, eng, .5, .1); text('6,432', 11, -150.5, 43, 32, eng, F_, .3, .05)
     # the time, as light on the glass
     W['t'] = lt = light('time', '#fffdf6', 1.25)
-    for v, t in (('old', '10:08'), ('new', '10:09')): part(v); o = text(t, 12, 98, -4, 154, lt, 'outfit_600', .2, 0.); o.visible_shadow = o.visible_diffuse = False
+    for v, t in (('old', '10:08'), ('new', '10:09')): part(v); o = text(t, 12, 98, -4, 154, lt, 'outfit_600', .2, 0.); e = text(t, 12, 98, -5.2, 154, pol, 'outfit_600', .5, .5, 1.3); e.visible_shadow = False; o.visible_shadow = o.visible_diffuse = False
     # the ticket
     part(''); pa = grain(matte('ticket', '#f6e6c4', .8), 60, .08); ink, red = matte('ink', '#2b2622', .7), matte('red', '#b23a2a', .7); part('ticket'); x, y, a = 112, -57, -6; P = rr(142, 66, 4); notch = [p for p in P]; plate('ticket', [shift(P, x, y, a)], 30, 1.1, pa, .4); q = lambda dx, dy: shift([(dx, dy)], x, y, a)[0]
     for t, dx, dy, s, m, fo in (('WED 17 JUN', 8, 14, 25, ink, 'barlowsemicondensed_700'), ('Lunch 12:30', 8, -13, 25, red, 'barlowsemicondensed_700')): o = text(t, *q(dx, dy), 31.2, s, m, fo, .05, 0.); o.rotation_euler = (0, 0, math.radians(-a))
@@ -95,7 +96,7 @@ def curtain():
 
 
 def pose(n):
-    w, t, new = n.w, n.t - 36., n.new; move('far', x=1.1 * t); move('mist', x=3. * t); move('mid', x=6. * t + 40); move('near', x=-60 + 62 * (t if n.i is None else t - 24)); p = ((n.t * 330 + 600) % 900) - 450; move('pole', x=p); move('wire', x=p - 450)
+    w, t, new = n.w, n.t - 36., n.new; t = n.t - 60 if n.t > 50 else t; move('far', x=1.6 * t); move('mist', x=5. * t); move('mid', x=15. * t + 40); move('near', x=-60 + 150 * t); move('sheen', x=-40 + 150 * w); p = ((n.t * 330 + 600) % 900) - 450; move('pole', x=p); move('wire', x=p - 450)
     k = min(1, max(0, (new + .42) / .86)); dark = ease((new + .30) / .12) * (1 - ease((new - .20) / .12)); move('tunnel', x=-1100 + 2200 * k if 0 < k < 1 else 3000, show=0 < k < 1); W['m'].inputs[1].default_value = 1.; move('mirror', x=6 * w, show=dark > .5)
     move('old', show=new < 0); move('new', show=new >= 0); shine(W['t'], 1.25 + .5 * math.exp(-max(0, new) * 3) * (new > 0)); lag = late(n, .10); tilt = math.radians(-15 * lag + 2.5 * spring(new + .3) + .7 * math.sin(n.t * 5.1)); o = W['tea'].data; V = W['rest'].copy(); q = W['top']; V[q, 1] += (V[q, 0] - W['tx'] * U) * math.tan(tilt); o.vertices.foreach_set('co', V.ravel()); o.update()
     o, V, s = W['cur']; V = V.copy(); V[:, 0] += s * U * (15 * late(n, .18) + 1.6 * math.sin(n.t * 2.4) + 7 * spring(new + .3, 1.1)); o.data.vertices.foreach_set('co', V.astype(np.float32).ravel()); o.data.update(); W['steam'].id_data.nodes['E'].inputs[1].default_value = 1 - .8 * dark; W['steam'].inputs['Location'].default_value = (.3 * lag, -.3 * n.t, .1 * n.t)
