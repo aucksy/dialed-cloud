@@ -1,6 +1,7 @@
 package com.dialed.app.wear.wfp
 
 import android.content.Context
+import android.content.pm.PackageManager
 import android.util.Log
 import java.io.File
 
@@ -21,6 +22,17 @@ object DefaultFace {
     const val TOKEN_ASSET = "default_watchface.token"
 }
 
+/**
+ * All looks of a face have one package, so that the watch keeps what the wearer chose in the small fields when a new colour comes.
+ * Which look it is stands in the manifest of the face, under [LOOK] (tools/wardrobe.py). Phone and watch call a look "<package>.v012".
+ */
+object Labels {
+    const val LOOK = "com.dialedfaces.app.look"
+
+    /** A face from before 1.17.0 has no label: there the look is in the package itself. */
+    fun name(packageName: String, look: String?): String = if (look.isNullOrEmpty()) packageName else "$packageName.$look"
+}
+
 /** "…watchfacepush.lucent.soleil.v000" -> "Soleil", for when the phone's own name is not known. */
 fun faceNameOf(packageName: String): String =
     packageName.replace(Regex("""\.v\d+$"""), "").substringAfterLast('.')
@@ -36,7 +48,8 @@ class Closet(context: Context) {
 
     /** The face has arrived: give it its name. Without one it stays where it is, and nothing can draw it later. */
     fun keep(arrival: File): File {
-        val pkg = runCatching { app.packageManager.getPackageArchiveInfo(arrival.path, 0)?.packageName }.getOrNull() ?: return arrival
+        val info = runCatching { app.packageManager.getPackageArchiveInfo(arrival.path, PackageManager.GET_META_DATA) }.getOrNull() ?: return arrival
+        val pkg = Labels.name(info.packageName, info.applicationInfo?.metaData?.getString(Labels.LOOK))
         val kept = File(came, "$pkg.apk")
         return if (arrival.renameTo(kept)) kept else arrival
     }

@@ -46,7 +46,25 @@ adb shell dumpsys package $P | grep 'com.google.wear.permission' | tee shots/per
 
 # The test has to look inside, so it uses the debug build. Same key: it goes over the other one and keeps everything.
 adb install -r -t --no-incremental "$2" && adb install -r -t --no-incremental "$3" || exit 1
-for s in s0_supported s1_setupPutTheDefaultFaceOn s2_firstLook s3_otherLookOfSameFace s4_sameLookAgain s4a_newPalace s4b_newPrism s4c_newFluff s5_otherFace s6_uninstallGoesBackToTheDefaultFace s7_remove; do
+# What the wearer chose in a small field must stay when another colour comes from the phone (the owner's watch, 2 Jan 2027).
+# The watch's own editor: hold the dial, press the pencil, swipe to the page with the fields. There each field has the name of what it shows.
+fields() {  # fields <name of a field>: opens the editor on the page where this field is
+  local mid; mid=$(adb shell wm size | grep -oE '[0-9]+x' | tail -1 | tr -d x); mid=$((mid / 2))
+  adb shell input swipe $mid $mid $mid $mid 1800; sleep 3
+  tap 'Edit watch face' 8 || return 1
+  sleep 4
+  for i in 1 2 3 4 5 6 7; do
+    see "$1" 1 > /dev/null && return 0
+    adb shell input swipe $((mid * 16 / 10)) $mid $((mid * 4 / 10)) $mid 250; sleep 2
+  done
+  echo "no field: $1"; cat shots/see.txt; return 1
+}
+done_editing() {  # dark and awake again: the watch keeps the choice and shows the dial
+  for k in SLEEP WAKEUP; do adb shell input keyevent KEYCODE_$k; sleep 3; done
+  for i in 1 2 3 4; do top | grep -qiE 'edit|picker|chooser|provider|customiz' || break; adb shell input keyevent KEYCODE_BACK; sleep 2; done
+  top
+}
+for s in s0_supported s1_setupPutTheDefaultFaceOn s2_firstLook s3_otherLookOfSameFace s4_sameLookAgain s4_firstLookAgain s4a_newPalace s4b_newPrism s4c_newFluff s5_otherFace s6_uninstallGoesBackToTheDefaultFace s7_remove; do
   alive "before $s"
   adb logcat -c
   timeout 120 adb shell am instrument -w -r -e class "$T#$s" $P.test/androidx.test.runner.AndroidJUnitRunner > shots/$s.txt 2>&1
@@ -62,6 +80,13 @@ for s in s0_supported s1_setupPutTheDefaultFaceOn s2_firstLook s3_otherLookOfSam
   if [ $s = s6_uninstallGoesBackToTheDefaultFace ]; then
     open_it; must see 'On your wrist.*|Your phone is not near.*'; sleep 1; shot j5_home; home
   fi
+  case $s in
+    s2_firstLook)  # the wearer puts the battery where the date was
+      must fields 'Day and date'; shot k1_fields; must tap 'Day and date' 2; sleep 4
+      must tap 'Battery.*' 4; sleep 4; shot k2_battery; done_editing; shot k3_dial ;;
+    s3_otherLookOfSameFace|s4_firstLookAgain)  # a new colour came: the battery is still there
+      must fields 'Battery'; shot k4_after_$s; see 'Day and date' 1 > /dev/null && { fail=1; echo "::error::the field went back to the date"; }; done_editing ;;
+  esac
   [ "$s$fail" = s0_supported1 ] && break
 done
 exit $fail

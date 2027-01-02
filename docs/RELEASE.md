@@ -1,3 +1,11 @@
+# Dialed 1.17.0
+
+Your watch keeps what you chose.
+
+- **Change the colour, keep your small infos.** You choose on your watch what each small field shows, for example the battery or your steps. Now send another colour of the same face from your phone: your choice stays. After this update, choose your small infos one last time.
+- **The lines in the watch's editor are right.** When you change a small field on your watch, a line goes round each field. On twelve faces the lines or the touch were wrong, so another field could open. Now tap the number that you want to change, and its own list opens: Facet, Swirl, Pebbles, Colour Fan, One Line, Paintbox, Ghost, Front Desk, Betta, Flannel, Bloc and Tunnel.
+- **Golden Seam:** the words are a little smaller, so you see more of the gold.
+
 # Dialed 1.16.0
 
 Find a face that fits what you wear today.

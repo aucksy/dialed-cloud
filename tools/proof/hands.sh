@@ -2,6 +2,8 @@
 # The emulator is slow and never the same twice. So look first, then touch; never touch a place because it is "surely there by now".
 fail=0
 shot() { adb exec-out screencap -p > "shots/$1.png"; }
+# W, X and Y belong to see: a robot that keeps something of its own in them loses it at the next look (2 Jan 2027, both phones red).
+if grep -nE '(^|; *)[WXY]=' "$0"; then echo "::error::$0 uses W, X or Y, and see writes to them"; exit 1; fi
 see() {  # see <words> [tries]: wait until these words are on the screen. Then $X $Y is where, and $W is what they say
   local n=${2:-10} blind=0
   while [ "$n" -gt 0 ]; do
