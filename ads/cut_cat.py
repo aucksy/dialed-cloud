@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 H_ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H_)
 import cat as A
 Z = float(os.environ.get('SCALE', 1)); W, H = int(round(A.W * Z)), int(round(A.H * Z)); INK = np.float32((0x1d, 0x1a, 0x1c)); FONTS = os.path.join(H_, '..', 'fonts'); T = A.T
-WORDS = [(*T['fashion'], 'Fashion week.', 446, 132), (*T['seven'], 'Seven looks.', 446, 146), (*T['one'], 'One watch.', 446, 158)]      # from, to, line, base line, size
+WORDS = [(*T['fashion'], 'Watch face week.', 446, 112), (*T['seven'], 'Seven faces.', 446, 146), (*T['one'], 'One watch.', 446, 158)]      # from, to, line, base line, size
 
 
 @lru_cache(None)
@@ -26,7 +26,7 @@ def words(img, t):
     g = t - T['name']
     if g > 0:
         put('DIALED', 350, font(118, True), A.ease(g / .4), .16 * 118 * Z); put('Living watch faces', 426, font(60), A.ease((g - .10) / .4))
-        for i, s in enumerate(('For watches with Wear OS 6 or later.', 'Free to start, with in-app purchases.')): put(s, 484 + 44 * i, font(36, True), A.ease((g - .20) / .4))
+        for i, s in enumerate(('For watches with Wear OS 6 or later.', 'Free to start, with in-app purchases.')): put(s, 492 + 54 * i, font(45, True), A.ease((g - .20) / .4))
     m = (np.asarray(L, np.float32) / 255)[..., None]; return img if not m.any() else img * (1 - m) + INK * m
 
 
