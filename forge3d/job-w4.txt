@@ -1,5 +1,11 @@
-# max 3
-info 600 40 caravan.0 s f061
-info 600 40 terraces.0 s w1
-info 600 40 lamps.0 s w1
-info 600 40 wind.0 s f074
+# max 2
+info 640 40 wind.0 f0-29
+info 640 40 wind.0 f30-59
+info 640 40 wind.0 f60-89
+info 640 40 wind.0 f90-119
+info 1200 110 wind.0 s
+info 640 40 caravan.0 f0-29
+info 640 40 caravan.0 f30-59
+info 640 40 caravan.0 f60-89
+info 640 40 caravan.0 f90-119
+info 1200 110 caravan.0 s

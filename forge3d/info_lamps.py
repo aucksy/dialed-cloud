@@ -1,8 +1,8 @@
 """FIVE LAMPS: still dark water from above, in the evening. Five small clay oil lamps float on leaves, each with its own warm light on the water and one fact beside it. The time lies in the middle as light on the water. Each second one flame bends; at the new minute one lamp drifts in and lights, its rings run through the time and the figure changes. The wrist makes all flames lean and the water roll."""
 exec(open(os.path.join(HERE, 'info_w4kit.py'), encoding='utf8').read(), globals())
 LEAN, SWING, GLOW, EXP = 5., 0., .16, .1
-WATER, AIR, LEAF, WARM, PETAL = [('#2b3a58', ('#16264e', '#4a6cae'), '#3f6a35', '#ffd591', '#d6265a'), ('#2a2a5c', ('#2a2050', '#8a78b8'), '#4a6a4a', '#ffe0b8', '#f0a0b8'), ('#123c34', ('#123038', '#5a9a8c'), '#5a7a30', '#ffdf9a', '#ffffff'), ('#43233c', ('#3a1e3c', '#a06a8c'), '#4f6a3a', '#ffcf9a', '#f6a31c')][look]
-SPAN, N, POWER = 500., 480, 330.
+WATER, AIR, LEAF, WARM, PETAL = [('#4a4f62', ('#16264e', '#4a6cae'), '#3f6a35', '#ffd591', '#d6265a'), ('#2a2a5c', ('#2a2050', '#8a78b8'), '#4a6a4a', '#ffe0b8', '#f0a0b8'), ('#123c34', ('#123038', '#5a9a8c'), '#5a7a30', '#ffdf9a', '#ffffff'), ('#43233c', ('#3a1e3c', '#a06a8c'), '#4f6a3a', '#ffcf9a', '#f6a31c')][look]
+SPAN, N, POWER = 500., 480, 560.
 
 
 def tear(d=0., n=96): th = np.linspace(0, 2 * np.pi, n, endpoint=False); r = 17. * (1 + .48 * np.exp(-((np.angle(np.exp(1j * (th - np.pi / 2)))) / .30) ** 2)) - d; return [(a * math.cos(t), a * math.sin(t) - 2.5) for a, t in zip(r, th)]
@@ -20,7 +20,7 @@ def leaf(k, g, m, vein):
 
 def build():
     global LIT, WV, WO, WARP, SW; g = np.random.default_rng(12)
-    w = mat('water', WATER, .05, 0., IOR=1.33); noise(w, 11., 3., (1, 1, 1), .004, .10); t = w.node_tree; c = node(w, 'TexCoord'); WARP = node(w, 'Mapping'); WARP.inputs['Scale'].default_value = (.8, 1.9, 1.); link(w, c.outputs['Object'], WARP.inputs[0]); nz = node(w, 'TexNoise'); nz.inputs['Scale'].default_value, nz.inputs['Detail'].default_value = 7., 1.5; link(w, WARP.outputs[0], nz.inputs['Vector'])
+    w = mat('water', WATER, .10, 0., IOR=1.33); noise(w, 9., 3., (1, 1.6, 1), .010, .22); t = w.node_tree; c = node(w, 'TexCoord'); WARP = node(w, 'Mapping'); WARP.inputs['Scale'].default_value = (.8, 1.9, 1.); link(w, c.outputs['Object'], WARP.inputs[0]); nz = node(w, 'TexNoise'); nz.inputs['Scale'].default_value, nz.inputs['Detail'].default_value = 7., 1.5; link(w, WARP.outputs[0], nz.inputs['Vector'])
     a = node(w, 'VectorMath', operation='SUBTRACT'); a.inputs[1].default_value = (.5, .5, .5); link(w, nz.outputs['Color'], a.inputs[0]); b = node(w, 'VectorMath', operation='SCALE'); b.inputs['Scale'].default_value = .017; link(w, a.outputs[0], b.inputs[0]); d = node(w, 'VectorMath', operation='ADD'); link(w, c.outputs['Object'], d.inputs[0]); link(w, b.outputs[0], d.inputs[1]); q = node(w, 'Mapping'); q.inputs['Scale'].default_value, q.inputs['Location'].default_value = (1 / 4.8, 1 / 4.8, 1), (.5, .5, 0); link(w, d.outputs[0], q.inputs[0]); total = None; SW = []
     for f, ks in (('time.png', (1.15, 1.15)), ('facts.png', (1.15, 1.15)), ('time-halo.png', (.05, .05)), ('facts-halo.png', (.03, .03))):
         i = node(w, 'TexImage', extension='CLIP', interpolation='Cubic'); i.image = bpy.data.images.load(os.path.abspath(os.path.join(prep, f))); i.image.colorspace_settings.name = 'Non-Color'; link(w, q.outputs[0], i.inputs[0]); s = node(w, 'SeparateColor'); link(w, i.outputs[0], s.inputs[0])
