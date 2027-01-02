@@ -1,7 +1,7 @@
 """TOUCH: whose number does a finger hit? `python forge/touch.py [Face ...]`
-Each number (the middle of its words) must lie in its own box only: a finger there must not open what another box shows.
+Each number (the middle of its words) must lie in its own box or arc only: a finger there must not open what another box shows.
 Our own numbers (Group own<slot>) count with their box too."""
-import sys, glob, os, re
+import sys, glob, math, os, re
 import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -21,6 +21,8 @@ def words(e, x=0.0, y=0.0):
 
 
 def inside(b, x, y):
+    if b['tag'] == 'BoundingArc':
+        return b['r'] - b['t'] <= math.hypot(x - b['x'], y - b['y']) <= b['r'] and (math.degrees(math.atan2(x - b['x'], b['y'] - y)) - b['a0']) % 360 <= b['a1'] - b['a0']
     if b['tag'] == 'BoundingOval':
         rx, ry = b['w'] / 2, b['h'] / 2
         return ((x - b['x'] - rx) / rx) ** 2 + ((y - b['y'] - ry) / ry) ** 2 <= 1
@@ -34,7 +36,9 @@ def places(path):
         sx, sy = num(s, 'x'), num(s, 'y')
         b = next((c for c in s if c.tag.startswith('Bounding')), None)
         box = dict(tag=b.tag if b is not None else 'BoundingBox', x=sx, y=sy, w=num(s, 'width'), h=num(s, 'height'))
-        if b is not None and b.tag != 'BoundingArc':
+        if b is not None and b.tag == 'BoundingArc':
+            box.update(x=sx + num(b, 'centerX'), y=sy + num(b, 'centerY'), r=num(b, 'width') / 2, t=num(b, 'thickness'), a0=num(b, 'startAngle'), a1=num(b, 'endAngle'))
+        elif b is not None:
             box.update(x=sx + num(b, 'x'), y=sy + num(b, 'y'), w=num(b, 'width'), h=num(b, 'height'))
         slots.append((s.get('slotId'), box, [p for c in s if c.tag == 'Complication' and c.get('type') == 'SHORT_TEXT' for p in words(c, sx, sy)]))
     return slots
@@ -48,9 +52,9 @@ def main(names):
             continue
         slots = places(path)
         for i, b, at in slots:
-            if b['tag'] == 'BoundingArc':  # words on a bow: no middle of their own
-                continue
             for x, y in at[:4]:
+                if b['tag'] == 'BoundingArc' and math.hypot(x - 240, y - 240) < 3:  # words on a bow: no middle of their own
+                    continue
                 if not inside(b, x, y):
                     print(f'{face}: the words of place {i} at {x:.0f},{y:.0f} lie outside its own box (they move?)'); break
                 hit = [j for j, o, _ in slots if j != i and inside(o, x, y)]
