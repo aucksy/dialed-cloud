@@ -1,0 +1,6 @@
+# max 5
+parts metrop 0 1440 90 base[0-2] colon* halt t_* train*
+parts metrop 0 1440 90 figure*
+parts metrop 1 1440 90 base0 figure[0-9] t_* halt train* colon
+parts metrop 2 1440 90 base0 figure[0-9] t_* halt train* colon
+parts metrop 3 1440 90 base0 figure[0-9] t_* halt train* colon
