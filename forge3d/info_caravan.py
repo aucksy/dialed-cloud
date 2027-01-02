@@ -3,7 +3,7 @@ exec(open(os.path.join(HERE, 'info_w4kit.py'), encoding='utf8').read(), globals(
 LEAN, SWING, GLOW, EXP = 5., 30., .0, .0
 SAND, SUN, AIR, CLOTH = [('#d6a672', (1, .80, .56), ('#2c4690', '#6a8fdc'), '#b3261c'), ('#d9b48c', (1, .93, .82), ('#5573a8', '#a9c4ea'), '#1f4fa0'), ('#c9683f', (1, .66, .42), ('#3c3a78', '#8a78b8'), '#f0c14a'), ('#8f93a8', (.72, .82, 1), ('#141c3c', '#33457c'), '#c8452c')][look]
 SPAN, N = 500., 820
-WAY, STEP_, FIRST = 145., 14.5, 11.5                                                # the way of the caravan, degrees from camel to camel, leader to the first camel
+WAY, STEP_, FIRST = 143., 15.5, 12.5                                                # the way of the caravan, degrees from camel to camel, leader to the first camel
 CAMELS = 6
 FACTS = [(-9, None, 'WED 17', 187), (30, 'steps', '6,432', 190), (64, 'heart', '68', 190), (97, 'sun', '21°', 190)]
 
@@ -37,11 +37,11 @@ def build():
     peb = mat('pebble', '#2a1a12', .35, 0., Coat_Weight=.3); part('hours')
     for i in range(12):
         a = i * 30
-        for k in ((-3.6, 3.6) if i == 0 else (0,)): x, y, _ = at(a, 117); o = plate('bar', [shift(rr(2.6, 7 if i % 3 else 11, 1.2, k * .9, 0), x, y, a)], float(look_up(Z, SPAN, x, y)) - 1, 3.2, peb, .7)
+        for k in ((-3.6, 3.6) if i == 0 else (0,)): x, y, _ = at(a, 117); o = plate('bar', [shift(rr(3.2, 9 if i % 3 else 14, 1.4, k * 1.1, 0), x, y, a)], float(look_up(Z, SPAN, x, y)) - 1, 3.2, peb, .7)
     black = brushed('black', (.045, .032, .026), .38, k=.1); brass = metal('brass', (.95, .70, .34), .2); noise(brass, 60., 3., (1, 1, 1), .002, .2)
-    for p, L, w0, w1, z in (('hour', 72, 4.6, 2.7, 12.), ('minute', 108, 3.7, 1.9, 15.5)):
+    for p, L, w0, w1, z in (('hour', 72, 5., 3., 7.5), ('minute', 108, 4., 2.2, 10.5)):
         part(p); O = lambda d: [(-w0 * .7 - d, -24 - d), (w0 * .7 + d, -24 - d), (w0 + d, 0), (w1 + d, L - 9), (0, L + 2.2 * d), (-w1 - d, L - 9), (-w0 - d, 0)]; plate(p + ' edge', [O(.9)], z, 1.5, brass, .5); plate(p, [O(0)], z + 1., 1.7, black, .7)
-    part('hub'); z = float(look_up(Z, SPAN, 0, 0)); lathe('hub', [(0, 21), (2.6, 20.9), (3.6, 20), (3.8, 18)], brass, 96); lathe('pin', [(3.8, 18.2), (6.6, 18), (6.8, 12), (3, 11), (2.6, z - 2)], black, 96)
+    part('hub'); z = float(look_up(Z, SPAN, 0, 0)); lathe('hub', [(0, 15.6), (2.6, 15.5), (3.6, 14.6), (3.8, 13)], brass, 96); lathe('pin', [(3.8, 13.4), (6.6, 13.2), (6.8, 7), (3, 6), (2.6, z - 2)], black, 96)
     # the wind: a veil of sand from the ridge
     X, Y = net(700, 480); s_ = np.hypot(X - 30, Y - 42) - 222 + 9 * np.sin(2 * np.arctan2(X - 30, Y - 42) + 2.2); d = np.angle(np.exp(1j * (np.arctan2(X - 30, Y - 42) - math.radians(222)))); VEILS = []
     for k in range(2):
@@ -52,11 +52,11 @@ def build():
 def pose(n):
     L = n.second; f = lambda x, y: float(look_up(Z0, SPAN, x, y)); k = n.t * 1.12
     move('hour', n.hour); move('minute', n.minute)
-    x, y, _ = at(L, WAY); put('man', x, y, f(x, y), L + 90, None, 1.55)
-    for j in (0, 1): put(f'foot{j}', x, y, f(x, y), L + 90, Matrix.Translation(Vector((0, 1.5 * math.sin(2 * math.pi * k * 1.5 + j * math.pi), .25)) * U), 1.55)
+    x, y, _ = at(L, WAY); put('man', x, y, f(x, y), L + 90, None, 1.8)
+    for j in (0, 1): put(f'foot{j}', x, y, f(x, y), L + 90, Matrix.Translation(Vector((0, 1.5 * math.sin(2 * math.pi * k * 1.5 + j * math.pi), .25)) * U), 1.8)
     for i in range(CAMELS):
-        a = L - FIRST - STEP_ * i; x, y, _ = at(a, WAY + 1.2 * math.sin(i * 2.1)); z = f(x, y); b = 2 * math.pi * (k + i * .37); put(f'camel{i}', x, y, z, a + 90, swing(0, 0, 8, 1.6 * math.sin(b), 'Y'), 1.55)
-        for j in range(4): put(f'leg{i}{j}', x, y, z, a + 90, swing(0, 4 if j < 2 else -4, 10, 17 * math.sin(b + (0, math.pi)[j % 2] + (.5 if j > 1 else 0))), 1.55)
+        a = L - FIRST - STEP_ * i; x, y, _ = at(a, WAY + 1.2 * math.sin(i * 2.1)); z = f(x, y); b = 2 * math.pi * (k + i * .37); put(f'camel{i}', x, y, z, a + 90, swing(0, 0, 8, 1.6 * math.sin(b), 'Y'), 1.8)
+        for j in range(4): put(f'leg{i}{j}', x, y, z, a + 90, swing(0, 4 if j < 2 else -4, 10, 17 * math.sin(b + (0, math.pi)[j % 2] + (.5 if j > 1 else 0))), 1.8)
     tail = L - FIRST - STEP_ * (CAMELS - 1) - 5
     for j, (x, y, z, a) in enumerate(TRACK): age = (tail - a) % 360; q = 1 - age / 175; put(f'pit{j}', x, y, z, a + 90, None, min(1, q * 1.5), q > .03)
     g = math.exp(-((n.new - .55) / .55) ** 2) if n.new > -1.6 else 0.

@@ -34,10 +34,10 @@ def build():
     # the yacht
     white = mat('hull', '#f6f7f6', .22, 0., Coat_Weight=.7, Coat_Roughness=.06); teak = mat('teak', '#b98a55', .55, 0.); i = picture(teak, 'teak.png', 200, 400); noise(teak, 70., 2., (1, 1, 1), .002, .2); steel = metal('steel', STEEL, .16); carbon = mat('carbon', '#15171b', .3, 0., Coat_Weight=.6); glass = mat('window', GLASSC, .06, 0., Coat_Weight=1., Coat_Roughness=.03); glowm = light('glow', '#fff6e4', 1.25); dark = matte('dark', '#23262c', .7); rope, red = matte('rope', '#e9e6dc', .8), matte('red', RED, .7, .2)
     part('boat'); loft('hull', [(hull(20), -30), (hull(9), -18), (hull(2), -6), (hull(0), 0), (hull(.5), 3), (hull(1.6), 4.2)], white, 0, 6, 50); plate('deck', [hull(6)], 3.6, 1.3, teak, .4)
-    roof = lambda d: [(x, y) for x, y in rr(54 - 2 * d, 92 - 2 * d, 22, 0, 92)]; loft('roof', [(roof(0), 4.5), (roof(1), 9), (roof(4), 11), (roof(9), 11.8)], white, -.4, 6, 50)
+    roof = lambda d: [(x, y) for x, y in rr(52 - 2 * d, 62 - 2 * d, 22, 0, 130)]; loft('roof', [(roof(0), 4.5), (roof(1), 9), (roof(4), 11), (roof(9), 11.8)], white, -.4, 6, 50)
     plate('cockpit', [rr(104, 46, 11, 0, -139)], 4.6, .7, dark, .2); plate('cockpit frame', [rr(109, 51, 13, 0, -139), rr(103, 45, 11, 0, -139)], 4.5, 3.4, white, .9)
     for s in (-1, 1):
-        for y, sg, t in ((76, 'steps', '6432'), (25, 'heart', '68'), (-26, 'battery', '78%'), (-77, 'sun', '21°')): x = s * 42; plate('window frame', [rr(68, 47, 9, x, y), rr(62, 41, 6.5, x, y)], 4.6, 1.9, steel, .6); plate('window', [rr(62.5, 41.5, 6.5, x, y)], 4.6, 1.2, glass, .2); fact(sg, t, x, y, 5.7, glowm, 26, 13.5, gap=2.5, h=.35, sx=1.18)
+        for y, sg, t in ((76, 'steps', '6432'), (25, 'heart', '68'), (-26, 'battery', '78%'), (-77, 'sun', '21°')): x = s * 42; plate('window frame', [rr(68, 47, 9, x, y), rr(62, 41, 6.5, x, y)], 4.6, 1.9, steel, .6); plate('window', [rr(62.5, 41.5, 6.5, x, y)], 4.6, 1.2, glass, .2); part(f'crew{0 if s < 0 else 1}'); fact(sg, t, x, y, 5.7, glowm, 26, 13.5, gap=2.5, h=.35, sx=1.18); part('boat')
         lathe('wheel', [(13.2, 15), (14.6, 16), (16, 15), (14.6, 14), (13.2, 15)], carbon, 64, 30, (s * 30, -137)); [tube('spoke', [(s * 30, -137, 15), (s * 30 + at(a, 14)[0], -137 + at(a, 14)[1], 15)], .6, steel, 6) for a in range(0, 360, 72)]
         for y in (100, 50, 0, -50, -102): w = float(half(np.array(float(y)))) - 3.; tube('post', [(s * w, y, 4), (s * w, y, 19)], .75, steel, 8)
         tube('rail', [(s * (float(half(np.array(float(y)))) - 3.), y, 18.6) for y in np.linspace(140, -150, 40)], .45, steel, 6)

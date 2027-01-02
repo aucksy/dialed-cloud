@@ -17,10 +17,7 @@ def build():
     # the water: the sky lies in it
     m = WMAT = mat('water', '#000000', .04, 0., Coat_Weight=.0); i, SKYMAP = lay(m, paint('sky', clouds(look).astype(np.float32)), SKY); d, _ = lay(m, paint('shore', np.repeat((.50 + .50 * soft(W - Z, -.2, 1.5))[..., None], 3, 2), True), SPAN); x = node(m, 'MixRGB', blend_type='MULTIPLY'); x.inputs[0].default_value = 1.; link(m, i.outputs[0], x.inputs[1]); link(m, d.outputs[0], x.inputs[2]); link(m, x.outputs[0], psh(m).inputs['Emission Color']); psh(m).inputs['Emission Strength'].default_value = .78; y = node(m, 'MixRGB', blend_type='MULTIPLY'); y.inputs[0].default_value = 1.; y.inputs[2].default_value = (.30, .30, .32, 1); link(m, x.outputs[0], y.inputs[1]); link(m, y.outputs[0], psh(m).inputs['Base Color']); noise(m, 14., 3., (1, 1, 1), .004, .12)
     part('water'); wet = Z < W + 1.6; land('water', W, SPAN, m, wet)
-    # young rice in some of the fields, in rows along the banks
-    rice = [matte(f'rice{k}', c, .7, .2) for k, c in enumerate(('#5f9a2c', '#7ab53a', '#4a8226'))]; A = np.degrees(np.arctan2(X, Y)) % 360; P = g.uniform(-240, 240, (90000, 2)); e = look_up(E, SPAN, *P.T); a = np.degrees(np.arctan2(*P.T)) % 360; r = np.hypot(*P.T); rg = sum((e > c).astype(int) for c in CUT); dep = look_up(W - Z, SPAN, *P.T); k = np.zeros(len(P), bool)
-    for q, a0, a1 in ((2, 292, 336), (2, 122, 160)): k |= (rg == q) & (a > a0) & (a < a1)
-    k &= (dep > 1.2) & (np.abs((e / 7.) % 1 - .5) < .15) & (r < 238); P, rg = P[k][:5200], rg[k][:5200]; blades('rice', P, -STEP * rg, g, 5.6, rice, 5, .5, 1.5)
+    rice = [matte(f'rice{k}', c, .7, .2) for k, c in enumerate(('#5f9a2c', '#7ab53a', '#4a8226'))]
     # the time: planted
     for p, t in (('same', '10:0'), ('old', '8'), ('new', '9')):
         whole = glyphs('10:08' if p != 'new' else '10:09', 0, PY, 132, FONT); xs = sorted(q[0] for o in whole for q in o); last = glyphs(t, 0, 0, 132, FONT, 'LEFT' if p == 'same' else 'RIGHT'); lx = [q[0] for o in last for q in o]; sh = xs[0] - min(lx) if p == 'same' else xs[-1] - max(lx); O = [[(a + sh, b + PY) for a, b in o] for o in last]; part(p); base = mat('planted', DIG, .7, 0.); 

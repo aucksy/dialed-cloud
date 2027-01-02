@@ -1,5 +1,9 @@
 # max 3
-info 600 40 caravan.0 s w1
-info 600 40 terraces.0 s w1
-info 600 40 lamps.0 s w1
-info 600 40 wind.0 s w-1 t60.2 t61
+info 600 40 caravan.0 s
+info 600 40 terraces.0 s
+info 600 40 lamps.0 s
+info 600 40 wind.0 s
+info 300 16 wind.0 f0 f20 f50 f54 f58 f61 f64 f68 f74 f87 f100 f112
+info 300 16 caravan.0 f0 f20 f50 f54 f58 f61 f64 f68 f74 f87 f100 f112
+info 300 16 lamps.0 f0 f20 f50 f54 f58 f61 f64 f68 f74 f87 f100 f112
+info 300 16 terraces.0 f0 f20 f50 f54 f58 f61 f64 f68 f74 f87 f100 f112
