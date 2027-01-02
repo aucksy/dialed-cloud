@@ -20,7 +20,7 @@ def soft(N, L, beta, seed):
     r = np.random.default_rng(seed); f = np.fft.rfft2(r.standard_normal((N, N))); q = np.hypot(np.fft.fftfreq(N)[:, None] * N, np.fft.rfftfreq(N)[None] * N); q[0, 0] = 1; g = q ** (-beta / 2); g[0, 0] = 0; a = np.fft.irfft2(f * g, (N, N)); return (a / a.std()).astype(np.float32)
 
 
-TL, TN = 24., 1200; big = soft(TN, TL, 3.4, 1); H = .80 * domes(44, TN, TL, 2) ** .8 + .42 * domes(190, TN, TL, 3) ** .8 + .20 * domes(900, TN, TL, 4) + .075 * domes(4200, TN, TL, 5) + .38 * big; H -= np.percentile(H, 97); H = H.astype(np.float32); BN, BL = 120, 2.4; B3 = .6 * domes(260, BN, BL, 6, 3) + .4 * domes(2200, BN, BL, 7, 3); B3 = (B3 - B3.mean()).astype(np.float32); print('fields', round(time.time() - t0), flush=True)
+TL, TN = 24., 1200; big = soft(TN, TL, 3.4, 1); H = .80 * domes(44, TN, TL, 2) ** .8 + .42 * domes(190, TN, TL, 3) ** .8 + .20 * domes(900, TN, TL, 4) + .075 * domes(4200, TN, TL, 5) + .38 * big; H -= np.percentile(H, 97); H = np.maximum(H, -.95 + .35 * (H + .95)); H = H.astype(np.float32); BN, BL = 120, 2.4; B3 = .6 * domes(260, BN, BL, 6, 3) + .4 * domes(2200, BN, BL, 7, 3); B3 = (B3 - B3.mean()).astype(np.float32); print('fields', round(time.time() - t0), flush=True)
 az = math.atan2(SUNX, FOC); el = math.radians(EL); sx, sy = math.sin(az), math.cos(az)
 # how high a point must be to see the sun (the heaps before it throw long shadows), and how open the sky is over it
 Ls = np.full((TN, TN), -9., np.float32); px = TN / TL
@@ -53,8 +53,10 @@ def march(name, y0, y1, k):
         col = P['deep'] * (.5 * (1 - ao))[:, None] + P['amb'] * (ao * (.30 + .62 * up))[:, None] + P['sun'] * (light * wrap * (1.35 + 1.5 * ns))[:, None] + P['rim'] * (light * (1 - rim) * (.5 + 1.5 * ns))[:, None] + P['haze'] * (.10 * ao * ns)[:, None]
         hz = (1 - np.exp(-(yy / 34) ** 1.3))[:, None]; col = col * (1 - hz) + (P['haze'] * (.62 + .75 * ns)[:, None]) * hz; q = T[w] * al; C[w] += (q[:, None] * col).astype(np.float32); T[w] *= (1 - al).astype(np.float32)
     A = 1 - T; A[A > .97] = 1; im = np.zeros((n * n, 3)); al = np.zeros(n * n); im[ii] = C / np.maximum(1 - T, 1e-3)[:, None]; al[ii] = A
-    if name == 'far': fl = st(3, -6, V.ravel()); hz = P['haze'] * (.62 + .75 * np.exp(-np.hypot(X - SUNX, V * .55) / 150).ravel())[:, None]; q = st(-14, -60, V.ravel())[:, None]; hz = hz * (1 - q) + (P['amb'] * .22 + P['deep'] * .4) * q; im = im * al[:, None] + hz * (1 - al[:, None]); al = np.maximum(al, fl)
+    if name == 'far': fl = st(3, -6, V.ravel()); hz = P['haze'] * (.62 + .75 * np.exp(-np.hypot(X - SUNX, V * .55) / 150).ravel())[:, None]; q = st(-14, -60, V.ravel())[:, None]; hz = hz * (1 - q) + (P['amb'] * .45 + P['haze'] * .16) * q; im = im * al[:, None] + hz * (1 - al[:, None]); al = np.maximum(al, fl)
     im, al = im.reshape(n, n, 3), al.reshape(n, n); m = nd.gaussian_filter(al, 2.) + 1e-4; ext = np.stack([nd.gaussian_filter(im[..., i] * al, 2.) / m for i in range(3)], -1); im = np.where(al[..., None] > .3, im, ext); save(name, im); Image.fromarray((al * 255).astype(np.uint8)).save(f'{out}/{name}_a.png'); print(name, round(time.time() - t0), flush=True)
 
 
 march('far', 15., 110., 110); march('mid', 5.6, 15.6, 110); march('near', 1.2, 5.9, 130)
+# a soft dark breath behind the small words
+q = lambda x, y, a, b: np.exp(-((np.abs(X - x) / a) ** 3 + (np.abs(Y - y) / b) ** 3)); Image.fromarray((np.clip(.34 * q(0, -142, 178, 52), 0, 1) * 255).astype(np.uint8)).save(f'{out}/halo.png')

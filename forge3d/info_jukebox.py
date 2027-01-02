@@ -1,7 +1,7 @@
 """JUKEBOX: the front of a music box of the fifties in a light diner in the morning. Cream enamel, chrome, one tube of coral light and one of mint. The facts are the song titles on typed cards with their red keys."""
 exec(open(os.path.join(HERE, 'info_w1kit.py'), encoding='utf8').read(), globals())
-LEAN, SWING, GLOW, EXP = 8., 40., .30, .25
-CREAM, CORAL, MINT, TEAL, RED = [('#efe2c6', '#ff5a3c', '#5fe0bd', '#0d3d3e', '#d8261f'), ('#f3e9dc', '#3aa0ff', '#ffc24a', '#23204a', '#1f54c9'), ('#f6d9d2', '#ff3f7e', '#8fd0ff', '#4a1830', '#c4215a'), ('#dfe9df', '#ff9a2a', '#63d58a', '#123c2a', '#d2551a')][look]
+LEAN, SWING, GLOW, EXP = 8., 40., .30, .38
+CREAM, CORAL, MINT, TEAL, RED = [('#efe2c6', '#ff4023', '#35d6a8', '#0f5557', '#d8261f'), ('#f3e9dc', '#3aa0ff', '#ffc24a', '#23204a', '#1f54c9'), ('#f6d9d2', '#ff3f7e', '#8fd0ff', '#4a1830', '#c4215a'), ('#dfe9df', '#ff9a2a', '#63d58a', '#123c2a', '#d2551a')][look]
 F_ = 'zilla_700'; END = 116.                                             # the tubes end at this angle
 CARDS = [('A1', 'Steps', '6,432'), ('A2', 'Heart', '68'), ('A3', 'Battery', '78%'), ('B1', 'Sunny', '21°'), ('B2', 'Rain', '10%'), ('B3', 'Lunch', '12:30')]; YS = (6., -28., -62.)
 
@@ -13,11 +13,11 @@ def arch(r, y0, e=6.):
 
 def tubelight(n, color, k):
     """a glass tube with light in it: bright in its middle, deep at its edge"""
-    m = mat(n, color, .25, 0., Coat_Weight=1., Coat_Roughness=.03, Coat_IOR=1.5); w, r = node(m, 'LayerWeight'), node(m, 'ValToRGB'); w.inputs[0].default_value = .45; e = r.color_ramp.elements; c = hexc(color); e[0].position, e[1].position = .0, .85; e[0].color = (*[min(1, .42 + .62 * v) for v in c[:3]], 1); e[1].color = (*[.45 * v for v in c[:3]], 1); link(m, w.outputs['Facing'], r.inputs[0]); link(m, r.outputs[0], psh(m).inputs['Emission Color']); psh(m).inputs['Emission Strength'].default_value = k; return m
+    m = mat(n, color, .25, 0., Coat_Weight=1., Coat_Roughness=.03, Coat_IOR=1.5); w, r = node(m, 'LayerWeight'), node(m, 'ValToRGB'); w.inputs[0].default_value = .45; e = r.color_ramp.elements; c = hexc(color); e[0].position, e[1].position = .0, .85; e[0].color = (*[min(1, .16 + .92 * v) for v in c[:3]], 1); e[1].color = (*[.45 * v for v in c[:3]], 1); link(m, w.outputs['Facing'], r.inputs[0]); link(m, r.outputs[0], psh(m).inputs['Emission Color']); psh(m).inputs['Emission Strength'].default_value = k; return m
 
 
 def build():
-    cream, chrome, card, ink, red, glass_ = gloss('cream', CREAM, .07), metal('chrome', (.90, .91, .93), .07), matte('card', '#fffaf0', .7), matte('ink', '#1b1a1d', .6), gloss('red', RED, .06), gloss('teal', TEAL, .04); white = light('white', '#fff3df', 1.25); wnew = light('wnew', '#fff3df', 1.25); coral, mint = tubelight('coral', CORAL, 1.15), tubelight('mint', MINT, .95); line = matte('line', RED, .6); key = gloss('keyink', '#fff8ea', .2)
+    cream, chrome, card, ink, red, glass_ = gloss('cream', CREAM, .07), metal('chrome', (.90, .91, .93), .07), matte('card', '#fffaf0', .7), matte('ink', '#1b1a1d', .6), gloss('red', RED, .06), gloss('teal', TEAL, .04); white = light('white', '#fff3df', 1.25); wnew = light('wnew', '#fff3df', 1.25); coral, mint = tubelight('coral', CORAL, 1.0), tubelight('mint', MINT, .85); line = matte('line', RED, .6); key = matte('keyink', '#fff8ea', .5)
     plate('back', [disc(246)], -40, 4, matte('bk', '#1a1512', .6), .3)
     top, rec = arch(192, 31), [(-181, -84), (-181, 25), (181, 25), (181, -84)]; rec = rr(364, 107, 9, 0, -29); rack = [rr(60, 52, 7, s * 135, -124) for s in (-1, 1)]
     ring_ = lambda o, r: tube('rim', [(p[0], p[1], 1.) for p in o], r, chrome, 14, True)
@@ -26,6 +26,9 @@ def build():
     # the two tubes in their chrome bed
     lathe('bed', [(197.5, -6), (198.5, 2), (200.2, 3.5), (202, 2), (203, -10), (216.5, -10), (217, 2), (218.6, 3.5), (220, 2), (221, -12), (236, -12), (237, 3), (239, 5), (242, 5), (242, -20)], chrome, 480, 25); a = np.linspace(-END, END, 300)
     for n_, r, q, m in (('coral', 228.6, 6.6, coral), ('mint', 209.7, 6., mint)): part('tube' + n_); tube(n_, [(*at(t, r)[:2], 1.) for t in a], q, m, 28)
+    bub = light('bub', '#fff6e4', 1.15); R = np.random.default_rng(8)
+    for n_, r, q in (('c', 228.6, 6.), ('m', 209.7, 5.4)):
+        for j in range(26): part(f'b{n_}{j}'); k = R.uniform(.9, 2.1); ball('b', (*at(0, r + R.uniform(-.45, .45) * q)[:2], 1 + q * .9), k, bub, seg=12)
     part('')
     for r, q in ((228.6, 8.6), (209.7, 7.8)):
         for t in (-END, END, -58, 58, 0): d = 3.4 if abs(t) < 100 else 7; tube('clip', [(*at(t + u / r * 57.3 * d, r)[:2], 1.) for u in np.linspace(-1, 1, 9)], [q * (.9 if abs(u) == 1 else 1) for u in np.linspace(-1, 1, 9)], chrome, 32)
@@ -33,16 +36,16 @@ def build():
     for s in (-1, 1):
         for u in range(5): plate('slot', [sector(180 + s * (36 + u * 5.2), 180 + s * (36 + u * 5.2) + 2.1, 207, 225, 6)], 4.0, .3, matte('slot', '#2a2320', .6) if 'slot' not in bpy.data.materials else bpy.data.materials['slot'], .05)
     # the round glass with the time
-    plate('glass', [disc(196)], -20, 5, glass_, .3); rays = matte('rays', '#15595a' if look == 0 else CORAL, .5)
+    plate('glass', [disc(196)], -20, 5, glass_, .3); rays = matte('rays', '#1a7272' if look == 0 else CORAL, .5)
     for i in range(-9, 10): plate('ray', [[(0, 31), *[at(i * 9.5 + d, 190)[:2] for d in (-1.1, 1.1)]]], -15, .1, rays, .02)
-    for v, m in (('old', white), ('new', wnew)): part('t' + v); T('10:08' if v == 'old' else '10:09', 0, 91, -12, 90, m, 'jost_600', thick=1.4, bevel=.9, gap=.93)
+    for v, m in (('old', white), ('new', wnew)): part('t' + v); T('10:08' if v == 'old' else '10:09', 0, 89, -12, 90, m, 'jost_600', thick=1.4, bevel=.9, gap=.9)
     part(''); T('WED 17 JUN', 0, 160, -12, 16.5, white, 'jost_600', thick=.6, bevel=.3, gap=1.04)
     # cards and keys
-    plate('bed2', [rec], -14, 4, glass_, .2)
+    plate('bed2', [rec], -14, 4, gloss('bed', '#d9c9a6', .1), .2)
     for i, (k, t, v) in enumerate(CARDS):
         s = -1 if i < 3 else 1; y = YS[i % 3]; x = s * 76; plate('card', [rr(146, 30, 2.5, x, y)], -10, 1.2, card, .2); plate('cline', [rr(140, 24.6, 1.5, x, y), rr(137.6, 22.2, 1, x, y)], -8.8, .1, line, .02); a0 = x - 62
-        T(t, a0, y - .5, -8.8, 14.5, ink, F_, 'LEFT', .1, .03); T(v, x + 62, y - .5, -8.8, 16.5, ink, F_, 'RIGHT', .1, .03)
-        part('k' + k); X0 = s * 165; loft('key', [(rr(24, 26, 5, X0, y), -12), (rr(24, 26, 5, X0, y), -1), (rr(22.6, 24.6, 5, X0, y), 1), (rr(20, 22, 4.5, X0, y), 2)], red, dish=1.2); T(k, X0, y, .9, 12.5, key, 'jost_600', thick=.3, bevel=.05); part('')
+        T(t, a0, y - .5, -8.8, 11.8, ink, F_, 'LEFT', .1, .03); T(v, x + 62, y - .5, -8.8, 14., ink, F_, 'RIGHT', .1, .03)
+        part('k' + k); X0 = s * 165; loft('key', [(rr(24, 26, 5, X0, y), -12), (rr(24, 26, 5, X0, y), -1), (rr(22.6, 24.6, 5, X0, y), 1), (rr(20, 22, 4.5, X0, y), 2)], red, dish=.3); T(k, X0, y, 1.8, 12, key, 'jost_600', thick=.3, bevel=.05); part('')
     # the records: two racks, and one that plays
     vin, groove, lab, lab2 = gloss('vin', '#141316', .08), brushed('groove', (.055, .053, .06), .28, True, .5, .6), gloss('lab', CORAL if look != 2 else RED, .2), gloss('lab2', CREAM, .2); cols = [gloss(f's{i}', c, .2) for i, c in enumerate(('#f4ead4', CORAL, '#2f8f86', '#f2b441', '#fff8ea', '#e9785c', '#14484a'))]
     for s, o in zip((-1, 1), rack):
@@ -63,4 +66,6 @@ def pose(n):
     for v in ('old', 'new'): move('t' + v, show=(new >= 0) == (v == 'new'))
     shine(bpy.data.materials['wnew'], 1.25 + 2.4 * math.exp(-max(0, new) / .3)); hit = CARDS[n.tick % 6][0] if n.i is not None else 'A1'; q = n.f
     for k, *_ in CARDS: move('k' + k, z=-5 * (ease(q / .1) * (1 - ease((q - .2) / .25)) if k == hit and n.i is not None else 0))
-    a = abs(n.w); shine(bpy.data.materials['coral'], 1.15 + .9 * a); shine(bpy.data.materials['mint'], .95 + .8 * a)
+    for c, r in (('c', 1.), ('m', 1.25)):
+        for j in range(26): u = (j * .618 * (1 + .003 * j) + (t - 36) * .018 * r * (1 + j % 3 * .3) + .22 * abs(n.w) * 0) % 1; move(f'b{c}{j}', (-1 if j % 2 else 1) * (END - 2) * (1 - u) + 4 * n.w)
+    a = abs(n.w); shine(bpy.data.materials['coral'], 1. + .9 * a); shine(bpy.data.materials['mint'], .85 + .8 * a)

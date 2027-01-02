@@ -1,11 +1,11 @@
 """ALL WEATHER: a mountain guide's instrument. Bead-blasted titanium, four bolts, a deep liquid crystal glass: black figures that throw a soft shadow on a pale ground. TODAY'S WEATHER LIES ON THE GLASS.
 look 0 = rain (true drops), 1 = frost (ferns grow from the edge), 2 = sun (a warm flare, hard shadows), 3 = night (the back light)."""
 exec(open(os.path.join(HERE, 'info_w1kit.py'), encoding='utf8').read(), globals())
-LEAN, SWING, GLOW, EXP, GLASS = 9., 34., [0., 0., .25, .5][look], [.25, .3, .2, -.2][look], look == 0
-GROUND = ['#c9d0c4', '#d3dadb', '#d9d4bd', '#0f2b2a'][look]; INK = '#0c0f10'; ORANGE = '#ff6a13'; F_ = 'barlowsemicondensed_700'
+LEAN, SWING, GLOW, EXP, GLASS = 9., 34., [0., 0., .25, .5][look], [.32, .3, .2, -.2][look], look == 0
+GROUND = ['#dbe2dd', '#d3dadb', '#d9d4bd', '#0f2b2a'][look]; INK = '#0c0f10'; ORANGE = '#ff6a13'; F_ = 'barlowsemicondensed_700'
 WX = [('rain', 'umbrella', '17°', '90%', '19°  12°'), ('frost', 'snow', '-6°', '20%', '-2°  -9°'), ('sun', 'sun', '21°', '10%', '24°  14°'), ('night', 'moon', '16°', '10%', '24°  14°')][look]
 SEG = {'0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgcde', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg'}
-RW, ZF, ZG = 211., -7., 4.6        # window, figures, top of the glass
+RW, ZF, ZS, ZG = 211., -8., -12.4, 4.6        # window, figures, top of the glass
 
 
 def seg(x, y, w, h, t, g=1.5):
@@ -25,18 +25,18 @@ def window(R=RW, lug=31., n=720):
 def wet():
     """where the drops lie: many small ones, some large ones beside the figures"""
     R = np.random.default_rng(11); L = []; big = [(-58, 168, 9), (88, 150, 7.5), (-186, 62, 9.5), (194, 40, 7), (-196, -38, 7), (168, -96, 10.5), (-150, -128, 8), (104, -182, 8.5), (-96, -186, 10), (4, 92, 6.5), (-118, 88, 5.5), (118, 92, 6), (0, -52, 7.5), (-44, -98, 5), (188, -54, 5), (60, -140, 6), (-4, 196, 6.5), (-166, 104, 6), (150, 92, 4.5)]
-    for x, y, r in big: L.append((x, y, r, .46, R.uniform(1.05, 1.35)))
+    for x, y, r in big: L.append((x, y, r * 1.3, .72, R.uniform(1.05, 1.35)))
     free = lambda x, y, r, g: all((x - a) ** 2 + ((y - b) / 1.1) ** 2 > (r + c * 1.15 + g) ** 2 for a, b, c, *_ in L)
-    for lo, hi, k, g in ((3.2, 5., 34, 5), (1.7, 3., 90, 2.5), (.7, 1.5, 330, 1.2)):
+    for lo, hi, k, g in ((4., 6.5, 40, 5), (2., 3.6, 110, 2.5), (.8, 1.7, 330, 1.2)):
         for _ in range(k * 6):
             if k <= 0: break
             r, a = 206 * math.sqrt(R.random()), R.uniform(0, 6.3); x, y, q = r * math.cos(a), r * math.sin(a), R.uniform(lo, hi); calm = (abs(x) < 190 and -44 < y < 88 and R.random() < (.85 if lo > 1.5 else .55))
             if calm or (abs(abs(x) - 153) < 32 and abs(abs(y) - 153) < 32) or not free(x, y, q, g): continue
-            L.append((x, y, q, .5, R.uniform(1., 1.25))); k -= 1
+            L.append((x, y, q, .74, R.uniform(1., 1.25))); k -= 1
     return L
 
 
-RUN = [(-140, 150, 84, 7.2), (34, 74, -32, 6.), (176, 92, -20, 7.)]                 # drops that run: x, from, now, size
+RUN = [(-140, 150, 84, 9.), (34, 74, -32, 7.5), (176, 92, -20, 8.5)]                 # drops that run: x, from, now, size
 way = lambda i, y: RUN[i][0] + 3.5 * math.sin(y / 17 + i * 2) + 1.6 * math.sin(y / 7.3 + i)
 
 
@@ -54,11 +54,11 @@ def build():
     part('colon'); plate('colon', [rr(13, 13, 3, 0, 42), rr(13, 13, 3, 0, 2)], ZF, .7, ink, .15); part('')
     for y, w in ((93, 182), (-50, 200)): plate('line', [rr(2 * w, 1.5, .7, 0, y)], -14, .2, pr, .05)
     for x, y0, y1 in ((-50, 103, 130), (50, 103, 130), (0, -92, -62), (0, -134, -106)): plate('line', [rr(1.5, y1 - y0, .7, x, (y0 + y1) / 2)], -14, .2, pr, .05)
-    T('WED 17 JUN', 0, 160, ZF, 21, ink, F_); fact('heart', '68', -100, 116, ZF, 21, ink); fact('drop', WX[3], 0, 116, ZF, 21, ink); fact('mail', '2', 98, 116, ZF, 21, ink)
-    fact('steps', '6,432', -88, -77, ZF, 24, ink); fact('battery', '78%', 88, -77, ZF, 24, ink); fact(WX[1], WX[2], -70, -120, ZF, 24, ink)
+    T('WED 17 JUN', 0, 160, ZS, 21, ink, F_); fact('heart', '68', -100, 116, ZS, 21, ink); fact('drop', WX[3], 0, 116, ZS, 21, ink); fact('mail', '2', 98, 116, ZS, 21, ink)
+    fact('steps', '6,432', -88, -77, ZS, 24, ink); fact('battery', '78%', 88, -77, ZS, 24, ink); fact(WX[1], WX[2], -70, -120, ZS, 24, ink)
     hi, lo = WX[4].split('  ')
-    for t, x, u in ((hi, 50, 1), (lo, 118, -1)): plate('tri', [[(x - 24, -120 + 6 * u), (x - 31, -120 - 5 * u), (x - 17, -120 - 5 * u)]], ZF, .5, ink, .1); T(t, x - 12, -120, ZF, 20, ink, F_, 'LEFT')
-    fact('event', 'Lunch 12:30', 0, -163, ZF, 21, ink)
+    for t, x, u in ((hi, 50, 1), (lo, 118, -1)): plate('tri', [[(x - 24, -120 + 6 * u), (x - 31, -120 - 5 * u), (x - 17, -120 - 5 * u)]], ZS, .5, ink, .1); T(t, x - 12, -120, ZS, 20, ink, F_, 'LEFT')
+    fact('event', 'Lunch 12:30', 0, -163, ZS, 21, ink)
     # the frame
     hole = [(214 * math.cos(c) + 11.5 * math.cos(t), 214 * math.sin(c) + 11.5 * math.sin(t)) for c in [0] for t in [0]]; plate('frame', [disc(246, n=360), shift(W, k=1.028), *[disc(13.2, 217 * sx * .7071, 217 * sy * .7071, 64) for sx in (1, -1) for sy in (1, -1)]], -16, 26, ti, 1.6, 4)
     V = np.array(W); k = len(V); nrm = np.roll(V, -1, 0) - np.roll(V, 1, 0); nrm = np.stack([nrm[:, 1], -nrm[:, 0]], -1) / np.linalg.norm(nrm, axis=1)[:, None]; tube('gasket', [(*(p + q * 2.3), 6.2) for p, q in zip(V, nrm)], 2.9, orange, 12, True); tube('lip', [(*(p - q * .6), 2.) for p, q in zip(V, nrm)], 3., matte('black', '#0b0c0d', .5), 10, True)
@@ -73,11 +73,11 @@ def build():
     part('bead'); plate('bead', [rr(5.4, 11, 2.6, 0, 229.5)], 9.6, 2.4, orange, .9); part('')
     plate('pane', [shift(W, k=1.01)], ZG - .6, .6, pane('pane', '#ffffff', .55), .1).visible_shadow = False
     if look == 0:
-        w = water('water'); drops('wet', wet(), ZG, w)
+        w = water('water', '#ffffff', 1.5, .62); drops('wet', wet(), ZG, w)
         for i, (x, y0, y1, r) in enumerate(RUN):
-            part(f'run{i}'); drops('run', [(0, 0, r, .5, 1.75)], ZG, w, 48, 3 + i); R = np.random.default_rng(40 + i); y = y0
+            part(f'run{i}'); drops('run', [(0, 0, r, .74, 1.75)], ZG, w, 48, 3 + i); R = np.random.default_rng(40 + i); y = y0
             j = 0
-            while y > y1 - 190: part(f'bead{i}_{j}'); q = R.uniform(.9, 2.4); drops('b', [(way(i, y), y, q, .5, 1.3)], ZG, w, 20, j); BEADS.append((i, j, y)); j += 1; y -= R.uniform(5.5, 11)
+            while y > y1 - 190: part(f'bead{i}_{j}'); q = R.uniform(.9, 2.4); drops('b', [(way(i, y), y, q, .74, 1.3)], ZG, w, 20, j); BEADS.append((i, j, y)); j += 1; y -= R.uniform(5.5, 11)
         part('')
     if look == 1:
         m, o_ = bare('ice'); x, t, d, s = node(m, 'MixShader'), node(m, 'BsdfTransparent'), node(m, 'BsdfDiffuse'), node(m, 'AddShader'); e = node(m, 'Emission'); d.inputs[0].default_value = hexc('#f4fbff'); e.inputs[0].default_value = hexc('#dff1ff'); e.inputs[1].default_value = .22; a = tex(m, 'frost.png', 480, 480, 0, 0, True); b = node(m, 'Bump'); b.inputs['Distance'].default_value, b.inputs['Strength'].default_value = .03, 1.; link(m, a.outputs[0], b.inputs['Height']); link(m, b.outputs[0], d.inputs['Normal']); link(m, d.outputs[0], s.inputs[0]); link(m, e.outputs[0], s.inputs[1]); link(m, a.outputs[0], x.inputs[0]); link(m, t.outputs[0], x.inputs[1]); link(m, s.outputs[0], x.inputs[2]); link(m, x.outputs[0], o_); flat('ice', 440, 440, 0, 0, ZG + .3, m).visible_shadow = True

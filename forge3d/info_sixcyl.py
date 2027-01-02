@@ -1,6 +1,6 @@
 """SIX CYLINDERS: a clean racing engine, cut open for a museum. Six pistons stand in their polished bores; HOW HIGH A PISTON STANDS IS THE FACT. Under them the crank turns; red leads run round the plate with the time."""
 exec(open(os.path.join(HERE, 'info_w1kit.py'), encoding='utf8').read(), globals())
-LEAN, SWING, GLOW, EXP = 8., 40., 0., .35
+LEAN, SWING, GLOW, EXP = 8., 40., 0., .62
 LEAD = ['#e0201b', '#1f6fe0', '#f2a516', '#17a673'][look]; F_ = 'barlowsemicondensed_700'; N_ = 'barlow_condensed_semibold'
 X = [(i - 2.5) * 67 for i in range(6)]; PH = [0, 120, 240, 240, 120, 0]; CR, ZC, TH = -146., -33., 9.      # the crank: height, depth, throw
 FACTS = [('steps', '6,432', .64), ('heart', '68', .28), ('battery', '78%', .80), ('drop', '10%', .10), ('sun', '21°', .58), ('mail', '2', .20)]
@@ -8,8 +8,8 @@ CROWN = lambda v: -36 + 54 * v
 
 
 def build():
-    alu, alu2, cut = brushed('alu', (.80, .81, .83), .30, False, .22), brushed('alu2', (.88, .885, .90), .24, False, .2), grain(metal('cut', (.70, .71, .73), .42), 180, .16); pol, dark, ink, lead = metal('pol', (.90, .90, .92), .12), metal('dark', (.20, .21, .23), .38), gloss('ink', '#111215', .1), gloss('lead', LEAD, .12); steel, brass, cer, blk = metal('steel', (.74, .75, .78), .2), metal('brass', (.93, .70, .36), .2), gloss('cer', '#f7f5ef', .08), matte('blk', '#141518', .45)
-    bore = brushed('bore', (.50, .51, .54), .26, False, .3, .7)
+    alu, alu2, cut = brushed('alu', (.80, .81, .83), .30, False, .22), brushed('alu2', (.88, .885, .90), .24, False, .2), grain(metal('cut', (.70, .71, .73), .42), 180, .16); pol, dark, ink, lead = metal('pol', (.90, .90, .92), .12), metal('dark', (.42, .43, .46), .4), matte('ink', '#0c0d10', .7), gloss('lead', LEAD, .12); steel, brass, cer, blk = metal('steel', (.74, .75, .78), .2), metal('brass', (.93, .70, .36), .2), gloss('cer', '#f7f5ef', .08), matte('blk', '#141518', .45)
+    bore = brushed('bore', (.66, .67, .70), .28, False, .3, .7)
     plate('back', [disc(246)], -74, 4, dark, .3)
     # the block with its comb: six bores that open into the crank room
     h, yb, yt = 28.4, -106., 33.; P = [(-math.sqrt(227 ** 2 - 186 ** 2), -186)] + [at(a, 227)[:2] for a in np.linspace(180 + 36, 180 + 61.5, 14)[1:]] + [(X[0] - h, yb)]
