@@ -470,7 +470,7 @@ class ScreensTest {
     private val blue = Find(Shade.BLUE); private val gratis = Find(free = true)
     @Test fun find() = shots(Shade.entries.map { "find-wall-${it.name.lowercase()}" } + listOf("find-wall-free", "find-home-few", "find-home-blue", "find-home-free", "find-home-red-free", "find-sheet", "find-sheet-blue", "find-sheet-free", "find-stage-blue", "find-stage-pink", "find-stage-few")) {
         when (it - Shade.entries.size) {
-            0 -> Wall(gratis); 1 -> Home(Find(Shade.BLUE, true)); 2 -> Home(blue); 3 -> Home(gratis); 4 -> Home(Find(Shade.RED, true)); 5 -> Sheet(Find()); 6 -> Sheet(blue); 7 -> Sheet(gratis); 8 -> Stage(blue, 3); 9 -> Stage(Find(Shade.PINK), 27); 10 -> Stage(Find(Shade.BLUE, true), 1)
+            0 -> Wall(gratis); 1 -> Home(Find(Shade.BLUE, true)); 2 -> Home(blue); 3 -> Home(gratis); 4 -> Home(Find(Shade.RED, true)); 5 -> Sheet(Find()); 6 -> Sheet(blue); 7 -> Sheet(gratis); 8 -> Stage(blue, 3); 9 -> Stage(Find(Shade.PINK), Find(Shade.PINK).faces.lastIndex); 10 -> Stage(Find(Shade.BLUE, true), Find(Shade.BLUE, true).faces.lastIndex)
             else -> Wall(Find(Shade.entries[it]))
         }
     }
