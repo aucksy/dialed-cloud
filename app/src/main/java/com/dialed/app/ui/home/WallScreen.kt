@@ -77,6 +77,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import com.dialed.app.Knock
 import com.dialed.app.catalog.Face
+import com.dialed.app.catalog.FaceCatalog
 import com.dialed.app.catalog.Find
 import com.dialed.app.model.WatchConnection
 import com.dialed.app.ui.live.Lean
