@@ -173,7 +173,7 @@ class Face:
         with open(f'{self.main}/AndroidManifest.xml', encoding='utf-8') as f:
             m = f.read()
         m = re.sub(r'<manifest\b', f'<manifest package="{self.family}"', re.sub(r'\spackage="[^"]*"', '', m), count=1)
-        m, n = re.subn(r'(?=</application>)', f'<meta-data android:name="{LABEL}" android:value="{v}" />', m)
+        m, n = re.subn(r'(?=</application>)', f'<property android:name="{LABEL}" android:value="{v}" /><meta-data android:name="{LABEL}" android:value="{v}" />', m)  # the push service reads only a property; the watch app reads the meta-data from the file
         assert n == 1, self.name
         with open(f'{base}.xml', 'w', encoding='utf-8') as f:
             f.write(m.replace('${applicationId}', self.family))
