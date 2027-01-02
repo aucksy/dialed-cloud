@@ -7,8 +7,8 @@ concurrency: { group: '${{ github.ref }}', cancel-in-progress: true }
 jobs:
   draw:
     runs-on: ubuntu-latest
-    strategy: { fail-fast: false, matrix: { part: "${{ fromJSON(endsWith(github.ref, '-look') && '[0,1,2,3,4]' || '[0,1,2,3,4,5,6,7,8,9]') }}" } }
-    env: { PART: '${{ matrix.part }}', PARTS: "${{ endsWith(github.ref, '-look') && '5' || '10' }}" }
+    strategy: { fail-fast: false, max-parallel: 16, matrix: { part: "${{ fromJSON(endsWith(github.ref, '-look') && '[0,1,2,3,4]' || '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39]') }}" } }
+    env: { PART: '${{ matrix.part }}', PARTS: "${{ endsWith(github.ref, '-look') && '5' || '40' }}" }
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +24,6 @@ jobs:
       - name: Draw
         run: |
           case "$GITHUB_REF_NAME" in *-look) export LOOK=$(cat ads/look.txt);; esac
-          [ -n "$LOOK" ] || export LOOK=$(seq -s, 270 677)      # only what changed; the pictures before come from run 53167340140
           bash ads/run.sh
       - uses: actions/upload-artifact@v4
         if: always()
@@ -39,12 +38,9 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install -q numpy pillow opencv-python-headless; sudo apt-get update -qq; sudo apt-get install -yqq ffmpeg >/dev/null
       - uses: actions/download-artifact@v4
-        with: { pattern: 'out-*', path: in, merge-multiple: true, run-id: 53167340140, github-token: '${{ github.token }}' }
-      - run: for f in $(seq 270 572); do rm -f in/pictures/0$f.png; done; ls in/pictures | wc -l
-      - uses: actions/download-artifact@v4
         with: { pattern: 'out-*', path: in, merge-multiple: true }
       - run: |
           case "$GITHUB_REF_NAME" in *-look) export LOOK=$(cat ads/look.txt);; *) python ads/cut_broke.py check in/pictures;; esac
-          SCALE=.66667 python ads/cut_broke.py in/pictures film
+          SCALE=1 python ads/cut_broke.py in/pictures film
       - uses: actions/upload-artifact@v4
         with: { name: film, path: film, compression-level: 0, retention-days: 14 }
