@@ -6,6 +6,7 @@ permissions: { contents: read, actions: read }
 concurrency: { group: '${{ github.ref }}', cancel-in-progress: true }
 jobs:
   draw:
+    if: false      # only cut again: all pictures come from the two runs below
     runs-on: ubuntu-latest
     strategy: { fail-fast: false, max-parallel: 10, matrix: { part: "${{ fromJSON(endsWith(github.ref, '-look') && '[0,1,2,3,4,5,6,7,8,9]' || '[0,1,2,3,4,5,6,7]') }}" } }
     env: { PART: '${{ matrix.part }}', PARTS: "${{ endsWith(github.ref, '-look') && '10' || '8' }}" }
@@ -31,6 +32,7 @@ jobs:
         with: { name: 'out-${{ matrix.part }}', path: out, compression-level: 0, retention-days: 14 }
   cut:
     needs: draw
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -41,7 +43,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { pattern: 'out-*', path: in, merge-multiple: true, run-id: '53259583139', github-token: '${{ github.token }}' }
       - uses: actions/download-artifact@v4
-        with: { pattern: 'out-*', path: in, merge-multiple: true }
+        with: { pattern: 'out-*', path: in, merge-multiple: true, run-id: '53269600614', github-token: '${{ github.token }}' }
       - run: |
           case "$GITHUB_REF_NAME" in *-look) export LOOK=$(cat ads/look.txt);; *) python ads/cut_cat.py check in/pictures; export SCALE=.66667;; esac
           SCALE=${SCALE:-1} python ads/cut_cat.py in/pictures film

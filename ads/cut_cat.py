@@ -25,8 +25,8 @@ def words(img, t):
         if u > 0: put(s, y, font(size), u)
     g = t - T['name']
     if g > 0:
-        put('DIALED', 350, font(118, True), A.ease(g / .4), .16 * 118 * Z); put('Living watch faces', 426, font(60), A.ease((g - .10) / .4))
-        for i, s in enumerate(('For watches with Wear OS 6 or later.', 'Free to start, with in-app purchases.')): put(s, 492 + 54 * i, font(45, True), A.ease((g - .20) / .4))
+        put('DIALED', 346, font(118, True), A.ease(g / .4), .16 * 118 * Z); put('Living watch faces', 416, font(58), A.ease((g - .10) / .4))
+        for i, s in enumerate(('For watches with Wear OS 6 or later.', 'Free to start, with in-app purchases.')): put(s, 472 + 48 * i, font(42, True), A.ease((g - .20) / .4))
     m = (np.asarray(L, np.float32) / 255)[..., None]; return img if not m.any() else img * (1 - m) + INK * m
 
 
