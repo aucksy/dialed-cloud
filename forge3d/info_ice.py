@@ -1,7 +1,7 @@
 """ON ICE: a frozen lake from above in the hour before sunrise. The time lies dark blue in the ice, the facts too. A skater in a red coat skates the seconds round it: her blade draws the minute ring, with a small loop at each fifth second, and the line fades slowly. At the new minute she jumps and turns in the air and the figure below changes. The wrist lets light run under the ice; bubbles, cracks and figures shift against each other."""
 exec(compile(open(os.path.join(HERE, 'info_w3_kit.py'), encoding='utf8').read(), 'info_w3_kit.py', 'exec'), globals())
 LEAN, SWING, GLOW, EXP = 12., 30., .12, .15
-INK = ('#0b2a4c', '#0c3a3c', '#2c2150', '#eaf6ff')[look]; COAT = ('#d8231f', '#e0542a', '#b8234a', '#e8382c')[look]
+INK = ('#04162c', '#0c3a3c', '#2c2150', '#eaf6ff')[look]; COAT = ('#d8231f', '#e0542a', '#b8234a', '#e8382c')[look]
 RA = 198.
 F, TR, LV, DUST = {}, [], [], []
 
@@ -32,6 +32,7 @@ def build():
     plate('deep', [disc(300)], -62, 2, d, .1); g = mat('glow', '#000000', 1., 0., Emission_Color='#dff6ff', Emission_Strength=.62); part('glow'); card('glow', 'glow.png', g, 480, z=-50); part('')
     def flat(n, f, z, glow=0.): m = mat(n, '#ffffff', .8, 0., Emission_Color=INK, Emission_Strength=glow); return card(n, f, m, 480, z=z)
     flat('fix', 'fix.png', -17, .25); part('old'); flat('eight', 'eight.png', -16.7, .25); part('new'); flat('nine', 'nine.png', -16.4, .25); part('')
+    card('behind', 'behind.png', mat('behind', '#ffffff', .7, 0., Emission_Color='#f4fcff', Emission_Strength=.35), 480, z=-22)
     ink = mat('ink', INK, .7, 0., Emission_Color=INK, Emission_Strength=.25); W = lambda t, x, y, cap=19.5, al='L': word(t, x, y, -9, cap, ink, 'barlowsemicondensed_700', .05, .02, align=al); S = lambda n, x, y, s=23: sign(n, x, y, -9, s, ink, .1, .02)
     W('WED 17 JUN', 0, 122, 19.5, 'C'); S('sun', -84, 84); W('21°', -67, 84); S('battery', 31, 84); W('78%', 45, 84); S('steps', -92, -84); W('6,432', -78, -84); S('heart', 35, -84); W('68', 51, -84); S('event', -52, -120); W('Lunch 12:30', -36, -120, 17.5)
     card('milk', 'milk.png', mat('milk', '#ffffff', .8), 480, z=-4)
@@ -53,7 +54,7 @@ def build():
         for x, y, a in Q: w = .95; c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); V += [(x - w * c, y + w * s, .12), (x + w * c, y - w * s, .12)]
         o = mesh('tr', V, [(2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2) for j in range(4)], LV[0], 0); TR.append(o)
     for o in col.objects:
-        if any(k in o.name for k in ('sheet', 'bubble', 'milk', 'glow', 'top', 'fix', 'eight', 'nine')) or o.name.split('.')[0] == 'tr': o.visible_shadow = False
+        if any(k in o.name for k in ('sheet', 'bubble', 'behind', 'milk', 'glow', 'top', 'fix', 'eight', 'nine')) or o.name.split('.')[0] == 'tr': o.visible_shadow = False
     shore(r); red = matte('coat', COAT, .75, .5); F['s'] = Fig('skater', [matte('skin', '#eab896', .5), red, matte('tights', '#26324a', .6), matte('knit', '#fff6e6', .8, .4), gloss('skate', '#ffffff', .2), matte('hair', '#5a3420', .6), matte('scarf', '#fff6e6', .8, .4), metal('blade', STEEL, .2)])
     sp = clear('dust', '#ffffff', .95, .5, .8)
     for k in range(46): part(f'dust{k}'); ball('d', (0, 0, 0), r.uniform(.5, 1.5), sp, seg=8); DUST.append((r.uniform(0, 360), r.uniform(12, 52), r.uniform(8, 36)))

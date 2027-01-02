@@ -1,13 +1,14 @@
-"""SLOT RACE: a slot car track of the 1960s on a light oak floor in the afternoon sun. One long loop round the dial, a red and a pale blue racing car chase each other, once round in fifteen seconds; they slide out a little in the curves. Inside it is quiet: the time as standing enamel figures, the facts as small tin signs, the lap counter counts the steps. At the new minute the chequered flag waves and the winner changes. The wrist is the gas."""
+"""SLOT RACE: a slot car track of the 1960s on a light oak floor in the afternoon sun. One long loop round the dial, the red racing car needs one minute for one round: it is the second hand. The pale blue one trains beside it and slides out in the curves. Inside it is quiet: the time as standing enamel figures, the facts as small tin signs, the lap counter counts the steps. At the new minute the chequered flag waves and the winner changes. The wrist is the gas for the blue car."""
 exec(compile(open(os.path.join(HERE, 'info_w3_kit.py'), encoding='utf8').read(), 'info_w3_kit.py', 'exec'), globals())
 LEAN, SWING, GLOW, EXP = 6., 26., 0., .1
 Q = [dict(fig='#13294b', tin='#f8f0dc', ink='#14233c', red='#d3261c', blue='#8fc3dc', track='#2d3036', curb='#d3261c'), dict(fig='#7a1c18', tin='#f5ecd6', ink='#3a1512', red='#e8a51e', blue='#2d6a5a', track='#33302e', curb='#e8a51e'), dict(fig='#1f3d33', tin='#fbf6ea', ink='#1a3029', red='#e0702c', blue='#4f7ea8', track='#3a3e42', curb='#e0702c'), dict(fig='#f6ead0', tin='#f6ead0', ink='#3a2416', red='#c9281e', blue='#f0c040', track='#22252a', curb='#c9281e')][look]
-LANE, F = 10.5, {}
+LANE, F = 13.5, {}
 _K = np.array([(0, 197), (35, 199), (75, 196), (110, 200), (138, 196), (160, 166), (180, 153), (200, 166), (222, 196), (250, 200), (285, 196), (325, 199), (360, 197)], float)
 _t = np.arange(0, 360, .5); _r = np.interp(_t, _K[:, 0], _K[:, 1]); _g = np.exp(-.5 * (np.arange(-60, 61) * .5 / 8.) ** 2); _g /= _g.sum(); _r = np.convolve(np.concatenate([_r[-60:], _r, _r[:60]]), _g, 'valid'); PT = np.column_stack([_r * np.sin(np.radians(_t)), _r * np.cos(np.radians(_t))])
 _d = np.roll(PT, -1, 0) - np.roll(PT, 1, 0); TG = _d / np.linalg.norm(_d, axis=1, keepdims=True); NO = np.column_stack([-TG[:, 1], TG[:, 0]]); LEN = np.concatenate([[0], np.cumsum(np.linalg.norm(np.roll(PT, -1, 0) - PT, axis=1))]); _h = np.unwrap(np.arctan2(TG[:, 0], TG[:, 1])); CUR = np.gradient(_h) / np.gradient(LEN[:-1])      # + = it turns clockwise. NO looks outward
 
 
+BR = .962
 def on(s, d=0.):
     """the place s (0 .. 1 round the loop) on the line d outside the middle: x, y, angle, how sharp the curve is"""
     L = (s % 1.) * LEN[-1]; f = lambda a: float(np.interp(L, LEN, np.append(a, a[0]))); x, y = f(PT[:, 0]) + d * f(NO[:, 0]), f(PT[:, 1]) + d * f(NO[:, 1]); tx, ty = f(TG[:, 0]), f(TG[:, 1]); return x, y, math.degrees(math.atan2(tx, ty)), f(CUR)
@@ -23,18 +24,18 @@ def sweep(n, prof, m, pick=None):
 def build():
     g = mat('floor', '#d9b07a', .40, 0., Coat_Weight=.35, Coat_Roughness=.22); picture(g, 'floor.png'); h = photo(g, 'height.png', True); bump(g, h.outputs[0], .02, .5); plate('floor', [disc(262)], -4, 4, g, .1)
     tr, pale, dark, steel = grain(gloss('track', Q['track'], .35), 90, .12, .003), gloss('line', '#f7f0dd', .25), matte('slot', '#08090b', .7), metal('rail', (.80, .80, .78), .28); curb = [gloss('curb', Q['curb'], .2), pale]
-    sweep('track', [(-25, 0), (-25, 4.6), (-24.3, 5.3), (-22.8, 5.3), (-22.2, 4.6), (22.2, 4.6), (22.8, 5.3), (24.3, 5.3), (25, 4.6), (25, 0)], tr)
+    sweep('track', [(-29.5, 0), (-29.5, 4.6), (-28.8, 5.3), (-27.3, 5.3), (-26.7, 4.6), (26.7, 4.6), (27.3, 5.3), (28.8, 5.3), (29.5, 4.6), (29.5, 0)], tr)
     for s in (-1, 1):
-        sweep('edge', [(s * 20.6 + .7, 4.62), (s * 20.6 + .7, 4.75), (s * 20.6 - .7, 4.75), (s * 20.6 - .7, 4.62)], pale); sweep('slot', [(s * LANE - .95, 4.66), (s * LANE - .95, 4.7), (s * LANE + .95, 4.7), (s * LANE + .95, 4.66)], dark)
+        sweep('edge', [(s * 24.9 + .7, 4.62), (s * 24.9 + .7, 4.75), (s * 24.9 - .7, 4.75), (s * 24.9 - .7, 4.62)], pale); sweep('slot', [(s * LANE - .95, 4.66), (s * LANE - .95, 4.7), (s * LANE + .95, 4.7), (s * LANE + .95, 4.66)], dark)
         for q in (-2.1, 2.1): sweep('rail', [(s * LANE + q - .5, 4.6), (s * LANE + q - .5, 5.), (s * LANE + q + .5, 5.), (s * LANE + q + .5, 4.6)], steel)
-    sweep('mid', [(-.5, 4.62), (-.5, 4.74), (.5, 4.74), (.5, 4.62)], pale, lambda i: 0 if i % 20 < 9 else -1); sweep('curbi', [(-25.2, 4.), (-25.2, 6.2), (-22.6, 6.2), (-22.6, 4.)], curb, lambda i: (i // 5) % 2 if not 290 < i < 430 else -1); sweep('curbo', [(22.6, 4.), (22.6, 6.2), (25.2, 6.2), (25.2, 4.)], curb, lambda i: (i // 5) % 2 if 300 < i < 420 else -1)
-    for k in range(14): x, y, a, _ = on((k + .5) / 14); plate('seam', [shift(rr(44, .7, .2), x, y, a)], 4.4, .36, dark, .05)
-    x0, y0, a0, _ = on(.155)                                                                                                                       # the chequered line and the bridge over it
-    for i in range(12):
-        for j in range(2): u, v = (i - 5.5) * 3.5, (j - .5) * 3.5; c, s = math.cos(math.radians(a0)), math.sin(math.radians(a0)); plate('chk', [shift(rr(3.5, 3.5, .1), x0 + u * c + v * s, y0 - u * s + v * c, a0)], 4.6, .22, pale if (i + j) % 2 else dark, .03)
-    x, y, a, _ = on(.118); redm, white, steel2 = gloss('red', Q['red'], .12), gloss('white', Q['tin'], .15), metal('steel', STEEL, .2); c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); plate('deck', [shift(rr(62, 15, 2), x, y, a)], 27, 2.6, redm, .8); [plate('railing', [shift(rr(62, 1.6, .5), x + q * 6.9 * s, y + q * 6.9 * c, a)], 29.4, 3.4, white, .5) for q in (-1, 1)]
+    sweep('mid', [(-.5, 4.62), (-.5, 4.74), (.5, 4.74), (.5, 4.62)], pale, lambda i: 0 if i % 20 < 9 else -1); sweep('curbi', [(-29.7, 4.), (-29.7, 6.2), (-27.1, 6.2), (-27.1, 4.)], curb, lambda i: (i // 5) % 2 if not 290 < i < 430 else -1); sweep('curbo', [(27.1, 4.), (27.1, 6.2), (29.7, 6.2), (29.7, 4.)], curb, lambda i: (i // 5) % 2 if 300 < i < 420 else -1)
+    for k in range(14): x, y, a, _ = on((k + .5) / 14); plate('seam', [shift(rr(53, .7, .2), x, y, a)], 4.4, .36, dark, .05)
+    x0, y0, a0, _ = on(0.)                                                                                                                       # the chequered line and the bridge over it
+    for i in range(14):
+        for j in range(2): u, v = (i - 6.5) * 3.7, (j - .5) * 3.5; c, s = math.cos(math.radians(a0)), math.sin(math.radians(a0)); plate('chk', [shift(rr(3.7, 3.5, .1), x0 + u * c + v * s, y0 - u * s + v * c, a0)], 4.6, .22, pale if (i + j) % 2 else dark, .03)
+    x, y, a, _ = on(BR); redm, white, steel2 = gloss('red', Q['red'], .12), gloss('white', Q['tin'], .15), metal('steel', STEEL, .2); c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); plate('deck', [shift(rr(72, 15, 2), x, y, a)], 27, 2.6, redm, .8); [plate('railing', [shift(rr(72, 1.6, .5), x + q * 6.9 * s, y + q * 6.9 * c, a)], 29.4, 3.4, white, .5) for q in (-1, 1)]
     for q in (-1, 1):
-        for p_ in (-1, 1): X, Y = x + q * 28.5 * c + p_ * 6 * s, y - q * 28.5 * s + p_ * 6 * c; tube('leg', [(X, Y, 0), (X, Y, 28)], 1.2, steel2, 10)
+        for p_ in (-1, 1): X, Y = x + q * 33.5 * c + p_ * 6 * s, y - q * 33.5 * s + p_ * 6 * c; tube('leg', [(X, Y, 0), (X, Y, 28)], 1.2, steel2, 10)
     fm, tin, ink = gloss('enamel', Q['fig'], .06), gloss('tin', Q['tin'], .12), gloss('ink', Q['ink'], .2); kw = dict(font='oswald_700', thick=5., bevel=1.3); kc = {**kw, 'thick': 3.2, 'bevel': .8, 'grow': 2.0}; cream = gloss('side', Q['tin'], .1)                              # the time: thick enamel
     for t, X in (('1', -116), ('0', -59), ('0', 50)): word(t, X, 18, 10.5, 96, fm, **kw); word(t, X, 18, 4., 96, cream, **kc)
     [lathe('dot', [(0, 15.5), (6.5, 15.5), (7.8, 14.2), (7.8, 0)], fm, 48, xy=(-4, 18 + q)) for q in (-21, 21)]; part('old'); word('8', 116, 18, 10.5, 96, fm, **kw); word('8', 116, 18, 4., 96, cream, **kc); part('new'); word('9', 116, 18, 10.5, 96, fm, **kw); word('9', 116, 18, 4., 96, cream, **kc); part('')
@@ -69,7 +70,7 @@ def cars():
         tube('wind', [(4.9 * math.sin(q), 1.6 + 2.6 * math.cos(q), 14.6) for q in np.linspace(-1.5, 1.5, 15)], .55, glass, 8); lathe('round', [(0, .9), (4.2, .9), (4.5, .5), (4.5, 0)], num, 40); q = of(c)[-1]; q.location = (0, 12.6 * U, 12.55 * U); q.rotation_euler = (math.radians(-9), 0, 0); word(N_, 0, 12.5, 13.55, 5.6, ink, 'barlowsemicondensed_700', .05, .03)
         for x in (-1, 1):
             for y, r, w in ((15.5, 5.0, 4.4), (-15.5, 5.8, 5.6)):
-                X = x * (12. + w / 2 - 2.2); lathe_x('tyre', X, y, 4.7 + r, r, w, tyre); lathe_x('hub', X + x * .25, y, 4.7 + r, r * .58, w, hub); tube('axle', [(x * 4, y, 8.5), (X, y, 4.7 + r)], .6, chrome, 8); tube('wish', [(x * 4, y - 4, 8.5), (X - x * 1.5, y, 4.7 + r)], .45, chrome, 8)
+                X = x * (7.6 + w / 2); lathe_x('tyre', X, y, 4.7 + r, r, w, tyre); lathe_x('hub', X + x * .25, y, 4.7 + r, r * .58, w, hub); tube('axle', [(x * 4, y, 8.5), (X, y, 4.7 + r)], .6, chrome, 8); tube('wish', [(x * 4, y - 4, 8.5), (X - x * 1.5, y, 4.7 + r)], .45, chrome, 8)
             tube('pipe', [(x * 5.4, -3, 11), (x * 6.6, -9, 11.4), (x * 6.4, -22, 11), (x * 6., -27, 10.6)], .95, chrome, 10)
         part('')
 
@@ -91,11 +92,11 @@ def gas(n):
 
 
 def pose(n):
-    g = gas(n); sr = (n.t - 36.6) / 15. + .935 + g; sb = (n.t - 36.6) / 15.35 + .800 + g * .92
+    g = gas(n); an = n.second; sr = float(np.interp(an, np.arange(0, 360.1, .5), LEN)) / LEN[-1]; sb = (n.t - 36.) / 15. + .21 + g
     for c, s, d in (('red', sr, LANE), ('blue', sb, -LANE)):
-        x, y, a, k = on(s, d); _, _, _, k2 = on(s - .012, d); v = 1 + 3.5 * abs(n.w) * (n.i is not None); sl = (k2 * 640 + 1.2 * math.sin(n.t * 9 + d)) * min(1.7, .8 + .3 * v); move(c, a=a + max(-15, min(15, sl)), x=x, y=y, k=1.2, z=.25 * abs(math.sin(n.t * 23 + d)))
+        x, y, a, k = on(s, d); _, _, _, k2 = on(s - .012, d); v = abs(n.w) * (n.i is not None); sl = k2 * 220 if c == 'red' else (k2 * 640 + 1.2 * math.sin(n.t * 9)) * (1 + .7 * v); move(c, a=a + max(-15, min(15, sl)), x=x, y=y, z=.25 * abs(math.sin(n.t * 23 + d)))
     for i in range(6): move(f'fan{i}', z=5 * max(0, math.sin(math.pi * min(1, max(0, (n.new - .1 * i) / .45)))) + .3 * math.sin(n.t * 3 + i * 1.7))
-    q = ease((n.new + .5) / .3) * (1 - ease((n.new - 2.2) / .4)) if n.i is not None else 0.; wv = math.sin(n.new * 12) * q + .12 * math.sin(n.t * 2.2); fx, fy, fa, _ = on(.118); fa += 180; hd = (.26 + .07 * wv, .20, .70 + .22 * q); A = math.radians(fa); F['m'].put(body(fx, fy, fa, 30, dict(rh=hd, lh=(-.18, .04, .48), chest=(0, .02, .80)), 'cap', z=29.6))
+    q = ease((n.new + .5) / .3) * (1 - ease((n.new - 2.2) / .4)) if n.i is not None else 0.; wv = math.sin(n.new * 12) * q + .12 * math.sin(n.t * 2.2); fx, fy, fa, _ = on(BR); fa += 180; hd = (.26 + .07 * wv, .20, .70 + .22 * q); A = math.radians(fa); F['m'].put(body(fx, fy, fa, 30, dict(rh=hd, lh=(-.18, .04, .48), chest=(0, .02, .80)), 'cap', z=29.6))
     move('flag', a=fa + 38 * wv, x=fx + 30 * (hd[0] * math.cos(A) + hd[1] * math.sin(A)), y=fy + 30 * (-hd[0] * math.sin(A) + hd[1] * math.cos(A)), z=29.6 + 30 * hd[2], tip=-20 * q, toward=fa)
     k = ease((n.new + .05) / .22); dz = 30 * (1 - ease((n.new - .18) / .30)); move('old', z=-22 * k, show=n.new < .17); move('new', z=dz, show=n.new >= .17)
     move('shade', x=6 * math.sin(n.t * .3))

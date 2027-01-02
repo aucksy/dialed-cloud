@@ -3,6 +3,7 @@ exec(compile(open(os.path.join(HERE, 'info_w3_kit.py'), encoding='utf8').read(),
 LEAN, SWING, GLOW, EXP = 5., 46., 0., .15
 Q = [dict(board='#1d2b24', tin='#f7f3e6', ink='#17201c', stand='#e6dcc6', crowd=('#f4efe2', '#e9b04a', '#2f5d8c', '#d9593f', '#f6d9c2', '#8fb7c9')), dict(board='#23303f', tin='#f5f1e6', ink='#16202c', stand='#dfe0dc', crowd=('#ffffff', '#3b6ea5', '#f0c15a', '#e8e0d0', '#7fb0a0', '#c96a5a')), dict(board='#3a2a20', tin='#f7efdc', ink='#2a1c14', stand='#ead9b8', crowd=('#ffffff', '#d98b3a', '#7a4a30', '#c94a3a', '#f0dcc0', '#8a9a60')), dict(board='#20242a', tin='#f2f2ec', ink='#1a1d22', stand='#d8dcdc', crowd=('#ffffff', '#4a90a0', '#f2c260', '#e07a60', '#e8e4da', '#5a6e90'))][look]
 AX, AY, EE = 236., 113., 2.6
+HUNG = []
 FIELD = [(0, 93, 180), (24, 96, 190), (-62, 86, 150), (-152, 80, 130), (78, 88, 205), (168, 73, 235), (-168, -75, 60), (-92, -86, 40), (166, -76, 300)]      # those who wait: x, y, where they look
 F = {}
 
@@ -32,7 +33,7 @@ def build():
     def hang(t, x, y, cap=18.5, w=18., p=None):
         for i, c in enumerate(t):
             if c == ' ': x += w * .55; continue
-            W = {':': .55, '°': .7, '%': 1.15, '1': 1.}.get(c, 1.) * w; X = x + W / 2; part(f'{p}{i}' if p else ''); a = r.uniform(-1.6, 1.6); plate('tin', [shift(rr(W - 1.6, cap + 8.5, 1.6), X, y, a)], 20.4, 1., tin, .35, 2); word(c, X, y - .4, 21.5, cap, ink, 'barlowsemicondensed_700', .1, .05, a=a, wide=W - 3)
+            W = {':': .55, '°': .7, '%': 1.15, '1': 1.}.get(c, 1.) * w; X = x + W / 2; part(f'hung{len(HUNG)}'); HUNG.append((X, y)); a = r.uniform(-1.6, 1.6); plate('tin', [shift(rr(W - 1.6, cap + 8.5, 1.6), X, y, a)], 20.4, 1., tin, .35, 2); word(c, X, y - .4, 21.5, cap, ink, 'barlowsemicondensed_700', .1, .05, a=a, wide=W - 3)
             for q in (-1, 1): ball('pin', (X + q * W * .28, y + cap / 2 + 2.6, 21.5), .8, dark, seg=8)
             x += W; part('')
         return x
@@ -82,14 +83,14 @@ H = 41.
 
 
 def pose(n):
-    u = (n.t + 1.4) % 6.; six = -2 < n.new < 4; hit = 1.; x0, y0 = 7., 53.                                     # one ball takes six seconds: bowled, hit, fetched, thrown back
+    u = (n.t + .4) % 6.; six = -.4 <= n.new < 5.6; hit = 1.; x0, y0 = 7., 53.                                     # one ball takes six seconds: bowled, hit, fetched, thrown back
     k = max(0., u - hit)
     if u < .45: bx, by, bz = mix(-6, -7, u / .45), mix(-112, -58, u / .45), 20 + 14 * ease(u / .45)
     elif u < hit: q = (u - .45) / .55; bx, by, bz = mix(-7, x0, q), mix(-50, y0, q), 4 + 30 * (1 - q) * abs(math.cos(q * 4.6))
-    elif six: q = k / 1.75; bx, by, bz = mix(x0, 196, min(q, 1.1)), mix(y0, 122, min(q, 1.1)), 9 + 560 * max(0, q * (1 - q))
+    elif six: q = k / 1.35; bx, by, bz = mix(x0, 196, min(q, 1.1)), mix(y0, 122, min(q, 1.1)), 9 + 560 * max(0, q * (1 - q))
     elif k < 2.1: q = 1 - (1 - k / 2.1) ** 1.6; bx, by, bz = mix(x0, 138, q), mix(y0, -90, q), 3.7 + 9 * abs(math.sin(q * 15)) * (1 - q)
     else: q = min(1., max(0., (k - 2.7) / .9)); bx, by, bz = mix(138, -4, q), mix(-90, -100, q), mix(16, 24, q) + 60 * q * (1 - q)
-    move('ball', x=bx, y=by, z=max(3.7, bz), show=not (six and k > 1.8))
+    move('ball', x=bx, y=by, z=max(3.7, bz), show=not (six and k > 1.32))
     for i, (x, y, a) in enumerate(FIELD):
         s = math.sin(n.t * .9 + i * 2.1); q = ease((u - .2) / .5) * (1 - ease((u - 2.6) / .8)); look_ = math.degrees(math.atan2(bx - x, by - y)); F[i].put(body(x + 1.2 * s, y + .8 * math.cos(n.t * .7 + i), mix(a, a + ((look_ - a + 180) % 360 - 180), .8 * ease((u - 1) / .5)), H, blend({}, READY, q), 'brim' if i % 3 else 'cap'))
     q = ease((k - .15) / 1.9) if not six else .25 * ease((k - .2) / 1.); back = ease((k - 3.6) / 1.2) if not six else 0.; q2 = q * (1 - back); X, Y = mix(74, 131, q2), mix(-88, -88, q2); going = (.15 < k < 2.05 and not six) or k > 3.6; P = blend(run(n.t * 1.55, .12), {}, 0. if going and q2 < .98 else 1.)
@@ -98,7 +99,7 @@ def pose(n):
     q = min(1., u / .5); by2 = mix(-118, -66, q) if u < 5 else mix(-66, -118, ease(u - 5)); done = ease((u - .5) / .25) * (1 - ease((u - 1.3) / .4)); F['bowl'].put(body(-11, by2, 0, H, blend(blend(run(n.t * 1.7, .1), {}, ease((u - 1.2) / .4) * (1 - ease((u - 4.9) / .1))), BOWLED, done), 'cap'))
     s = ease((u - .84) / .22); r = s * (1 - ease((u - 2.6) / .8)); tap = .05 * math.sin(n.t * 6) * (1 - s); P = blend(STANCE, DRIVE, r); F['bat'].put(body(-4, 55, 180, H, P, 'cap', tool=blade(H, (mix(-.1, -.5, r), mix(.05 + tap, .75, r), mix(-1, .55, r)))))
     q = ease((u - 1.1) / 1.5) * (1 - ease((u - 3.2) / 1.6)) * (0 if six else .35); F['non'].put(body(12, -56 + 30 * q, 0, H, blend(run(n.t * 1.4) if 0 < q < .34 else {}, {}, 0), 'cap', tool=blade(H, (.3, .3, -.9))))
-    up = ease((n.new - .5) / .4) * (1 - ease((n.new - 2.8) / .4)); F['ump'].put(body(0, -97, 0, H, blend(dict(lh=(-.05, .12, .52), rh=(.05, .12, .52)), ARMSUP, up), 'brim'))
+    up = ease((n.new - 1.35) / .35) * (1 - ease((n.new - 3.4) / .4)); F['ump'].put(body(0, -97, 0, H, blend(dict(lh=(-.05, .12, .52), rh=(.05, .12, .52)), ARMSUP, up), 'brim'))
     w = bpy.data.materials; v = mix(-70, 70, ease((n.new + .1) / .6)); cut(w['paint0'], -9999); cut(w['paint1'], v if n.new > -.1 else -9999, 1); cut(w['paint2'], v if n.new < .55 else 9999, -1); move('old', show=n.new < .55); move('new', show=n.new > -.1)
-    for i in range(30): t = n.new - 1.1 - abs(i * 12 + 6 - 58) % 360 / 420; move(f'crowd{i}', z=.5 * abs(math.sin(n.t * 2 + i)) + 9 * max(0., math.sin(min(1., max(0., t / .5)) * math.pi)))
-    for i in range(4): move(f'steps{i}', a=7 * spring(n.new - .1 * i, 2.2, 3.), about=(-70 + 20 * i + 10, -134))
+    for i in range(30): t = n.new - 1.25 - abs(i * 12 + 6 - 58) % 360 / 420; move(f'crowd{i}', z=.5 * abs(math.sin(n.t * 2 + i)) + 9 * max(0., math.sin(min(1., max(0., t / .5)) * math.pi)))
+    for i, (x, y) in enumerate(HUNG): q = ease((n.new - .05 - .022 * i) / .42) if n.i is not None else 0.; move(f'hung{i}', tip=360 * q, toward=180, about=(x, y, 21), z=15 * math.sin(math.pi * q))
