@@ -65,3 +65,6 @@ def panes(az, el, w, h, bar, k, color=(1, .98, .94), dist=11.):
 def wave(seed, n=7, lo=1., hi=9.):
     """a quiet random curve: call it with an array"""
     g = np.random.default_rng(seed); A = [(g.normal() / n ** .5, g.uniform(lo, hi), g.uniform(0, 6.3)) for _ in range(n)]; return lambda x: sum(a * np.sin(f * x + p) for a, f, p in A)
+
+
+def wide_of(t, high_, font='jost_600', wide=1.): P = [p[0] for q in glyphs(t, 0, 0, 100, font) for p in q]; return (max(P) - min(P)) / 100 * high_ / capital(font)[0] * wide      # how wide these words are

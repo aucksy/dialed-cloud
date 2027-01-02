@@ -62,7 +62,7 @@ def build():
     for i in N0:
         p = f'd{i}'; part(p); gl = gloss(f'gl{i}', GLAZE[i % 5], .05); lathe('dish', [(0, 1), (26, 1), (28, -2), (30, -2), (31, 1.5), (42, 5), (46, 8.5), (46.8, 9.6), (46.2, 10.6), (44.6, 10.4), (40, 7.4), (30, 5.2), (0, 5)], gl, 160, 50); lathe('foot', [(43.9, 10.3), (45.4, 10.75), (46.4, 10.35)], gloss(f'rim{i}', '#a9763f' if i % 5 in (2, 3) else '#f4efe6', .1), 160, 0); food(KINDS[i % 5], M, 100 + 7 * i); part(p)
     # the time in black lacquer on the counter
-    part(''); lac = gloss('lacquer', '#0d0c0d', .06); F = 'mincho_700'; yt, H = 0, 96
+    part(''); lac = gloss('lacquer', '#070607', .16); F = 'mincho_700'; yt, H = 0, 96
     for s, x in (('1', -166), ('0', -100), (':', -50), ('0', 0)): put(s, x, yt, H, 1., lac, F, 1.6, .8, wide=.78, grow=1.)
     for v in '89': part('t' + v); put(v, 66, yt, H, 1., lac, F, 1.6, .8, wide=.78, grow=1.)
     part('')
@@ -71,11 +71,11 @@ def build():
     # name tags of wood
     tag = wood('tag', '#efd9b0', '#fdf0d4', 90, .9, .1); ink = matte('ink', '#16130f', .55); red = matte('red', '#c23a22', .55); g = np.random.default_rng(5)
     def label(s, t, x, y, w, a, h=35):
-        plate('tag', [shift(rr(w, h, 3), x, y, a)], .2, 5.5, tag, 1.); i = 22; wd = len(t.replace(',', '').replace(':', '').replace('°', '')) * 12.3 + (5 if set(t) & set(',:°') else 0) + (5 if '%' in t else 0); r = math.radians(-a); u0 = -(i + 7 + wd) / 2 if s else -wd / 2 - 3.5; X = lambda u, v=0: (x + u * math.cos(r) - v * math.sin(r), y + u * math.sin(r) + v * math.cos(r))
+        plate('tag', [shift(rr(w, h, 3), x, y, a)], .2, 5.5, tag, 1.); i = 21; wd = wide_of(t, 17); r = math.radians(-a); u0 = -(i + 7 + wd) / 2 if s else -wd / 2 - 3.5; X = lambda u, v=0: (x + u * math.cos(r) - v * math.sin(r), y + u * math.sin(r) + v * math.cos(r))
         if s: p = X(u0 + i / 2); sign(s, *p, 5.5, i, red, .5, .1, a); p = X(u0 + i + 7 + wd / 2)
         else: p = X(0)
-        put(t, *p, 18.5, 5.65, ink, 'jost_600', .12, .04, a)
-    label('steps', '6,432', -129, -91, 112, -1.2); label('heart', '68', -28, -92, 74, 1.); label('battery', '78%', 62, -91, 92, -.6); label('sun', '21°', 154, -92, 76, 1.4); label('', 'WED 17 JUN', -74, -139, 142, .8); label('event', '12:30', 72, -139, 126, -.8)
+        put(t, *p, 17, 5.65, ink, 'jost_600', .12, .04, a)
+    label('steps', '6,432', -130, -90, 106, -1.2); label('heart', '68', -33, -91, 74, 1.); label('battery', '78%', 59, -90, 94, -.6); label('sun', '21°', 150, -91, 74, 1.4); label('', 'WED 17 JUN', -69, -137, 146, .8); label('event', '12:30', 76, -137, 112, -.8)
     # chopsticks on a rest
     st = gloss('stick', '#8c2a1c', .12); rest = gloss('rest', '#2f4f74', .06); ball('rest', (-82, -184, 3), 8, rest, (1, 2, .7))
     for y0, y1 in ((-181, -182.5), (-188, -190)): tube('stick', [(-112, y0, 9), (100, y1, 4)], np.array([1.3, 3.1]), st, 14)

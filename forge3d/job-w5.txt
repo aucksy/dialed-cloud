@@ -1,5 +1,8 @@
 # max 3
-info 600 40 bonsai.0 s w1
-info 600 40 cafe.0 s w1
-info 600 40 sushi.0 s w1
-info 600 40 herbarium.0 s w1
+info 600 40 bonsai.0 s w.6
+info 600 40 cafe.0 s w.6
+info 600 40 sushi.0 s w.6
+info 600 40 herbarium.0 s w.6
+info 600 40 bonsai.1 s w.6
+info 600 40 bonsai.2 s w.6
+info 600 40 bonsai.3 s w.6
